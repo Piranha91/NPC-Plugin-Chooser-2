@@ -3682,12 +3682,8 @@ public class Patcher : OptionalUIModule
             // sex and voice count. They normally equal the template's (a double is a copy of it); say
             // so in the list where they do not, since the entry repeats only what the template's sets.
             var templateRecord = ResolveNpc(templateKey);
-            bool ownTraitsDiffer = templateRecord != null &&
-                                   (!npc.Race.FormKey.Equals(templateRecord.Race.FormKey) ||
-                                    Auxilliary.GetGender(npc) != Auxilliary.GetGender(templateRecord) ||
-                                    !npc.Voice.FormKey.Equals(templateRecord.Voice.FormKey));
             mirroredLines.Add($"  - {Identify(npc)} takes the appearance of {DescribeFormKey(templateKey)} ({templateKey})" +
-                              (ownTraitsDiffer ? " [its own record's race, sex or voice differs from the template's record]" : string.Empty));
+                              DescribeOwnTraitsInForce(npc, templateRecord));
         }
 
         if (mirroredLines.Count == 0) return;
@@ -3700,6 +3696,27 @@ public class Patcher : OptionalUIModule
         {
             AppendLog(line, false);
         }
+    }
+
+    /// <summary>
+    /// The note the verbose list of mirrored templated NPCs adds when the NPC's OWN race, sex or
+    /// voice differs from its template's: once the entry stops the NPC taking its traits from the
+    /// template, its own record's values are the ones in force. Information, not a defect. Empty
+    /// when they all match, or when the template record is not known.
+    /// </summary>
+    internal static string DescribeOwnTraitsInForce(INpcGetter npc, INpcGetter? templateRecord)
+    {
+        if (templateRecord == null) return string.Empty;
+        var differing = new List<string>(3);
+        if (!npc.Race.FormKey.Equals(templateRecord.Race.FormKey)) differing.Add("race");
+        if (Auxilliary.GetGender(npc) != Auxilliary.GetGender(templateRecord)) differing.Add("sex");
+        if (!npc.Voice.FormKey.Equals(templateRecord.Voice.FormKey)) differing.Add("voice");
+        if (differing.Count == 0) return string.Empty;
+
+        string what = differing.Count == 1
+            ? differing[0]
+            : string.Join(", ", differing.Take(differing.Count - 1)) + " and " + differing[^1];
+        return $" [uses its own {what}, which {(differing.Count == 1 ? "differs" : "differ")} from the template's]";
     }
 
     /// <summary>

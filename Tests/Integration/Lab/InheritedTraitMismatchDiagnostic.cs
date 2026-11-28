@@ -16,8 +16,8 @@ namespace NPC_Plugin_Chooser_2.Tests.Integration.Lab;
 
 /// <summary>
 /// Counts, on a real load order, the NPCs for which <c>Patcher.MirrorAppearanceOntoInheritingNpcs</c>
-/// would write its "[its own record's race, sex or voice differs from the template's record]"
-/// marker if every NPC of an appearance mod's list were patched (bench finding N11, the
+/// would write its "[uses its own race, sex and voice, which differ from the template's]"
+/// note (<c>Patcher.DescribeOwnTraitsInForce</c>; reworded in 2.2.7) if every NPC of an appearance mod's list were patched (bench finding N11, the
 /// "select everything" case). The mirror gives an NPC that takes its appearance from a patched NPC
 /// through its Traits template that NPC's appearance entry, and the entry stops the NPC inheriting
 /// its traits; from then on its OWN record's race, sex and voice are in force. Where those differ
