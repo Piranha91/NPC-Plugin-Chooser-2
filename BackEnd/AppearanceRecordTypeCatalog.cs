@@ -92,7 +92,8 @@ public static class AppearanceRecordTypeCatalog
     private const string EquipSlot = "an equip slot";
     private const string Material = "what it sounds and sparks like when hit";
     private const string ChanceGlobal = "the global behind the list's chance of giving nothing";
-    private const string RaceItIsFor =
+    // Internal: the override search reads it to tell a piece's "race it is for" links apart.
+    internal const string RaceItIsFor =
         "names the race the piece is FOR; that race's own record does not change how the piece looks";
 
     /// <summary>

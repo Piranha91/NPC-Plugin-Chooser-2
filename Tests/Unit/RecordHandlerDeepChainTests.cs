@@ -40,7 +40,8 @@ public class RecordHandlerDeepChainTests
 
     /// <summary>
     /// Base.esm holds FormList[0] → FormList[1] → … → FormList[N-1]; Appearance.esp overrides every
-    /// one of them, so every hop resolves in the selected mod and resets the depth limit.
+    /// one of them, so every hop is a record the mod carries and the search follows the whole chain
+    /// (a form list is otherwise terminal; a chain of the mod's own edits is followed through any type).
     /// </summary>
     private static Fixture Build()
     {
@@ -66,6 +67,11 @@ public class RecordHandlerDeepChainTests
                 ModKey, ImmutableModLinkCache<ISkyrimMod, ISkyrimModGetter>>>(handler, "_modLinkCaches");
         caches[BaseKey] = new ImmutableModLinkCache<ISkyrimMod, ISkyrimModGetter>(baseMod, new LinkCachePreferences());
         caches[ModKeyEsp] = new ImmutableModLinkCache<ISkyrimMod, ISkyrimModGetter>(appearanceMod, new LinkCachePreferences());
+        // The plugin behind each cache: the override search reads the mod's own list from it.
+        var plugins = Reflect.GetField<
+            System.Collections.Concurrent.ConcurrentDictionary<ModKey, ISkyrimModGetter>>(handler, "_modLinkCachePlugins");
+        plugins[BaseKey] = baseMod;
+        plugins[ModKeyEsp] = appearanceMod;
 
         return new Fixture(handler, outputMod, lists[0]);
     }
@@ -84,29 +90,22 @@ public class RecordHandlerDeepChainTests
         failure?.Throw();
     }
 
-    private static object? InvokePrivate(RecordHandler handler, string name, object?[] args) =>
-        typeof(RecordHandler)
-            .GetMethod(name, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
-            .Invoke(handler, args);
-
     [Fact]
     public void IncludeAsNewWalk_DeepOverrideChain_DoesNotOverflowTheStack()
     {
         var fx = Build();
-        bool mergeParent = false;
+        HashSet<IMajorRecord> merged = new();
 
         RunOnSmallStack(() =>
         {
-            object?[] args =
-            {
-                fx.Head.ToLink(), new List<ModKey> { ModKeyEsp }, fx.OutputMod,
-                new Dictionary<FormKey, FormKey>(), new HashSet<IMajorRecord>(),
-                10, 0, new List<string>(), new HashSet<FormKey>(), null, CancellationToken.None,
-            };
-            mergeParent = (bool)InvokePrivate(fx.Handler, "TraverseAndDuplicateInOverrideRecords", args)!;
+            var exceptions = new List<string>();
+            var rootRecord = new Npc(fx.OutputMod.GetNextFormKey(), SkyrimRelease.SkyrimSE);
+            merged = fx.Handler.DuplicateOverridesFromRoots(new[] { fx.Head.ToLink() }, NpcRootFieldCatalog.Defaults,
+                rootRecord, new List<ModKey> { ModKeyEsp }, ref exceptions, new HashSet<FormKey>(),
+                CancellationToken.None, appearanceTypes: null);
         });
 
-        mergeParent.Should().BeTrue();
+        merged.Should().HaveCount(ChainLength);
         fx.OutputMod.FormLists.Should().HaveCount(ChainLength, "every overridden list in the chain is copied");
     }
 
@@ -118,12 +117,8 @@ public class RecordHandlerDeepChainTests
 
         RunOnSmallStack(() =>
         {
-            object?[] args =
-            {
-                fx.Head.ToLink(), new List<ModKey> { ModKeyEsp }, collected,
-                10, 0, new HashSet<FormKey>(), null, CancellationToken.None,
-            };
-            InvokePrivate(fx.Handler, "CollectOverriddenDependencyRecords", args);
+            collected = fx.Handler.CollectOverridesFromRoots(new[] { fx.Head.ToLink() }, NpcRootFieldCatalog.Defaults,
+                new List<ModKey> { ModKeyEsp }, new HashSet<FormKey>(), CancellationToken.None, appearanceTypes: null);
         });
 
         collected.Should().HaveCount(ChainLength, "every overridden list in the chain is an override to collect");

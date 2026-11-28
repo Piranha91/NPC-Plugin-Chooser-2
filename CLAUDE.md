@@ -122,7 +122,13 @@ Include As New the patcher searches for records the appearance mod overrides by
 walking outward from the NPC record. It roots that walk only at the NPC *fields*
 the user has ticked in the per-mod **Override Roots** dialog — defaulting to the
 appearance set (RNAM/WNAM/FTST/HCLF/PNAM/DOFT/SOFT/TPLT). **Roots, not record
-types:** a ticked field is followed to unlimited depth through any record type.
+types.** The search itself (`BackEnd/RecordHandler.OverrideSearch.cs`, since 2.2.7;
+there is no depth setting) reads the mod's own list of overridden records once per
+batch, then from a ticked field opens a linked record when the mod carries it (any
+type, in the mod's version) or when the link is a declared appearance link
+(`AppearanceRecordTypeCatalog`), each record once, up to a fixed ceiling of 50,000
+records per NPC. An NPC met on the way (a template, a leveled list's actor) is
+followed through the ticked fields only and is never collected, copied or bridged.
 It used to root at every link on the record, so AI packages were roots — and from
 a package the walk reaches placed references, cells, quests and other NPCs, whose
 whole ancestry then got copied in as private duplicates (a measured run repointed

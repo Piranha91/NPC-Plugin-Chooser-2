@@ -1411,33 +1411,28 @@ public class OverrideSearchCostDiagnostic
                      ("default", NpcRootFieldCatalog.Defaults), ("all", NpcRootFieldCatalog.AllFields),
                  })
         {
-            foreach (var depth in new[] { 1, 2 })
+            // Since 2.2.7 the product's search is candidate 1 (no depth; an NPC met on the way is never
+            // collected), so it is no longer the walk the copy reproduces. Reported beside the copy at
+            // the old default depth for reference, not as a check.
+            const int oldDefaultDepth = 2;
+            try
             {
-                // Not where the copy needed more than 4 GB: the product's walk has no memory guard.
-                if (!results.TryGetValue((rootName, depth), out var mine) || mine.GuardWasHit || mine.VisitEvents > 100_000 ||
-                    mine.ManagedAfter - mine.ManagedBefore > 4L * 1024 * 1024 * 1024)
-                {
-                    notes.Add($"{rootName}/{depth}: not compared");
-                    continue;
-                }
-
-                try
-                {
-                    using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(60));
-                    var product = handler.DeepGetOverriddenDependencyRecords(
-                            NpcRootFieldCatalog.GetRootLinks(record, fields), mod.Keys, new HashSet<FormKey>(),
-                            mod.Folders, depth, cts.Token)
-                        .Select(c => c.Record.FormKey).ToHashSet();
-                    bool same = product.SetEquals(mine.Collected.Keys);
-                    notes.Add($"{rootName}/{depth}: {(same ? "same" : "DIFFERENT")} ({product.Count} product, {mine.Collected.Count} copy)");
-                }
-                catch (OperationCanceledException)
-                {
-                    notes.Add($"{rootName}/{depth}: product walk cancelled after 60 s");
-                }
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+                var product = handler.DeepGetOverriddenDependencyRecords(
+                        NpcRootFieldCatalog.GetRootLinks(record, fields), fields, mod.Keys, new HashSet<FormKey>(),
+                        mod.Folders, cts.Token)
+                    .Select(c => c.Record.FormKey).ToHashSet();
+                var copyCount = results.TryGetValue((rootName, oldDefaultDepth), out var mine)
+                    ? mine.Collected.Count.ToString(CultureInfo.InvariantCulture)
+                    : "-";
+                notes.Add($"{rootName}: {product.Count} product (no depth), {copyCount} copy at depth {oldDefaultDepth}");
+            }
+            catch (OperationCanceledException)
+            {
+                notes.Add($"{rootName}: product search cancelled after 60 s");
             }
         }
-        Emit($"  check of the copy against the product's own walk (overrides found, roots/depth): {string.Join("; ", notes)}");
+        Emit($"  the product's own search, for reference (overrides found, by roots): {string.Join("; ", notes)}");
 
         // The product keeps the link cache of every load-order plugin its walk touched for as long
         // as the RecordHandler lives (its own clean-up after a batch covers the mod's plugins

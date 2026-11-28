@@ -15,7 +15,7 @@ using Xunit;
 namespace NPC_Plugin_Chooser_2.Tests.Unit;
 
 /// <summary>
-/// The BRIDGE-parent branch of <c>RecordHandler.TraverseAndDuplicateInOverrideRecords</c>: when
+/// The BRIDGE-parent branch of Include As New's override search (<c>RecordHandler.DuplicateVisit</c>): when
 /// Include As New duplicates a record the mod overrides, every ancestor between the NPC's own field
 /// and that record must be privately copied too, or nothing points at the copy and the mod's edit
 /// silently stops applying (RS Children's ChildOutfit02 -> ChildClothes01 -> ArmorAddon chain).
@@ -65,6 +65,11 @@ public class RecordHandlerBridgeParentTests
             baseMod, new LinkCachePreferences());
         caches[ModKeyEsp] = new ImmutableModLinkCache<ISkyrimMod, ISkyrimModGetter>(
             appearanceMod, new LinkCachePreferences());
+        // The plugin behind each cache: the override search reads the mod's own list from it.
+        var plugins = Reflect.GetField<
+            System.Collections.Concurrent.ConcurrentDictionary<ModKey, ISkyrimModGetter>>(handler, "_modLinkCachePlugins");
+        plugins[BaseKey] = baseMod;
+        plugins[ModKeyEsp] = appearanceMod;
 
         return new Fixture
         {
@@ -73,19 +78,17 @@ public class RecordHandlerBridgeParentTests
         };
     }
 
-    /// <summary>Walks one root link the way DuplicateInOverrideRecordsFromLinks does.</summary>
-    private static bool Traverse(Fixture fx, IFormLinkGetter root)
+    /// <summary>Searches from one root link the way DuplicateInOverrideRecordsFromLinks does, and
+    /// returns the records it copied.</summary>
+    private static HashSet<IMajorRecord> Traverse(Fixture fx, IFormLinkGetter root)
     {
         var exceptions = new List<string>();
-        object?[] args =
-        {
-            root, new List<ModKey> { ModKeyEsp }, fx.OutputMod,
-            new Dictionary<FormKey, FormKey>(), new HashSet<IMajorRecord>(),
-            10, 0, exceptions, new HashSet<FormKey>(), null, CancellationToken.None,
-        };
-        var method = typeof(RecordHandler).GetMethod("TraverseAndDuplicateInOverrideRecords",
-            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
-        return (bool)method.Invoke(fx.Handler, args)!;
+        var rootRecord = new Npc(fx.OutputMod.GetNextFormKey(), SkyrimRelease.SkyrimSE);
+        var merged = fx.Handler.DuplicateOverridesFromRoots(new[] { root }, NpcRootFieldCatalog.Defaults, rootRecord,
+            new List<ModKey> { ModKeyEsp }, ref exceptions, new HashSet<FormKey>(), CancellationToken.None,
+            appearanceTypes: null);
+        exceptions.Should().BeEmpty("a bridge that cannot be built is not an error");
+        return merged;
     }
 
     /// <summary>
@@ -108,24 +111,25 @@ public class RecordHandlerBridgeParentTests
     {
         var fx = Build();
 
-        // Base.esm: FormList -> Cell -> Faction. Appearance.esp overrides only the Faction, so the
-        // Cell and the FormList are both pure bridges on the way to it.
+        // Appearance.esp's OWN records: FormList -> Cell -> the load order's Faction, which the mod
+        // also overrides. The search follows a chain of the mod's own records through any type, so
+        // it reaches the Faction; the Cell and the FormList are both bridges on the way to it.
         var faction = fx.BaseMod.Factions.AddNew();
-        var cell = AddCell(fx.BaseMod);
+        var cell = AddCell(fx.AppearanceMod);
         cell.Owner.SetTo(faction);
-        var formList = fx.BaseMod.FormLists.AddNew();
+        var formList = fx.AppearanceMod.FormLists.AddNew();
         formList.Items.Add(cell);
 
         fx.AppearanceMod.Factions.GetOrAddAsOverride(faction);
 
-        var mergeParent = Traverse(fx, formList.ToLink());
+        var merged = Traverse(fx, formList.ToLink());
 
         // The genuine override is delivered...
         fx.OutputMod.Factions.Should().HaveCount(1, "the mod really does override that Faction");
         // ...but nothing above the un-copyable Cell is minted, because nothing above it could ever
         // reach the copy.
-        fx.OutputMod.FormLists.Should().BeEmpty("the Cell below it could not be bridged");
-        mergeParent.Should().BeFalse("an undeliverable subtree must report itself upward");
+        fx.OutputMod.FormLists.Should().BeEmpty("the Cell below it could not be bridged, and reports that upward");
+        merged.Should().HaveCount(1);
     }
 
     [Fact]
@@ -133,23 +137,23 @@ public class RecordHandlerBridgeParentTests
     {
         var fx = Build();
 
-        // The case bridging exists for: FormList -> Outfit -> Armor, mod overrides only the Armor.
-        // Every link is a top-level type, so the private chain is buildable and must be built.
+        // The case bridging exists for: Outfit -> Armor -> ArmorAddon, mod overrides only the
+        // ArmorAddon. Every link is a top-level type, so the private chain is buildable and must be built.
+        var armature = fx.BaseMod.ArmorAddons.AddNew();
         var armor = fx.BaseMod.Armors.AddNew();
+        armor.Armature.Add(armature.FormKey.ToLink<IArmorAddonGetter>());
         var outfit = fx.BaseMod.Outfits.AddNew();
         outfit.Items ??= new(); // null by default on a fresh Outfit
         outfit.Items.Add(armor);
-        var formList = fx.BaseMod.FormLists.AddNew();
-        formList.Items.Add(outfit);
 
-        fx.AppearanceMod.Armors.GetOrAddAsOverride(armor);
+        fx.AppearanceMod.ArmorAddons.GetOrAddAsOverride(armature);
 
-        var mergeParent = Traverse(fx, formList.ToLink());
+        var merged = Traverse(fx, outfit.ToLink());
 
-        fx.OutputMod.Armors.Should().HaveCount(1);
-        fx.OutputMod.Outfits.Should().HaveCount(1, "the Outfit bridges the NPC's field to the copy");
-        fx.OutputMod.FormLists.Should().HaveCount(1, "and so does everything above it");
-        mergeParent.Should().BeTrue();
+        fx.OutputMod.ArmorAddons.Should().HaveCount(1);
+        fx.OutputMod.Armors.Should().HaveCount(1, "the Armor bridges the Outfit to the copy");
+        fx.OutputMod.Outfits.Should().HaveCount(1, "and so does the Outfit, the NPC's field");
+        merged.Should().HaveCount(3);
     }
 
     [Fact]
@@ -162,10 +166,10 @@ public class RecordHandlerBridgeParentTests
         outfit.Items ??= new(); // null by default on a fresh Outfit
         outfit.Items.Add(armor);
 
-        var mergeParent = Traverse(fx, outfit.ToLink());
+        var merged = Traverse(fx, outfit.ToLink());
 
         fx.OutputMod.Armors.Should().BeEmpty();
         fx.OutputMod.Outfits.Should().BeEmpty();
-        mergeParent.Should().BeFalse();
+        merged.Should().BeEmpty();
     }
 }

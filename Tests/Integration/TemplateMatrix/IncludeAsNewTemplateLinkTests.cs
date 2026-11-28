@@ -25,8 +25,9 @@ namespace NPC_Plugin_Chooser_2.Tests.Integration.TemplateMatrix;
 /// it, such as the head parts a flattened template hands over, are still copied), but never copies
 /// the NPC itself. The Template link stays on the original.</para>
 ///
-/// <para>The Include (not As New) test only records what the output holds today. What Include should
-/// do with an NPC it meets is not decided.</para>
+/// <para>Include (not As New) follows the same rule (the user's ruling of 2026-11-27): the NPC it
+/// meets is walked through and its record is never collected, so an unselected template stays as the
+/// load order has it.</para>
 ///
 /// <para>Skips gracefully without a Skyrim SE install.</para>
 /// </summary>
@@ -97,7 +98,7 @@ public class IncludeAsNewTemplateLinkTests
     /// Null when there is no Skyrim SE environment.
     /// </summary>
     private async Task<Run?> BuildAndRunAsync(PatchingMode patchingMode, TemplateHandlingMode templateMode,
-        RecordOverrideHandlingMode overrideMode, bool selectTerminusWithModB)
+        RecordOverrideHandlingMode overrideMode, bool selectTerminusWithModB, bool baseTemplatedHasTraits = true)
     {
         var root = Path.Combine(Path.GetTempPath(), "NpcItl_" + Guid.NewGuid().ToString("N"));
         var folderA = Path.Combine(root, "ModA");
@@ -134,14 +135,21 @@ public class IncludeAsNewTemplateLinkTests
 
         var terminus = Plain(EidTerminus);
         var templated = Plain(EidTemplated);
-        templated.Configuration.TemplateFlags |= NpcConfiguration.TemplateFlag.Traits;
-        templated.Template.SetTo(terminus.FormKey);
+        if (baseTemplatedHasTraits)
+        {
+            templated.Configuration.TemplateFlags |= NpcConfiguration.TemplateFlag.Traits;
+            templated.Template.SetTo(terminus.FormKey);
+        }
 
         var basePath = Path.Combine(root, "Base", BaseKey.FileName);
         WriteMod(baseMod, basePath, writeOrder);
 
         var modA = new SkyrimMod(ModAKey, SkyrimRelease.SkyrimSE);
         var aTemplated = modA.Npcs.GetOrAddAsOverride(templated);
+        // Mod A's version always inherits its looks from the terminus. With the base NPC NOT
+        // inheriting, the patched record has to RECEIVE the Traits flag and the template link.
+        aTemplated.Configuration.TemplateFlags |= NpcConfiguration.TemplateFlag.Traits;
+        aTemplated.Template.SetTo(terminus.FormKey);
         aTemplated.Height = ModATemplatedHeight;
         aTemplated.HeadParts.Clear();
         aTemplated.HeadParts.Add(hpATemplated.FormKey);
@@ -329,20 +337,26 @@ public class IncludeAsNewTemplateLinkTests
     }
 
     /// <summary>
-    /// RECORD OF CURRENT BEHAVIOUR, not a decision. Plain Include (not As New), Create-and-Patch,
-    /// "use the template's appearance": what the output holds for the TEMPLATE NPC, when the
-    /// template is (a) selected with Mod B, (b) not selected. Include's collector follows the Template
-    /// link of the inheritor and writes Mod A's override of the template into the output as an
-    /// override. If a fix later changes this, change this test with it.
+    /// Plain Include (not As New), Create-and-Patch, "use the template's appearance": what the output
+    /// holds for the TEMPLATE NPC, when the template is (a) selected with Mod B, (b) not selected.
+    /// The user's rule (2026-11-27, D-a option B): the override search walks THROUGH an NPC it meets
+    /// and never collects its record. So an unselected template is left exactly as the load order has
+    /// it, and the selected NPC inherits from it through the Traits flag and the template link, which
+    /// the appearance copy keeps or sets as for any templated NPC. Before the rule, Mod A's version of
+    /// the template was written with no face file, and both NPCs drew black faces in game (Captain
+    /// Hargar and the Blackblood Marauder, High Poly NPC Overhaul).
     /// The N12-OBS line in the output is what the trace compares across repeated runs.
     /// </summary>
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task Include_CurrentBehaviour_TemplateNpcRecordAndFace(bool terminusSelectedWithModB)
+    [InlineData(true, true)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public async Task Include_TheTemplateNpc_IsLeftAsTheLoadOrderHasIt_UnlessSelected(
+        bool terminusSelectedWithModB, bool baseTemplatedHasTraits)
     {
         using var run = await BuildAndRunAsync(PatchingMode.CreateAndPatch, TemplateHandlingMode.InheritFromTemplate,
-            RecordOverrideHandlingMode.Include, selectTerminusWithModB: terminusSelectedWithModB);
+            RecordOverrideHandlingMode.Include, selectTerminusWithModB: terminusSelectedWithModB,
+            baseTemplatedHasTraits: baseTemplatedHasTraits);
         if (run == null) return;
 
         var terminusOut = run.Output.Npcs.SingleOrDefault(n => n.FormKey == run.TerminusKey);
@@ -366,21 +380,22 @@ public class IncludeAsNewTemplateLinkTests
                   $"templatedTemplate={templatedOut.Template.FormKey}";
         _output.WriteLine(obs);
 
-        // Today's behaviour, as predicted from the code (Patcher.cs Include branch, RecordHandler.cs
-        // CollectOverriddenDependencyRecordsCore): the Template link is untouched and no NPC is
-        // minted. With B selected, B's batch runs after A's and its appearance copy overwrites Mod A's
-        // delta on the template; unselected, Mod A's delta stands and nothing ships a face for it.
+        // The selected NPC keeps (or receives) the Traits flag and points at the original template.
         templatedOut.Template.FormKey.Should().Be(run.TerminusKey, obs);
+        templatedOut.Configuration.TemplateFlags.HasFlag(NpcConfiguration.TemplateFlag.Traits)
+            .Should().BeTrue("it inherits its looks from the template: " + obs);
         minted.Should().Be(0, obs);
-        terminusOut.Should().NotBeNull(obs);
         if (terminusSelectedWithModB)
         {
+            // Selected: B's batch patches it and ships B's face, as for any selected NPC.
+            terminusOut.Should().NotBeNull(obs);
             terminusOut!.Height.Should().BeApproximately(ModBTerminusHeight, 0.001f, obs);
             face.Should().StartWith(FaceGenModB, obs);
         }
         else
         {
-            terminusOut!.Height.Should().BeApproximately(ModATerminusHeight, 0.001f, obs);
+            // Not selected: nothing of it is written, so the game shows the load order's template.
+            terminusOut.Should().BeNull("an NPC the override search meets is never collected: " + obs);
             face.Should().Be("none", obs);
         }
     }

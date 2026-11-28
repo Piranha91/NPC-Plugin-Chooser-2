@@ -15,7 +15,7 @@ using NPC_Plugin_Chooser_2.Models;
 
 namespace NPC_Plugin_Chooser_2.BackEnd;
 
-public class RecordHandler
+public partial class RecordHandler
 {
     /// <summary>
     /// Stack reserved for each thread a dependency walk hops to (see <see cref="ContinueOnFreshStack{T}"/>).
@@ -124,6 +124,8 @@ public class RecordHandler
     {
         _currentDuplicateInMappings.Clear();
         _currenTraversedFormLinks.Clear();
+        // The override search's list of the mod's records is read once per mod and batch.
+        ClearModOverrideLists();
 
         // Env is null in the bookkeeping unit tests, which exercise the maps above and nothing else.
         _preBatchOutputRecords = _environmentStateProvider?.OutputMod == null
@@ -502,6 +504,8 @@ public class RecordHandler
 
     public void ClearLinkCachesFor(IEnumerable<ModKey> modKeys)
     {
+        // The mod's list is read from the plugin instances cleared here.
+        ClearModOverrideLists();
         foreach (var modKey in modKeys)
         {
             lock (GetModLinkCacheLock(modKey))
@@ -1156,43 +1160,28 @@ public class RecordHandler
     #endregion
 
     #region Collect Overrides of Existing Records
-    public HashSet<IModContext<ISkyrimMod, ISkyrimModGetter, IMajorRecord, IMajorRecordGetter>>
-        DeepGetOverriddenDependencyRecords(IMajorRecordGetter majorRecordGetter, List<ModKey> relevantContextKeys, HashSet<FormKey> searchedFormKeys, HashSet<string> fallBackModFolderNames, int maxNestedIntervalDepth, CancellationToken ct)
-    {
-        return DeepGetOverriddenDependencyRecords(majorRecordGetter.EnumerateFormLinks(), relevantContextKeys,
-            searchedFormKeys, fallBackModFolderNames, maxNestedIntervalDepth, ct);
-    }
-
     /// <summary>
-    /// Override-discovery variant that traverses an explicit set of FormLinks instead of every
-    /// link on a record. SkyPatcher mode uses this to restrict discovery to the NPC's
-    /// appearance-descended links (skin, head texture, race, hair color, head parts, outfit) so
-    /// non-appearance overrides (packages, factions, items, AI data) are never pulled into the
-    /// output plugin as masters.
+    /// Include's override search (see <c>RecordHandler.OverrideSearch.cs</c> for the rule), from the
+    /// NPC's ticked Override Roots fields: <paramref name="rootLinks"/> are those fields' links
+    /// (<see cref="NpcRootFieldCatalog.GetRootLinks"/>), <paramref name="rootFields"/> the ticked set
+    /// itself, which decides what an NPC met on the way is followed through.
     /// <para><paramref name="appearanceTypes"/> is the mod's "Appearance records only" option
-    /// (<see cref="AppearanceRecordTypeCatalog"/>): when given, the walk visits exactly the records
-    /// it visits without it, and only overrides of those record types are collected. Null (the
-    /// option is off) collects every override, as before the option existed.</para>
+    /// (<see cref="AppearanceRecordTypeCatalog"/>): when given, the search opens exactly the records
+    /// it opens without it, and only overrides of those record types are collected. Null (the
+    /// option is off) collects every override.</para>
+    /// <para><see cref="LastOverrideSearch"/> says afterwards whether the search stopped at the
+    /// ceiling.</para>
     /// </summary>
     public HashSet<IModContext<ISkyrimMod, ISkyrimModGetter, IMajorRecord, IMajorRecordGetter>>
-        DeepGetOverriddenDependencyRecords(IEnumerable<IFormLinkGetter> containedFormLinks, List<ModKey> relevantContextKeys, HashSet<FormKey> searchedFormKeys, HashSet<string> fallBackModFolderNames, int maxNestedIntervalDepth, CancellationToken ct, IReadOnlySet<Type>? appearanceTypes = null)
+        DeepGetOverriddenDependencyRecords(IEnumerable<IFormLinkGetter> rootLinks, IReadOnlySet<NpcRootField> rootFields, List<ModKey> relevantContextKeys, HashSet<FormKey> searchedFormKeys, HashSet<string> fallBackModFolderNames, CancellationToken ct, IReadOnlySet<Type>? appearanceTypes = null)
     {
         using var _ = ContextualPerformanceTracer.Trace("RecordHandler.DeepGetOverriddenDependencyRecords");
         foreach (var modKey in relevantContextKeys)
         {
             TryAddPluginToCaches(modKey, fallBackModFolderNames);
         }
-        // Opt-in record-provenance tracking: carry the traversal path so each discovered
-        // override can be attributed a root -> ... -> record chain (consumed when/if the
-        // override is actually written to the output). Null when disabled.
-        List<RecordProvenanceDiag.Node>? provenanceChain =
-            RecordProvenanceDiag.IsEnabled ? new List<RecordProvenanceDiag.Node>() : null;
-        HashSet<IModContext<ISkyrimMod, ISkyrimModGetter, IMajorRecord, IMajorRecordGetter>> dependencyContexts = new();
-        foreach (var link in containedFormLinks)
-        {
-            ct.ThrowIfCancellationRequested();
-            CollectOverriddenDependencyRecordsCore(link, relevantContextKeys, dependencyContexts, maxNestedIntervalDepth, 0, searchedFormKeys, provenanceChain, ct, appearanceTypes);
-        }
+        var dependencyContexts = CollectOverridesFromRoots(rootLinks.ToArray(), rootFields, relevantContextKeys,
+            searchedFormKeys, ct, appearanceTypes, fallBackModFolderNames);
 
         if (NpcDiagnosticLogger.IsActive)
         {
@@ -1406,175 +1395,39 @@ public class RecordHandler
         return mergedInRecords;
     }
     
-    // The walk with no "Appearance records only" filter. Kept under its own name and signature
-    // because RecordHandlerDeepChainTests invokes it by reflection with positional arguments.
-    private void CollectOverriddenDependencyRecords(IFormLinkGetter formLinkGetter, List<ModKey> relevantContextKeys,
-        HashSet<IModContext<ISkyrimMod, ISkyrimModGetter, IMajorRecord, IMajorRecordGetter>> collectedRecords, int maxNestedIntervalDepth, int currentDepth, HashSet<FormKey> searchedFormKeys, List<RecordProvenanceDiag.Node>? provenanceChain, CancellationToken ct)
-    {
-        CollectOverriddenDependencyRecordsCore(formLinkGetter, relevantContextKeys, collectedRecords,
-            maxNestedIntervalDepth, currentDepth, searchedFormKeys, provenanceChain, ct, appearanceTypes: null);
-    }
-
-    /// <summary>
-    /// <paramref name="appearanceTypes"/> non-null is the mod's "Appearance records only" option:
-    /// every record is visited exactly as without it (same links, same depth counter, the mod's
-    /// version of each record), and an override is COLLECTED only when its record type is in the set.
-    /// </summary>
-    private void CollectOverriddenDependencyRecordsCore(IFormLinkGetter formLinkGetter, List<ModKey> relevantContextKeys,
-        HashSet<IModContext<ISkyrimMod, ISkyrimModGetter, IMajorRecord, IMajorRecordGetter>> collectedRecords, int maxNestedIntervalDepth, int currentDepth, HashSet<FormKey> searchedFormKeys, List<RecordProvenanceDiag.Node>? provenanceChain, CancellationToken ct, IReadOnlySet<Type>? appearanceTypes)
-    {
-        ct.ThrowIfCancellationRequested();
-        if (formLinkGetter.IsNull)
-        {
-            return;
-        }
-
-        if (!RuntimeHelpers.TryEnsureSufficientExecutionStack())
-        {
-            ContinueOnFreshStack(() =>
-            {
-                CollectOverriddenDependencyRecordsCore(formLinkGetter, relevantContextKeys, collectedRecords,
-                    maxNestedIntervalDepth, currentDepth, searchedFormKeys, provenanceChain, ct, appearanceTypes);
-                return true;
-            });
-            return;
-        }
-
-        currentDepth++;
-        if (currentDepth > maxNestedIntervalDepth) {return;}
-
-        if (searchedFormKeys == null)
-        {
-            searchedFormKeys = new HashSet<FormKey>();
-        }
-
-        searchedFormKeys.Add(formLinkGetter.FormKey);
-
-        IMajorRecordGetter? modRecord = null;
-
-        // try to get the record version in the given mod plugin if possible
-        foreach (var modKey in relevantContextKeys)
-        {
-            if (_modLinkCaches.TryGetValue(modKey, out var scopedCache) && scopedCache != null &&
-                scopedCache.TryResolve(formLinkGetter, out modRecord) && modRecord != null)
-            {
-                var context = scopedCache.ResolveContext(formLinkGetter);
-                currentDepth = 0; // reset the interval search
-                if (!relevantContextKeys.Contains(formLinkGetter.FormKey.ModKey) // this is an override rather than a new record
-                    // "Appearance records only": an override of another record type is walked
-                    // through below, in the mod's version, exactly as if it had been collected.
-                    && (appearanceTypes == null || AppearanceRecordTypeCatalog.Contains(appearanceTypes, modRecord)))
-                {
-                    collectedRecords.Add(context);
-                    RecordProvenanceDiag.RecordOverrideDiscoveryChain(formLinkGetter.FormKey, modRecord.EditorID, provenanceChain);
-                }
-                break;
-            }
-        }
-        
-        // otherwise, traverse the parent record
-        if (modRecord is null)
-        {
-            var parentmod = formLinkGetter.FormKey.ModKey;
-            lock (GetModLinkCacheLock(parentmod))
-            {
-                if (!_modLinkCaches.ContainsKey(parentmod))
-                {
-                    var parentListing = _environmentStateProvider.LoadOrder.TryGetValue(parentmod);
-                    if (parentListing != null && parentListing.Mod != null)
-                    {
-                        _modLinkCachePlugins[parentListing.ModKey] = parentListing.Mod;
-                        _modLinkCacheSourcePaths[parentListing.ModKey] = NormalizePath(
-                            Path.Combine(_environmentStateProvider.DataFolderPath, parentmod.ToString()));
-                        _modLinkCaches[parentListing.ModKey] = new ImmutableModLinkCache<ISkyrimMod, ISkyrimModGetter>(parentListing.Mod, new LinkCachePreferences());
-                    }
-                }
-            }
-
-            if (_modLinkCaches.TryGetValue(parentmod, out var parentCache) && parentCache != null)
-            {
-                parentCache.TryResolve(formLinkGetter, out modRecord);
-            }
-        }
-
-        if (modRecord != null)
-        {
-            // While descending into this record's links, it is the sub-records' provenance parent.
-            provenanceChain?.Add(new RecordProvenanceDiag.Node(formLinkGetter.FormKey, modRecord.EditorID));
-            var sublinks = modRecord.EnumerateFormLinks();
-            foreach (var subLink in sublinks.Where(x => !searchedFormKeys.Contains(x.FormKey)).ToArray())
-            {
-                CollectOverriddenDependencyRecordsCore(subLink, relevantContextKeys, collectedRecords, maxNestedIntervalDepth, currentDepth, searchedFormKeys, provenanceChain, ct, appearanceTypes);
-            }
-            provenanceChain?.RemoveAt(provenanceChain.Count - 1);
-        }
-    }
 
     #endregion
 
     #region Merge In Overrides of Existing Records
 
-    public HashSet<IMajorRecord> // return is For Caller's Information only; duplication and remapping happens internally
-        DuplicateInOverrideRecords(IMajorRecordGetter majorRecordGetter, IMajorRecord rootRecord, List<ModKey> relevantContextKeys, ModKey rootContextKey, ModKey npcSourceModKey, bool handleInjectedRecords, int maxNestedIntervalDepth, HashSet<string> fallBackModFolderNames, ref List<string> exceptionStrings, HashSet<FormKey> searchedFormKeys, CancellationToken ct, IReadOnlyCollection<IFormLinkGetter>? additionalRootLinks = null, IReadOnlyCollection<FormKey>? excludedRootFormKeys = null)
-    {
-        // Exclusions are applied to the traversed record's OWN links only — an additional root
-        // naming the same FormKey (e.g. the recipient's outfit when it coincides with the donor's)
-        // is deliberately appended afterwards and survives.
-        var rootLinks = majorRecordGetter.EnumerateFormLinks().AsEnumerable();
-        if (excludedRootFormKeys is { Count: > 0 })
-        {
-            rootLinks = rootLinks.Where(l => !excludedRootFormKeys.Contains(l.FormKey));
-        }
-        if (additionalRootLinks is { Count: > 0 })
-        {
-            rootLinks = rootLinks.Concat(additionalRootLinks);
-        }
-
-        return DuplicateInOverrideRecordsFromLinks(rootLinks.ToArray(), rootRecord, relevantContextKeys,
-            rootContextKey, npcSourceModKey, handleInjectedRecords, maxNestedIntervalDepth,
-            fallBackModFolderNames, ref exceptionStrings, searchedFormKeys, ct);
-    }
-
     /// <summary>
-    /// Same as <see cref="DuplicateInOverrideRecords"/> but traverses from an explicit set of root
-    /// links instead of (or in addition to) a record's own links. Lets Include-As-New duplicate the
-    /// chain hanging from a link the eventual output does NOT carry on the traversed record — e.g.
-    /// the RECIPIENT's outfit when discovery walks the donor (Include Outfits off), or extra roots
-    /// alongside an 'Include All' bulk import. <paramref name="rootRecord"/> still gets its links
-    /// remapped against everything duplicated here.
+    /// Include As New's override search (see <c>RecordHandler.OverrideSearch.cs</c> for the rule)
+    /// from an explicit set of root links: the NPC's ticked Override Roots fields, and possibly links
+    /// the traversed record does NOT carry (the RECIPIENT's outfit when discovery walks the donor with
+    /// Include Outfits off, or extra roots alongside an 'Include All' bulk import).
+    /// <paramref name="rootFields"/> is the ticked set itself, which decides what an NPC met on the
+    /// way is followed through. <paramref name="rootRecord"/> gets its links remapped against
+    /// everything duplicated here.
     /// <para><paramref name="appearanceTypes"/> is the mod's "Appearance records only" option
-    /// (<see cref="AppearanceRecordTypeCatalog"/>): when given, the walk visits exactly the records
-    /// it visits without it, and only overrides of those record types are duplicated (see
-    /// <see cref="TraverseAndDuplicateInOverrideRecordsCore"/> for what bridges them). Null (the
-    /// option is off) duplicates every override, as before the option existed.</para>
+    /// (<see cref="AppearanceRecordTypeCatalog"/>): when given, the search opens exactly the records
+    /// it opens without it, and only overrides of those record types are duplicated (see
+    /// <see cref="DuplicateOverridesFromRoots"/> for what bridges them). Null (the option is off)
+    /// duplicates every override.</para>
+    /// <para><see cref="LastOverrideSearch"/> says afterwards whether the search stopped at the
+    /// ceiling.</para>
     /// </summary>
     public HashSet<IMajorRecord>
-        DuplicateInOverrideRecordsFromLinks(IReadOnlyCollection<IFormLinkGetter> rootLinks, IMajorRecord rootRecord, List<ModKey> relevantContextKeys, ModKey rootContextKey, ModKey npcSourceModKey, bool handleInjectedRecords, int maxNestedIntervalDepth, HashSet<string> fallBackModFolderNames, ref List<string> exceptionStrings, HashSet<FormKey> searchedFormKeys, CancellationToken ct, IReadOnlySet<Type>? appearanceTypes = null)
+        DuplicateInOverrideRecordsFromLinks(IReadOnlyCollection<IFormLinkGetter> rootLinks, IReadOnlySet<NpcRootField> rootFields, IMajorRecord rootRecord, List<ModKey> relevantContextKeys, ModKey rootContextKey, ModKey npcSourceModKey, bool handleInjectedRecords, HashSet<string> fallBackModFolderNames, ref List<string> exceptionStrings, HashSet<FormKey> searchedFormKeys, CancellationToken ct, IReadOnlySet<Type>? appearanceTypes = null)
     {
         using var _ = ContextualPerformanceTracer.Trace("RecordHandler.DuplicateInOverrideRecords");
-        HashSet<IMajorRecord> mergedInRecords = new();
-        var containedFormLinks = rootLinks;
         foreach (var modKey in relevantContextKeys)
         {
             TryAddPluginToCaches(modKey, fallBackModFolderNames);
         }
 
-        Dictionary<FormKey, FormKey> remappedOverrideMap = new();
-        // Opt-in record-provenance tracking: the recursion path doubles as each duplicated
-        // record's root -> ... -> parent chain. Null when disabled.
-        List<RecordProvenanceDiag.Node>? provenanceChain =
-            RecordProvenanceDiag.IsEnabled ? new List<RecordProvenanceDiag.Node>() : null;
-        foreach (var link in containedFormLinks)
-        {
-            ct.ThrowIfCancellationRequested();
-            TraverseAndDuplicateInOverrideRecordsCore(link, relevantContextKeys, _environmentStateProvider.OutputMod, remappedOverrideMap, mergedInRecords, maxNestedIntervalDepth, 0, ref exceptionStrings, searchedFormKeys, provenanceChain, ct, appearanceTypes);
-        }
-        
-        foreach (var newRecord in mergedInRecords.And(rootRecord).ToArray())
-        {
-            newRecord.RemapLinks(remappedOverrideMap);
-        }
-        
+        var mergedInRecords = DuplicateOverridesFromRoots(rootLinks, rootFields, rootRecord, relevantContextKeys,
+            ref exceptionStrings, searchedFormKeys, ct, appearanceTypes, fallBackModFolderNames);
+
         // Now go through all merged-in override records and also merge in any new records they may be pointing to
         var importSourceModKeys = relevantContextKeys
             .Distinct()
@@ -1587,351 +1440,6 @@ public class RecordHandler
         return mergedInRecords;
     }
 
-    // The walk with no "Appearance records only" filter. Kept under its own name and signature
-    // because RecordHandlerBridgeParentTests and RecordHandlerDeepChainTests invoke it by
-    // reflection with positional arguments.
-    private bool TraverseAndDuplicateInOverrideRecords(IFormLinkGetter formLinkGetter, List<ModKey> relevantContextKeys,
-        ISkyrimMod outputMod,
-        Dictionary<FormKey, FormKey> remappedSubLinks, HashSet<IMajorRecord> mergedInRecords,
-        int maxNestedIntervalDepth, int currentDepth, ref List<string> exceptionStrings, HashSet<FormKey> searchedFormKeys, List<RecordProvenanceDiag.Node>? provenanceChain, CancellationToken ct)
-    {
-        return TraverseAndDuplicateInOverrideRecordsCore(formLinkGetter, relevantContextKeys, outputMod,
-            remappedSubLinks, mergedInRecords, maxNestedIntervalDepth, currentDepth, ref exceptionStrings,
-            searchedFormKeys, provenanceChain, ct, appearanceTypes: null);
-    }
-
-    /// <summary>
-    /// <paramref name="appearanceTypes"/> non-null is the mod's "Appearance records only" option.
-    /// Every record is visited exactly as without it (same links, same depth counter, the mod's
-    /// version of each record); what changes is what is copied:
-    /// <list type="bullet">
-    /// <item>an override whose record type is in the set is duplicated, as always;</item>
-    /// <item>an override of any other type is LEFT OUT: walked through in the mod's version, not
-    /// duplicated;</item>
-    /// <item>when something below a left-out override was duplicated, the record still has to be
-    /// bridged or nothing reaches the copy. The bridge is a copy of the LOAD ORDER's version of
-    /// it, as for any record the mod does not carry, never the mod's version: the mod's edit to
-    /// that record is exactly what the option leaves out. If the load order's version does not
-    /// point at anything that was copied (the link is one the mod added), there is nothing to
-    /// bridge and no copy is made.</item>
-    /// </list>
-    /// </summary>
-    private bool TraverseAndDuplicateInOverrideRecordsCore(IFormLinkGetter formLinkGetter, List<ModKey> relevantContextKeys,
-        ISkyrimMod outputMod,
-        Dictionary<FormKey, FormKey> remappedSubLinks, HashSet<IMajorRecord> mergedInRecords,
-        int maxNestedIntervalDepth, int currentDepth, ref List<string> exceptionStrings, HashSet<FormKey> searchedFormKeys, List<RecordProvenanceDiag.Node>? provenanceChain, CancellationToken ct, IReadOnlySet<Type>? appearanceTypes)
-    {
-        ct.ThrowIfCancellationRequested();
-        if (formLinkGetter.IsNull)
-        {
-            return false;
-        }
-
-        if (!RuntimeHelpers.TryEnsureSufficientExecutionStack())
-        {
-            // A ref parameter can't be captured, so the hop works on a local and copies it back.
-            var hopExceptionStrings = exceptionStrings;
-            bool hopResult = ContinueOnFreshStack(() =>
-                TraverseAndDuplicateInOverrideRecordsCore(formLinkGetter, relevantContextKeys, outputMod,
-                    remappedSubLinks, mergedInRecords, maxNestedIntervalDepth, currentDepth,
-                    ref hopExceptionStrings, searchedFormKeys, provenanceChain, ct, appearanceTypes));
-            exceptionStrings = hopExceptionStrings;
-            return hopResult;
-        }
-
-        currentDepth++;
-        if (currentDepth > maxNestedIntervalDepth) {return false;}
-
-        searchedFormKeys.Add(formLinkGetter.FormKey);
-
-        bool parentRecordShouldBeMergedIn = false;
-        bool currentRecordHasBeenMergedIn = false;
-        // "Appearance records only": the mod overrides this record, and its type is not in the set.
-        bool overrideLeftOut = false;
-        // An NPC the walk reached (in practice through a Template link) that is not one of the mod's
-        // own new records: walked through, never copied and never bridged. See below.
-        bool npcWalkedThrough = false;
-        IMajorRecordGetter? traversedModRecord = null;
-        // Source-side EditorID of the record this link resolved to, captured before any
-        // duplication mutates it (the duplicate gets a plugin-name suffix). Used for the
-        // record-provenance chain, which reports source identities.
-        string? sourceEditorId = null;
-        IModContext<ISkyrimMod, ISkyrimModGetter, IMajorRecord, IMajorRecordGetter>? modContext = null;
-
-        // try to get the record version in the given mod plugin if possible
-        foreach (var modKey in relevantContextKeys)
-        {
-            if (_modLinkCaches.TryGetValue(modKey, out var scopedCache) && scopedCache != null &&
-                scopedCache.TryResolve(formLinkGetter, out traversedModRecord) &&
-                traversedModRecord != null)
-            {
-                sourceEditorId = traversedModRecord.EditorID;
-                modContext = scopedCache.ResolveContext(formLinkGetter);
-                currentDepth = 0; // reset the interval search
-                if (!relevantContextKeys.Contains(formLinkGetter.FormKey.ModKey)) // this is an override rather than a new record
-                {
-                    if (_currentDuplicateInMappings.ContainsKey(formLinkGetter.FormKey))
-                    {
-                        // This record has already been merged in from a previous function call on a previously processed NPC
-                        // add it to remappedSubLinks so that the caller knows to remap it in the current NPC
-                        // no need to add it to mergedInRecords because its AssetLinks have already been processed during the previous iteration
-                        remappedSubLinks.TryAdd(formLinkGetter.FormKey, _currentDuplicateInMappings[formLinkGetter.FormKey]);
-                        return true;
-                    }
-
-                    // An NPC is never duplicated here. A private copy of an NPC is a new actor
-                    // with no FaceGen of its own, and the link that reached it is repointed at the
-                    // copy: an NPC whose Template (with the Traits flag) reached the mod's override
-                    // of its template then rendered the copy's missing face, black, in game (N12:
-                    // Captain Hargar -> a copy of High Poly NPC Overhaul's Blackblood Marauder).
-                    // The patcher handles NPC records itself (the Include All scan skips them for
-                    // the same reason). The descent below still walks the MOD's version, so records
-                    // the mod overrides under the NPC (the head parts and race a flattened template
-                    // hands over) are still copied for whoever links them.
-                    if (traversedModRecord is INpcGetter)
-                    {
-                        npcWalkedThrough = true;
-                        if (NpcDiagnosticLogger.IsActive)
-                            NpcDiagnosticLogger.Log($"  NPC walked through, not copied: {formLinkGetter.FormKey} ({modKey}) EditorID='{traversedModRecord.EditorID}'.");
-                        break;
-                    }
-
-                    if (appearanceTypes != null &&
-                        !AppearanceRecordTypeCatalog.Contains(appearanceTypes, traversedModRecord))
-                    {
-                        // Left out: not duplicated. traversedModRecord stays the MOD's version, so
-                        // the descent below follows the same links it follows with the option off.
-                        overrideLeftOut = true;
-                        if (NpcDiagnosticLogger.IsActive)
-                            NpcDiagnosticLogger.Log($"  Override left out (appearance records only): {formLinkGetter.FormKey} ({modKey}) [{traversedModRecord.Registration.Name}] EditorID='{traversedModRecord.EditorID}'.");
-                        break;
-                    }
-
-                    var duplicate = modContext.DuplicateIntoAsNewRecord(outputMod);
-                    RecordMergedRecordOrigin(formLinkGetter.FormKey, duplicate.FormKey, traversedModRecord.EditorID,
-                        privateCopyOfLoadOrderRecord: true);
-                    if (provenanceChain != null)
-                    {
-                        RecordProvenanceDiag.RecordMergedAsNew(formLinkGetter.FormKey, traversedModRecord.EditorID,
-                            traversedModRecord.Registration.Name, duplicate.FormKey, provenanceChain);
-                    }
-                    duplicate.EditorID = (duplicate.EditorID ?? "NoEditorID") + "_" + modKey.FileName;
-                    traversedModRecord = duplicate;
-                    _currentDuplicateInMappings.Add(formLinkGetter.FormKey, duplicate.FormKey);
-                    remappedSubLinks.Add(formLinkGetter.FormKey, duplicate.FormKey);
-                    mergedInRecords.Add(duplicate);
-                    parentRecordShouldBeMergedIn = true;
-                    currentRecordHasBeenMergedIn = true;
-                    if (NpcDiagnosticLogger.IsActive)
-                        NpcDiagnosticLogger.Log($"  Override merged: {formLinkGetter.FormKey} ({modKey}) -> {duplicate.FormKey} [{duplicate.GetType().Name}] EditorID='{duplicate.EditorID}'.");
-                }
-                break;
-            }
-        }
-        
-        // otherwise, traverse the parent record
-        if (traversedModRecord is null)
-        {
-            var parentmod = formLinkGetter.FormKey.ModKey;
-            lock (GetModLinkCacheLock(parentmod))
-            {
-                if (!_modLinkCaches.ContainsKey(parentmod))
-                {
-                    var parentListing = _environmentStateProvider.LoadOrder.TryGetValue(parentmod);
-                    if (parentListing != null && parentListing.Mod != null)
-                    {
-                        _modLinkCachePlugins[parentListing.ModKey] = parentListing.Mod;
-                        _modLinkCacheSourcePaths[parentListing.ModKey] = NormalizePath(
-                            Path.Combine(_environmentStateProvider.DataFolderPath, parentmod.ToString()));
-                        _modLinkCaches[parentListing.ModKey] = new ImmutableModLinkCache<ISkyrimMod, ISkyrimModGetter>(parentListing.Mod, new LinkCachePreferences());
-                    }
-                }
-            }
-
-            if (_modLinkCaches.TryGetValue(parentmod, out var parentCache) && parentCache != null)
-            {
-                if (parentCache.TryResolve(formLinkGetter, out traversedModRecord) &&
-                    traversedModRecord != null)
-                {
-                    sourceEditorId = traversedModRecord.EditorID;
-                }
-            }
-        }
-
-        // The same rule for an NPC the mod does not carry: walked through, never bridged. A mod's
-        // OWN new NPC (its FormKey belongs to one of the mod's plugins) is left as it was.
-        if (traversedModRecord is INpcGetter &&
-            !relevantContextKeys.Contains(formLinkGetter.FormKey.ModKey))
-        {
-            npcWalkedThrough = true;
-        }
-
-        if (traversedModRecord != null)
-        {
-            // While descending into this record's links, it is the sub-records' provenance parent
-            // (source identity — captured before any duplication renamed it).
-            provenanceChain?.Add(new RecordProvenanceDiag.Node(formLinkGetter.FormKey, sourceEditorId));
-            var sublinks = traversedModRecord.EnumerateFormLinks().Distinct();
-            foreach (var subLink in sublinks.Where(x => !searchedFormKeys.Contains(x.FormKey)).ToArray())
-            {
-                // don't repeat records that have already been processed
-                bool hasCachedSubLink = false;
-                if (_currentDuplicateInMappings.ContainsKey(subLink.FormKey))
-                {
-                    hasCachedSubLink = true;
-                    remappedSubLinks.TryAdd(subLink.FormKey, _currentDuplicateInMappings[subLink.FormKey]);
-                    parentRecordShouldBeMergedIn = true;
-                    break;
-                }
-
-                if (hasCachedSubLink)
-                {
-                    continue;
-                }
-
-                bool subRecordsAreOverrides = TraverseAndDuplicateInOverrideRecordsCore(subLink, relevantContextKeys, outputMod, remappedSubLinks, mergedInRecords, maxNestedIntervalDepth, currentDepth, ref exceptionStrings, searchedFormKeys, provenanceChain, ct, appearanceTypes);
-                if (subRecordsAreOverrides)
-                {
-                    parentRecordShouldBeMergedIn = true; // merge in this record (even if it's not itself contained in the source mod) because this record's subrecords have been merged in.
-                }
-            }
-            // Done descending — this record is no longer the provenance parent.
-            provenanceChain?.RemoveAt(provenanceChain.Count - 1);
-
-            // Copies made under a walked-through NPC stay registered for remapping (a flattened
-            // template's head parts land on the patched NPC itself), but the NPC is not bridged
-            // and reports nothing upward: no ancestor is copied on its account. Whatever below it
-            // ends up referenced by nothing is removed by the orphan sweep before the save.
-            if (npcWalkedThrough)
-            {
-                parentRecordShouldBeMergedIn = false;
-            }
-
-            if (parentRecordShouldBeMergedIn &&
-                !currentRecordHasBeenMergedIn &&
-                !remappedSubLinks.ContainsKey(formLinkGetter.FormKey))
-            {
-                // A BRIDGE parent: not itself overridden by the mod, duplicated only because an
-                // overridden descendant needs a reachable private chain (e.g. the vanilla Outfit
-                // above RS Children's ArmorAddons). Registered in the batch-scoped map exactly
-                // like a direct override duplicate — the outfit-directive delivery looks the
-                // chain HEAD up there (Patcher.DeliverIncludeAsNewOutfitDirectives), and a later
-                // NPC in the batch must reuse this copy instead of minting another.
-                //
-                // "Appearance records only": when this record is an override the option left out,
-                // traversedModRecord is still the MOD's version (the descent walked it). The
-                // bridge must not carry the mod's edit, so it is made from the load order's
-                // version instead, exactly what a record the mod does not carry is bridged from.
-                string? leftOutBridgeProblem = null;
-                if (overrideLeftOut && !_currentDuplicateInMappings.ContainsKey(formLinkGetter.FormKey))
-                {
-                    var loadOrderVersion = TryResolveInOriginPlugin(formLinkGetter);
-                    if (loadOrderVersion == null)
-                    {
-                        leftOutBridgeProblem = "the load order holds no version of it";
-                    }
-                    else if (!loadOrderVersion.EnumerateFormLinks().Any(l => remappedSubLinks.ContainsKey(l.FormKey)))
-                    {
-                        // The copy below was reached through a link only the mod's version has.
-                        // A copy of the load order's version would point at nothing that was
-                        // copied: a private duplicate of an unchanged record, bridging nothing.
-                        leftOutBridgeProblem = "the load order's version points at none of the copied records";
-                    }
-                    else
-                    {
-                        traversedModRecord = loadOrderVersion;
-                        sourceEditorId = loadOrderVersion.EditorID;
-                    }
-                }
-
-                if (leftOutBridgeProblem != null)
-                {
-                    // Same outcome as a bridge that cannot be built (below): nothing under this
-                    // record is deliverable through it, so no ancestor is bridged for it.
-                    parentRecordShouldBeMergedIn = false;
-                    if (NpcDiagnosticLogger.IsActive)
-                        NpcDiagnosticLogger.Log($"  Left-out override {formLinkGetter.FormKey} " +
-                            $"({Auxilliary.GetLogString(traversedModRecord, _settings.LocalizationLanguage)}) " +
-                            $"is not bridged (appearance records only): {leftOutBridgeProblem}.");
-                }
-                else if (_currentDuplicateInMappings.TryGetValue(formLinkGetter.FormKey, out var existingBridge))
-                {
-                    remappedSubLinks.TryAdd(formLinkGetter.FormKey, existingBridge);
-                }
-                else if (Auxilliary.TryDuplicateGenericRecordAsNew(traversedModRecord, outputMod, out var duplicate, out string exceptionString))
-                {
-                    RecordMergedRecordOrigin(formLinkGetter.FormKey, duplicate.FormKey, traversedModRecord.EditorID,
-                        privateCopyOfLoadOrderRecord: true);
-                    if (provenanceChain != null)
-                    {
-                        RecordProvenanceDiag.RecordBridgeParent(formLinkGetter.FormKey, sourceEditorId,
-                            traversedModRecord.Registration.Name, (FormKey)duplicate.FormKey, provenanceChain);
-                    }
-                    duplicate.EditorID = (duplicate.EditorID ?? "NoEditorID") + "_" + formLinkGetter.FormKey.ModKey;
-                    _currentDuplicateInMappings.Add(formLinkGetter.FormKey, duplicate.FormKey);
-                    remappedSubLinks.Add(formLinkGetter.FormKey, duplicate.FormKey);
-                    mergedInRecords.Add(duplicate);
-                }
-                else
-                {
-                    // The bridge could not be built, so nothing below it is deliverable: the private
-                    // copies down there stay unreachable no matter what we do above. Report that
-                    // upward as "do not merge my parent" — otherwise the failure is swallowed and
-                    // every ancestor gets bridged anyway, minting copies whose chain is already
-                    // severed. Measured on RS Children: an NPC's AI package reaches a Cell, the
-                    // Cell's bridge fails (Cells and placed references have no top-level group to
-                    // duplicate into), and 24 Packages, 5 Quests, a DialogTopic and a Faction were
-                    // minted above it as pure waste — plus one Error line per failure.
-                    //
-                    // Not an error: the only way TryDuplicateGenericRecordAsNew fails is
-                    // GetTopLevelGroup rejecting the type, which is structural and expected for
-                    // world records. It stays out of exceptionStrings (which the patcher surfaces as
-                    // CRITICAL) and is recorded in the per-NPC diagnostic instead.
-                    parentRecordShouldBeMergedIn = false;
-                    if (NpcDiagnosticLogger.IsActive)
-                        NpcDiagnosticLogger.Log($"  Bridge parent {formLinkGetter.FormKey} " +
-                            $"({Auxilliary.GetLogString(traversedModRecord, _settings.LocalizationLanguage)}) " +
-                            $"cannot be duplicated ({exceptionString}); its subtree is not " +
-                            "deliverable, so no ancestor is bridged for it.");
-                }
-            }
-        }
-
-        return parentRecordShouldBeMergedIn;
-    }
-
-    /// <summary>
-    /// The version of a record held by the plugin its FormKey belongs to, read from the load
-    /// order: the same lookup the two walks above make for a record the mod does not carry
-    /// (their "otherwise, traverse the parent record" step). Null when that plugin is not in the
-    /// load order or holds no such record (an injected record).
-    /// </summary>
-    private IMajorRecordGetter? TryResolveInOriginPlugin(IFormLinkGetter formLinkGetter)
-    {
-        var parentmod = formLinkGetter.FormKey.ModKey;
-        lock (GetModLinkCacheLock(parentmod))
-        {
-            if (!_modLinkCaches.ContainsKey(parentmod))
-            {
-                var parentListing = _environmentStateProvider.LoadOrder?.TryGetValue(parentmod);
-                if (parentListing != null && parentListing.Mod != null)
-                {
-                    _modLinkCachePlugins[parentListing.ModKey] = parentListing.Mod;
-                    _modLinkCacheSourcePaths[parentListing.ModKey] = NormalizePath(
-                        Path.Combine(_environmentStateProvider.DataFolderPath, parentmod.ToString()));
-                    _modLinkCaches[parentListing.ModKey] = new ImmutableModLinkCache<ISkyrimMod, ISkyrimModGetter>(parentListing.Mod, new LinkCachePreferences());
-                }
-            }
-        }
-
-        IMajorRecordGetter? original = null;
-        if (_modLinkCaches.TryGetValue(parentmod, out var parentCache) && parentCache != null &&
-            parentCache.TryResolve(formLinkGetter, out original))
-        {
-            return original;
-        }
-        return null;
-    }
     #endregion
 
     #region Misc Functions

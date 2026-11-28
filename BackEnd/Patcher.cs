@@ -1029,10 +1029,10 @@ public class Patcher : OptionalUIModule
                             
                             // When mod setting uses "Default" mode (null), use the global defaults
                             // Otherwise use the mod-specific settings
+                            // (The override search has no depth setting any more: see
+                            // RecordHandler.OverrideSearch.cs. MaxNestedIntervalDepth and
+                            // DefaultMaxNestedIntervalDepth are still read from old settings files and ignored.)
                             var useDefaultOverrideSettings = appearanceModSetting?.ModRecordOverrideHandlingMode == null;
-                            var maxNestedIntervalDepth = useDefaultOverrideSettings 
-                                ? _settings.DefaultMaxNestedIntervalDepth 
-                                : appearanceModSetting.MaxNestedIntervalDepth;
                             var includeAllOverrides = useDefaultOverrideSettings
                                 ? _settings.DefaultIncludeAllOverrides
                                 : appearanceModSetting.IncludeAllOverrides;
@@ -1490,12 +1490,12 @@ public class Patcher : OptionalUIModule
                                                     // set, which is how AI packages became discovery roots.
                                                     dependencyContexts = await Task.Run(() =>
                                                         _recordHandler.DeepGetOverriddenDependencyRecords(
-                                                            discoveryRootLinks,
+                                                            discoveryRootLinks, discoveryRootFields,
                                                             appearanceModSetting.CorrespondingModKeys,
                                                             searchedOverrideFormKeysForGroup,
                                                             currentModFolderPaths,
-                                                            maxNestedIntervalDepth,
                                                             ct, appearanceOnlyTypes));
+                                                    LogOverrideSearchCeiling(npcIdentifier);
                                                 }
 
                                                 // Every record this step writes for the NPC, patched or
@@ -1771,15 +1771,15 @@ public class Patcher : OptionalUIModule
                                                     {
                                                         mergedInRecords.UnionWith(
                                                             _recordHandler.DuplicateInOverrideRecordsFromLinks(
-                                                                additionalRootLinks, patchNpc,
+                                                                additionalRootLinks, discoveryRootFields, patchNpc,
                                                                 appearanceModSetting.CorrespondingModKeys,
                                                                 appearanceModKey.Value, patchNpc.FormKey.ModKey,
                                                                 appearanceModSetting.HandleInjectedRecords,
-                                                                maxNestedIntervalDepth,
                                                                 currentModFolderPaths,
                                                                 ref overrideExceptionStrings,
                                                                 searchedOverrideFormKeysForGroup,
                                                                 ct, appearanceOnlyTypes));
+                                                        LogOverrideSearchCeiling(npcIdentifier);
                                                     }
                                                 }
                                                 else
@@ -1794,15 +1794,15 @@ public class Patcher : OptionalUIModule
                                                         .ToList();
 
                                                     mergedInRecords = _recordHandler.DuplicateInOverrideRecordsFromLinks(
-                                                        overrideRoots, patchNpc,
+                                                        overrideRoots, discoveryRootFields, patchNpc,
                                                         appearanceModSetting.CorrespondingModKeys,
                                                         appearanceModKey.Value, patchNpc.FormKey.ModKey,
                                                         appearanceModSetting.HandleInjectedRecords,
-                                                        maxNestedIntervalDepth,
                                                         currentModFolderPaths,
                                                         ref overrideExceptionStrings,
                                                         searchedOverrideFormKeysForGroup,
                                                         ct, appearanceOnlyTypes);
+                                                    LogOverrideSearchCeiling(npcIdentifier);
                                                 }
 
                                                 if (overrideExceptionStrings.Any())
@@ -1965,12 +1965,12 @@ public class Patcher : OptionalUIModule
                                                     // set, which is how AI packages became discovery roots.
                                                     dependencyContexts = await Task.Run(() =>
                                                         _recordHandler.DeepGetOverriddenDependencyRecords(
-                                                            discoveryRootLinks,
+                                                            discoveryRootLinks, discoveryRootFields,
                                                             appearanceModSetting.CorrespondingModKeys,
                                                             searchedOverrideFormKeysForGroup,
                                                             currentModFolderPaths,
-                                                            maxNestedIntervalDepth,
                                                             ct, appearanceOnlyTypes));
+                                                    LogOverrideSearchCeiling(npcIdentifier);
                                                 }
 
                                                 foreach (var ctx in dependencyContexts)
@@ -2139,15 +2139,15 @@ public class Patcher : OptionalUIModule
                                                     {
                                                         mergedInRecords.UnionWith(
                                                             _recordHandler.DuplicateInOverrideRecordsFromLinks(
-                                                                additionalRootLinks, patchNpc,
+                                                                additionalRootLinks, discoveryRootFields, patchNpc,
                                                                 appearanceModSetting.CorrespondingModKeys,
                                                                 appearanceModKey.Value, patchNpc.FormKey.ModKey,
                                                                 appearanceModSetting.HandleInjectedRecords,
-                                                                maxNestedIntervalDepth,
                                                                 currentModFolderPaths,
                                                                 ref overrideExceptionStrings,
                                                                 searchedOverrideFormKeysForGroup,
                                                                 ct, appearanceOnlyTypes));
+                                                        LogOverrideSearchCeiling(npcIdentifier);
                                                     }
                                                 }
                                                 else
@@ -2162,15 +2162,15 @@ public class Patcher : OptionalUIModule
                                                         .ToList();
 
                                                     mergedInRecords = _recordHandler.DuplicateInOverrideRecordsFromLinks(
-                                                        overrideRoots, patchNpc,
+                                                        overrideRoots, discoveryRootFields, patchNpc,
                                                         appearanceModSetting.CorrespondingModKeys,
                                                         appearanceModKey.Value, patchNpc.FormKey.ModKey,
                                                         appearanceModSetting.HandleInjectedRecords,
-                                                        maxNestedIntervalDepth,
                                                         currentModFolderPaths,
                                                         ref overrideExceptionStrings,
                                                         searchedOverrideFormKeysForGroup,
                                                         ct, appearanceOnlyTypes);
+                                                    LogOverrideSearchCeiling(npcIdentifier);
                                                 }
 
                                                 if (overrideExceptionStrings.Any())
@@ -5120,6 +5120,19 @@ public class Patcher : OptionalUIModule
             targetNpc.Template.SetTo(sourceNpc.Template.FormKey);
             AppendLog($"      Set template of {targetNpc.FormKey} to {sourceNpc.Template.FormKey} (its appearance is inherited from that NPC).");
         }
+    }
+
+    /// <summary>
+    /// Says in the run log when the override search for an NPC stopped at its fixed ceiling
+    /// (<see cref="RecordHandler.DefaultOverrideSearchCeiling"/> records opened). Not expected in
+    /// normal use: the largest search measured opened 718 records.
+    /// </summary>
+    private void LogOverrideSearchCeiling(string npcIdentifier)
+    {
+        var report = _recordHandler.LastOverrideSearch;
+        if (!report.StoppedAtCeiling) return;
+        AppendLog($"      WARNING: The search for {npcIdentifier}'s overrides stopped at {report.RecordsOpened:N0} " +
+                  "records. Overrides further out were not looked for.", isError: false, forceLog: true);
     }
 
     private void SetTraitsFlag(Npc targetNpc, bool hasTraits)
