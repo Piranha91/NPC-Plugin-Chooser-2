@@ -42,6 +42,12 @@ production code needed no behavioural changes to become testable.
 
 ## Harness pieces (mirror of SynthEBD.Tests)
 
+`NpcIssueReportTests` checks single-recipient validation (including shared appearances), effective
+outfit/head-editing settings, distributor provenance, blocked/failed/cancelled reports, and the
+recommendations-only user message. `NpcIssueReportMenuTests` loads the compiled NPC-list XAML in
+the WPF harness and verifies the command receives the clicked row, including a recycled container.
+Both use synthetic data and do not require Skyrim. Run them with `--filter FullyQualifiedName~NpcIssueReport`.
+
 - `NpcChooserTestEnvironment` — stands up the real `EnvironmentStateProvider` against the
   installed game (`TryBuild`), or an Invalid (no-game) provider (`Invalid`) for guard tests.
 - `WpfStaFixture` — owns one WPF `Application` on a dedicated STA thread; `RunOnStaAsync` marshals

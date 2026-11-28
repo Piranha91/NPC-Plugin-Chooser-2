@@ -64,7 +64,8 @@ public class OutputValidator
     public ValidationRunResult Validate(
         IReadOnlyList<FormKey> npcsToValidate,
         IProgress<(int current, int total, string message)>? progress,
-        CancellationToken ct)
+        CancellationToken ct,
+        bool includeOutputWideChecks = true)
     {
         var result = new ValidationRunResult();
         var log = new StringBuilder();
@@ -82,6 +83,7 @@ public class OutputValidator
         {
             result.Blocked = true;
             result.BlockReason = "The game environment is not valid. Resolve it on the Settings page (a valid load order and data folder are required) and try again.";
+            result.Recommendations.Add("Set a valid Skyrim game path and load order on the Settings page, then generate the report again.");
             WriteLog(log, result);
             return result;
         }
@@ -93,6 +95,7 @@ public class OutputValidator
         {
             result.Blocked = true;
             result.BlockReason = "Could not build a load order to validate against:\n" + envError;
+            result.Recommendations.Add("Check the game path and load order on the Settings page, then relaunch N.P.C.2 through your mod manager.");
             WriteLog(log, result);
             return result;
         }
@@ -100,6 +103,26 @@ public class OutputValidator
         var linkCache = env.LinkCache;
         var listings = env.LoadOrder.ListedOrder.ToList();
         var dataFolder = env.DataFolderPath.Path;
+        if (!includeOutputWideChecks)
+        {
+            log.AppendLine("Deployed load order (including output; first to last):");
+            foreach (var listing in listings)
+                log.AppendLine($"  {listing.ModKey}: enabled={listing.Enabled}, loaded={listing.Mod != null}");
+            var prefixes = Auxilliary.BuildFormIdPrefixes(listings);
+            foreach (var npcKey in npcsToValidate)
+            {
+                ct.ThrowIfCancellationRequested();
+                log.AppendLine($"Requested NPC: {npcKey}; deployed FormID: {Auxilliary.FormatFormId(npcKey, prefixes)}");
+                var winner = linkCache.ResolveAllContexts<INpc, INpcGetter>(npcKey).FirstOrDefault();
+                if (winner != null)
+                {
+                    var npc = winner.Record;
+                    log.AppendLine($"  Deployed record winner: {winner.ModKey}; EditorID={npc.EditorID}; race={npc.Race.FormKey}");
+                    log.AppendLine($"  Deployed record fields: outfit={npc.DefaultOutfit.FormKey}; skin={npc.WornArmor.FormKey}; template={npc.Template.FormKey}; template flags={npc.Configuration.TemplateFlags}");
+                    log.AppendLine("  Runtime distributors may replace these record fields; see outfit prediction and runtime validation findings.");
+                }
+            }
+        }
         AppendPerfLine(log, $"[perf] Untrimmed environment built in {swPhase.ElapsedMilliseconds} ms ({listings.Count} plugins).");
         swPhase.Restart();
 
@@ -115,6 +138,7 @@ public class OutputValidator
         {
             result.Blocked = true;
             result.BlockReason = gateBlock;
+            result.Recommendations.Add(NpcIssueReport.RelaunchRecommendation);
             WriteLog(log, result);
             return result;
         }
@@ -160,6 +184,7 @@ public class OutputValidator
         if (DescribeModeMismatch(lastRun, _settings) is { } modeMismatch)
         {
             result.Notes.Add(modeMismatch);
+            result.Recommendations.Add("Re-run the patcher with the selected output mode, enable the new output in your mod manager, then relaunch N.P.C.2 through it.");
             log.AppendLine($"MODE MISMATCH: {modeMismatch}");
         }
 
@@ -168,8 +193,11 @@ public class OutputValidator
         // loop, since they belong to the output as a whole. The Mods-folder locator names which
         // installed mod(s) supply each dependency — attribution the merged data-folder view
         // can't provide.
-        ValidateAssetDependencies(lastRun?.AssetDependencies, listings, dataFolder, result, log,
-            new ModsFolderAssetLocator(_settings.ModsFolder));
+        if (includeOutputWideChecks)
+            ValidateAssetDependencies(lastRun?.AssetDependencies, listings, dataFolder, result, log,
+                new ModsFolderAssetLocator(_settings.ModsFolder));
+        else
+            result.Notes.Add("Output-wide asset dependency checks were omitted: this report validates only the requested NPC.");
 
         if (lastRun != null && lastRun.ProcessedNpcs.Count == 0)
         {
@@ -972,6 +1000,7 @@ public class OutputValidator
                         "does not reflect it. Re-run the patcher to apply it. The remaining checks were skipped, " +
                         "since the deployed output was built for a different mod.",
                 WinningSource = processed.OutputPlugin.FileName,
+                Recommendation = "Re-run the patcher to apply the current selection, enable the new output in your mod manager, then relaunch N.P.C.2 through it.",
                 Details = $"Last run patched this NPC with '{detail}' " +
                           $"(appearance plugin {processed.AppearancePlugin.FileName}).",
             });
@@ -1080,6 +1109,7 @@ public class OutputValidator
                       $"'{templateName}', which has no appearance selection in this app. The face shown in game will be whatever wins in your " +
                       $"load order, not '{selectedModName}'. To change it, select an appearance for '{templateName}'." + tail,
                 WinningSource = $"{templateName} [{templateFk}]",
+                Recommendation = $"Select '{selectedModName}' for the template NPC '{templateName}' [{templateFk}] as well, then re-run the patcher.",
                 Details = chainText,
             });
         }
@@ -1126,6 +1156,7 @@ public class OutputValidator
             NpcFormKey = npcFk.ToString(),
             SelectedMod = selectedModName,
             Issue = $"The selected mod '{selectedModName}' is no longer among the configured mods.",
+            Recommendation = $"Restore '{selectedModName}' in the Mods tab, or choose an installed appearance for this NPC and re-run the patcher.",
         });
 
     /// <summary><see cref="Auxilliary.GetLogString"/> appends " | " after the EditorID for a record
@@ -1199,6 +1230,7 @@ public class OutputValidator
                   $"'{templateName}', which has no appearance selection in this app. The face shown in game will be whatever wins in your " +
                   $"load order, not '{selectedModName}'. To change it, select an appearance for '{templateName}'.",
             WinningSource = $"{templateName} [{templateRecord.FormKey}]",
+            Recommendation = $"Select '{selectedModName}' for the template NPC '{templateName}' [{templateRecord.FormKey}] as well, then re-run the patcher.",
             Details = chainText,
         });
         log.AppendLine($"  TEMPLATE -> {templateName} [{templateRecord.FormKey}] (hasSelection={hasSelection}); warned");
@@ -1323,6 +1355,9 @@ public class OutputValidator
                   $"To change it, select '{selectedModName}' for '{templateName}' as well.",
             WinningSource = $"{templateName} [{templateFk}]",
             Details = skipReason ?? $"The entry for this NPC names the same surrogate as the entry for {templateFk}.",
+            Recommendation = skipReason == null
+                ? $"Select '{selectedModName}' for the template NPC '{templateName}' [{templateFk}] as well, then re-run the patcher."
+                : string.Empty,
         });
     }
 
@@ -2494,6 +2529,7 @@ public class OutputValidator
                             SelectedMod = selectedModName,
                             Issue = $"The selected mod provides FaceGen for this NPC ({(sourceFromBsa ? "in a BSA" : "loose")}), but it is not deployed: no loose file in Data, and no active BSA (among plugins that override this NPC) contains it. Deploy/extract the output's FaceGen.",
                             Details = targetMeshRel,
+                            Recommendation = "Deploy or extract the generated output's FaceGen files and make sure the output wins file conflicts in your mod manager.",
                         });
                         return;
                     }
@@ -2528,6 +2564,7 @@ public class OutputValidator
                             SelectedMod = selectedModName,
                             Issue = "No loose FaceGen, and active BSAs disagree: the selected mod's FaceGen is in one BSA but another provides a different one. BSA conflicts resolve by archive order (first-loaded wins, opposite of plugins/loose), so the result is fragile — extract the selected FaceGen to loose to guarantee it.",
                             WinningSource = "selected in " + DescribeBsaCandidates(matching) + " | conflicting: " + DescribeBsaCandidates(differing),
+                            Recommendation = "Extract the selected FaceGen to loose files and make sure those files win conflicts in your mod manager.",
                             Details = targetMeshRel,
                         });
                     }
@@ -2870,6 +2907,8 @@ public class OutputValidator
                 Issue = ghostPrefix +
                         "Checked the selected mod in its own context: the mod itself ships this mismatch.\n" +
                         sourceAnalysis.BuildReason(scope: FaceGenConsistencyAnalyzer.ReasonScope.SelectedMod),
+                Recommendation = ghostRow ? string.Empty : string.Join(Environment.NewLine,
+                    sourceAnalysis.BuildRecommendations(scope: FaceGenConsistencyAnalyzer.ReasonScope.SelectedMod)),
                 WinningSource = winnerModKey.HasValue
                     ? $"NPC record from '{winnerModKey.Value.FileName}'"
                     : string.Empty,
@@ -2905,6 +2944,7 @@ public class OutputValidator
             NpcFormKey = npcFk.ToString(),
             SelectedMod = selectedModName,
             Issue = ghostPrefix + analysis.BuildReason(fidelity: fidelity) + crossCheckTail,
+            Recommendation = ghostRow ? string.Empty : string.Join(Environment.NewLine, analysis.BuildRecommendations(fidelity: fidelity)),
             WinningSource = winnerModKey.HasValue
                 ? $"NPC record from '{winnerModKey.Value.FileName}'"
                 : string.Empty,
@@ -3405,6 +3445,7 @@ public class OutputValidator
                 NpcFormKey = npcFk.ToString(),
                 SelectedMod = selectedModName,
                 Issue = issue + viaEditorId + fix,
+                Recommendation = string.IsNullOrWhiteSpace(fix) ? string.Empty : $"Recast patch '{hit.RelPath}': {fix.Trim()}",
                 WinningSource = where,
                 Details = $"[{hit.Entry.Section}] target = {hit.Entry.Target}, face = {hit.Entry.Source}",
             });
@@ -4105,6 +4146,7 @@ public class OutputValidator
     private static void WriteLog(StringBuilder log, ValidationRunResult result)
     {
         if (result.Blocked) log.AppendLine("BLOCKED: " + result.BlockReason);
+        result.DiagnosticLog = log.ToString();
         try
         {
             File.WriteAllText(

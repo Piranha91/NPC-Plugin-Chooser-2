@@ -559,6 +559,11 @@
                                      </Border.ToolTip>
                                      <Border.ContextMenu>
                                         <ContextMenu>
+                                            <MenuItem Header="Generate Issue Report"
+                                                      Command="{Binding Path=DataContext.GenerateIssueReportCommand, Source={StaticResource DataContextProxy}}"
+                                                      CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                      ToolTip="Save a support report and check this NPC's deployed output. Any automatic fix recommendation is shown separately."/>
+                                            <Separator/>
                                             <MenuItem Header="Include Outfits"
                                                       ItemsSource="{Binding Source={StaticResource OutfitOverrideEnumValues}}">
                                                 <MenuItem.ItemContainerStyle>

@@ -77,6 +77,9 @@ public sealed class ValidationIssue
     /// Extra detail (differing fields, file sizes, ini priority, raw config line).
     public string Details { get; init; } = string.Empty;
 
+    /// Actionable advice only; issue reports show this without the diagnostic finding.
+    public string Recommendation { get; init; } = string.Empty;
+
     public string SeverityText => Severity.ToString();
     public string CheckText => Check.ToString();
 }
@@ -93,9 +96,15 @@ public sealed class ValidationRunResult
 
     public int NpcsChecked { get; set; }
 
+    /// Full plain-text trace, retained even when the HTML log cannot be written.
+    public string DiagnosticLog { get; set; } = string.Empty;
+
     public List<ValidationIssue> Issues { get; } = new();
 
     /// Run-level notes that aren't tied to a single NPC (e.g. "N SkyPatcher lines
     /// use broad filters this tool does not evaluate").
     public List<string> Notes { get; } = new();
+
+    /// Actionable run-level advice, including prerequisites when validation is blocked.
+    public List<string> Recommendations { get; } = new();
 }
