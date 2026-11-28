@@ -183,6 +183,8 @@ public class Settings
     /// </summary>
     public HashSet<NpcRootField>? DefaultOverrideTraversalRoots { get; set; } = null;
 
+    /// <summary>The old global "Max Nested Search Layers". Still read from settings files so they
+    /// load, and ignored: the override search has no depth since 2.2.7.</summary>
     public int DefaultMaxNestedIntervalDepth { get; set; } = 2;
     public bool DefaultIncludeAllOverrides { get; set; } = false;
     // Default None ("Leave As Is") — wig handling is opt-in per mod; the patcher

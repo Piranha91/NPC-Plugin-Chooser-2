@@ -143,13 +143,13 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
     // source of truth.
     [Reactive] public KeyValuePair<RecordOverrideHandlingMode?, string> SelectedRecordOverrideHandlingItem { get; set; }
 
-    [Reactive] public int MaxNestedIntervalDepth { get; set; } = 2;
-    [Reactive] public bool IsMaxNestedIntervalDepthVisible { get; set; }
+    // The Override Roots button: shown while the search runs from the NPC (not under "Include All").
+    [Reactive] public bool IsOverrideSearchRootsVisible { get; set; }
     [Reactive] public bool IncludeAllOverrides { get; set; } = false;
 
     // "Appearance records only": keep only this mod's overrides of appearance record types, in
-    // whichever override mode is active (see Models.ModSetting.AppearanceOverridesOnly).
-    [Reactive] public bool AppearanceOverridesOnly { get; set; } = false;
+    // whichever override mode is active (see Models.ModSetting.AppearanceOverridesOnly). On by default.
+    [Reactive] public bool AppearanceOverridesOnly { get; set; } = true;
 
     // Which NPC fields the override search may start from for this mod. Null = follow the global
     // default, which is how a mod the user never opened the dialog for keeps tracking it.
@@ -409,7 +409,6 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
         OverrideRecordOverrideHandlingMode = model.ModRecordOverrideHandlingMode;
         IncludeAllOverrides = model.IncludeAllOverrides;
         AppearanceOverridesOnly = model.AppearanceOverridesOnly;
-        MaxNestedIntervalDepth = model.MaxNestedIntervalDepth;
         OverrideTraversalRoots = model.OverrideTraversalRoots == null ? null : new HashSet<NpcRootField>(model.OverrideTraversalRoots);
         DetectedWigArmors = new HashSet<FormKey>(model.DetectedWigArmors ?? new HashSet<FormKey>());
         DetectedWigArmatures = new HashSet<FormKey>(model.DetectedWigArmatures ?? new HashSet<FormKey>());
@@ -849,11 +848,11 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
             .DisposeWith(_disposables);
         
         this.WhenAnyValue(x => x.OverrideRecordOverrideHandlingMode)
-            .Subscribe(_ => UpdateIsMaxNestedIntervalDepthVisible())
+            .Subscribe(_ => UpdateOverrideHandlingVisibility())
             .DisposeWith(_disposables);
 
         _lazySettingsVm.Value.WhenAnyValue(x => x.SelectedRecordOverrideHandlingMode)
-            .Subscribe(_ => UpdateIsMaxNestedIntervalDepthVisible())
+            .Subscribe(_ => UpdateOverrideHandlingVisibility())
             .DisposeWith(_disposables);
 
         // Wig / Antler dropdown visibility: each dropdown shows only when the
@@ -941,7 +940,7 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
                         "This method might include overrides that aren't relevant to the NPCs being selected.\n\n" +
                         "This option should only be used if:\n" +
                         "• You are selecting ALL NPCs in this mod, OR\n" +
-                        "• As a fallback if you can't set the right Max Nested Search Layers without your computer running out of memory and crashing.\n\n" +
+                        "• As a fallback if the search from the NPCs misses an override this mod needs.\n\n" +
                         "Are you sure you want to enable this option?";
 
                     if (!ScrollableMessageBox.Confirm(message, "Confirm Include All Overrides"))
@@ -951,17 +950,17 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
                             .Subscribe(__ => { IncludeAllOverrides = false; });
                     }
                 }
-                UpdateIsMaxNestedIntervalDepthVisible();
+                UpdateOverrideHandlingVisibility();
             })
             .DisposeWith(_disposables);
 
         this.WhenAnyValue(x => x.IncludeAllOverrides)
             .Skip(1)
             .Where(isChecked => !isChecked) // When unchecked, just update visibility
-            .Subscribe(_ => UpdateIsMaxNestedIntervalDepthVisible())
+            .Subscribe(_ => UpdateOverrideHandlingVisibility())
             .DisposeWith(_disposables);
 
-        UpdateIsMaxNestedIntervalDepthVisible();
+        UpdateOverrideHandlingVisibility();
     }
 
     private static string BuildOverwriteBaseGameAssetsToolTip(int count)
@@ -1084,7 +1083,6 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
             HasAlteredHandleInjectedRecordsLogic = HasAlteredHandleInjectedRecordsLogic,
             HandleInjectedOverridesToolTip = HandleInjectedOverridesToolTip,
             ModRecordOverrideHandlingMode = OverrideRecordOverrideHandlingMode,
-            MaxNestedIntervalDepth = MaxNestedIntervalDepth,
             OverrideTraversalRoots = OverrideTraversalRoots == null ? null : new HashSet<NpcRootField>(OverrideTraversalRoots),
             DetectedWigArmors = new HashSet<FormKey>(DetectedWigArmors),
             DetectedWigArmatures = new HashSet<FormKey>(DetectedWigArmatures),
@@ -3381,13 +3379,13 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
         Debug.WriteLine($"{dbgTag} Final ResourceOnlyModKeys ({ResourceOnlyModKeys.Count}): {string.Join(", ", ResourceOnlyModKeys.Select(k => k.FileName))}");
     }
     
-    private void UpdateIsMaxNestedIntervalDepthVisible()
+    private void UpdateOverrideHandlingVisibility()
     {
         var effectiveMode = OverrideRecordOverrideHandlingMode ?? _lazySettingsVm.Value.SelectedRecordOverrideHandlingMode;
         // The entire row is visible when mode is not Ignore
         IsOverrideHandlingControlsVisible = effectiveMode != RecordOverrideHandlingMode.Ignore;
-        // Max Nested is visible only if mode is not Ignore AND "Include All" is not checked
-        IsMaxNestedIntervalDepthVisible = effectiveMode != RecordOverrideHandlingMode.Ignore && !IncludeAllOverrides;
+        // The Override Roots button only while the search runs from the NPC ("Include All" does not)
+        IsOverrideSearchRootsVisible = effectiveMode != RecordOverrideHandlingMode.Ignore && !IncludeAllOverrides;
     }
     
     /// <summary>

@@ -540,17 +540,9 @@
                             <!-- Override Handling Sub-options (inline) -->
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="15,0,0,0"
                                         Visibility="{Binding IsDefaultOverrideHandlingControlsVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                <TextBlock Text="Max Nested Search Layers:" VerticalAlignment="Center" Margin="0,0,5,0"
-                                           Visibility="{Binding IsDefaultMaxNestedIntervalDepthVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                                <TextBox Text="{Binding DefaultMaxNestedIntervalDepth, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
-                                         Width="40" VerticalAlignment="Center"
-                                         ToolTip="How many layers deep to keep searching for overridden records between finding relevant ones. This is not a total depth limit — the count resets every time a record from the mod is found, so a continuous chain of the mod's records is always followed all the way down. Default is 2, which is what lets the search cross one unrelated record (e.g. a vanilla outfit) to reach the mod's edits below it. Higher values find more obscure overrides but take exponentially longer."
-                                         PreviewTextInput="IntegerTextBox_PreviewTextInput"
-                                         DataObject.Pasting="IntegerTextBox_Pasting"
-                                         Visibility="{Binding IsDefaultMaxNestedIntervalDepthVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                                 <CheckBox Content="Include All"
                                           IsChecked="{Binding DefaultIncludeAllOverrides, Mode=TwoWay}"
-                                          VerticalAlignment="Center" Margin="15,0,0,0"
+                                          VerticalAlignment="Center"
                                           ToolTip="If checked, grabs ALL override records from the plugins rather than searching by NPC dependencies. Use with caution."/>
 
                                 <!-- Default for every mod that has not set its own. Hidden under
@@ -559,7 +551,7 @@
                                         Command="{Binding SetDefaultOverrideTraversalRootsCommand}"
                                         Margin="15,0,0,0" Padding="6,1"
                                         VerticalAlignment="Center"
-                                        Visibility="{Binding IsDefaultMaxNestedIntervalDepthVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                        Visibility="{Binding IsDefaultOverrideSearchRootsVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
                                     <Button.ToolTip>
                                         <ToolTip>
                                             <TextBlock TextWrapping="Wrap" Width="320">
@@ -567,9 +559,11 @@
                                                 overridden records may start from. Individual mods can override this
                                                 from their own "Override Roots" button.
                                                 <LineBreak/><LineBreak/>
-                                                A selected field is followed as deep as it goes, through any kind of
-                                                record. This does not limit which record types can be merged in — only
-                                                where the search begins.
+                                                From a selected field the search follows every record the mod edits, as
+                                                far as the chain goes, and the links that make up a look (outfit to armor
+                                                to armature, race to skin, head part to texture) through records it does
+                                                not edit. This decides only where the search begins, not which record
+                                                types are kept.
                                             </TextBlock>
                                         </ToolTip>
                                     </Button.ToolTip>

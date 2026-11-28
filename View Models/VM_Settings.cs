@@ -361,10 +361,10 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
     [Reactive] public PatchingMode SelectedPatchingMode { get; set; }
     public IEnumerable<PatchingMode> PatchingModes { get; } = Enum.GetValues(typeof(PatchingMode)).Cast<PatchingMode>();
     [Reactive] public RecordOverrideHandlingMode SelectedRecordOverrideHandlingMode { get; set; }
-    [Reactive] public int DefaultMaxNestedIntervalDepth { get; set; }
     [Reactive] public bool DefaultIncludeAllOverrides { get; set; }
     [Reactive] public bool IsDefaultOverrideHandlingControlsVisible { get; set; }
-    [Reactive] public bool IsDefaultMaxNestedIntervalDepthVisible { get; set; }
+    // The default Override Roots button: shown while the search runs from the NPC (not under "Include All").
+    [Reactive] public bool IsDefaultOverrideSearchRootsVisible { get; set; }
 
     /// <summary>
     /// The global Override Roots default, which every mod entry follows unless it sets its own
@@ -862,7 +862,6 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
         SelectedAntlerBlockScope = _model.ManualAntlerBlockScope;
         SelectedWigBlockScope = _model.ManualWigBlockScope;
         PublishForwardedOutfitsToDistributors = _model.PublishForwardedOutfitsToDistributors;
-        DefaultMaxNestedIntervalDepth = _model.DefaultMaxNestedIntervalDepth;
         DefaultOverrideTraversalRoots = _model.DefaultOverrideTraversalRoots == null
             ? null
             : new HashSet<NpcRootField>(_model.DefaultOverrideTraversalRoots);
@@ -1592,11 +1591,6 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
             })
             .DisposeWith(_disposables);
 
-        this.WhenAnyValue(x => x.DefaultMaxNestedIntervalDepth)
-            .Skip(1)
-            .Subscribe(value => _model.DefaultMaxNestedIntervalDepth = value)
-            .DisposeWith(_disposables);
-
         this.WhenAnyValue(x => x.DefaultOverrideTraversalRoots)
             .Skip(1)
             .Subscribe(value => _model.DefaultOverrideTraversalRoots =
@@ -1621,7 +1615,7 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
                         "This method might include overrides that aren't relevant to the NPCs being selected.\n\n" +
                         "This option should only be used if:\n" +
                         "• You are selecting ALL NPCs in this mod, OR\n" +
-                        "• As a fallback if you can't set the right Max Nested Search Layers without your computer running out of memory and crashing.\n\n" +
+                        "• As a fallback if the search from the NPCs misses an override a mod needs.\n\n" +
                         "Are you sure you want to enable this option?";
 
                     if (!ScrollableMessageBox.Confirm(message, "Confirm Include All Overrides"))
@@ -4708,8 +4702,8 @@ Options:
     {
         // The entire row is visible when mode is not Ignore
         IsDefaultOverrideHandlingControlsVisible = SelectedRecordOverrideHandlingMode != RecordOverrideHandlingMode.Ignore;
-        // Max Nested is visible only if mode is not Ignore AND "Include All" is not checked
-        IsDefaultMaxNestedIntervalDepthVisible = SelectedRecordOverrideHandlingMode != RecordOverrideHandlingMode.Ignore && !DefaultIncludeAllOverrides;
+        // The Override Roots button only while the search runs from the NPC ("Include All" does not)
+        IsDefaultOverrideSearchRootsVisible = SelectedRecordOverrideHandlingMode != RecordOverrideHandlingMode.Ignore && !DefaultIncludeAllOverrides;
     }
 
     public void Dispose()

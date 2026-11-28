@@ -107,7 +107,9 @@ public class ModSetting
     /// mod that was never customised keeps following the global default as it changes — the same
     /// contract <see cref="PluginMergeInOverrides"/> uses for merge-in.
     ///
-    /// <para>Roots only: a checked field is followed to unlimited depth through any record type.
+    /// <para>Roots only: from a checked field the search follows every record this mod carries,
+    /// whatever its type, and the declared appearance links (<c>AppearanceRecordTypeCatalog</c>)
+    /// through records it does not carry; there is no depth (see <c>RecordHandler.OverrideSearch.cs</c>).
     /// Discovery used to root on every link the NPC record carried, which walked out through AI
     /// packages into cells, placed references and quests and copied their whole ancestry into the
     /// output as private duplicates. The default set is appearance-only; anything a specific mod
@@ -115,18 +117,21 @@ public class ModSetting
     /// </summary>
     public HashSet<NpcRootField>? OverrideTraversalRoots { get; set; } = null;
 
+    /// <summary>The old "Max Nested Search Layers" setting. Still read from settings files so they
+    /// load, and ignored: the override search has no depth since 2.2.7.</summary>
     public int MaxNestedIntervalDepth { get; set; } = 2;
     public bool IncludeAllOverrides { get; set; } = false;
 
     /// <summary>
     /// "Appearance records only": modifies whichever override mode is active (Include or Include
-    /// As New, walking or "Include All"). When on, only this mod's overrides of appearance record
-    /// types are kept: the walk still passes through every record it passes through today, but
+    /// As New, searching or "Include All"). When on, only this mod's overrides of appearance record
+    /// types are kept: the search still opens every record it opens with the option off, but
     /// collects only those types, and "Include All" keeps only those types. The types are
-    /// <c>AppearanceRecordTypeCatalog.Resolve</c> of the mod's Override Roots. Off (the default,
-    /// and what a settings file written before the option existed loads as) changes nothing.
+    /// <c>AppearanceRecordTypeCatalog.Resolve</c> of the mod's Override Roots. ON by default since
+    /// 2.2.7 (the user's ruling of 2026-11-27), which is also what a settings file written before
+    /// the option existed loads as; off keeps every override the search finds.
     /// </summary>
-    public bool AppearanceOverridesOnly { get; set; } = false;
+    public bool AppearanceOverridesOnly { get; set; } = true;
     public HashSet<ModKey> PluginsWithOverrideRecords { get; set; } = new();
     public bool IncludeOutfits { get; set; } = false;
     public bool CopyAssets { get; set; } = true;

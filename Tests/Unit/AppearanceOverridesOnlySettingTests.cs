@@ -7,14 +7,15 @@ namespace NPC_Plugin_Chooser_2.Tests.Unit;
 
 /// <summary>
 /// Persistence of the per-mod "Appearance records only" switch
-/// (<see cref="ModSetting.AppearanceOverridesOnly"/>): off unless the user ticks it, including for
-/// every mod entry in a settings file written before the option existed.
+/// (<see cref="ModSetting.AppearanceOverridesOnly"/>): ON unless the user unticks it, including for
+/// every mod entry in a settings file written before the option existed (the user's ruling of
+/// 2026-11-27: shipped default ON once the suite and the in-game bench pass with the type table).
 /// </summary>
 public class AppearanceOverridesOnlySettingTests
 {
     [Fact]
-    public void IsOffByDefault() =>
-        new ModSetting().AppearanceOverridesOnly.Should().BeFalse();
+    public void IsOnByDefault() =>
+        new ModSetting().AppearanceOverridesOnly.Should().BeTrue();
 
     [Theory]
     [InlineData(true)]
@@ -32,7 +33,7 @@ public class AppearanceOverridesOnlySettingTests
     }
 
     [Fact]
-    public void AModEntryWrittenBeforeTheOptionExisted_LoadsWithItOff()
+    public void AModEntryWrittenBeforeTheOptionExisted_LoadsWithItOn()
     {
         var clone = JSONhandler<ModSetting>.Deserialize(
             "{ \"DisplayName\": \"Old Mod\", \"IncludeAllOverrides\": true }", out var ok, out var err);
@@ -40,6 +41,6 @@ public class AppearanceOverridesOnlySettingTests
         ok.Should().BeTrue("deserialization should succeed: {0}", err);
         clone!.DisplayName.Should().Be("Old Mod");
         clone.IncludeAllOverrides.Should().BeTrue();
-        clone.AppearanceOverridesOnly.Should().BeFalse();
+        clone.AppearanceOverridesOnly.Should().BeTrue();
     }
 }
