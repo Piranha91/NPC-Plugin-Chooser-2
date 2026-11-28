@@ -22,7 +22,7 @@ namespace NPC_Plugin_Chooser_2.View_Models;
 /// with an appearance selection: the conflict-winning record, the deployed FaceGen .nif,
 /// and any SkyPatcher overrides.
 /// </summary>
-public class VM_Validate : ReactiveObject, IDisposable
+public partial class VM_Validate : ReactiveObject, IDisposable
 {
     private readonly EnvironmentStateProvider _environmentStateProvider;
     private readonly Settings _model;
@@ -52,14 +52,17 @@ public class VM_Validate : ReactiveObject, IDisposable
         EnvironmentStateProvider environmentStateProvider,
         Settings settingsModel,
         OutputValidator outputValidator,
-        Lazy<VM_Run> lazyRunVm)
+        Lazy<VM_Run> lazyRunVm,
+        NpcIssueReport issueReport)
     {
         _environmentStateProvider = environmentStateProvider;
         _model = settingsModel;
         _outputValidator = outputValidator;
         _lazyRunVm = lazyRunVm;
+        _issueReport = issueReport;
 
-        ValidateOutputCommand = ReactiveCommand.CreateFromTask(ValidateOutputAsync).DisposeWith(_disposables);
+        ValidateOutputCommand = ReactiveCommand.CreateFromTask(ValidateOutputAsync,
+            this.WhenAnyValue(x => x.IsGeneratingIssueReport).Select(busy => !busy)).DisposeWith(_disposables);
     }
 
     /// <summary>

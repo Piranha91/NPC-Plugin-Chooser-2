@@ -600,6 +600,8 @@ A red **!** next to a template NPC means an NPC that copies its face from it has
 
 **Right-clicking an NPC** in the list opens a context menu with per-NPC options:
 
+* **Generate Issue Report** — saves a `.txt` support report for that NPC, including its selected appearance and donor, output mode, outfit forwarding, wig/antler settings, SkyPatcher/SPID outfit sources, environment, and last deployed run. It also runs **Validate Output** for just that NPC and includes the full findings in the file. Any actionable advice appears separately as an **Automatic fix recommendation**; no settings are changed automatically. If validation cannot run, the report still saves with the reason. Reports contain local paths and plugin names, so review the file before sharing it. After generating output, enable it in your mod manager and relaunch N.P.C.2 through that manager before relying on validation; a report generated in the same session flags the potentially stale view.
+
 * **Include Outfits** — whether the chosen appearance mod’s outfit is applied to this NPC: use the mod’s own setting, always include, or never include. If the choice turns the outfit on and an installed SPID or SkyPatcher outfit file gives this NPC its outfit at runtime, N.P.C.2 names the file and asks whether to include the outfit anyway: that file replaces the whole outfit in game, so the included outfit, and any wig or antlers in it, may never be worn.
 
 ![Outfits context menu](docs/Screenshots/NPCs/NpcList_Rightclick_Context_Outfits.png)

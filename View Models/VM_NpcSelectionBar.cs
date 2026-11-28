@@ -140,6 +140,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
     [Reactive] public bool IsSortReversed { get; set; } = false;
     public Array AvailableSortProperties => Enum.GetValues(typeof(NpcSortProperty));
 
+    public ReactiveCommand<VM_NpcsMenuSelection, Unit> GenerateIssueReportCommand { get; }
+
     /// <summary>
     /// Persisted pixel width of the left (search + NPC list) panel — i.e. the
     /// GridSplitter position. Read once when the view loads and written back on drag;
@@ -444,7 +446,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         Lazy<VM_Settings> lazyVmSettings,
         Lazy<NpcMugshotPrewarmer> lazyPrewarmer,
         WigForwarder wigForwarder,
-        WigHeadgearChoiceCoordinator wigHeadgearChoices)
+        WigHeadgearChoiceCoordinator wigHeadgearChoices,
+        Lazy<VM_Validate> lazyValidateVm)
     {
         _lazyVmSettings = lazyVmSettings;
         // Lazy: the prewarmer reaches the offscreen renderer, whose creation is pinned
@@ -465,6 +468,13 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         _modSettingFromModelFactory = modSettingFromModelFactory;
         _pluginProvider = pluginProvider;
         _recordHandler = recordHandler;
+
+        GenerateIssueReportCommand = ReactiveCommand.CreateFromTask<VM_NpcsMenuSelection>(async npc =>
+        {
+            if (npc == null) return;
+            await lazyValidateVm.Value.GenerateIssueReportAsync(npc.NpcFormKey, npc.DisplayName,
+                () => _lazyModsVm.Value.SaveModSettingsToModel());
+        }).DisposeWith(_disposables);
 
         _hiddenModNames = _settings.HiddenModNames ?? new(StringComparer.OrdinalIgnoreCase);
         _hiddenModsPerNpc = _settings.HiddenModsPerNpc ?? new();

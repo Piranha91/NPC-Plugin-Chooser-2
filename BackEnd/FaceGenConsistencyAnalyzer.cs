@@ -451,12 +451,12 @@ public sealed class FaceGenConsistencyAnalyzer
             if (scope == ReasonScope.SelectedMod &&
                 kind is MismatchKind.DifferentSource or MismatchKind.SingleHeadPartDifference)
             {
-                sb.Append("\nCheck the mod page's Comments and Bugs sections for known issues or an updated version.");
+                sb.Append('\n').Append(BuildRecommendations(scope, fidelity, subjectSuppliesRecord)[0]);
                 return sb.ToString();
             }
 
             // ---- Likely causes / remedies -------------------------------------------------
-            var remedies = BuildRemedies(kind, scope, fidelity, subjectSuppliesRecord);
+            var remedies = BuildRecommendations(scope, fidelity, subjectSuppliesRecord);
             if (remedies.Count > 0)
             {
                 sb.Append("\nLikely cause(s), most common first:");
@@ -464,6 +464,17 @@ public sealed class FaceGenConsistencyAnalyzer
             }
 
             return sb.ToString();
+        }
+
+        /// <summary>The same advice as BuildReason, without the diagnostic evidence.</summary>
+        public IReadOnlyList<string> BuildRecommendations(ReasonScope scope = ReasonScope.LoadOrder,
+            DeliveryFidelity fidelity = DeliveryFidelity.Unknown, bool? subjectSuppliesRecord = null)
+        {
+            if (!HasMismatch) return Array.Empty<string>();
+            if (scope == ReasonScope.SelectedMod &&
+                Kind is MismatchKind.DifferentSource or MismatchKind.SingleHeadPartDifference)
+                return new[] { "Check the mod page's Comments and Bugs sections for known issues or an updated version." };
+            return BuildRemedies(Kind, scope, fidelity, subjectSuppliesRecord);
         }
 
         /// <summary>The prescriptive half of <see cref="BuildReason"/>: the causes that can
