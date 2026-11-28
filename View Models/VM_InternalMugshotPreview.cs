@@ -745,7 +745,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
             // Before the meshes are resolved: while the hair colour toggle is offered, the wig is
             // drawn as the toggle's mode would bake it, not as the mugshot setting says.
             LoadWigTintState(formKey, modSetting, targetNpcFormKey);
-            var paths = _resolver.Resolve(formKey, modSetting, WigTint.RenderTintOverride);
+            var paths = _resolver.Resolve(formKey, modSetting, WigTint.RenderTintOverride, targetNpcFormKey);
             if (paths == null)
             {
                 StatusText = $"Could not resolve mesh paths for {formKey}";
@@ -811,8 +811,10 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
                 return;
             }
 
+            // The mode of the NPC being patched, with a stored answer only while its conflict
+            // exists (N6 gap c: a stale "convert" no longer offers the toggle).
             linkCache.TryResolve<Mutagen.Bethesda.Skyrim.INpcGetter>(target, out var winningRecord);
-            bool converts = _settings.GetEffectiveWigModeForNpc(modSetting, winningRecord, target) ==
+            bool converts = _resolver.GetEffectiveWigModeForNpc(target, formKey, modSetting, winningRecord) ==
                             WigHandlingMode.ConvertToHeadParts;
             bool hasWig = converts && _settings.GetEffectiveNpcWigSources(modSetting, formKey).Count > 0;
             var carrier = hasWig ? _resolver.ResolveWigTintCarrier(formKey, modSetting) : null;

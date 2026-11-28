@@ -85,10 +85,12 @@ public class NpcSelectionIndicatorRulesTests
 
     [Theory]
     [InlineData(WigHandlingMode.ForwardToOutfit, true)]
-    [InlineData(WigHandlingMode.ForwardToSkin, false)]
+    // N6 gap (b), 2.2.7: Forward to Skin falls back to the outfit for an NPC with no skin record,
+    // and that NPC meets the same question (the back end answers the others with a lookup).
+    [InlineData(WigHandlingMode.ForwardToSkin, true)]
     [InlineData(WigHandlingMode.ConvertToHeadParts, false)]
     [InlineData(WigHandlingMode.None, false)]
-    public void TheWigQuestion_IsAskedOnlyUnderForwardToOutfit(WigHandlingMode mode, bool asked)
+    public void TheWigQuestion_IsAskedOnlyWhereAWigCanBeForwardedToTheOutfit(WigHandlingMode mode, bool asked)
     {
         NpcSelectionIndicatorRules.WigConflictQueryApplies(mode).Should().Be(asked);
     }

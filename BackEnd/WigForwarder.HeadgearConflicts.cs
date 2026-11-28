@@ -176,8 +176,9 @@ public partial class WigForwarder
 
     /// <summary>
     /// The wig pieces <paramref name="routing"/> would ADD to the outfit in
-    /// <paramref name="target"/>, tested against what that outfit already holds. Empty unless the
-    /// wig mode is ForwardToOutfit. A wig Armor the outfit already carries is not added by the
+    /// <paramref name="target"/>, tested against what that outfit already holds. Empty unless a
+    /// wig is headed for the outfit (<see cref="Routing.HasWigForOutfit"/>: ForwardToOutfit, or
+    /// ForwardToSkin falling back to the outfit). A wig Armor the outfit already carries is not added by the
     /// forwarder, so it is not tested; a skin-carried wig ArmorAddon is always added (through a
     /// wearable Armor minted with the ArmorAddon's own slots), so it is described by the
     /// ArmorAddon, which exists before the run does.
@@ -185,7 +186,7 @@ public partial class WigForwarder
     private IReadOnlyList<WigHeadgearConflict> FindHeadgearConflicts(Routing routing, ForwardTarget target,
         ModSetting appearanceModSetting, HashSet<string> modFolderPaths)
     {
-        if (routing.WigMode != WigHandlingMode.ForwardToOutfit) return Array.Empty<WigHeadgearConflict>();
+        if (!routing.HasWigForOutfit) return Array.Empty<WigHeadgearConflict>();
 
         var outfit = target.EffectiveOutfit;
         if (outfit?.Items == null) return Array.Empty<WigHeadgearConflict>();
@@ -237,8 +238,10 @@ public partial class WigForwarder
     /// <summary>
     /// Would forwarding this NPC's wig to its outfit put the wig on a biped slot the outfit's
     /// headgear already uses? Uses the very routing decision and outfit resolution
-    /// <see cref="Apply"/> uses, and creates nothing. Empty when the mod's effective wig mode is
-    /// not ForwardToOutfit, when the NPC has no wig to forward, or when nothing overlaps.
+    /// <see cref="Apply"/> uses, and creates nothing. Empty when no wig is headed for the outfit
+    /// (the mod's effective wig mode is neither ForwardToOutfit nor ForwardToSkin, or under
+    /// ForwardToSkin the NPC has a skin to carry it), when the NPC has no wig to forward, or when
+    /// nothing overlaps.
     ///
     /// <para>Whether the user already answered for this NPC is NOT consulted here; that is the
     /// caller's question (<see cref="FindUnansweredHeadgearConflicts"/> skips answered NPCs, the
@@ -251,11 +254,14 @@ public partial class WigForwarder
     /// <param name="donorNpc">The appearance record the selected mod supplies for it.</param>
     /// <param name="flattenTerminusNpc">The Traits-chain terminus when the appearance is being
     /// flattened onto the NPC (its WornArmor is then the skin the output wears), else null.</param>
+    /// <param name="wigModeOverride">The wig mode the run applies to this NPC when it differs from
+    /// the mod's (a stored runtime-outfit answer), else null.</param>
     public IReadOnlyList<WigHeadgearConflict> FindHeadgearConflicts(FormKey targetNpcFormKey, INpcGetter donorNpc,
-        ModSetting appearanceModSetting, HashSet<string> modFolderPaths, INpcGetter? flattenTerminusNpc = null)
+        ModSetting appearanceModSetting, HashSet<string> modFolderPaths, INpcGetter? flattenTerminusNpc = null,
+        WigHandlingMode? wigModeOverride = null)
     {
-        var wigMode = _settings.GetEffectiveWigMode(appearanceModSetting);
-        if (wigMode != WigHandlingMode.ForwardToOutfit) return Array.Empty<WigHeadgearConflict>();
+        var wigMode = wigModeOverride ?? _settings.GetEffectiveWigMode(appearanceModSetting);
+        if (!HeadgearQuestionApplies(wigMode)) return Array.Empty<WigHeadgearConflict>();
 
         try
         {
@@ -340,7 +346,7 @@ public partial class WigForwarder
         {
             var screening = selection.Value;
             if (screening == null || !screening.SelectionIsValid || screening.AppearanceModSetting == null) continue;
-            if (_settings.GetEffectiveWigMode(screening.AppearanceModSetting) != WigHandlingMode.ForwardToOutfit) continue;
+            if (!HeadgearQuestionApplies(_settings.GetEffectiveWigMode(screening.AppearanceModSetting))) continue;
             candidates.Add(selection);
         }
 
@@ -407,6 +413,17 @@ public partial class WigForwarder
         INpcGetter? winningNpcOverride, HashSet<string> folderPaths,
         Mutagen.Bethesda.Plugins.Cache.ILinkCache linkCache)
     {
+        // Under ForwardToSkin only an NPC that falls back to the outfit can meet headgear: one
+        // whose appearance carries a wig in its outfit (the persisted scan result, no record read)
+        // and, as DetermineRouting then checks, has no skin record to carry it. Every other NPC of
+        // such a mod is answered here for the price of a dictionary lookup.
+        if (_settings.GetEffectiveWigMode(modSetting) == WigHandlingMode.ForwardToSkin &&
+            !_settings.GetEffectiveNpcWigSources(modSetting, appearanceNpcFormKey)
+                .Any(s => s.Kind == NpcWigSourceKind.Outfit))
+        {
+            return Array.Empty<WigHeadgearConflict>();
+        }
+
         // The donor as the patch loop resolves it. No record in the mod's own plugins means
         // a FaceGen-only selection, for which the run does no wig handling at all.
         var donorNpc = _recordHandler.ResolveNpcFromModPlugins(appearanceNpcFormKey, modSetting, folderPaths);
@@ -446,7 +463,7 @@ public partial class WigForwarder
         FormKey targetNpcFormKey, FormKey appearanceNpcFormKey, ModSetting? appearanceModSetting)
     {
         if (appearanceModSetting == null) return Array.Empty<WigHeadgearConflict>();
-        if (_settings.GetEffectiveWigMode(appearanceModSetting) != WigHandlingMode.ForwardToOutfit)
+        if (!HeadgearQuestionApplies(_settings.GetEffectiveWigMode(appearanceModSetting)))
         {
             return Array.Empty<WigHeadgearConflict>();
         }
@@ -498,4 +515,164 @@ public partial class WigForwarder
 
         return _recordHandler.ResolveNpcPreferringMod(terminusKey, modSetting, folderPaths, isFaceGenOnly: false);
     }
+
+    /// <summary>
+    /// The installed runtime outfit distributors that give <paramref name="targetNpcFormKey"/> an
+    /// outfit in the current setup (<see cref="OutfitDisplayResult.Contest"/>), for the NPC list's
+    /// "Include Outfit" question (item N15 a). Resolves records and reads config files: off the UI
+    /// thread where it can be. Never throws (no contest instead).
+    /// </summary>
+    public RuntimeOutfitContest FindRuntimeOutfitContest(FormKey targetNpcFormKey, FormKey sourceNpcFormKey,
+        ModSetting? modSetting)
+    {
+        try
+        {
+            return _outfitDisplayResolver.ResolveForDisplay(targetNpcFormKey, sourceNpcFormKey, modSetting, true).Contest;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"WigForwarder.FindRuntimeOutfitContest: {targetNpcFormKey}: {ex.Message}");
+            return RuntimeOutfitContest.None;
+        }
+    }
+
+    /// <summary>Passthrough to <see cref="OutfitDisplayResolver.FindRuntimeOutfitWigRisk"/>, for the
+    /// mugshot tiles (item N15 b).</summary>
+    public RuntimeOutfitWigRisk? FindRuntimeOutfitWigRisk(FormKey targetNpcFormKey, FormKey sourceNpcFormKey,
+        ModSetting? modSetting) =>
+        _outfitDisplayResolver.FindRuntimeOutfitWigRisk(targetNpcFormKey, sourceNpcFormKey, modSetting);
+
+    /// <summary>The wig modes under which a wig can be forwarded into an outfit, so the
+    /// wig-and-headgear question can arise: ForwardToOutfit, and ForwardToSkin for an NPC with no
+    /// skin record (the fallback to the outfit; which NPCs those are is a per-NPC question).</summary>
+    public static bool HeadgearQuestionApplies(WigHandlingMode effectiveWigMode) =>
+        effectiveWigMode is WigHandlingMode.ForwardToOutfit or WigHandlingMode.ForwardToSkin;
+
+    /// <summary>Stored wig answers whose conflict no longer exists. See
+    /// <see cref="FindStaleWigAnswers"/>.</summary>
+    public sealed record StaleWigAnswers(IReadOnlyList<FormKey> Headgear, IReadOnlyList<FormKey> RuntimeOutfit)
+    {
+        public static readonly StaleWigAnswers None = new(Array.Empty<FormKey>(), Array.Empty<FormKey>());
+        public int Count => Headgear.Count + RuntimeOutfit.Count;
+    }
+
+    /// <summary>
+    /// Bench item N6 gap (c): a stored answer must apply only while its conflict exists. This
+    /// lists the stored answers that no longer have one, for the caller to forget:
+    /// <list type="bullet">
+    /// <item>an answer for an NPC that has no appearance selection at all;</item>
+    /// <item>an answer for an NPC among <paramref name="screenedSelections"/> whose selection is
+    /// valid and whose records no longer show the conflict: for a headgear answer, no wig is
+    /// forwarded onto headgear any more (the outfit no longer holds headgear on the wig's slot,
+    /// or no wig is forwarded to the outfit); for a runtime-outfit answer,
+    /// <see cref="OutfitDistribution.OutfitDisplayResolver.FindRuntimeOutfitWigRisk"/> finds no
+    /// risk.</item>
+    /// </list>
+    /// An NPC this run did not screen (a run limited to a group), whose selection is invalid, or
+    /// whose records cannot be read keeps its answer: nothing shows that the conflict is gone.
+    /// Read-only; the answers are the caller's to remove.
+    /// </summary>
+    public StaleWigAnswers FindStaleWigAnswers(
+        IEnumerable<KeyValuePair<FormKey, ScreeningResult>> screenedSelections,
+        CancellationToken cancellationToken = default)
+    {
+        var headgearAnswers = _settings.WigHeadgearConflictChoices?.Keys.ToList() ?? new List<FormKey>();
+        var runtimeAnswers = _settings.RuntimeOutfitWigChoices?.Keys.ToList() ?? new List<FormKey>();
+        if (headgearAnswers.Count == 0 && runtimeAnswers.Count == 0) return StaleWigAnswers.None;
+
+        var screened = new Dictionary<FormKey, ScreeningResult>();
+        foreach (var (key, screening) in screenedSelections) screened[key] = screening;
+
+        var linkCache = _environmentStateProvider.LinkCache;
+
+        // True: stale. False: in force, or nothing shows that it is gone.
+        bool IsStale(FormKey npc, Func<ScreeningResult, bool> conflictExists)
+        {
+            if (_settings.SelectedAppearanceMods == null || !_settings.SelectedAppearanceMods.ContainsKey(npc)) return true;
+            if (!screened.TryGetValue(npc, out var screening) || screening == null ||
+                !screening.SelectionIsValid || screening.AppearanceModSetting == null || linkCache == null)
+            {
+                return false;
+            }
+            try { return !conflictExists(screening); }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"WigForwarder.FindStaleWigAnswers: {npc} could not be checked: {ex.Message}");
+                return false;
+            }
+        }
+
+        var staleHeadgear = new List<FormKey>();
+        foreach (var npc in headgearAnswers)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (IsStale(npc, s =>
+                    HeadgearQuestionApplies(_settings.GetEffectiveWigMode(s.AppearanceModSetting)) &&
+                    FindHeadgearConflictsForSelectionCore(npc, s.AppearanceNpcFormKey, s.AppearanceModSetting,
+                        s.WinningNpcOverride,
+                        s.AppearanceModSetting.CorrespondingFolderPaths.ToHashSet(StringComparer.OrdinalIgnoreCase),
+                        linkCache!).Count > 0))
+            {
+                staleHeadgear.Add(npc);
+            }
+        }
+
+        var staleRuntime = new List<FormKey>();
+        foreach (var npc in runtimeAnswers)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (IsStale(npc, s => _outfitDisplayResolver.FindRuntimeOutfitWigRisk(npc, s.AppearanceNpcFormKey,
+                    s.AppearanceModSetting) != null))
+            {
+                staleRuntime.Add(npc);
+            }
+        }
+
+        return new StaleWigAnswers(staleHeadgear, staleRuntime);
+    }
+
+    /// <summary>
+    /// Item N15 (c), the pre-run question: among the screened, valid selections, which NPCs have
+    /// a wig carried in their outfit while an installed SPID or SkyPatcher outfit line names them
+    /// (<see cref="OutfitDistribution.OutfitDisplayResolver.FindRuntimeOutfitWigRisk"/>), and no
+    /// stored answer yet (<see cref="Settings.RuntimeOutfitWigChoices"/>)? One entry per NPC, in
+    /// the order given. Read-only. A mod with no detected wigs costs nothing per NPC; for the
+    /// rest the outfit simulation the previews use runs once per NPC.
+    /// </summary>
+    public IReadOnlyList<RuntimeOutfitWigCase> FindUnansweredRuntimeOutfitWigRisks(
+        IEnumerable<KeyValuePair<FormKey, ScreeningResult>> validSelections,
+        CancellationToken cancellationToken = default)
+    {
+        var cases = new List<RuntimeOutfitWigCase>();
+        foreach (var (targetNpcFormKey, screening) in validSelections)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (screening == null || !screening.SelectionIsValid || screening.AppearanceModSetting == null) continue;
+            if (_settings.GetRuntimeOutfitWigChoice(targetNpcFormKey) != null) continue;
+            var modSetting = screening.AppearanceModSetting;
+            if (!_settings.ModHasWigs(modSetting)) continue;
+
+            var risk = _outfitDisplayResolver.FindRuntimeOutfitWigRisk(targetNpcFormKey,
+                screening.AppearanceNpcFormKey, modSetting);
+            if (risk == null) continue;
+
+            var displayRecord = screening.WinningNpcOverride;
+            string display = displayRecord != null
+                ? Auxilliary.GetLogString(displayRecord, _settings.LocalizationLanguage).TrimEnd(' ', '|')
+                : targetNpcFormKey.ToString();
+            cases.Add(new RuntimeOutfitWigCase(targetNpcFormKey, display, modSetting.DisplayName, risk));
+        }
+
+        return cases;
+    }
 }
+
+/// <summary>
+/// One NPC for the pre-run runtime-outfit wig window (item N15 c): its wig is carried in its
+/// outfit and an installed outfit distributor names it. No stored answer yet.
+/// </summary>
+public sealed record RuntimeOutfitWigCase(
+    FormKey TargetNpcFormKey,
+    string TargetNpcDisplay,
+    string AppearanceModName,
+    OutfitDistribution.RuntimeOutfitWigRisk Risk);

@@ -35,6 +35,7 @@ public class OutputValidator
     private readonly RecordHandler _recordHandler;
     private readonly BsaHandler _bsaHandler;
     private readonly FaceGenConsistencyAnalyzer _faceGenConsistency;
+    private readonly OutfitDistribution.OutfitDisplayResolver _outfitDisplayResolver;
 
     private const float FloatEpsilon = 0.0001f;
 
@@ -47,8 +48,10 @@ public class OutputValidator
         "facetextureset", "tintlayers", "facemorph"
     };
 
-    public OutputValidator(EnvironmentStateProvider environmentStateProvider, Settings settings, RecordHandler recordHandler, BsaHandler bsaHandler, FaceGenConsistencyAnalyzer faceGenConsistency)
+    public OutputValidator(EnvironmentStateProvider environmentStateProvider, Settings settings, RecordHandler recordHandler, BsaHandler bsaHandler, FaceGenConsistencyAnalyzer faceGenConsistency,
+        OutfitDistribution.OutfitDisplayResolver outfitDisplayResolver)
     {
+        _outfitDisplayResolver = outfitDisplayResolver;
         _environmentStateProvider = environmentStateProvider;
         _settings = settings;
         _recordHandler = recordHandler;
@@ -2208,14 +2211,17 @@ public class OutputValidator
     /// flags, and plain Create copies the donor the patcher tested.</para>
     ///
     /// <para><b>And per TARGET NPC.</b> A stored "convert to head parts" answer to the
-    /// wig-and-headgear question (<see cref="WigHeadgearChoice"/>) also turns ForwardToOutfit into
-    /// ConvertToHeadParts for that one NPC, so the resolver is given the NPC the selection is for.
-    /// The answer read is the one stored NOW, which is the one the run used only as long as the
-    /// user has not changed or cleared it since.</para></summary>
+    /// wig-and-headgear question (<see cref="WigHeadgearChoice"/>), or a stored runtime-outfit
+    /// answer (<see cref="RuntimeOutfitWigChoice"/>), also changes the mode for that one NPC, so
+    /// the resolver (<see cref="OutfitDistribution.OutfitDisplayResolver.GetEffectiveWigModeForNpc"/>) is given the
+    /// NPC the selection is for. It honours an answer only while the records still show its
+    /// conflict, as the patcher does; a stale answer no longer loosens the hair check. The answer
+    /// read is the one stored NOW, which is the one the run used only as long as the user has not
+    /// changed or cleared it since.</para></summary>
     private bool WigHandlingRewritesHair(INpcGetter donor, INpcGetter outputRecord, ModSetting sourceMod,
         ILinkCache<ISkyrimMod, ISkyrimModGetter> linkCache, SourceModRefs src, FormKey targetNpcFk)
     {
-        var wigMode = _settings.GetEffectiveWigModeForNpc(sourceMod, outputRecord, targetNpcFk);
+        var wigMode = _outfitDisplayResolver.GetEffectiveWigModeForNpc(targetNpcFk, donor.FormKey, sourceMod, outputRecord);
         if (wigMode != WigHandlingMode.ForwardToSkin && wigMode != WigHandlingMode.ConvertToHeadParts) return false;
 
         // ForwardToSkin only ever REMOVES, and the collectors skip geometry-less Hair parts

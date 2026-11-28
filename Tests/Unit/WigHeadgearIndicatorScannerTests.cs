@@ -83,7 +83,8 @@ public class WigHeadgearIndicatorScannerTests
 
     [Theory]
     [InlineData(WigHandlingMode.None)]
-    [InlineData(WigHandlingMode.ForwardToSkin)]
+    // ForwardToSkin is asked since 2.2.7 (N6 gap b): its NPCs without a skin record forward the
+    // wig to the outfit, and the back end answers the others with a lookup.
     [InlineData(WigHandlingMode.ConvertToHeadParts)]
     public async Task UnderAnyOtherWigMode_TheBackEndIsNotAskedAtAll(WigHandlingMode mode)
     {
@@ -95,6 +96,18 @@ public class WigHeadgearIndicatorScannerTests
 
         backEnd.Calls.Should().BeEmpty();
         scanner.QueriesRun.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task UnderForwardToSkin_TheBackEndIsAsked()
+    {
+        var backEnd = new FakeBackEnd();
+        using var scanner = new WigHeadgearIndicatorScanner(backEnd.Ask, _ => { });
+
+        scanner.Request(Query(Rikke, WigHandlingMode.ForwardToSkin)).Should().BeTrue();
+        await Drain(scanner);
+
+        backEnd.Calls.Should().ContainSingle();
     }
 
     [Fact]

@@ -291,8 +291,9 @@ public class Settings
     // that already holds headgear on the same body slot" (see WigHeadgearChoice). Keyed by the
     // TARGET NPC (the one being patched, not the appearance donor), because the outfit the wig
     // would join is the target's. An NPC with no entry is forwarded as the wig mode asks and
-    // listed in the end-of-run warnings. Only consulted while the mod's effective wig mode is
-    // ForwardToOutfit; an absent field in an old Settings.json deserializes to empty.
+    // listed in the end-of-run warnings. Only consulted while the conflict exists: under
+    // ForwardToOutfit, or ForwardToSkin falling back to the outfit for an NPC with no skin record.
+    // An absent field in an old Settings.json deserializes to empty.
     public Dictionary<FormKey, WigHeadgearChoice> WigHeadgearConflictChoices { get; set; } = new();
 
     /// <summary>The stored wig-and-headgear answer for <paramref name="targetNpcFormKey"/>, or
@@ -329,6 +330,47 @@ public class Settings
 
     /// <summary>Forgets every stored wig-and-headgear answer.</summary>
     public void ClearWigHeadgearChoices() => WigHeadgearConflictChoices?.Clear();
+
+    // The user's answer, per NPC, to "this NPC's wig is carried in its outfit, and an installed
+    // SPID or SkyPatcher outfit line names the NPC" (see RuntimeOutfitWigChoice). Keyed by the
+    // TARGET NPC. Acted on only while that risk still exists for the NPC; an absent field in an
+    // old Settings.json deserializes to empty.
+    public Dictionary<FormKey, RuntimeOutfitWigChoice> RuntimeOutfitWigChoices { get; set; } = new();
+
+    /// <summary>The stored runtime-outfit wig answer for <paramref name="targetNpcFormKey"/>, or
+    /// null when the user has not answered for that NPC.</summary>
+    public RuntimeOutfitWigChoice? GetRuntimeOutfitWigChoice(FormKey targetNpcFormKey) =>
+        RuntimeOutfitWigChoices != null &&
+        RuntimeOutfitWigChoices.TryGetValue(targetNpcFormKey, out var choice)
+            ? choice
+            : null;
+
+    /// <summary>Stores one runtime-outfit wig answer for every NPC in
+    /// <paramref name="targetNpcFormKeys"/>, replacing any earlier answer.</summary>
+    public void SetRuntimeOutfitWigChoice(IEnumerable<FormKey> targetNpcFormKeys, RuntimeOutfitWigChoice choice)
+    {
+        RuntimeOutfitWigChoices ??= new();
+        foreach (var npcFormKey in targetNpcFormKeys)
+        {
+            RuntimeOutfitWigChoices[npcFormKey] = choice;
+        }
+    }
+
+    /// <summary>Forgets the stored runtime-outfit wig answer of each NPC in
+    /// <paramref name="targetNpcFormKeys"/>. Returns how many answers were removed.</summary>
+    public int RemoveRuntimeOutfitWigChoices(IEnumerable<FormKey> targetNpcFormKeys)
+    {
+        if (RuntimeOutfitWigChoices == null) return 0;
+        int removed = 0;
+        foreach (var npcFormKey in targetNpcFormKeys)
+        {
+            if (RuntimeOutfitWigChoices.Remove(npcFormKey)) removed++;
+        }
+        return removed;
+    }
+
+    /// <summary>Forgets every stored runtime-outfit wig answer.</summary>
+    public void ClearRuntimeOutfitWigChoices() => RuntimeOutfitWigChoices?.Clear();
 
     /// <summary>True when wig/antler handling is active for the current output
     /// mode: Create-and-Patch record mode, or SkyPatcher output in either
@@ -380,35 +422,11 @@ public class Settings
         return OutfitFieldIsInert(writtenRecord) ? WigHandlingMode.ConvertToHeadParts : mode;
     }
 
-    /// <summary>
-    /// <see cref="GetEffectiveWigModeForNpc(ModSetting, INpcGetter)"/> for a caller that also
-    /// knows which NPC is being patched: ForwardToOutfit additionally becomes
-    /// <see cref="WigHandlingMode.ConvertToHeadParts"/> when the user stored
-    /// <see cref="WigHeadgearChoice.ConvertToHeadParts"/> for that NPC
-    /// (<see cref="WigHeadgearConflictChoices"/>). The other two answers stay ForwardToOutfit:
-    /// the wig comes off the skin either way, and whether it is then added to the outfit is not a
-    /// different mode. An inert outfit field still converts whatever is stored.
-    ///
-    /// <para><b>What this cannot know.</b> The answer is stored for a wig-and-headgear conflict,
-    /// and the patcher acts on it only while the records still show that conflict for the NPC
-    /// (<c>WigForwarder.FindHeadgearConflicts</c>); with no conflict the wig is forwarded as the
-    /// mod's mode says. Settings holds no records, so for an NPC whose conflict has since gone
-    /// away this returns ConvertToHeadParts although the patcher forwards. The one consumer, the
-    /// output validator, uses the mode only to decide whether to leave Hair head parts out of its
-    /// comparison, so the cost of a stale answer is a less strict hair check on that NPC, never a
-    /// false mismatch.</para>
-    /// </summary>
-    /// <param name="targetNpcFormKey">The NPC being patched (the key of the selection), not the
-    /// appearance donor.</param>
-    public WigHandlingMode GetEffectiveWigModeForNpc(ModSetting? modSetting, INpcGetter? writtenRecord,
-        FormKey targetNpcFormKey)
-    {
-        var mode = GetEffectiveWigModeForNpc(modSetting, writtenRecord);
-        if (mode != WigHandlingMode.ForwardToOutfit) return mode;
-        return GetWigHeadgearChoice(targetNpcFormKey) == WigHeadgearChoice.ConvertToHeadParts
-            ? WigHandlingMode.ConvertToHeadParts
-            : mode;
-    }
+    // The per-NPC mode WITH the user's stored answers (WigHeadgearConflictChoices,
+    // RuntimeOutfitWigChoices) is not here: an answer applies only while its conflict exists, and
+    // only the records can say that. It is OutfitDisplayResolver.GetEffectiveWigModeForNpc, which
+    // the patcher, the previews and the output validator all use. (Until 2.2.7 an overload here
+    // honoured a stored "convert" without the records, so a stale answer outlived its conflict.)
 
     /// <summary>
     /// True when a DefaultOutfit written to <paramref name="writtenRecord"/> would never be worn:

@@ -366,7 +366,7 @@ public class NpcSelectionIndicatorGlueTests
 
     [Theory]
     [InlineData(WigHandlingMode.None, true)]
-    [InlineData(WigHandlingMode.ForwardToSkin, true)]
+    // ForwardToSkin is asked since 2.2.7 (N6 gap b): see ForwardToSkin_IsAskedToo below.
     [InlineData(WigHandlingMode.ConvertToHeadParts, true)]
     [InlineData(WigHandlingMode.ForwardToOutfit, false)]  // the right mode, but the mod carries no wig
     public async Task UnlessTheModsEffectiveWigModeIsForwardToOutfit_NothingIsAskedAtAll(
@@ -384,6 +384,25 @@ public class NpcSelectionIndicatorGlueTests
             rig.Scanner.QueriesRun.Should().Be(0);
             rig.Npc.SelectionIndicatorIsHatched.Should().BeFalse();
             rig.Npc.SelectionIndicatorBrush.Should().BeSameAs(rig.BarBrush("NpcIndicatorGreenBrush"));
+        });
+    }
+
+    [Fact]
+    public async Task ForwardToSkin_IsAskedToo_WithItsOwnModeInTheKey()
+    {
+        // N6 gap (b), 2.2.7: under Forward to Skin a wig falls back to the outfit for an NPC with no
+        // skin record, so the row asks the same question; the back end answers the rest cheaply.
+        await OnSta(async () =>
+        {
+            var rig = Build(modHasWigs: true);
+            rig.Settings.DefaultWigHandlingMode = WigHandlingMode.ForwardToSkin;
+
+            rig.Bar.RefreshSelectionIndicators();
+            await rig.Settle();
+
+            var asked = rig.Asked.Should().ContainSingle().Subject;
+            asked.Query.Key.WigMode.Should().Be(WigHandlingMode.ForwardToSkin);
+            rig.Npc.SelectionIndicatorIsHatched.Should().BeTrue("the fake back end reports the conflict");
         });
     }
 

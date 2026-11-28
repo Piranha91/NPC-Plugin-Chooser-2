@@ -6423,6 +6423,14 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
 
     private void SetNpcOutfitOverride(FormKey npcFormKey, OutfitOverride newOverride)
     {
+        // Item N15 (a): turning Include Outfit ON for an NPC whose outfit an installed SPID or
+        // SkyPatcher line distributes at runtime asks first. Checked before the change, so NPC2's
+        // own SkyPatcher line does not hide an external one.
+        if (!_settings.SuppressPopupWarnings && !ConfirmIncludeOutfitDespiteRuntimeOutfit(npcFormKey, newOverride))
+        {
+            return;
+        }
+
         if (newOverride == OutfitOverride.UseModSetting)
         {
             // If setting back to default, remove the key to keep the dictionary clean.
@@ -6439,6 +6447,40 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
 
         // Whether an outfit is included decides the row's 'Include Outfit' note.
         RefreshSelectionIndicator(npcFormKey);
+    }
+
+    /// <summary>
+    /// The "are you sure" of item N15 (a): true to go on with the change, false when the user
+    /// declined. Asks only when the change turns Include Outfit on for the NPC and an installed
+    /// runtime distributor gives it an outfit (<see cref="WigForwarder.FindRuntimeOutfitContest"/>).
+    /// </summary>
+    private bool ConfirmIncludeOutfitDespiteRuntimeOutfit(FormKey npcFormKey, OutfitOverride newOverride)
+    {
+        try
+        {
+            var selection = _consistencyProvider.GetSelectedMod(npcFormKey);
+            var modSetting = string.IsNullOrEmpty(selection.ModName)
+                ? null
+                : _settings.ModSettings.FirstOrDefault(m =>
+                    m.DisplayName.Equals(selection.ModName, StringComparison.OrdinalIgnoreCase));
+            OutfitOverride? before = _settings.NpcOutfitOverrides.TryGetValue(npcFormKey, out var stored) ? stored : null;
+            if (!IncludeOutfitRuntimeCheck.TurnsOn(modSetting?.IncludeOutfits ?? false, before, newOverride)) return true;
+
+            var source = selection.SourceNpcFormKey.IsNull ? npcFormKey : selection.SourceNpcFormKey;
+            var contest = _wigForwarderForOutfitCheck?.FindRuntimeOutfitContest(npcFormKey, source, modSetting)
+                          ?? BackEnd.OutfitDistribution.RuntimeOutfitContest.None;
+
+            var npcVM = _npcVmLookup != null && _npcVmLookup.TryGetValue(npcFormKey, out var found) ? found : null;
+            var question = IncludeOutfitRuntimeCheck.BuildQuestion(npcVM?.DisplayName ?? npcFormKey.ToString(), contest);
+            if (question == null) return true;
+
+            return ScrollableMessageBox.Confirm(question, IncludeOutfitRuntimeCheck.Title, MessageBoxImage.Warning);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Include Outfit runtime-distribution check failed for {npcFormKey}: {ex.Message}");
+            return true;
+        }
     }
     
 

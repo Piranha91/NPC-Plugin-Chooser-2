@@ -71,10 +71,12 @@ public class WigHeadgearConflictUiTests
             using var vm = new VM_WigHeadgearConflictWindow(ThreeCases());
 
             vm.Title.Should().Be("Wig and headgear on the same slot");
+            // 2.2.7 (N6 gap b): the window also lists Forward to Skin NPCs whose wig falls back to the outfit.
             vm.Explanation.Should().Be(
-                "Wig handling 'Forward to Outfit' would add a wig to the outfit of the NPCs below, and that outfit " +
-                "already holds headgear on the same body slot. Skyrim shows only one of two items on the same slot, " +
-                "so either the wig or the headgear would be missing in game. Choose what NPC2 should do for these NPCs.");
+                "Wig handling would add a wig to the outfit of the NPCs below ('Forward to Outfit', or 'Forward to Skin' " +
+                "for an NPC whose appearance record has no skin to carry the wig), and that outfit already holds " +
+                "headgear on the same body slot. Skyrim shows only one of two items on the same slot, so either the " +
+                "wig or the headgear would be missing in game. Choose what NPC2 should do for these NPCs.");
             vm.TotalsText.Should().Be("3 NPCs in 2 groups");
             vm.Groups.Should().HaveCount(2);
             vm.Rows.Should().HaveCount(5, "two group rows and three NPC rows");
@@ -156,6 +158,78 @@ public class WigHeadgearConflictUiTests
     }
 
     // =============================================================================================
+    // 2.2.7, item N15 (c): the runtime-outfit wig window's view model
+    // =============================================================================================
+
+    [Fact]
+    public async Task RuntimeOutfitWindow_GroupsBySameCase_AndEachButtonGivesItsChoice()
+    {
+        await _sta.RunOnStaAsync(() =>
+        {
+            using var _ = new StaticStateGuard();
+            var cases = new[]
+            {
+                new RuntimeOutfitWigCase(Rikke, "Auri | 000001:Skyrim.esm", "FoxGlove Auri",
+                    NPC_Plugin_Chooser_2.Tests.Unit.RuntimeOutfitWigUiRulesTests.AuriRisk(npc: Rikke)),
+                new RuntimeOutfitWigCase(GuardOne, "Lydia | 000002:Skyrim.esm", "Pride of Skyrim",
+                    NPC_Plugin_Chooser_2.Tests.Unit.RuntimeOutfitWigUiRulesTests.AuriRisk(npc: GuardOne)),
+            };
+
+            foreach (var choice in Enum.GetValues<RuntimeOutfitWigChoice>())
+            {
+                using var vm = new VM_RuntimeOutfitWigWindow(cases, canConvert: true);
+                vm.Title.Should().Be("Wig in an outfit an outfit distributor replaces");
+                vm.TotalsText.Should().Be("2 NPCs in 1 group");
+                vm.Rows.Should().HaveCount(3);
+                vm.NpcFormKeys.Should().Equal(Rikke, GuardOne);
+                vm.ShowCannotConvert.Should().BeFalse();
+                vm.Decision.Should().Be(RuntimeOutfitWigDecision.CancelRun, "closing without a button cancels");
+
+                int closes = 0;
+                vm.CloseRequested += () => closes++;
+                vm.RememberChoice = choice == RuntimeOutfitWigChoice.ConvertToHeadParts;
+                var command = choice switch
+                {
+                    RuntimeOutfitWigChoice.KeepInOutfit => vm.ContinueCommand,
+                    RuntimeOutfitWigChoice.ForwardToSkin => vm.SkinCommand,
+                    _ => vm.ConvertCommand,
+                };
+                command.Execute().Subscribe();
+
+                vm.Decision.Should().Be(new RuntimeOutfitWigDecision(choice, vm.RememberChoice));
+                closes.Should().Be(1);
+            }
+        });
+    }
+
+    [Fact]
+    public async Task RuntimeOutfitWindow_InPlainCreate_OffersOnlyContinueAndCancel()
+    {
+        await _sta.RunOnStaAsync(() =>
+        {
+            using var _ = new StaticStateGuard();
+            using var vm = new VM_RuntimeOutfitWigWindow(new[]
+            {
+                new RuntimeOutfitWigCase(Rikke, "Auri", "FoxGlove Auri", NPC_Plugin_Chooser_2.Tests.Unit.RuntimeOutfitWigUiRulesTests.AuriRisk()),
+            }, canConvert: false);
+
+            vm.ShowCannotConvert.Should().BeTrue();
+            bool canSkin = true, canConvert = true, canContinue = false;
+            using (vm.SkinCommand.CanExecute.Subscribe(v => canSkin = v))
+            using (vm.ConvertCommand.CanExecute.Subscribe(v => canConvert = v))
+            using (vm.ContinueCommand.CanExecute.Subscribe(v => canContinue = v))
+            {
+                canSkin.Should().BeFalse();
+                canConvert.Should().BeFalse();
+                canContinue.Should().BeTrue();
+            }
+
+            vm.CancelCommand.Execute().Subscribe();
+            vm.Decision.Should().Be(RuntimeOutfitWigDecision.CancelRun);
+        });
+    }
+
+    // =============================================================================================
     // The Settings button
     // =============================================================================================
 
@@ -183,11 +257,11 @@ public class WigHeadgearConflictUiTests
             coordinator.ApplyForRun(new[] { GuardOne, GuardTwo }, WigHeadgearChoice.Omit, remember: true).Dispose();
             vm.HasRememberedChoices.Should().BeTrue("storing a remembered answer brings the button up");
             vm.RememberedCount.Should().Be(2);
-            vm.ButtonText.Should().Be("Clear remembered wig and headgear choices (2)");
+            vm.ButtonText.Should().Be("Clear remembered wig choices (2)");
             canClear.Should().BeTrue();
 
             coordinator.ApplyForRun(new[] { Rikke }, WigHeadgearChoice.Forward, remember: true).Dispose();
-            vm.ButtonText.Should().Be("Clear remembered wig and headgear choices (3)");
+            vm.ButtonText.Should().Be("Clear remembered wig choices (3)");
 
             vm.ClearCommand.Execute().Subscribe();
 
@@ -209,7 +283,7 @@ public class WigHeadgearConflictUiTests
             using var vm = new VM_WigHeadgearChoiceReset(new WigHeadgearChoiceCoordinator(settings));
 
             vm.HasRememberedChoices.Should().BeTrue();
-            vm.ButtonText.Should().Be("Clear remembered wig and headgear choices (1)");
+            vm.ButtonText.Should().Be("Clear remembered wig choices (1)");
         });
     }
 
@@ -273,7 +347,7 @@ public class WigHeadgearConflictUiTests
             DoEvents();
 
             vmSettings.WigHeadgearChoiceReset.HasRememberedChoices.Should().BeTrue();
-            vmSettings.WigHeadgearChoiceReset.ButtonText.Should().Be("Clear remembered wig and headgear choices (2)");
+            vmSettings.WigHeadgearChoiceReset.ButtonText.Should().Be("Clear remembered wig choices (2)");
 
             vmSettings.WigHeadgearChoiceReset.ClearCommand.Execute().Subscribe();
             DoEvents();

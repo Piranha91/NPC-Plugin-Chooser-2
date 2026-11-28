@@ -66,10 +66,13 @@ public class WigHeadgearIndicatorCostDiagnostic
         var forwarder = harness.Container.Resolve<WigForwarder>();
 
         var wanted = Environment.GetEnvironmentVariable("NPC2_WIG_QUERY_MOD");
+        // 2.2.7: 'Forward to Skin' is asked too (its NPCs with no skin record fall back to the
+        // outfit; N6 gap b), so NPC2_WIG_QUERY_MOD may name a Forward to Skin mod.
         var mod = settings.ModSettings.FirstOrDefault(m =>
-            settings.GetEffectiveWigMode(m) == WigHandlingMode.ForwardToOutfit &&
+            WigForwarder.HeadgearQuestionApplies(settings.GetEffectiveWigMode(m)) &&
             (string.IsNullOrWhiteSpace(wanted) || m.DisplayName.Contains(wanted, StringComparison.OrdinalIgnoreCase)));
-        mod.Should().NotBeNull("the staged settings must hold a mod whose effective wig mode is 'Forward to Outfit'");
+        mod.Should().NotBeNull("the staged settings must hold a mod whose effective wig mode is 'Forward to Outfit' or 'Forward to Skin'");
+        _output.WriteLine($"effective wig mode {settings.GetEffectiveWigMode(mod!)}");
 
         var linkCache = env.Provider.LinkCache!;
         var npcs = mod!.NpcFormKeys
@@ -109,6 +112,24 @@ public class WigHeadgearIndicatorCostDiagnostic
                 $"{(perCall.Count == 0 ? 0 : perCall.Average()):F3} ms, median {Percentile(0.5):F3} ms, " +
                 $"95th {Percentile(0.95):F3} ms, max {(perCall.Count == 0 ? 0 : perCall[^1]):F1} ms; " +
                 $"{withConflict} NPCs with a conflict ({conflicts} conflicts)");
+        }
+
+        // 2.2.7, item N15 (c): the runtime-outfit wig question the pre-run scan puts for every
+        // selection whose mod has wigs, timed over the same NPCs. Caveat: the distributor configs are
+        // read from the game's Data folder only (no mod manager overlay here), so configs that live in
+        // MO2 mods are not seen: this measures the cost of the question, not how many NPCs it finds.
+        {
+            var resolver = harness.Container.Resolve<NPC_Plugin_Chooser_2.BackEnd.OutfitDistribution.OutfitDisplayResolver>();
+            int risks = 0;
+            var riskTimer = Stopwatch.StartNew();
+            foreach (var npc in npcs)
+            {
+                if (resolver.FindRuntimeOutfitWigRisk(npc, npc, mod) != null) risks++;
+            }
+            riskTimer.Stop();
+            _output.WriteLine($"runtime-outfit wig question: {npcs.Count} queries in {riskTimer.Elapsed.TotalSeconds:F2} s " +
+                              $"({(npcs.Count == 0 ? 0 : riskTimer.Elapsed.TotalMilliseconds / npcs.Count):F3} ms each); " +
+                              $"{risks} NPCs at risk with the configs visible here");
         }
 
         // What the pre-run window would have to show for these NPCs.

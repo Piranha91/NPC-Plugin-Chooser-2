@@ -361,6 +361,8 @@ public class VM_Run : ReactiveObject, IDisposable
         // Answers given in this run's wig-and-headgear window WITHOUT "remember": written to Settings
         // for the patcher to read, and taken out again in the finally below, however the run ends.
         IDisposable? runOnlyWigHeadgearChoices = null;
+        // The same for the runtime-outfit wig window's answers.
+        IDisposable? runOnlyRuntimeOutfitWigChoices = null;
 
         try
         {
@@ -535,6 +537,11 @@ public class VM_Run : ReactiveObject, IDisposable
             {
                 var validSelections = _validator.GetScreeningCache().Where(kv => kv.Value.SelectionIsValid).ToList();
 
+                // Remembered wig answers whose conflict is gone are forgotten first (N6 gap c): an
+                // answer applies only while its conflict exists, and the Settings button's count
+                // then says how many are still in force as this run finds them.
+                await ForgetStaleWigAnswersAsync(token);
+
                 // Second pre-run window: valid selections whose wig 'Forward to Outfit' would add to
                 // an outfit that already holds headgear on the same slot. They stay valid; the user
                 // says what to do with the wig, or cancels. Asked before PatchingStartTime is set,
@@ -545,6 +552,18 @@ public class VM_Run : ReactiveObject, IDisposable
                 if (!continueAfterWigQuestion)
                 {
                     AppendLog("Patching cancelled by user at the wig and headgear window.");
+                    ResetProgress();
+                    return; // Abort
+                }
+
+                // Third: valid selections whose wig rides an outfit that an installed SPID or
+                // SkyPatcher outfit line replaces (item N15 c). Same shape as the window above.
+                var (continueAfterOutfitQuestion, runOnlyOutfitChoices) =
+                    await AskAboutRuntimeOutfitWigsAsync(validSelections, token);
+                runOnlyRuntimeOutfitWigChoices = runOnlyOutfitChoices;
+                if (!continueAfterOutfitQuestion)
+                {
+                    AppendLog("Patching cancelled by user at the wig and outfit distributor window.");
                     ResetProgress();
                     return; // Abort
                 }
@@ -586,6 +605,7 @@ public class VM_Run : ReactiveObject, IDisposable
             // This run's own wig-and-headgear answers leave Settings again, whether the run
             // succeeded, failed or was cancelled; then remembered answers may be cleared again.
             runOnlyWigHeadgearChoices?.Dispose();
+            runOnlyRuntimeOutfitWigChoices?.Dispose();
             wigHeadgearRunMark?.Dispose();
 
             // Close per-NPC diagnostic files opened for this run.
@@ -659,6 +679,83 @@ public class VM_Run : ReactiveObject, IDisposable
             _ => "the wig is forwarded",
         };
         AppendLog($"Wig and headgear on the same slot: {what} for {npcs.Count} NPC(s) " +
+                  (decision.Remember ? "(choice remembered)." : "(this run only)."), forceLog: true);
+
+        return (true, decision.Remember ? null : handle);
+    }
+
+    /// <summary>
+    /// N6 gap (c): forgets the remembered wig answers whose conflict this run's screening no
+    /// longer finds (<see cref="WigForwarder.FindStaleWigAnswers"/>), and says so in the log. Off
+    /// the UI thread; a failure leaves every answer as it was (they are then still ignored while
+    /// stale, by every reader).
+    /// </summary>
+    private async Task ForgetStaleWigAnswersAsync(CancellationToken token)
+    {
+        try
+        {
+            var screened = _validator.GetScreeningCache().ToList();
+            var stale = await Task.Run(() => _wigForwarder.FindStaleWigAnswers(screened, token), token);
+            if (stale.Count == 0) return;
+
+            int removed = _wigHeadgearChoices.ForgetStale(stale.Headgear, stale.RuntimeOutfit);
+            if (removed > 0)
+            {
+                AppendLog($"Forgot {removed} remembered wig choice(s) whose case no longer exists " +
+                          "(the outfit no longer holds the headgear or is no longer replaced, the wig is no longer " +
+                          "in the outfit, or the NPC has no selection).", forceLog: true);
+            }
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception ex)
+        {
+            AppendLog($"Note: could not check remembered wig choices: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// The runtime-outfit wig step of validation (item N15 c). Scans the valid selections off the
+    /// UI thread (<see cref="WigForwarder.FindUnansweredRuntimeOutfitWigRisks"/>) and, when it
+    /// finds cases, shows <see cref="RuntimeOutfitWigWindow"/>. Same contract as
+    /// <see cref="AskAboutWigHeadgearConflictsAsync"/>.
+    /// </summary>
+    private async Task<(bool Continue, IDisposable? RunOnlyChoices)> AskAboutRuntimeOutfitWigsAsync(
+        List<KeyValuePair<FormKey, ScreeningResult>> validSelections, CancellationToken token)
+    {
+        CurrentProgressMessage = "Checking wigs against outfit distributors...";
+        var cases = await Task.Run(() => _wigForwarder.FindUnansweredRuntimeOutfitWigRisks(validSelections, token), token);
+        if (cases.Count == 0) return (true, null);
+
+        // No UI to ask through: the wig stays in the outfit, as the settings ask, and the run log
+        // names each NPC.
+        var dispatcher = Application.Current?.Dispatcher;
+        if (dispatcher == null)
+        {
+            foreach (var c in cases)
+            {
+                AppendLog($"WARNING: {c.TargetNpcDisplay} ({c.AppearanceModName}): {c.Risk.Describe()}.", forceLog: true);
+            }
+            return (true, null);
+        }
+
+        CurrentProgressMessage = "Waiting for user input...";
+
+        var decision = RuntimeOutfitWigDecision.CancelRun;
+        bool canConvert = _settings.WigHandlingActiveForOutputMode;
+        dispatcher.Invoke(() => { decision = RuntimeOutfitWigWindow.Ask(cases, canConvert); });
+
+        if (decision.Choice is not { } choice) return (false, null);
+
+        var npcs = cases.Select(c => c.TargetNpcFormKey).ToList();
+        var handle = _wigHeadgearChoices.ApplyForRun(npcs, choice, decision.Remember);
+
+        string what = choice switch
+        {
+            RuntimeOutfitWigChoice.ForwardToSkin => "the wig is forwarded to the skin",
+            RuntimeOutfitWigChoice.ConvertToHeadParts => "the wig is converted to head parts",
+            _ => "the wig stays in the outfit and may be lost",
+        };
+        AppendLog($"Wig in an outfit an outfit distributor replaces: {what} for {npcs.Count} NPC(s) " +
                   (decision.Remember ? "(choice remembered)." : "(this run only)."), forceLog: true);
 
         return (true, decision.Remember ? null : handle);

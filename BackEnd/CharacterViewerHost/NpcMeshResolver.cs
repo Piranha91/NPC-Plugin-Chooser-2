@@ -226,8 +226,11 @@ public class NpcMeshResolver
     /// preview's converted-wig hair color toggle, which shows what the patch would bake for a
     /// given <see cref="WigHairTintMode"/> instead of what the setting says.
     /// </param>
+    /// <param name="targetNpcFormKey">The NPC being patched when it is not
+    /// <paramref name="npcFormKey"/> (a guest appearance): the per-NPC wig mode is its. Null:
+    /// <paramref name="npcFormKey"/> is its own target.</param>
     public ResolvedNpcMeshPaths? Resolve(FormKey npcFormKey, ModSetting? modSetting,
-        bool? wornHairSlotTintOverride = null)
+        bool? wornHairSlotTintOverride = null, FormKey? targetNpcFormKey = null)
     {
         var linkCache = _env.LinkCache;
         if (linkCache == null) return null;
@@ -239,7 +242,8 @@ public class NpcMeshResolver
         // those designations on the NPC they had open, and this is the only place that still knows
         // which one that was. See ComputeWigHideHeadShapeNames.
         return Resolve(appearanceKey, linkCache, BuildContext(appearanceKey, modSetting), modSetting,
-            designationScopeKey: npcFormKey, wornHairSlotTintOverride: wornHairSlotTintOverride);
+            designationScopeKey: npcFormKey, wornHairSlotTintOverride: wornHairSlotTintOverride,
+            targetNpcFormKey: targetNpcFormKey);
     }
 
     /// <summary>
@@ -488,7 +492,7 @@ public class NpcMeshResolver
     public ResolvedNpcMeshPaths? ResolveForActiveSelection(FormKey targetNpcFormKey)
     {
         var modSetting = LookupSelectedModSetting(targetNpcFormKey, out var sourceFormKey);
-        return Resolve(sourceFormKey, modSetting);
+        return Resolve(sourceFormKey, modSetting, targetNpcFormKey: targetNpcFormKey);
     }
 
     /// <summary>
@@ -672,9 +676,12 @@ public class NpcMeshResolver
     /// </param>
     /// <param name="wornHairSlotTintOverride">See
     /// <see cref="Resolve(FormKey, ModSetting, bool?)"/>: null follows the mugshot setting.</param>
+    /// <param name="targetNpcFormKey">The NPC being patched, when it is not the open NPC (a guest
+    /// appearance); it decides the per-NPC wig mode. Null: the open NPC.</param>
     public ResolvedNpcMeshPaths? Resolve(FormKey npcFormKey, ILinkCache linkCache,
         NpcResolutionContext? context = null, ModSetting? modSetting = null,
-        FormKey? designationScopeKey = null, bool? wornHairSlotTintOverride = null)
+        FormKey? designationScopeKey = null, bool? wornHairSlotTintOverride = null,
+        FormKey? targetNpcFormKey = null)
     {
         var npcGetter = ResolveRecord<INpcGetter>(npcFormKey.ToLink<INpcGetter>(), linkCache, context);
         if (npcGetter == null)
@@ -834,8 +841,12 @@ public class NpcMeshResolver
         // already draws that wig through the Hair channel (WornArmor walk above),
         // so hiding the donor's baked hair shapes makes the preview depict the
         // output — and makes is/is-not-a-wig designations visibly change it.
+        var sourceKeyForWigMode = designationScopeKey ?? npcFormKey;
         var wigHideNames = ComputeWigHideHeadShapeNames(npcGetter, modSetting, linkCache, context, npcRaceKey,
-            armorRaceChain, designationScopeKey);
+            armorRaceChain,
+            _outfitDisplayResolver.GetEffectiveRenderWigModeForNpc(targetNpcFormKey ?? sourceKeyForWigMode,
+                sourceKeyForWigMode, modSetting),
+            designationScopeKey);
         if (wigHideNames.Count > 0)
         {
             var union = new HashSet<string>(hideHeadShapeNames, StringComparer.OrdinalIgnoreCase);
@@ -991,12 +1002,14 @@ public class NpcMeshResolver
     /// designation is written under one key and looked up under another. Null falls back to
     /// <paramref name="npcGetter"/>'s own key, which is correct for an untemplated NPC.
     /// </param>
+    /// <param name="renderWigMode">The render wig mode of the NPC being patched
+    /// (<see cref="OutfitDisplayResolver.GetEffectiveRenderWigModeForNpc"/>).</param>
     private IReadOnlySet<string> ComputeWigHideHeadShapeNames(INpcGetter npcGetter, ModSetting? modSetting,
         ILinkCache linkCache, NpcResolutionContext? context, FormKey? npcRaceKey, IReadOnlyList<FormKey> armorRaceChain,
-        FormKey? designationScopeKey = null)
+        WigHandlingMode renderWigMode, FormKey? designationScopeKey = null)
     {
         if (modSetting == null) return EmptyShapeNameSet;
-        if (_settings.GetEffectiveRenderWigMode(modSetting) != WigHandlingMode.ConvertToHeadParts)
+        if (renderWigMode != WigHandlingMode.ConvertToHeadParts)
             return EmptyShapeNameSet;
         if (npcGetter.WornArmor.IsNull) return EmptyShapeNameSet;
 
@@ -1100,6 +1113,18 @@ public class NpcMeshResolver
         return ResolveAttireMeshOverrides(sourceFormKey, modSetting, includeDefaultOutfit, includeHeadgear,
             targetNpcFormKey, out outfitDisplay);
     }
+
+    /// <summary>Passthrough to <see cref="OutfitDisplayResolver.GetEffectiveWigModeForNpc"/>: the
+    /// wig mode of the NPC being patched, with the user's stored answers while their conflicts
+    /// exist.</summary>
+    public WigHandlingMode GetEffectiveWigModeForNpc(FormKey targetNpcFormKey, FormKey sourceNpcFormKey,
+        ModSetting? modSetting, INpcGetter? writtenRecord = null)
+        => _outfitDisplayResolver.GetEffectiveWigModeForNpc(targetNpcFormKey, sourceNpcFormKey, modSetting, writtenRecord);
+
+    /// <summary>Passthrough to <see cref="OutfitDisplayResolver.FindRuntimeOutfitWigRisk"/>.</summary>
+    public RuntimeOutfitWigRisk? FindRuntimeOutfitWigRisk(FormKey targetNpcFormKey, FormKey sourceNpcFormKey,
+        ModSetting? modSetting)
+        => _outfitDisplayResolver.FindRuntimeOutfitWigRisk(targetNpcFormKey, sourceNpcFormKey, modSetting);
 
     /// <summary>Passthrough to <see cref="OutfitDisplayResolver.CompareModOutfit"/> for the
     /// 3D preview's "Show This Mod's Outfit" toggle.</summary>
@@ -1461,7 +1486,10 @@ public class NpcMeshResolver
         // (the renderer never loads HDPT Models and the baked file doesn't exist
         // at preview time), so the wig ARMA mesh stands in for it regardless of
         // the outfit toggle.
-        var wigMode = _settings.GetEffectiveRenderWigMode(modSetting);
+        // The mode of THIS NPC, not of its mod (N6 gap a): see
+        // OutfitDisplayResolver.GetEffectiveRenderWigModeForNpc.
+        var wigMode = _outfitDisplayResolver.GetEffectiveRenderWigModeForNpc(targetNpcFormKey ?? npcFormKey,
+            npcFormKey, modSetting);
         var antlerMode = _settings.GetEffectiveRenderAntlerMode(modSetting);
         bool anySkinForward = wigMode == WigHandlingMode.ForwardToSkin ||
                               wigMode == WigHandlingMode.ConvertToHeadParts ||

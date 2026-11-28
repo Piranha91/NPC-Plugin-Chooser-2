@@ -256,4 +256,54 @@ public class WigHeadgearChoiceCoordinatorTests
         run.Dispose();
         changes.Should().Be(6);
     }
+
+    // ------------------------------------------------------------------------------------------
+    // 2.2.7: runtime-outfit wig answers (N15 c) and stale answers (N6 c)
+    // ------------------------------------------------------------------------------------------
+
+    [Fact]
+    public void RuntimeOutfitAnswers_AreKeptBesideHeadgearAnswers_CountedAndClearedTogether()
+    {
+        var (settings, coordinator) = Make();
+
+        coordinator.ApplyForRun(new[] { Rikke }, WigHeadgearChoice.Omit, remember: true);
+        coordinator.ApplyForRun(new[] { Rikke, GuardOne }, RuntimeOutfitWigChoice.ForwardToSkin, remember: true);
+        var runOnly = coordinator.ApplyForRun(new[] { GuardTwo }, RuntimeOutfitWigChoice.ConvertToHeadParts, remember: false);
+
+        settings.GetRuntimeOutfitWigChoice(GuardOne).Should().Be(RuntimeOutfitWigChoice.ForwardToSkin);
+        settings.GetRuntimeOutfitWigChoice(GuardTwo).Should().Be(RuntimeOutfitWigChoice.ConvertToHeadParts);
+        coordinator.RememberedCount.Should().Be(3, "one headgear answer and two runtime-outfit answers are remembered");
+
+        runOnly.Dispose();
+        settings.GetRuntimeOutfitWigChoice(GuardTwo).Should().BeNull("a run-only answer leaves with its run");
+
+        coordinator.ClearRemembered().Should().BeTrue();
+        settings.WigHeadgearConflictChoices.Should().BeEmpty();
+        settings.RuntimeOutfitWigChoices.Should().BeEmpty();
+        coordinator.RememberedCount.Should().Be(0);
+    }
+
+    [Fact]
+    public void ForgetStale_RemovesOnlyTheNamedRememberedAnswers_NeverARunOnlyOne()
+    {
+        var (settings, coordinator) = Make();
+        coordinator.ApplyForRun(new[] { Rikke, GuardOne }, WigHeadgearChoice.ConvertToHeadParts, remember: true);
+        coordinator.ApplyForRun(new[] { Rikke }, RuntimeOutfitWigChoice.KeepInOutfit, remember: true);
+        using var runOnly = coordinator.ApplyForRun(new[] { GuardTwo }, WigHeadgearChoice.Omit, remember: false);
+
+        int changes = 0;
+        using var subscription = coordinator.Changed.Subscribe(_ => changes++);
+
+        coordinator.ForgetStale(new[] { GuardOne, GuardTwo }, new[] { Rikke }).Should().Be(2);
+
+        settings.GetWigHeadgearChoice(Rikke).Should().Be(WigHeadgearChoice.ConvertToHeadParts, "not named stale");
+        settings.GetWigHeadgearChoice(GuardOne).Should().BeNull("named stale");
+        settings.GetWigHeadgearChoice(GuardTwo).Should().Be(WigHeadgearChoice.Omit, "a run-only answer is the run's");
+        settings.GetRuntimeOutfitWigChoice(Rikke).Should().BeNull();
+        coordinator.RememberedCount.Should().Be(1, "the Settings button counts what is left");
+        changes.Should().Be(1);
+
+        coordinator.ForgetStale(Array.Empty<FormKey>(), Array.Empty<FormKey>()).Should().Be(0);
+        changes.Should().Be(1, "nothing removed, nothing to tell");
+    }
 }

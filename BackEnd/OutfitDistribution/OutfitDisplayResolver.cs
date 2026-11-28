@@ -75,6 +75,13 @@ public sealed record RuntimeOutfitContest
     /// comment on each generated line so the provenance is readable in the ini.</summary>
     public string? WinningSourceDetail { get; init; }
 
+    /// <summary>The outfit the contesting external SkyPatcher line assigns (null without one).</summary>
+    public FormKey? SkyPatcherOutfit { get; init; }
+
+    /// <summary>The outfit the contesting SPID line distributes (null without one). Set even when
+    /// SPID is suspended in the current setup, like <see cref="Spid"/>.</summary>
+    public FormKey? SpidOutfit { get; init; }
+
     public bool Any => SkyPatcher || Spid;
 
     public static readonly RuntimeOutfitContest None = new();
@@ -261,7 +268,7 @@ public sealed record OutfitDisplayResult
 /// <see cref="FindDormantDistributions"/>.</item>
 /// </list>
 /// </summary>
-public class OutfitDisplayResolver
+public partial class OutfitDisplayResolver
 {
     private readonly Settings _settings;
     private readonly EnvironmentStateProvider _env;
@@ -599,6 +606,8 @@ public class OutfitDisplayResolver
                 Spid = spidOutfit != null,
                 SpidDetail = spidOutfit != null ? $"{spidSourceFile} (line {spidSourceLine})" : null,
                 SpidSourceFile = spidSourceFile,
+                SkyPatcherOutfit = skyContests ? skyOutfit : null,
+                SpidOutfit = spidOutfit,
                 WinningSourceDetail = finalSource is OutfitDisplaySource.SkyPatcher or OutfitDisplaySource.Spid
                     or OutfitDisplaySource.Npc2SkyPatcherIni
                     ? sourceDetail
@@ -1018,7 +1027,9 @@ public class OutfitDisplayResolver
                 ? "+wigtint"
                 : string.Empty;
 
-        var wigMode = _settings.GetEffectiveRenderWigMode(modSetting);
+        // The mode of THIS NPC, not of its mod (N6 gap a): an inert outfit field, or a stored
+        // answer whose conflict still exists, changes what the patch makes of this NPC's wig.
+        var wigMode = GetEffectiveRenderWigModeForNpc(targetNpcFormKey ?? sourceNpcFormKey, sourceNpcFormKey, modSetting);
         var antlerMode = _settings.GetEffectiveRenderAntlerMode(modSetting);
         // Both modes inert still needs the walk when the mod has outfit wigs or
         // antlers: the mugshot depicts those regardless of mode (+wigdepict /

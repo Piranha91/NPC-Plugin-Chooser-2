@@ -1,0 +1,136 @@
+<!-- The third pre-run validation window (item N15 c), shown after the wig-and-headgear one. Same
+     shell and list as WigHeadgearConflictWindow. -->
+<Window x:Class="NPC_Plugin_Chooser_2.Views.RuntimeOutfitWigWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:NPC_Plugin_Chooser_2.View_Models"
+        xmlns:themes="clr-namespace:NPC_Plugin_Chooser_2.Themes"
+        xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:VM_RuntimeOutfitWigWindow}"
+        Title="{Binding Title}"
+        Height="620" Width="1060"
+        MinHeight="360" MinWidth="760"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="True"
+        Style="{DynamicResource ThemedWindowStyle}">
+
+    <i:Interaction.Behaviors>
+        <themes:TitleBarThemingBehavior />
+    </i:Interaction.Behaviors>
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="{Binding Explanation}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+
+        <!-- Plain Create output: only Continue and Cancel. Shown as text, not only as disabled buttons. -->
+        <TextBlock Grid.Row="1" Text="{Binding CannotConvert}" TextWrapping="Wrap" Margin="0,0,0,8"
+                   Foreground="{DynamicResource StatusPendingForeground}"
+                   Visibility="{Binding ShowCannotConvert, Converter={StaticResource BoolToVisibility}}"
+                   x:Name="CannotConvertNote"/>
+
+        <TextBlock Grid.Row="2" Text="{Binding TotalsText}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+
+        <ListBox Grid.Row="3" x:Name="CaseList"
+                 ItemsSource="{Binding Rows}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 VirtualizingPanel.ScrollUnit="Pixel"
+                 Background="{DynamicResource SecondaryBackground}"
+                 BorderBrush="{DynamicResource BorderBrush}">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Padding" Value="0"/>
+                    <Setter Property="Margin" Value="0"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="BorderThickness" Value="0"/>
+                    <Setter Property="Focusable" Value="False"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <Border Background="{TemplateBinding Background}"
+                                        Padding="{TemplateBinding Padding}"
+                                        SnapsToDevicePixels="true">
+                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <VirtualizingStackPanel Orientation="Vertical"/>
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.Resources>
+                <DataTemplate DataType="{x:Type vm:RuntimeOutfitWigGroupRow}">
+                    <Border Background="{DynamicResource TertiaryBackground}"
+                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,1"
+                            Padding="8,5" Margin="0,0,0,2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{Binding Description}" TextWrapping="Wrap"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource PrimaryForeground}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding CountText}" Margin="12,0,0,0"
+                                       VerticalAlignment="Top"
+                                       Foreground="{DynamicResource SecondaryForeground}"/>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+                <DataTemplate DataType="{x:Type vm:WigHeadgearConflictNpcRow}">
+                    <Grid Margin="24,2,8,2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding Display}" TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource PrimaryForeground}"/>
+                        <TextBlock Grid.Column="1" Text="{Binding ModName}" Margin="12,0,0,0"
+                                   Foreground="{DynamicResource SecondaryForeground}"/>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.Resources>
+        </ListBox>
+
+        <CheckBox Grid.Row="4" Content="Remember this choice for these NPCs"
+                  IsChecked="{Binding RememberChoice, Mode=TwoWay}"
+                  ToolTip="{Binding RememberToolTip}"
+                  Margin="0,10,0,0" HorizontalAlignment="Left"/>
+
+        <!-- No default button: Enter must not pick for the user. Esc and the title bar cancel. -->
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Continue (the wig may be lost)" Command="{Binding ContinueCommand}"
+                    Height="30" Padding="12,0"
+                    ToolTip="{Binding ContinueToolTip}"/>
+            <Button Content="Forward the wig to the skin" Command="{Binding SkinCommand}"
+                    Height="30" Padding="12,0" Margin="10,0,0,0"
+                    ToolTip="{Binding SkinToolTip}" ToolTipService.ShowOnDisabled="True"/>
+            <Button Content="Convert to head parts" Command="{Binding ConvertCommand}"
+                    Height="30" Padding="12,0" Margin="10,0,0,0"
+                    ToolTip="{Binding ConvertToolTip}" ToolTipService.ShowOnDisabled="True"/>
+            <Button Content="Cancel run" Command="{Binding CancelCommand}"
+                    Height="30" Padding="12,0" Margin="10,0,0,0" IsCancel="True"
+                    ToolTip="{Binding CancelToolTip}"/>
+        </StackPanel>
+    </Grid>
+</Window>

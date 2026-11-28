@@ -675,6 +675,48 @@ public class WigHandlingModeResolutionTests
     private static readonly FormKey Target = MutagenFixtures.Fk("01B13F:Skyrim.esm");
     private static readonly FormKey OtherNpc = MutagenFixtures.Fk("01B140:Skyrim.esm");
 
+    /// <summary>
+    /// The per-NPC mode with the stored answer, as everything reads it since 2.2.7:
+    /// <see cref="NPC_Plugin_Chooser_2.BackEnd.OutfitDistribution.OutfitDisplayResolver.GetEffectiveWigModeForNpc"/>.
+    /// (Until 2.2.7 these tests called a Settings overload that honoured the answer without asking
+    /// the records whether its conflict still exists, N6 gap c.) The conflict test is the probe,
+    /// here answering <paramref name="conflictExists"/>; no load order is needed.
+    /// </summary>
+    private static WigHandlingMode NpcMode(Settings settings, ModSetting mod, INpcGetter npc, FormKey target,
+        bool conflictExists = true)
+    {
+        var resolver = new NPC_Plugin_Chooser_2.BackEnd.OutfitDistribution.OutfitDisplayResolver(settings, null!, null!)
+        {
+            HeadgearConflictProbe = (t, _, _) => conflictExists && t == target,
+        };
+        return resolver.GetEffectiveWigModeForNpc(target, target, mod, npc);
+    }
+
+    [Fact]
+    public void StoredConvertChoice_IsIgnoredOnceItsConflictIsGone()
+    {
+        var mod = MutagenFixtures.NewMod("Test.esp");
+        var npc = MutagenFixtures.NewNpc(mod, "Named");
+        var settings = NewSettings(PatchingMode.CreateAndPatch, globalDefault: WigHandlingMode.ForwardToOutfit);
+        settings.SetWigHeadgearChoice(new[] { Target }, WigHeadgearChoice.ConvertToHeadParts);
+
+        NpcMode(settings, ModWithWig(), npc, Target, conflictExists: false)
+            .Should().Be(WigHandlingMode.ForwardToOutfit, "an answer applies only while its conflict exists (N6 gap c)");
+    }
+
+    [Fact]
+    public void StoredConvertChoice_AlsoAppliesUnderForwardToSkin_WhereTheWigFallsBackToTheOutfit()
+    {
+        var mod = MutagenFixtures.NewMod("Test.esp");
+        var npc = MutagenFixtures.NewNpc(mod, "Named");
+        var settings = NewSettings(PatchingMode.CreateAndPatch, globalDefault: WigHandlingMode.ForwardToSkin);
+        settings.SetWigHeadgearChoice(new[] { Target }, WigHeadgearChoice.ConvertToHeadParts);
+
+        NpcMode(settings, ModWithWig(), npc, Target).Should().Be(WigHandlingMode.ConvertToHeadParts,
+            "N6 gap b: the conflict test finds the fallback conflict, and the answer applies to it");
+        NpcMode(settings, ModWithWig(), npc, Target, conflictExists: false).Should().Be(WigHandlingMode.ForwardToSkin);
+    }
+
     [Fact]
     public void StoredConvertChoice_TurnsForwardToOutfitIntoConvertToHeadParts_ForThatNpcOnly()
     {
@@ -683,9 +725,9 @@ public class WigHandlingModeResolutionTests
         var settings = NewSettings(PatchingMode.CreateAndPatch, globalDefault: WigHandlingMode.ForwardToOutfit);
         settings.SetWigHeadgearChoice(new[] { Target }, WigHeadgearChoice.ConvertToHeadParts);
 
-        settings.GetEffectiveWigModeForNpc(ModWithWig(), npc, Target)
+        NpcMode(settings, ModWithWig(), npc, Target)
             .Should().Be(WigHandlingMode.ConvertToHeadParts);
-        settings.GetEffectiveWigModeForNpc(ModWithWig(), npc, OtherNpc)
+        NpcMode(settings, ModWithWig(), npc, OtherNpc)
             .Should().Be(WigHandlingMode.ForwardToOutfit, "the answer is stored per NPC");
         settings.GetEffectiveWigModeForNpc(ModWithWig(), npc)
             .Should().Be(WigHandlingMode.ForwardToOutfit,
@@ -700,7 +742,7 @@ public class WigHandlingModeResolutionTests
         var settings = NewSettings(PatchingMode.CreateAndPatch, globalDefault: WigHandlingMode.ForwardToOutfit);
 
         settings.GetWigHeadgearChoice(Target).Should().BeNull();
-        settings.GetEffectiveWigModeForNpc(ModWithWig(), npc, Target).Should().Be(WigHandlingMode.ForwardToOutfit);
+        NpcMode(settings, ModWithWig(), npc, Target).Should().Be(WigHandlingMode.ForwardToOutfit);
     }
 
     [Theory]
@@ -716,21 +758,21 @@ public class WigHandlingModeResolutionTests
         settings.SetWigHeadgearChoice(new[] { Target }, choice);
 
         settings.GetWigHeadgearChoice(Target).Should().Be(choice);
-        settings.GetEffectiveWigModeForNpc(ModWithWig(), npc, Target).Should().Be(WigHandlingMode.ForwardToOutfit);
+        NpcMode(settings, ModWithWig(), npc, Target).Should().Be(WigHandlingMode.ForwardToOutfit);
     }
 
     [Theory]
-    [InlineData(WigHandlingMode.ForwardToSkin)]
+    // ForwardToSkin left this list in 2.2.7 (N6 gap b): see the test above.
     [InlineData(WigHandlingMode.ConvertToHeadParts)]
     [InlineData(WigHandlingMode.None)]
-    public void StoredConvertChoice_DoesNothingUnlessTheModeIsForwardToOutfit(WigHandlingMode mode)
+    public void StoredConvertChoice_DoesNothingUnlessAWigCanBeForwardedToTheOutfit(WigHandlingMode mode)
     {
         var mod = MutagenFixtures.NewMod("Test.esp");
         var npc = MutagenFixtures.NewNpc(mod, "Named");
         var settings = NewSettings(PatchingMode.CreateAndPatch, globalDefault: mode);
         settings.SetWigHeadgearChoice(new[] { Target }, WigHeadgearChoice.ConvertToHeadParts);
 
-        settings.GetEffectiveWigModeForNpc(ModWithWig(), npc, Target).Should().Be(mode);
+        NpcMode(settings, ModWithWig(), npc, Target).Should().Be(mode);
     }
 
     [Fact]
@@ -741,11 +783,11 @@ public class WigHandlingModeResolutionTests
 
         var plainCreate = NewSettings(PatchingMode.Create, globalDefault: WigHandlingMode.ForwardToOutfit);
         plainCreate.SetWigHeadgearChoice(new[] { Target }, WigHeadgearChoice.ConvertToHeadParts);
-        plainCreate.GetEffectiveWigModeForNpc(ModWithWig(), npc, Target).Should().Be(WigHandlingMode.None);
+        NpcMode(plainCreate, ModWithWig(), npc, Target).Should().Be(WigHandlingMode.None);
 
         var active = NewSettings(PatchingMode.CreateAndPatch, globalDefault: WigHandlingMode.ForwardToOutfit);
         active.SetWigHeadgearChoice(new[] { Target }, WigHeadgearChoice.ConvertToHeadParts);
-        active.GetEffectiveWigModeForNpc(new ModSetting { DisplayName = "Plain" }, npc, Target)
+        NpcMode(active, new ModSetting { DisplayName = "Plain" }, npc, Target)
             .Should().Be(WigHandlingMode.None);
     }
 
@@ -759,7 +801,7 @@ public class WigHandlingModeResolutionTests
         var settings = NewSettings(PatchingMode.CreateAndPatch, globalDefault: WigHandlingMode.ForwardToOutfit);
         settings.SetWigHeadgearChoice(new[] { Target }, WigHeadgearChoice.Omit);
 
-        settings.GetEffectiveWigModeForNpc(ModWithWig(), npc, Target)
+        NpcMode(settings, ModWithWig(), npc, Target)
             .Should().Be(WigHandlingMode.ConvertToHeadParts);
     }
 

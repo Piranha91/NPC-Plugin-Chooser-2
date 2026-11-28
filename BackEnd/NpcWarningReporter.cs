@@ -205,11 +205,12 @@ public static class NpcWarningReporter
         // Wording given by the user (2026-11-26); no pronoun in it needs context.
         NpcWarningKind.WigForwardedOntoHeadgear =>
             "Wig handling 'Forward to Outfit' added a wig to the outfit of each of the following " +
-            "NPCs, and that outfit already holds headgear on the same body slot. Skyrim shows " +
-            "only one of two items on the same slot, so either the wig or the headgear will be " +
-            "missing in game. To choose what happens, set the wig handling for the appearance " +
-            "mod to 'Forward to Skin' or 'Convert to Head Parts', or answer the wig and headgear " +
-            "question NPC2 asks before a run:",
+            "NPCs ('Forward to Skin' does the same for an NPC whose appearance record has no skin " +
+            "to carry the wig), and that outfit already holds headgear on the same body slot. " +
+            "Skyrim shows only one of two items on the same slot, so either the wig or the " +
+            "headgear will be missing in game. To choose what happens, set the wig handling for " +
+            "the appearance mod to 'Convert to Head Parts' (or 'Forward to Skin' where the NPC has " +
+            "a skin), or answer the wig and headgear question NPC2 asks before a run:",
 
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
     };

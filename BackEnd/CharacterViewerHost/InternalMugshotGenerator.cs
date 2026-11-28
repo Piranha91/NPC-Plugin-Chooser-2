@@ -188,7 +188,7 @@ public sealed class InternalMugshotGenerator
             // doesn't override) and asset paths get rebased to mod folders
             // when present.
             long preResolve = sw.ElapsedMilliseconds;
-            var paths = _resolver.Resolve(npcFormKey, modSetting);
+            var paths = _resolver.Resolve(npcFormKey, modSetting, targetNpcFormKey: targetNpcFormKey);
             host.ResolveMs = sw.ElapsedMilliseconds - preResolve;
             Trace($"  resolve tid={tid} npc={npcFormKey} ok={paths != null} elapsed={sw.ElapsedMilliseconds}ms");
             if (paths == null) { Trace($"EXIT tid={tid} npc={npcFormKey} resolve-null elapsed={sw.ElapsedMilliseconds}ms"); return false; }

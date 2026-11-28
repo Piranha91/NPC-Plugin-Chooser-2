@@ -1236,11 +1236,21 @@ public class Patcher : OptionalUIModule
                                 // the converted wig from any forwarded outfit. A converter
                                 // decline (bald donor, unresolvable wig NIF, …) downgrades that
                                 // NPC to the proven ForwardToSkin flow via wigModeOverride.
+                                // The user's stored answer for THIS NPC to "the wig rides an outfit
+                                // that an installed SPID/SkyPatcher line replaces" (bench item N15,
+                                // RuntimeOutfitWigChoice): move it to the skin or convert it, while
+                                // the risk still exists. It can switch on wig handling for a mod that
+                                // has none (Leave As Is with Include Outfit).
+                                WigHandlingMode? runtimeAnswerMode = isFaceGenOnly || appearanceModSetting == null
+                                    ? null
+                                    : ResolveRuntimeOutfitWigAnswerMode(npcFormKey, appearanceNpcFormKey,
+                                        appearanceModSetting, npcIdentifier);
+
                                 if (!isFaceGenOnly && appearanceModSetting != null &&
-                                    _settings.WigOrAntlerHandlingActive(appearanceModSetting))
+                                    (_settings.WigOrAntlerHandlingActive(appearanceModSetting) || runtimeAnswerMode != null))
                                 {
-                                    WigHandlingMode? wigModeOverride = null;
-                                    var effectiveWigMode = _settings.GetEffectiveWigMode(appearanceModSetting);
+                                    WigHandlingMode? wigModeOverride = runtimeAnswerMode;
+                                    var effectiveWigMode = runtimeAnswerMode ?? _settings.GetEffectiveWigMode(appearanceModSetting);
 
                                     // ForwardToOutfit writes the wig into the NPC's DefaultOutfit, which
                                     // the engine ignores whenever the Inventory template flag is set —
@@ -1258,11 +1268,17 @@ public class Patcher : OptionalUIModule
                                     // the forwarder itself uses; with no conflict the NPC is forwarded
                                     // exactly as the mod's mode says. The other two answers (forward
                                     // anyway, omit the wig) are the forwarder's to apply.
+                                    // ForwardToSkin meets the same question for an NPC with no skin
+                                    // record (its wig falls back to the outfit); the conflict test
+                                    // answers that itself.
                                     bool convertByHeadgearChoice =
-                                        effectiveWigMode == WigHandlingMode.ForwardToOutfit && !outfitFieldInert &&
+                                        WigForwarder.HeadgearQuestionApplies(effectiveWigMode) && !outfitFieldInert &&
                                         _settings.GetWigHeadgearChoice(npcFormKey) == WigHeadgearChoice.ConvertToHeadParts &&
+                                        !(effectiveWigMode == WigHandlingMode.ForwardToSkin &&
+                                          RecordOutfitIsInert(winningNpcOverride, appearanceNpcRecord)) &&
                                         _wigForwarder.FindHeadgearConflicts(npcFormKey, appearanceNpcRecord,
-                                            appearanceModSetting, currentModFolderPaths, flattenTerminus).Count > 0;
+                                            appearanceModSetting, currentModFolderPaths, flattenTerminus,
+                                            wigModeOverride: effectiveWigMode).Count > 0;
 
                                     // Either reason sends this one NPC through the converter in place
                                     // of ForwardToOutfit, by the one mechanism.
@@ -1313,8 +1329,10 @@ public class Patcher : OptionalUIModule
                                         // ordinary path keep their own contract (only the risky ones
                                         // downgrade; "nothing to convert" leaves the mode alone). A decline
                                         // on the headgear-choice path goes to the skin as well: the user
-                                        // asked for the wig to stay out of the outfit.
-                                        else if (fallBackToForwardToSkin || convertInsteadOfForward)
+                                        // asked for the wig to stay out of the outfit; so does one on the
+                                        // runtime-outfit answer, which asked for the same.
+                                        else if (fallBackToForwardToSkin || convertInsteadOfForward ||
+                                                 runtimeAnswerMode == WigHandlingMode.ConvertToHeadParts)
                                         {
                                             wigModeOverride = WigHandlingMode.ForwardToSkin;
                                         }
@@ -3696,6 +3714,33 @@ public class Patcher : OptionalUIModule
         {
             AppendLog(line, false);
         }
+    }
+
+    /// <summary>
+    /// The wig mode a stored runtime-outfit answer (<see cref="RuntimeOutfitWigChoice"/>) gives
+    /// this NPC, or null when there is none to apply: no answer, "keep in outfit", an output mode
+    /// in which wig handling cannot run, or the risk the answer was given for is gone
+    /// (<see cref="OutfitDisplayResolver.FindRuntimeOutfitWigRisk"/>; the same rule the previews and
+    /// the validator follow through <see cref="OutfitDisplayResolver.GetEffectiveWigModeForNpc"/>).
+    /// </summary>
+    private WigHandlingMode? ResolveRuntimeOutfitWigAnswerMode(FormKey npcFormKey, FormKey appearanceNpcFormKey,
+        ModSetting appearanceModSetting, string npcIdentifier)
+    {
+        var answer = _settings.GetRuntimeOutfitWigChoice(npcFormKey);
+        if (answer is not (RuntimeOutfitWigChoice.ForwardToSkin or RuntimeOutfitWigChoice.ConvertToHeadParts)) return null;
+        if (!_settings.WigHandlingActiveForOutputMode) return null;
+        if (_settings.GetEffectiveWigMode(appearanceModSetting) == WigHandlingMode.ConvertToHeadParts) return null;
+
+        var risk = _outfitDisplayResolver.FindRuntimeOutfitWigRisk(npcFormKey, appearanceNpcFormKey, appearanceModSetting);
+        if (risk == null) return null;
+
+        var mode = answer == RuntimeOutfitWigChoice.ForwardToSkin
+            ? WigHandlingMode.ForwardToSkin
+            : WigHandlingMode.ConvertToHeadParts;
+        AppendLog($"      Wig handling: {npcIdentifier}'s {risk.Describe()}. Stored choice for this NPC: " +
+                  (mode == WigHandlingMode.ForwardToSkin ? "forward the wig to the skin." : "convert the wig to head parts."),
+            false, false);
+        return mode;
     }
 
     /// <summary>

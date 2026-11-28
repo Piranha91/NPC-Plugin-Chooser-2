@@ -89,9 +89,11 @@ public static class NpcSelectionIndicatorRules
     }
 
     /// <summary>The wig-and-headgear question is asked only for a mod whose effective wig mode is
-    /// 'Forward to Outfit'; under every other mode nothing is resolved at all.</summary>
+    /// 'Forward to Outfit', or 'Forward to Skin' (for its NPCs with no skin record the wig falls
+    /// back to the outfit; the back end answers for the others at the cost of a lookup); under
+    /// every other mode nothing is resolved at all.</summary>
     public static bool WigConflictQueryApplies(WigHandlingMode effectiveWigMode) =>
-        effectiveWigMode == WigHandlingMode.ForwardToOutfit;
+        WigForwarder.HeadgearQuestionApplies(effectiveWigMode);
 
     /// <summary>
     /// Whether a conflict still stands for the row: it exists and the user has not answered it
@@ -100,6 +102,33 @@ public static class NpcSelectionIndicatorRules
     /// </summary>
     public static bool WigConflictIsOpen(bool conflictExists, WigHeadgearChoice? storedChoice) =>
         conflictExists && storedChoice is null or WigHeadgearChoice.Forward;
+
+    /// <summary>
+    /// Item N15 (b): whether the selected mugshot shows the runtime-outfit wig case hatched. Open
+    /// while the risk exists and the user has not answered it away: a stored "forward to skin" or
+    /// "convert" settles it, a stored "keep in outfit" keeps it (the wig may still be lost).
+    /// </summary>
+    public static bool RuntimeOutfitWigRiskIsOpen(bool riskExists, RuntimeOutfitWigChoice? storedChoice) =>
+        riskExists && storedChoice is null or RuntimeOutfitWigChoice.KeepInOutfit;
+
+    /// <summary>The selected mugshot's tooltip paragraph for an open runtime-outfit wig case.</summary>
+    public static string RuntimeOutfitWigNoteText(BackEnd.OutfitDistribution.RuntimeOutfitWigRisk risk,
+        RuntimeOutfitWigChoice? storedChoice)
+    {
+        string next = storedChoice == RuntimeOutfitWigChoice.KeepInOutfit
+            ? "You chose to keep the wig in the outfit for this NPC. Clear the remembered wig choices in Settings " +
+              "to choose again."
+            : "NPC2 asks what to do before the next run.";
+        return "Outfit distributor: " + RuntimeOutfitWigGrouping.Describe(risk) + " " + next;
+    }
+
+    /// <summary>The selected mugshot's border while a runtime-outfit wig case is open: the
+    /// selected green with orange hatches, like the NPC list's 'Include Outfit' note.</summary>
+    public static Brush SelectedMugshotWithOutfitWigRiskBrush =>
+        _selectedMugshotWithOutfitWigRiskBrush ??= CreateHatchedBrush(Colors.LimeGreen, FallbackOrange);
+
+    // Built on first use: a static initializer here would run before FallbackOrange's (textual order).
+    private static Brush? _selectedMugshotWithOutfitWigRiskBrush;
 
     /// <summary>
     /// The state of one row. Red and purple are decided first and exactly as they always were;

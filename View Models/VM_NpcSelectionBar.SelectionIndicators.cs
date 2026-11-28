@@ -41,9 +41,13 @@ public partial class VM_NpcSelectionBar
     private Dictionary<(Color Base, Color Hatch), Brush>? _hatchedBrushes;
 
     /// <summary>Called once from the constructor.</summary>
+    /// <summary>For the "Include Outfit" runtime-distribution question (item N15 a).</summary>
+    private WigForwarder? _wigForwarderForOutfitCheck;
+
     private void InitSelectionIndicators(WigForwarder wigForwarder, WigHeadgearChoiceCoordinator wigHeadgearChoices)
     {
         _wigHeadgearChoices = wigHeadgearChoices;
+        _wigForwarderForOutfitCheck = wigForwarder;
 
         var scanner = new WigHeadgearIndicatorScanner(
             query =>
@@ -181,6 +185,9 @@ public partial class VM_NpcSelectionBar
         /// outfits.</summary>
         public ModSetting? Snapshot;
 
+        /// <summary>The mod's effective wig mode, once <see cref="ForwardsWigsToOutfits"/> has asked.</summary>
+        public WigHandlingMode WigMode = WigHandlingMode.None;
+
         public string? Signature;
     }
 
@@ -224,10 +231,13 @@ public partial class VM_NpcSelectionBar
 
         bool forwards = false;
         if (_settings.WigHandlingActiveForOutputMode &&
-            (mod.Vm.OverrideWigHandlingMode ?? _settings.DefaultWigHandlingMode) == WigHandlingMode.ForwardToOutfit)
+            NpcSelectionIndicatorRules.WigConflictQueryApplies(
+                mod.Vm.OverrideWigHandlingMode ?? _settings.DefaultWigHandlingMode))
         {
             mod.Snapshot = mod.Vm.SaveToModel();
-            forwards = NpcSelectionIndicatorRules.WigConflictQueryApplies(_settings.GetEffectiveWigMode(mod.Snapshot));
+            var effective = _settings.GetEffectiveWigMode(mod.Snapshot);
+            forwards = NpcSelectionIndicatorRules.WigConflictQueryApplies(effective);
+            mod.WigMode = effective;
         }
 
         mod.ForwardsWigsToOutfits = forwards;
@@ -315,7 +325,7 @@ public partial class VM_NpcSelectionBar
                         npcVM.NpcFormKey,
                         mod.Vm.DisplayName,
                         source.IsNull ? npcVM.NpcFormKey : source,
-                        WigHandlingMode.ForwardToOutfit,
+                        mod.WigMode,
                         string.Join("|", GetSettingsSignature(pass), GetModSignature(mod),
                             _settings.NpcOutfitOverrides.TryGetValue(npcVM.NpcFormKey, out var outfitOverride)
                                 ? (int)outfitOverride

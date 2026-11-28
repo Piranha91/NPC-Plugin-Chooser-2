@@ -53,6 +53,11 @@ public partial class WigForwarder
         _recordHandler = recordHandler;
         _settings = settings;
         _outfitDisplayResolver = outfitDisplayResolver;
+
+        // The per-NPC wig mode the previews and the output validator ask of the resolver honours a
+        // stored "convert" headgear answer only while the conflict exists; this is how it asks.
+        outfitDisplayResolver.HeadgearConflictProbe = (target, source, mod) =>
+            FindHeadgearConflictsForSelection(target, source, mod).Count > 0;
     }
 
     public sealed class Result
@@ -446,13 +451,14 @@ public partial class WigForwarder
                 false, false);
 
         // Wig forwarded into an outfit that already holds headgear on the wig's biped slot (see
-        // WigHeadgearChoice): the game shows only one of the two. Tested only under
-        // ForwardToOutfit proper and only when there is a wig to add, so every other route
-        // resolves the worn outfit where it always did (inside TryForwardToOutfit).
+        // WigHeadgearChoice): the game shows only one of the two. Tested whenever a wig is headed
+        // for the outfit: under ForwardToOutfit, and under ForwardToSkin for an NPC with no skin
+        // record (the fallback to the outfit). Every other route resolves the worn outfit where it
+        // always did (inside TryForwardToOutfit).
         ForwardTarget? forwardTarget = null;
         IReadOnlyList<WigHeadgearConflict> headgearConflicts = Array.Empty<WigHeadgearConflict>();
         bool omitWigFromOutfit = false;
-        if (wigMode == WigHandlingMode.ForwardToOutfit && routing.HasWigForOutfit)
+        if (routing.HasWigForOutfit)
         {
             forwardTarget = ResolveForwardTarget(targetNpcFormKey, donorNpc, appearanceModSetting, modFolderPaths);
             try
@@ -474,7 +480,7 @@ public partial class WigForwarder
                 // still comes off the skin below (as ForwardToOutfit always does); it is just not
                 // added to the outfit, and no wearable wig armor is generated for it.
                 omitWigFromOutfit = true;
-                appendLog($"      Wig handling (ForwardToOutfit): {npcIdentifier}'s wig is not added to outfit " +
+                appendLog($"      Wig handling ({wigMode}): {npcIdentifier}'s wig is not added to outfit " +
                           $"'{headgearConflicts[0].OutfitLabel}', which holds " +
                           string.Join(" and ", headgearConflicts.Select(c => $"'{c.Headgear.Label}'").Distinct()) +
                           " on the same body slot (stored choice: omit the wig). The NPC keeps the headgear " +

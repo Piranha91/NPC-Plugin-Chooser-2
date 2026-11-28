@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Reactive;
+using System.Reactive.Concurrency;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Windows;
@@ -92,7 +93,14 @@ public class VM_NpcsMenuMugshot : ReactiveObject, IDisposable, IHasMugshotImage,
     [Reactive] public double ImageWidth { get; set; } // Displayed width
     [Reactive] public double ImageHeight { get; set; } // Displayed height
     [Reactive] public bool IsSelected { get; set; }
-    [Reactive] public SolidColorBrush BorderColor { get; set; } = new(Colors.Transparent);
+    // Brush, not SolidColorBrush: a selected tile whose outfit-carried wig an outfit distributor
+    // threatens is drawn hatched (item N15 b, NpcSelectionIndicatorRules).
+    [Reactive] public Brush BorderColor { get; set; } = _deselectedWithDataBrush;
+
+    /// <summary>Item N15 (b): the runtime-outfit wig case of this tile's selection, worked out off
+    /// the UI thread when the tile is selected; null when there is none or it is not known yet.</summary>
+    private BackEnd.OutfitDistribution.RuntimeOutfitWigRisk? _runtimeOutfitWigRisk;
+    private int _runtimeOutfitWigRiskGeneration;
     [Reactive] public bool HasMugshot { get; private set; }
     [Reactive] public bool HasNoData { get; private set; }
     [Reactive] public string NoDataNotificationText { get; set; } = string.Empty;
@@ -532,7 +540,11 @@ public class VM_NpcsMenuMugshot : ReactiveObject, IDisposable, IHasMugshotImage,
 
         this.WhenAnyValue(x => x.IsSelected)
             .ObserveOn(RxApp.MainThreadScheduler)
-            .Subscribe(isSelected => SetBorderAndTooltip(isSelected))
+            .Subscribe(isSelected =>
+            {
+                SetBorderAndTooltip(isSelected);
+                if (isSelected) CheckRuntimeOutfitWigRisk();
+            })
             .DisposeWith(Disposables);
 
         // Re-run the tooltip builder when the placeholder/real state flips so the
@@ -1582,6 +1594,38 @@ public class VM_NpcsMenuMugshot : ReactiveObject, IDisposable, IHasMugshotImage,
         }
     }
 
+    /// <summary>
+    /// Item N15 (b): works out, off the UI thread, whether this tile's selection carries a wig in
+    /// an outfit that an installed SPID or SkyPatcher outfit line replaces
+    /// (<see cref="BackEnd.OutfitDistribution.OutfitDisplayResolver.FindRuntimeOutfitWigRisk"/>),
+    /// then redraws the border. Asked each time the tile becomes selected, so a changed setting is
+    /// picked up on the next selection; a mod without detected wigs costs nothing.
+    /// </summary>
+    private void CheckRuntimeOutfitWigRisk()
+    {
+        int generation = System.Threading.Interlocked.Increment(ref _runtimeOutfitWigRiskGeneration);
+        var sourceMod = _settings.ModSettings.FirstOrDefault(m => m.DisplayName == ModName);
+        if (sourceMod == null || !_settings.ModHasWigs(sourceMod) || _targetNpcFormKey.IsNull)
+        {
+            _runtimeOutfitWigRisk = null;
+            return;
+        }
+
+        _ = Task.Run(() =>
+        {
+            BackEnd.OutfitDistribution.RuntimeOutfitWigRisk? risk = null;
+            try { risk = _outfitDisplayResolver.FindRuntimeOutfitWigRisk(_targetNpcFormKey, SourceNpcFormKey, sourceMod); }
+            catch (Exception ex) { Debug.WriteLine($"Mugshot outfit-wig check failed: {ex.Message}"); }
+
+            RxApp.MainThreadScheduler.Schedule(() =>
+            {
+                if (generation != _runtimeOutfitWigRiskGeneration) return;
+                _runtimeOutfitWigRisk = risk;
+                SetBorderAndTooltip(IsSelected);
+            });
+        });
+    }
+
     private void SetBorderAndTooltip(bool isSelected)
     {
         bool hasData = !HasNoData;
@@ -1590,6 +1634,16 @@ public class VM_NpcsMenuMugshot : ReactiveObject, IDisposable, IHasMugshotImage,
         {
             BorderColor = _selectedWithDataBrush;
             ToolTipString = "Selected. Mugshot has associated Mod Data and is ready for patch generation.";
+
+            // Item N15 (b): the selected green with orange hatches while an installed outfit
+            // distributor threatens the wig this selection carries in its outfit.
+            var stored = _settings.GetRuntimeOutfitWigChoice(_targetNpcFormKey);
+            if (_runtimeOutfitWigRisk is { } risk &&
+                NpcSelectionIndicatorRules.RuntimeOutfitWigRiskIsOpen(true, stored))
+            {
+                BorderColor = NpcSelectionIndicatorRules.SelectedMugshotWithOutfitWigRiskBrush;
+                ToolTipString += "\n\n" + NpcSelectionIndicatorRules.RuntimeOutfitWigNoteText(risk, stored);
+            }
         }
         else if (isSelected && !hasData)
         {

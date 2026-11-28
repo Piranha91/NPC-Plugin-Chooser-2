@@ -65,8 +65,10 @@ public class WigHeadgearConflictTests
     /// outfit with no headgear. Appearance mod (not in the load order): a slot-31 wig for each NPC,
     /// either on the skin or as an Armor in the mod's own outfit.
     /// </summary>
+    /// <param name="noSkin">The appearance record names no skin (WornArmor) at all: under Forward
+    /// To Skin the wig then falls back to the outfit (N6 gap b). Only with an outfit-carried wig.</param>
     private static Specimen Build(WigRouteFixture fx, bool skinCarried, bool convertible = false,
-        bool withBareheadedNpc = false)
+        bool withBareheadedNpc = false, bool noSkin = false)
     {
         var spec = new Specimen();
 
@@ -172,7 +174,17 @@ public class WigHeadgearConflictTests
         {
             if (baseNpc == null) continue;
             var modNpc = fx.AppearanceMod.Npcs.GetOrAddAsOverride(baseNpc);
-            modNpc.WornArmor.SetTo(skin);
+            if (noSkin) modNpc.WornArmor.Clear();
+            else modNpc.WornArmor.SetTo(skin);
+
+            // What the analysis scan (WigDetector) persists for the NPC; the Forward To Skin
+            // pre-filter and the previews read it.
+            modSetting.NpcWigSources[baseNpc.FormKey] = new List<NpcWigSource>
+            {
+                skinCarried
+                    ? new NpcWigSource { Kind = NpcWigSourceKind.WornArmor, RecordFormKey = wigArma.FormKey, EditorId = "NPC2Conf_WigAA" }
+                    : new NpcWigSource { Kind = NpcWigSourceKind.Outfit, RecordFormKey = spec.WigArmo!.Value, EditorId = "NPC2Conf_Wig" },
+            };
             if (donorOutfit != null) modNpc.DefaultOutfit.SetTo(donorOutfit);
             if (baldHair != null)
             {
@@ -517,8 +529,11 @@ public class WigHeadgearConflictTests
         var settings = NewSettings(fx, spec, skyPatcherMode, Label(skyPatcherMode, true));
         settings.SetWigHeadgearChoice(new[] { spec.Npc }, WigHeadgearChoice.ConvertToHeadParts);
 
+        NPC_Plugin_Chooser_2.BackEnd.OutfitDistribution.OutfitDisplayResolver? resolver = null;
         using var run = await fx.RunAsync(settings, _output, Label(skyPatcherMode, true), configure: h =>
         {
+            resolver = h.Container.Resolve<NPC_Plugin_Chooser_2.BackEnd.OutfitDistribution.OutfitDisplayResolver>();
+            h.Container.Resolve<WigForwarder>(); // wires the resolver's headgear probe, as the app does
             // A synthetic fixture cannot supply parseable meshes; stub the converter's NIF seams as
             // WigRouteTwoModeTests does, so the record-minting path is the real code.
             var converter = h.HeadPartWigConverter;
@@ -559,7 +574,9 @@ public class WigHeadgearConflictTests
         run.Log.Should().NotContain(WarningLead, "the wig is no longer competing for the slot");
 
         // The resolver the output validator consults reaches the same per-NPC mode the patcher used.
-        settings.GetEffectiveWigModeForNpc(spec.ModSetting, outNpc, spec.Npc)
+        // (2.2.7: the resolver is OutfitDisplayResolver's, which reads the records to confirm the
+        // conflict still exists; Settings' own overload, which could not, is gone.)
+        resolver!.GetEffectiveWigModeForNpc(spec.Npc, spec.Npc, spec.ModSetting, outNpc)
             .Should().Be(WigHandlingMode.ConvertToHeadParts);
     }
 
@@ -599,5 +616,162 @@ public class WigHeadgearConflictTests
             .Should().NotContain(e => e != null && e.StartsWith("NPC2Wig_", StringComparison.Ordinal),
                 "a stored choice applies to a conflict that exists, not to an NPC without one");
         run.Log.Should().NotContain(WarningLead);
+    }
+
+    // =============================================================================================
+    // N6 gap (b), 2.2.7: Forward To Skin with no skin record falls back to the outfit, and meets
+    // the same headgear: same scan, same row question, same stored answers.
+    // =============================================================================================
+
+    [Fact]
+    public async Task ForwardToSkin_NoSkinRecord_IsScannedAndAskedLikeForwardToOutfit()
+    {
+        using var fx = new WigRouteFixture("conf-fts-scan");
+        var spec = Build(fx, skinCarried: false, withBareheadedNpc: true, noSkin: true);
+        var settings = NewSettings(fx, spec, skyPatcherMode: false, "fts-scan");
+        settings.DefaultWigHandlingMode = WigHandlingMode.ForwardToSkin;
+
+        var provider = fx.TryBuildProvider(_output);
+        if (provider == null) return;
+
+        Directory.CreateDirectory(settings.OutputDirectory);
+        using var harness = new NpcChooserHarness(provider, settings);
+        var patcher = harness.Patcher;
+        var validator = harness.Validator;
+        void Append(string message, bool isError, bool force) => _output.WriteLine(message);
+        patcher.ConnectToUILogger(Append, (_, _, _) => { }, () => { }, () => { });
+        validator.ConnectToUILogger(Append, (_, _, _) => { }, () => { }, () => { });
+        await patcher.PreInitializationLogicAsync();
+        await validator.ScreenSelectionsAsync(patcher.BuildModSettingsMap(), "<All NPCs>", CancellationToken.None);
+        var validSelections = validator.GetScreeningCache().Where(kv => kv.Value.SelectionIsValid).ToList();
+        var forwarder = harness.Container.Resolve<WigForwarder>();
+
+        var found = forwarder.FindUnansweredHeadgearConflicts(validSelections).Should().ContainSingle(
+            "the helmeted NPC's wig falls back to its outfit, onto the helmet").Subject;
+        found.TargetNpcFormKey.Should().Be(spec.Npc);
+        found.Conflicts.Should().ContainSingle().Which.Headgear.FormKey.Should().Be(spec.Helmet);
+
+        forwarder.FindHeadgearConflictsForSelection(spec.Npc, spec.Npc, spec.ModSetting)
+            .Should().ContainSingle("the NPC list asks the same question of the row");
+        forwarder.FindHeadgearConflictsForSelection(spec.BareheadedNpc!.Value, spec.BareheadedNpc.Value, spec.ModSetting)
+            .Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task ForwardToSkin_NoSkinRecord_OmitAnswer_LeavesTheWigOut_AndKeepsTheHelmet()
+    {
+        using var fx = new WigRouteFixture("conf-fts-omit");
+        var spec = Build(fx, skinCarried: false, noSkin: true);
+        var settings = NewSettings(fx, spec, skyPatcherMode: false, "fts-omit");
+        settings.DefaultWigHandlingMode = WigHandlingMode.ForwardToSkin;
+        settings.SetWigHeadgearChoice(new[] { spec.Npc }, WigHeadgearChoice.Omit);
+
+        using var run = await fx.RunAsync(settings, _output, "fts-omit");
+        if (run == null) return;
+        AssertCleanWrite(run);
+
+        var outNpc = PatchedNpc(run);
+        var wigKeys = WigItemKeys(run, spec);
+        run.Output.Outfits.Should().NotContain(o => ItemKeys(o).Any(k => wigKeys.Contains(k)),
+            "the stored answer for this NPC is to omit the wig");
+        outNpc.DefaultOutfit.FormKey.Should().Be(spec.OfficerOutfit, "the NPC keeps the outfit with its helmet");
+        run.Log.Should().Contain("is not added to outfit 'NPC2Conf_OfficerOutfit'");
+        run.Log.Should().NotContain(WarningLead);
+    }
+
+    [Fact]
+    public async Task ForwardToSkin_NoSkinRecord_NoAnswer_ForwardsAndWarns()
+    {
+        using var fx = new WigRouteFixture("conf-fts-warn");
+        var spec = Build(fx, skinCarried: false, noSkin: true);
+        var settings = NewSettings(fx, spec, skyPatcherMode: false, "fts-warn");
+        settings.DefaultWigHandlingMode = WigHandlingMode.ForwardToSkin;
+
+        using var run = await fx.RunAsync(settings, _output, "fts-warn");
+        if (run == null) return;
+        AssertCleanWrite(run);
+
+        run.Log.Should().Contain("falls back to ForwardToOutfit");
+        run.Log.Should().Contain(WarningLead, "the fallback forward onto headgear is reported like Forward To Outfit's");
+        run.Log.Should().Contain("both use slot 31");
+    }
+
+    // =============================================================================================
+    // N6 gap (a), 2.2.7: the previews use the mode of the NPC, not of its mod.
+    // N6 gap (c): a stored answer counts only while its conflict exists.
+    // =============================================================================================
+
+    [Fact]
+    public void MugshotStamp_FollowsTheNpcsOwnWigMode()
+    {
+        using var fx = new WigRouteFixture("conf-stamp-a");
+        var spec = Build(fx, skinCarried: false, withBareheadedNpc: true);
+        var bare = spec.BareheadedNpc!.Value;
+        var settings = NewSettings(fx, spec, skyPatcherMode: false, "stamp-a");
+        settings.SetWigHeadgearChoice(new[] { spec.Npc, bare }, WigHeadgearChoice.ConvertToHeadParts);
+
+        var provider = fx.TryBuildProvider(_output);
+        if (provider == null) return;
+
+        Directory.CreateDirectory(settings.OutputDirectory);
+        using var harness = new NpcChooserHarness(provider, settings);
+        harness.Container.Resolve<WigForwarder>(); // wires the resolver's headgear probe, as the app does
+        var resolver = harness.Container.Resolve<NPC_Plugin_Chooser_2.BackEnd.OutfitDistribution.OutfitDisplayResolver>();
+
+        // Rikke: the stored "convert" answers a conflict that exists, so the patch converts her wig.
+        // The mugshot stamp must say so even with the outfit toggle off (a converted wig is drawn
+        // whatever the outfit toggle says; a forwarded one only with it on).
+        resolver.ComputeWigIdentitySuffix(spec.Npc, spec.ModSetting, false, spec.Npc)
+            .Should().Contain("+wig[ConvertToHeadParts:", "the stamp follows the NPC's own wig mode (N6 gap a)");
+
+        // The bareheaded NPC has no conflict, so its stored answer is stale and the stamp shows
+        // the mod's mode (N6 gap c).
+        resolver.ComputeWigIdentitySuffix(bare, spec.ModSetting, true, bare)
+            .Should().Contain("+wig[ForwardToOutfit:");
+    }
+
+    [Fact]
+    public async Task AStaleAnswerIsIgnored_AndThePreRunCheckNamesItForRemoval()
+    {
+        using var fx = new WigRouteFixture("conf-stamp");
+        var spec = Build(fx, skinCarried: false, withBareheadedNpc: true);
+        var bare = spec.BareheadedNpc!.Value;
+        var settings = NewSettings(fx, spec, skyPatcherMode: false, "stamp");
+        settings.SetWigHeadgearChoice(new[] { spec.Npc, bare }, WigHeadgearChoice.ConvertToHeadParts);
+
+        var provider = fx.TryBuildProvider(_output);
+        if (provider == null) return;
+
+        Directory.CreateDirectory(settings.OutputDirectory);
+        using var harness = new NpcChooserHarness(provider, settings);
+        var forwarder = harness.Container.Resolve<WigForwarder>();
+        var resolver = harness.Container.Resolve<NPC_Plugin_Chooser_2.BackEnd.OutfitDistribution.OutfitDisplayResolver>();
+
+        resolver.GetEffectiveWigModeForNpc(spec.Npc, spec.Npc, spec.ModSetting)
+            .Should().Be(WigHandlingMode.ConvertToHeadParts);
+
+        // The bareheaded NPC: the same answer is stale (no headgear), so it is ignored...
+        resolver.GetEffectiveWigModeForNpc(bare, bare, spec.ModSetting)
+            .Should().Be(WigHandlingMode.ForwardToOutfit, "an answer applies only while its conflict exists");
+        resolver.ComputeWigIdentitySuffix(bare, spec.ModSetting, true, bare)
+            .Should().Contain("+wig[ForwardToOutfit:");
+
+        // ...and the pre-run check names it for removal, and only it.
+        var patcher = harness.Patcher;
+        var validator = harness.Validator;
+        void Append(string message, bool isError, bool force) => _output.WriteLine(message);
+        patcher.ConnectToUILogger(Append, (_, _, _) => { }, () => { }, () => { });
+        validator.ConnectToUILogger(Append, (_, _, _) => { }, () => { }, () => { });
+        await patcher.PreInitializationLogicAsync();
+        await validator.ScreenSelectionsAsync(patcher.BuildModSettingsMap(), "<All NPCs>", CancellationToken.None);
+
+        var stale = forwarder.FindStaleWigAnswers(validator.GetScreeningCache());
+        stale.Headgear.Should().Equal(new[] { bare });
+        stale.RuntimeOutfit.Should().BeEmpty();
+
+        // An answer for an NPC with no selection at all is stale too.
+        var nobody = new FormKey(fx.BaseKey, 0xABCDEF);
+        settings.SetWigHeadgearChoice(new[] { nobody }, WigHeadgearChoice.Omit);
+        forwarder.FindStaleWigAnswers(validator.GetScreeningCache()).Headgear.Should().BeEquivalentTo(new[] { bare, nobody });
     }
 }

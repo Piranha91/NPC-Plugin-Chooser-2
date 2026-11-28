@@ -493,6 +493,11 @@ namespace NPC_Plugin_Chooser_2
             // Application dispatcher is resolvable from any thread).
             ReactiveUI.RxSchedulers.MainThreadScheduler = new DispatcherScheduler(Application.Current.Dispatcher);
 
+            // WigForwarder wires OutfitDisplayResolver's wig-and-headgear probe in its constructor
+            // (it depends on the resolver, so the resolver cannot take it). Built here, before any
+            // preview or mugshot stamp asks the resolver for a per-NPC wig mode.
+            container.Resolve<WigForwarder>();
+
             StartupLogger.LogPhase("Application Initialization");
             splashVM.UpdateProgress(65, "Initializing main application services...");
             VM_Settings? settingsViewModel;

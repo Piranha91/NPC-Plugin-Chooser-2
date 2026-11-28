@@ -142,6 +142,16 @@ catalog defaults — null at both levels (including settings files predating the
 option) resolves to the appearance set, which is how existing installs pick up the
 narrowed roots with no migration.
 
+**Per-NPC wig mode (since 2.2.7).** The mod's wig mode (`Settings.GetEffectiveWigMode`) is refined per
+NPC by `Settings.GetEffectiveWigModeForNpc(mod, writtenRecord)` (an inert outfit field converts) and then by the
+user's stored answers: the wig-and-headgear answer (`WigHeadgearConflictChoices`) and the runtime-outfit answer
+(`RuntimeOutfitWigChoices`, a SPID/SkyPatcher outfit replacing an outfit-carried wig). An answer applies only
+while its conflict exists, which only the records can say, so the answer-aware resolver is
+`OutfitDisplayResolver.GetEffectiveWigModeForNpc` (its headgear probe is wired by `WigForwarder`'s
+constructor); the previews, mugshot stamps and output validator ask it, and the patcher makes the same checks
+from its own records. The pre-run scans (`WigForwarder.FindUnansweredHeadgearConflicts`,
+`FindUnansweredRuntimeOutfitWigRisks`, `FindStaleWigAnswers`) feed the two pre-run windows in `VM_Run`.
+
 **Orphan sweep (`Patcher.PruneAndLogOrphanedDuplicates`).** Just before the save, any output
 record nothing references — no FormLink in the plugin, no SkyPatcher directive, no generated
 SPID assignment — is dead cargo. Records **duplicated from a source** are removed (repeating to
