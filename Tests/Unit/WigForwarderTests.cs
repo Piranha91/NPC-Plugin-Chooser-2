@@ -653,6 +653,115 @@ public class WigForwarderTests
             "the original hair head part is repointed to the stripped duplicate for this NPC only");
     }
 
+    // ── Source 3, detected antler ExtraParts (owner's ruling 2026-11-27: Remove takes the extra
+    //    parts the scan detected too, and extra parts can nest). The scan lists every head part
+    //    of the mod whose name or EditorID says "antler", extra parts included; until 2.2.7 the
+    //    removal looked one level down and only at hand-designated extra parts. ──
+
+    /// <summary>Adds a modeled antler head part the scan detected, hung off
+    /// <paramref name="parent"/> as an ExtraPart.</summary>
+    private static HeadPart AddDetectedAntlerExtra(Fixture f, HeadPart parent, string editorId)
+    {
+        var antler = MutagenFixtures.NewHeadPart(f.DonorMod, editorId);
+        parent.ExtraParts.Add(antler.ToLink());
+        f.ModSetting.DetectedAntlerHeadParts.Add(antler.FormKey);
+        return antler;
+    }
+
+    [Fact]
+    public void AntlerRemove_DetectedExtraPart_IsStripped_AndTheParentStays()
+    {
+        var f = Make(WigHandlingMode.None, AntlerHandlingMode.Remove);
+        f.Settings.ManualAntlerBlockScope = AntlerBlockScope.AllNpcs;
+        var antler = AddDetectedAntlerExtra(f, f.HairHeadPart, "AuriAntlerExtraPart");
+
+        var result = Apply(f, mergeIn: false)!;
+
+        result.Should().NotBeNull("a detected antler extra part is work for antler Remove");
+        result.DonorAntlerHeadPartKeys.Should().BeEmpty("the hair head part itself is no antler and stays");
+        result.FaceGenShapeNamesToStrip.Should().Contain("AuriAntlerExtraPart");
+        result.FaceGenShapeNamesToStrip.Should().NotContain(new[] { "FoxGloveHairMesh", "FoxGloveHairline" });
+
+        var dup = f.OutputMod.HeadParts.Single(h => h.EditorID == "FoxGloveHairMesh");
+        dup.ExtraParts.Select(p => p.FormKey).Should().Equal(new[] { f.HairlinePart.FormKey },
+            "only the antler leaves the parent's record; the hairline stays");
+        f.RecordHandler.TryGetDuplicateMapping(f.HairHeadPart.FormKey, out var mapped).Should().BeTrue();
+        mapped.Should().Be(dup.FormKey);
+        antler.FormKey.Should().NotBe(dup.FormKey);
+    }
+
+    [Fact]
+    public void AntlerRemove_NestedDetectedExtraPart_IsStripped_ThroughACopyOfEachParentOnTheWay()
+    {
+        // Hair -> Hairline -> antler: the antler sits two levels down.
+        var f = Make(WigHandlingMode.None, AntlerHandlingMode.Remove);
+        f.Settings.ManualAntlerBlockScope = AntlerBlockScope.SpecificNpc;
+        AddDetectedAntlerExtra(f, f.HairlinePart, "AuriAntlerNested");
+
+        var result = Apply(f, mergeIn: false)!;
+
+        result.FaceGenShapeNamesToStrip.Should().BeEquivalentTo(new[] { "AuriAntlerNested" },
+            "only the nested antler's shape goes; hair and hairline stay");
+        result.DonorAntlerHeadPartKeys.Should().BeEmpty();
+
+        // The NPC is pointed at a copy of the hair head part, whose hairline is a copy without the antler.
+        result.AntlerHeadPartRepoints.Should().ContainKey(f.HairHeadPart.FormKey);
+        var hairDup = f.OutputMod.HeadParts.Single(h => h.FormKey == result.AntlerHeadPartRepoints[f.HairHeadPart.FormKey]);
+        hairDup.EditorID.Should().Be("FoxGloveHairMesh");
+        var hairlineLink = hairDup.ExtraParts.Should().ContainSingle().Subject;
+        hairlineLink.FormKey.Should().NotBe(f.HairlinePart.FormKey, "the hairline must be a copy without the antler");
+        var hairlineDup = f.OutputMod.HeadParts.Single(h => h.FormKey == hairlineLink.FormKey);
+        hairlineDup.EditorID.Should().Be("FoxGloveHairline", "baked shapes are named after the EditorID");
+        hairlineDup.ExtraParts.Should().BeEmpty("the nested antler left the hairline's record");
+
+        f.HairlinePart.ExtraParts.Should().ContainSingle("the donor's records are never edited");
+    }
+
+    [Fact]
+    public void AntlerRemove_ExtraPartCycle_Terminates_AndStillStripsTheAntler()
+    {
+        var f = Make(WigHandlingMode.None, AntlerHandlingMode.Remove);
+        AddDetectedAntlerExtra(f, f.HairlinePart, "AuriAntlerInACycle");
+        f.HairlinePart.ExtraParts.Add(f.HairHeadPart.ToLink()); // hairline -> hair: a cycle
+
+        var result = Apply(f, mergeIn: false)!;
+
+        result.FaceGenShapeNamesToStrip.Should().Contain("AuriAntlerInACycle");
+        result.FaceGenShapeNamesToStrip.Should().NotContain("FoxGloveHairMesh");
+    }
+
+    [Fact]
+    public void AntlerRemove_WholeDetectedHeadPart_StripsTheShapesOfNestedExtraPartsToo()
+    {
+        var f = Make(WigHandlingMode.None, AntlerHandlingMode.Remove, faceGenAntlerHeadPart: true);
+        var tip = MutagenFixtures.NewHeadPart(f.DonorMod, "AuriAntlerTip");
+        var mid = MutagenFixtures.NewHeadPart(f.DonorMod, "AuriAntlerMid");
+        mid.ExtraParts.Add(tip.ToLink());
+        f.AntlerHeadPart!.ExtraParts.Add(mid.ToLink());
+
+        var result = Apply(f, mergeIn: false)!;
+
+        result.DonorAntlerHeadPartKeys.Should().BeEquivalentTo(new[] { f.AntlerHeadPart.FormKey });
+        result.FaceGenShapeNamesToStrip.Should().Contain(new[] { "AuriAntlerHeadPart", "AuriAntlerMid", "AuriAntlerTip" },
+            "removing a head part removes every shape that hangs off it, however deep");
+    }
+
+    [Fact]
+    public void AntlerPreview_HidesTheSameNestedDetectedShapes_AsThePatchStrips()
+    {
+        var f = Make(WigHandlingMode.None, AntlerHandlingMode.Remove);
+        f.ModSetting.DetectedAntlerArmors.Clear(); // keep the detection to head parts
+        AddDetectedAntlerExtra(f, f.HairlinePart, "AuriAntlerNested");
+        f.HairlinePart.ExtraParts.Add(f.HairHeadPart.ToLink()); // and a cycle, for the guard
+
+        var byKey = f.DonorMod.HeadParts.ToDictionary(h => h.FormKey);
+        var hidden = NPC_Plugin_Chooser_2.BackEnd.CharacterViewerHost.NpcMeshResolver.CollectAntlerHiddenShapeNames(
+            f.DonorNpc, f.ModSetting, f.Settings,
+            link => byKey.TryGetValue(link.FormKey, out var hp) ? hp : null);
+
+        hidden.Should().BeEquivalentTo(new[] { "AuriAntlerNested" });
+    }
+
     // ── Include-Outfit strip variants ──
 
     [Fact]

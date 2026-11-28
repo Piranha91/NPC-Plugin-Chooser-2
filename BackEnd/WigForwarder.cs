@@ -1101,36 +1101,36 @@ public partial class WigForwarder
             bool groupAuto = appearanceModSetting.DetectedAntlerHeadParts.Contains(hpLink.FormKey);
             bool mainRemoved = groupAuto ||
                 _settings.IsManualAntlerHeadPart(hpRec.EditorID, appearanceModSetting.DisplayName, donorNpc.FormKey);
+            IHeadPartGetter? ResolveHeadPart(IFormLinkGetter<IHeadPartGetter> link) =>
+                ResolveFromModsOrWinner<IHeadPartGetter>(link, appearanceModSetting.CorrespondingModKeys, modFolderPaths);
+
             if (mainRemoved)
             {
                 // The record removal is unconditional (the user/keyword scan designated this head
-                // part, so it goes), but only the geometry-bearing parts name a shape in the NIF.
+                // part, so it goes), but only the geometry-bearing parts name a shape in the NIF:
+                // its own and those of every ExtraPart below it, however deep they nest.
                 result.DonorAntlerHeadPartKeys.Add(hpLink.FormKey);
-                result.FaceGenShapeNamesToStrip.UnionWith(
-                    CollectBakedShapeNames(hpRec, appearanceModSetting, modFolderPaths));
+                result.FaceGenShapeNamesToStrip.UnionWith(AntlerHeadPartWalk.CollectShapeNamesDeep(
+                    hpRec, ResolveHeadPart, FaceGenConsistencyAnalyzer.BearsBakedGeometry));
                 continue;
             }
 
-            // Head part kept. Any designated ExtraPart is stripped from the baked NIF
-            // AND removed from the parent head-part RECORD — leaving the ExtraPart in
-            // the record while its baked shape is gone dark-faces the NPC (engine
-            // validates the ExtraParts structure against the FaceGen). The two stay
-            // coupled: a modeless ExtraPart has no shape to strip, so editing the record
-            // for it would move the record/NIF pair OUT of agreement rather than into it.
-            var antlerExtraKeys = new List<FormKey>();
-            foreach (var extraRec in ResolveExtraParts(hpRec, appearanceModSetting, modFolderPaths))
+            // Head part kept. An antler ExtraPart below it (detected by the scan, or designated by
+            // the user), at any depth, is stripped from the baked NIF AND removed from its parent
+            // head-part RECORD — leaving the ExtraPart in the record while its baked shape is gone
+            // dark-faces the NPC (engine validates the ExtraParts structure against the FaceGen).
+            // The two stay coupled: an antler ExtraPart with no shape to strip is left alone, so
+            // the record/NIF pair is never moved OUT of agreement. Owner's ruling 2026-11-27: the
+            // detected extra parts are taken as well, and the walk follows nested extra parts.
+            var plan = AntlerHeadPartWalk.PlanKeptHeadPart(hpRec, ResolveHeadPart,
+                extra => appearanceModSetting.DetectedAntlerHeadParts.Contains(extra.FormKey) ||
+                         _settings.IsManualAntlerHeadPart(extra.EditorID, appearanceModSetting.DisplayName,
+                             donorNpc.FormKey),
+                FaceGenConsistencyAnalyzer.BearsBakedGeometry,
+                result.FaceGenShapeNamesToStrip);
+            if (plan != null)
             {
-                if (string.IsNullOrEmpty(extraRec.EditorID)) continue;
-                if (!FaceGenConsistencyAnalyzer.BearsBakedGeometry(extraRec)) continue;
-                if (_settings.IsManualAntlerHeadPart(extraRec.EditorID, appearanceModSetting.DisplayName, donorNpc.FormKey))
-                {
-                    result.FaceGenShapeNamesToStrip.Add(extraRec.EditorID);
-                    antlerExtraKeys.Add(extraRec.FormKey);
-                }
-            }
-            if (antlerExtraKeys.Count > 0)
-            {
-                StripAntlerExtraPartsFromParentHeadPart(hpRec, antlerExtraKeys, donorNpc, appearanceModSetting,
+                StripAntlerExtraPartsFromParentHeadPart(plan, donorNpc, appearanceModSetting,
                     donorContextModKey, modFolderPaths, mergeInDependencyRecords, result, appendLog);
             }
         }
@@ -1165,15 +1165,14 @@ public partial class WigForwarder
     /// <see cref="Result.AntlerHeadPartRepoints"/> entry so only THIS NPC is repointed
     /// (in <see cref="FinalizeNpcRecord"/>), leaving other NPCs' antlers intact.</item>
     /// </list></summary>
-    private void StripAntlerExtraPartsFromParentHeadPart(IHeadPartGetter parentHp, List<FormKey> antlerExtraKeys,
+    private void StripAntlerExtraPartsFromParentHeadPart(AntlerHeadPartWalk.KeptHeadPartPlan plan,
         INpcGetter donorNpc, ModSetting appearanceModSetting, ModKey donorContextModKey,
         HashSet<string> modFolderPaths, bool mergeInDependencyRecords, Result result,
         Action<string, bool, bool> appendLog)
     {
+        var parentHp = plan.Record;
         bool perNpc = _settings.ManualAntlerBlockScope == AntlerBlockScope.SpecificNpc;
-        var extraSet = new HashSet<FormKey>(antlerExtraKeys);
-        string cacheKey = parentHp.FormKey + "|" + BuildKeySetId(extraSet) +
-                          (perNpc ? "|npc:" + donorNpc.FormKey : "|shared");
+        string cacheKey = BuildAntlerPlanId(plan) + (perNpc ? "|npc:" + donorNpc.FormKey : "|shared");
 
         FormKey dupKey = FormKey.Null;
         lock (_lock)
@@ -1183,40 +1182,11 @@ public partial class WigForwarder
 
         if (dupKey.IsNull)
         {
-            if (!Auxilliary.TryDuplicateGenericRecordAsNew(parentHp, _environmentStateProvider.OutputMod,
-                    out dynamic? dupDyn, out string err) || dupDyn is not HeadPart dup)
-            {
-                appendLog($"      Antler handling ERROR: could not duplicate head part '{parentHp.EditorID}' " +
-                          $"{parentHp.FormKey} to strip its antler ExtraPart(s): {err}", true, true);
-                return;
-            }
-
-            // Keep the donor EditorID — the baked main shape is named after it, and
-            // OutputValidator compares head parts by resolved EditorID.
-            dup.EditorID = parentHp.EditorID;
-            int removed = dup.ExtraParts.RemoveAll(l => l != null && extraSet.Contains(l.FormKey));
+            var dup = DuplicateHeadPartPerPlan(plan, cacheKey, perNpc ? "|npc:" + donorNpc.FormKey : "|shared",
+                donorNpc, appearanceModSetting, donorContextModKey, modFolderPaths, mergeInDependencyRecords,
+                result, appendLog, out int removed);
+            if (dup == null) return;
             dupKey = dup.FormKey;
-
-            _recordHandler.RecordMergedRecordOrigin(parentHp.FormKey, dupKey, parentHp.EditorID);
-            RecordProvenanceDiag.RecordMergedAsNew(parentHp.FormKey, parentHp.EditorID, "HeadPart", dupKey, null);
-            result.MergedRecords.Add(dup);
-            lock (_lock) { _antlerHeadPartDuplicates[cacheKey] = dupKey; }
-
-            if (mergeInDependencyRecords)
-            {
-                List<string> exceptions = new();
-                var merged = _recordHandler.DuplicateFromOnlyReferencedGetters(
-                    _environmentStateProvider.OutputMod, dup, appearanceModSetting.CorrespondingModKeys,
-                    donorContextModKey, onlySubRecords: true, appearanceModSetting.HandleInjectedRecords,
-                    modFolderPaths, ref exceptions);
-                result.MergedRecords.AddRange(merged);
-                if (exceptions.Any())
-                {
-                    appendLog("Exceptions during antler ExtraPart head-part strip merge for " +
-                              Auxilliary.GetLogString(donorNpc, _settings.LocalizationLanguage) + ":" +
-                              Environment.NewLine + string.Join(Environment.NewLine, exceptions), true, false);
-                }
-            }
 
             appendLog($"      Antler handling: duplicated head part '{parentHp.EditorID}' {parentHp.FormKey} " +
                       $"as {dupKey} minus {removed} baked antler ExtraPart(s) — the head part stays, its antler " +
@@ -1237,6 +1207,100 @@ public partial class WigForwarder
             // later batch record may have overwritten the mapping).
             _recordHandler.SeedDuplicateMapping(parentHp.FormKey, dupKey);
         }
+    }
+
+    /// <summary>A stable id of what <paramref name="plan"/> changes: the head part, the antler
+    /// extra parts dropped from it, and, recursively, what changes under each extra part that
+    /// stays. Two NPCs with the same plan share one duplicate (per scope).</summary>
+    private static string BuildAntlerPlanId(AntlerHeadPartWalk.KeptHeadPartPlan plan)
+    {
+        var sb = new System.Text.StringBuilder();
+        sb.Append(plan.Record.FormKey).Append('|').Append(BuildKeySetId(plan.RemovedExtraParts));
+        foreach (var (key, child) in plan.ChangedExtraParts.OrderBy(kv => kv.Key.ToString(), StringComparer.Ordinal))
+        {
+            sb.Append("|>").Append(key).Append('(').Append(BuildAntlerPlanId(child)).Append(')');
+        }
+        return sb.ToString();
+    }
+
+    /// <summary>
+    /// Writes the copy of <paramref name="plan"/>'s head part that the plan asks for: its EditorID
+    /// kept (the baked shape is named after it, and OutputValidator compares head parts by resolved
+    /// EditorID), the antler extra parts dropped, and each extra part with an antler below it
+    /// replaced by a copy made the same way. Only the top copy is seeded or repointed (by the
+    /// caller); a nested copy is reached through its parent's copy alone. Null when a record
+    /// cannot be duplicated (logged).
+    /// </summary>
+    private HeadPart? DuplicateHeadPartPerPlan(AntlerHeadPartWalk.KeptHeadPartPlan plan, string cacheKey,
+        string scopeSuffix, INpcGetter donorNpc, ModSetting appearanceModSetting, ModKey donorContextModKey,
+        HashSet<string> modFolderPaths, bool mergeInDependencyRecords, Result result,
+        Action<string, bool, bool> appendLog, out int removed)
+    {
+        removed = 0;
+        var source = plan.Record;
+
+        // The copies of the extra parts that change, made first so this copy can link them.
+        var replacements = new Dictionary<FormKey, FormKey>();
+        foreach (var (childKey, childPlan) in plan.ChangedExtraParts)
+        {
+            string childCacheKey = BuildAntlerPlanId(childPlan) + scopeSuffix;
+            FormKey childDupKey = FormKey.Null;
+            lock (_lock)
+            {
+                if (_antlerHeadPartDuplicates.TryGetValue(childCacheKey, out var existing)) childDupKey = existing;
+            }
+            if (childDupKey.IsNull)
+            {
+                var childDup = DuplicateHeadPartPerPlan(childPlan, childCacheKey, scopeSuffix, donorNpc,
+                    appearanceModSetting, donorContextModKey, modFolderPaths, mergeInDependencyRecords, result,
+                    appendLog, out _);
+                if (childDup == null) return null;
+                childDupKey = childDup.FormKey;
+            }
+            replacements[childKey] = childDupKey;
+        }
+
+        if (!Auxilliary.TryDuplicateGenericRecordAsNew(source, _environmentStateProvider.OutputMod,
+                out dynamic? dupDyn, out string err) || dupDyn is not HeadPart dup)
+        {
+            appendLog($"      Antler handling ERROR: could not duplicate head part '{source.EditorID}' " +
+                      $"{source.FormKey} to strip its antler ExtraPart(s): {err}", true, true);
+            return null;
+        }
+
+        dup.EditorID = source.EditorID;
+        removed = dup.ExtraParts.RemoveAll(l => l != null && plan.RemovedExtraParts.Contains(l.FormKey));
+        for (int i = 0; i < dup.ExtraParts.Count; i++)
+        {
+            var link = dup.ExtraParts[i];
+            if (link != null && replacements.TryGetValue(link.FormKey, out var replacement))
+            {
+                dup.ExtraParts[i] = replacement.ToLink<IHeadPartGetter>();
+            }
+        }
+
+        _recordHandler.RecordMergedRecordOrigin(source.FormKey, dup.FormKey, source.EditorID);
+        RecordProvenanceDiag.RecordMergedAsNew(source.FormKey, source.EditorID, "HeadPart", dup.FormKey, null);
+        result.MergedRecords.Add(dup);
+        lock (_lock) { _antlerHeadPartDuplicates[cacheKey] = dup.FormKey; }
+
+        if (mergeInDependencyRecords)
+        {
+            List<string> exceptions = new();
+            var merged = _recordHandler.DuplicateFromOnlyReferencedGetters(
+                _environmentStateProvider.OutputMod, dup, appearanceModSetting.CorrespondingModKeys,
+                donorContextModKey, onlySubRecords: true, appearanceModSetting.HandleInjectedRecords,
+                modFolderPaths, ref exceptions);
+            result.MergedRecords.AddRange(merged);
+            if (exceptions.Any())
+            {
+                appendLog("Exceptions during antler ExtraPart head-part strip merge for " +
+                          Auxilliary.GetLogString(donorNpc, _settings.LocalizationLanguage) + ":" +
+                          Environment.NewLine + string.Join(Environment.NewLine, exceptions), true, false);
+            }
+        }
+
+        return dup;
     }
 
     /// <summary>The FaceGen shape names a head part actually contributes: its own EditorID plus

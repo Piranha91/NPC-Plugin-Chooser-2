@@ -950,27 +950,26 @@ public class NpcMeshResolver
             var hpRec = resolveHeadPart(hpLink);
             if (hpRec == null) continue;
 
-            // Mirror WigForwarder.CollectAntlerHeadPartRemoval: the whole head part is
-            // an antler (keyword-detected OR its own EditorID designated = "remove the
-            // whole head part") → hide its own shape AND every ExtraPart shape; else
-            // hide only the individually-designated ExtraPart shapes.
+            // Mirror WigForwarder.CollectAntlerHeadPartRemoval through the same walk
+            // (AntlerHeadPartWalk): the whole head part is an antler (keyword-detected OR its
+            // own EditorID designated = "remove the whole head part") → hide its own shape AND
+            // every ExtraPart shape below it; else hide the antler ExtraParts below it (detected
+            // or designated), at any depth. The preview hides by name and does not ask whether
+            // a part bears geometry: hiding a shape that is not there draws the same picture.
             bool groupAuto = modSetting.DetectedAntlerHeadParts.Contains(hpLink.FormKey);
             bool mainRemoved = groupAuto ||
                 settings.IsManualAntlerHeadPart(hpRec.EditorID, modSetting.DisplayName, npcGetter.FormKey);
 
-            if (mainRemoved && !string.IsNullOrEmpty(hpRec.EditorID)) names.Add(hpRec.EditorID);
-            if (hpRec.ExtraParts != null)
+            if (mainRemoved)
             {
-                foreach (var extraLink in hpRec.ExtraParts)
-                {
-                    if (extraLink == null || extraLink.IsNull) continue;
-                    var extraRec = resolveHeadPart(extraLink);
-                    if (string.IsNullOrEmpty(extraRec?.EditorID)) continue;
-                    if (mainRemoved ||
-                        settings.IsManualAntlerHeadPart(extraRec.EditorID, modSetting.DisplayName, npcGetter.FormKey))
-                        names.Add(extraRec.EditorID);
-                }
+                names.UnionWith(AntlerHeadPartWalk.CollectShapeNamesDeep(hpRec, resolveHeadPart, _ => true));
+                continue;
             }
+
+            AntlerHeadPartWalk.PlanKeptHeadPart(hpRec, resolveHeadPart,
+                extra => modSetting.DetectedAntlerHeadParts.Contains(extra.FormKey) ||
+                         settings.IsManualAntlerHeadPart(extra.EditorID, modSetting.DisplayName, npcGetter.FormKey),
+                _ => true, names);
         }
         return names;
     }
@@ -1170,15 +1169,14 @@ public class NpcMeshResolver
             var hpRec = ResolveRecord<IHeadPartGetter>(hp, linkCache, context);
             if (hpRec == null) continue;
             if (_settings.IsManualAntlerHeadPart(hpRec.EditorID, modSetting.DisplayName, npc.FormKey)) return true;
-            if (hpRec.ExtraParts != null)
+            // An antler ExtraPart below it, detected or designated, at any depth (AntlerHeadPartWalk).
+            if (AntlerHeadPartWalk.PlanKeptHeadPart(hpRec,
+                    link => ResolveRecord<IHeadPartGetter>(link, linkCache, context),
+                    extra => modSetting.DetectedAntlerHeadParts.Contains(extra.FormKey) ||
+                             _settings.IsManualAntlerHeadPart(extra.EditorID, modSetting.DisplayName, npc.FormKey),
+                    _ => true, new HashSet<string>(StringComparer.OrdinalIgnoreCase)) != null)
             {
-                foreach (var extraLink in hpRec.ExtraParts)
-                {
-                    if (extraLink == null || extraLink.IsNull) continue;
-                    var extraRec = ResolveRecord<IHeadPartGetter>(extraLink, linkCache, context);
-                    if (_settings.IsManualAntlerHeadPart(extraRec?.EditorID, modSetting.DisplayName, npc.FormKey))
-                        return true;
-                }
+                return true;
             }
         }
 
