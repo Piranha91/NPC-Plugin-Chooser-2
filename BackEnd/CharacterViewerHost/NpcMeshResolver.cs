@@ -247,6 +247,20 @@ public class NpcMeshResolver
     }
 
     /// <summary>
+    /// The <see cref="ResolvedNpcMeshPaths.WornHairSlotTintRgb"/> a resolve would hand the renderer:
+    /// the NPC's hair color in FaceGen tint space when worn wigs are drawn recolored (the
+    /// <paramref name="wornHairSlotTintOverride"/> of the 3D preview's hair color toggle, else the
+    /// mugshot setting), else null. <paramref name="hairRgb"/> is the record's hair color, as a
+    /// resolve stores it in <see cref="ResolvedNpcMeshPaths.HairColorRgb"/>. The preview uses this
+    /// to recolor the loaded scene in place when the toggle flips, instead of resolving again.
+    /// </summary>
+    public (float R, float G, float B)? WornHairSlotTintFor(bool? wornHairSlotTintOverride,
+        (float R, float G, float B)? hairRgb) =>
+        (wornHairSlotTintOverride ?? _settings.InternalMugshot.EmulateRaceMenuHairSlotTint) && hairRgb != null
+            ? NifHandler.HclrToFaceGenTint(hairRgb.Value)
+            : null;
+
+    /// <summary>
     /// The records a converted wig's hair tint is decided from, as the patch would find them for
     /// this appearance: the armor the wig is worn through (the outfit wig item, or the skin for a
     /// skin-carried wig) and the wig's ArmorAddon, as biped slot masks for
@@ -916,9 +930,7 @@ public class NpcMeshResolver
             //
             // wornHairSlotTintOverride (the 3D preview's converted-wig hair color toggle)
             // replaces the setting for that one load: it shows what the bake would do.
-            WornHairSlotTintRgb = (wornHairSlotTintOverride ?? _settings.InternalMugshot.EmulateRaceMenuHairSlotTint) && hairRgb != null
-                ? NifHandler.HclrToFaceGenTint(hairRgb.Value)
-                : null,
+            WornHairSlotTintRgb = WornHairSlotTintFor(wornHairSlotTintOverride, hairRgb),
             EyeShapeNames = eyeShapeNames,
             HideHeadShapeNames = hideHeadShapeNames,
         };

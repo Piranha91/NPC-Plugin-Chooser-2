@@ -746,6 +746,8 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
             // drawn as the toggle's mode would bake it, not as the mugshot setting says.
             LoadWigTintState(formKey, modSetting, targetNpcFormKey);
             var paths = _resolver.Resolve(formKey, modSetting, WigTint.RenderTintOverride, targetNpcFormKey);
+            _lastResolvedPaths = paths;
+            _lastResolvedPathsNpc = formKey;
             if (paths == null)
             {
                 StatusText = $"Could not resolve mesh paths for {formKey}";
@@ -830,11 +832,27 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
         }
     }
 
-    /// <summary>The hair colour toggle was flipped: draw the NPC again. The tint is applied when
-    /// the meshes are installed, so the same-NPC reload must force a full rebuild.</summary>
+    /// <summary>The meshes last resolved for the loaded NPC; their record hair color is what an
+    /// in-place recolor needs (<see cref="OnWigTintRenderInvalidated"/>).</summary>
+    private ResolvedNpcMeshPaths? _lastResolvedPaths;
+    private FormKey _lastResolvedPathsNpc = FormKey.Null;
+
+    /// <summary>The hair colour toggle was flipped. Only the worn wigs' tint depends on it, so the
+    /// loaded scene is recolored in place (the same tint a full load would give, see
+    /// <c>NpcMeshResolver.WornHairSlotTintFor</c>). Only when the viewer has no settled scene to
+    /// recolor is the NPC drawn again, with a forced rebuild because the tint is applied when the
+    /// meshes are installed.</summary>
     private async void OnWigTintRenderInvalidated()
     {
         if (CurrentNpcFormKey.IsNull) return;
+        // The paths must be the shown NPC's: a load that resolved but then failed leaves the
+        // previous NPC on screen.
+        if (_lastResolvedPaths != null && _lastResolvedPathsNpc == CurrentNpcFormKey &&
+            Viewer.SetWornHairSlotTint(_resolver.WornHairSlotTintFor(WigTint.RenderTintOverride,
+                _lastResolvedPaths.HairColorRgb)))
+        {
+            return;
+        }
         Viewer.ForceRebuildNextLoad();
         try { await ReloadCurrentAsync(); }
         catch (Exception ex)
