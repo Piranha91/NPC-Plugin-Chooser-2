@@ -102,6 +102,13 @@
       <Content Include="Themes\GitHub Light.xaml">
         <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       </Content>
+      <!-- Help pictures: loose JPEGs beside the exe, read at run time by VM_HelpWindow (like the
+           themes above, so the assembly does not grow and a picture can be replaced without a
+           rebuild). A missing file only means its topic shows text. -->
+      <None Remove="Help\**" />
+      <Content Include="Help\*.jpg">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </Content>
     </ItemGroup>
 
     <ItemGroup>

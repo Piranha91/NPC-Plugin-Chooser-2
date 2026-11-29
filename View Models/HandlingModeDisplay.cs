@@ -54,6 +54,51 @@ public static class HandlingModeDisplay
         _ => backend.ToString(),
     };
 
+    public static string ToDisplayString(PatchingMode mode) => mode switch
+    {
+        PatchingMode.Create => "Create",
+        PatchingMode.CreateAndPatch => "Create and Patch",
+        _ => mode.ToString(),
+    };
+
+    public static readonly IReadOnlyList<PatchingMode> PatchingModesInDisplayOrder = new[]
+    {
+        PatchingMode.Create,
+        PatchingMode.CreateAndPatch,
+    };
+
+    public static string ToDisplayString(RecordOverrideHandlingMode mode) => mode switch
+    {
+        RecordOverrideHandlingMode.Ignore => "Ignore",
+        RecordOverrideHandlingMode.Include => "Include",
+        RecordOverrideHandlingMode.IncludeAsNew => "Include As New",
+        _ => mode.ToString(),
+    };
+
+    public static readonly IReadOnlyList<RecordOverrideHandlingMode> RecordOverrideModesInDisplayOrder = new[]
+    {
+        RecordOverrideHandlingMode.Ignore,
+        RecordOverrideHandlingMode.Include,
+        RecordOverrideHandlingMode.IncludeAsNew,
+    };
+
+    /// <summary>Names of the Manual Wig Designation Scope and Manual Antler Block Scope
+    /// dropdowns (one enum serves both).</summary>
+    public static string ToDisplayString(AntlerBlockScope scope) => scope switch
+    {
+        AntlerBlockScope.AllNpcs => "All NPCs (any mod)",
+        AntlerBlockScope.SameMod => "Same mod only",
+        AntlerBlockScope.SpecificNpc => "Specific NPC(s) only",
+        _ => scope.ToString(),
+    };
+
+    public static readonly IReadOnlyList<AntlerBlockScope> BlockScopesInDisplayOrder = new[]
+    {
+        AntlerBlockScope.AllNpcs,
+        AntlerBlockScope.SameMod,
+        AntlerBlockScope.SpecificNpc,
+    };
+
     public static readonly IReadOnlyList<OutputBackend> OutputBackendsInDisplayOrder = new[]
     {
         OutputBackend.ESP,

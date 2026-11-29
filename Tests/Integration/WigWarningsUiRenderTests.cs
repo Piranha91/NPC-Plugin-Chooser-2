@@ -179,9 +179,11 @@ public class WigWarningsUiRenderTests
                     var note = Descendants<TextBlock>(content).Single(t => t.Text == VM_RuntimeOutfitWigWindow.CannotConvertText);
                     note.Visibility.Should().Be(canConvert ? Visibility.Collapsed : Visibility.Visible);
 
-                    var buttons = Descendants<Button>(content).ToList();
+                    Descendants<HelpButton>(content).Single().TopicId.Should()
+                        .Be(NPC_Plugin_Chooser_2.View_Models.Help.HelpTopicIds.WigsAndRuntimeOutfits);
+                    var buttons = Descendants<Button>(content).Where(b => b is not HelpButton).ToList();
                     buttons.Select(b => b.Content as string).Should().Equal(
-                        "Continue (the wig may be lost)", "Forward the wig to the skin", "Convert to head parts", "Cancel run");
+                        "Continue (the wig may be lost)", "Forward the wig to the skin", "Convert to Headparts", "Cancel run");
                     buttons.Should().NotContain(b => b.IsDefault, "Enter must not choose for the user");
                     buttons[1].IsEnabled.Should().Be(canConvert);
                     buttons[2].IsEnabled.Should().Be(canConvert);

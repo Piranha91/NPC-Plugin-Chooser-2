@@ -73,7 +73,7 @@ public class WigHeadgearConflictUiTests
             vm.Title.Should().Be("Wig and headgear on the same slot");
             // 2.2.7 (N6 gap b): the window also lists Forward to Skin NPCs whose wig falls back to the outfit.
             vm.Explanation.Should().Be(
-                "Wig handling would add a wig to the outfit of the NPCs below ('Forward to Outfit', or 'Forward to Skin' " +
+                "Wig handling would add a wig to the outfit of the NPCs below ('Forward To Outfit', or 'Forward To Skin' " +
                 "for an NPC whose appearance record has no skin to carry the wig), and that outfit already holds " +
                 "headgear on the same body slot. Skyrim shows only one of two items on the same slot, so either the " +
                 "wig or the headgear would be missing in game. Choose what NPC2 should do for these NPCs.");

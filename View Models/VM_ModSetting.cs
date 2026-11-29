@@ -126,10 +126,9 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
             {
                 new KeyValuePair<RecordOverrideHandlingMode?, string>(null, "Default")
             }
-            .Concat(Enum.GetValues(typeof(RecordOverrideHandlingMode))
-                .Cast<RecordOverrideHandlingMode>()
+            .Concat(HandlingModeDisplay.RecordOverrideModesInDisplayOrder
                 .Select(e =>
-                    new KeyValuePair<RecordOverrideHandlingMode?, string>(e, e.ToString())
+                    new KeyValuePair<RecordOverrideHandlingMode?, string>(e, HandlingModeDisplay.ToDisplayString(e))
                 ));
 
     // SelectedItem bridge for the dropdown (see the sync subscriptions in the
@@ -868,6 +867,7 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
                                      (output.Item2 != OutputBackend.ESP || output.Item1 == PatchingMode.CreateAndPatch))
             .Subscribe(visible => IsWigHandlingVisible = visible)
             .DisposeWith(_disposables);
+
         this.WhenAnyValue(x => x.HasAntlers)
             .CombineLatest(
                 _lazySettingsVm.Value.WhenAnyValue(x => x.SelectedPatchingMode, x => x.SelectedOutputBackend),

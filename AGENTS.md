@@ -186,6 +186,42 @@ sees Mutagen or NPC2 types directly. The renderer is a singleton (its GLFW windo
 `PortraitCreator` is a separate path that shells out to the external
 `NPCPortraitCreator.exe`.
 
+## In-app help ("?" buttons)
+
+The "?" buttons beside the advanced settings (`Views/HelpButton.cs`) open `Views/HelpWindow.xaml`
+with one topic from `View Models/Help/HelpTopicCatalog.cs`. All twelve texts live there as data;
+pictures are loose JPEGs in `Help\` beside the exe (csproj `Content`, like the themes), and a
+missing picture only means its topic shows text. The README may go deeper than the help; the two
+are kept apart on purpose, so a change to a function can need both updated.
+
+Two guards say when:
+
+- **`Tests/Unit/HelpTopicCatalogTests`** fails when an option a topic describes is added,
+  removed, renamed or reworded (every name the app displays for a watched enum must appear in the
+  topic's text, and a stored fingerprint of the watched enums and texts must match). Review the
+  topic and its README section, then paste the fingerprint the test prints. It cannot see a change
+  of behavior behind an unchanged name; that is what the table below is for.
+- **This table.** If you change one of these files in a way a user would notice, review the help
+  topic and the README section named beside it.
+
+| Files | Help topic | README section |
+|---|---|---|
+| `Models/PatchingMode.cs`, `BackEnd/Patcher.cs` (Create / Create and Patch paths) | H1 Patching Mode | Output Settings |
+| `Models/OutputBackend.cs`, `Models/RecastMode.cs`, `BackEnd/SkyPatcherInterface.cs`, `BackEnd/RecastInterface.cs`, `BackEnd/RecastRaceCompatibility.cs` | H2 Output Mode | Output Mode and Recast |
+| `Models/TemplateHandlingMode.cs`, `BackEnd/FaceGenLadder.cs` | H3 Templated NPCs | Output Settings; Templated NPCs (Per-Mod) |
+| `Models/RecordOverrideHandlingMode.cs`, `BackEnd/RecordHandler.OverrideSearch.cs`, `BackEnd/RecordDeltaPatcher.cs`, `BackEnd/NpcRootFieldCatalog.cs`, `BackEnd/AppearanceRecordTypeCatalog.cs` | H4 Record Override Handling | Record Override Handling |
+| `Models/WigHandlingMode.cs`, `BackEnd/WigForwarder.cs`, `BackEnd/HeadPartWigConverter.cs`, `View Models/HandlingModeDisplay.cs` (SkyPatcher warning) | H5 Wig Handling | Head Editing (wigs & antlers) |
+| `Models/WigHairTintMode.cs`, `BackEnd/RaceMenuDetector.cs`, the 3D preview's hair color panel (`Views/UC_InternalMugshotPreview.xaml`) | H6 Converted Wig Hair Color | Head Editing; Why converted wigs need a hair color |
+| `Models/AntlerHandlingMode.cs`, `BackEnd/AntlerHeadPartWalk.cs` | H7 Antler Handling | Head Editing (wigs & antlers) |
+| `View Models/VM_WigHeadgearConflictWindow.cs`, `BackEnd/WigForwarder.HeadgearConflicts.cs`, `View Models/WigHeadgearChoiceCoordinator.cs`, `View Models/VM_WigHeadgearChoiceReset.cs` | H8 Wig and headgear on the same slot | Validation Prompt |
+| `Models/AntlerBlockScope.cs`, the Set Wig Meshes / Set Antler Head Parts selectors (`Views/UC_InternalMugshotPreview.xaml`) | H9 Marking wigs and antlers by hand | Correcting what counts as a wig or an antler |
+| `BackEnd/OutfitDistribution/ForwardedOutfitDistributor.cs` | H10 Publish forwarded outfits | Head Editing (wigs & antlers) |
+| `View Models/VM_ModSetting.cs` (Merge Dependencies, Copy Assets, Include Outfits, Handle Injected Records), `BackEnd/AssetHandler.cs` | H11 What N.P.C.2 takes from this mod | Per-Mod Settings |
+| `View Models/VM_RuntimeOutfitWigWindow.cs`, `View Models/IncludeOutfitRuntimeCheck.cs`, `View Models/NpcSelectionIndicatorRules.cs`, `BackEnd/OutfitDistribution/` | H12 Wigs and outfits handed out in game | Validation Prompt; Head Editing |
+
+Help texts use US spelling and the option names exactly as the app shows them. Every picture
+caption names the appearance mod and its author.
+
 ## Diagnostics (use these first)
 The app emits several opt-in logs next to the exe — prefer reading them over
 speculating from code. The human-readable diagnostics are **self-contained HTML

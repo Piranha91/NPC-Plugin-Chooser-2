@@ -1,0 +1,132 @@
+<!-- The in-app help ("?" buttons). Non-modal, one at a time; themed like ScrollableMessageBox.
+     Content comes from View_Models.Help.HelpTopicCatalog through VM_HelpWindow. -->
+<Window x:Class="NPC_Plugin_Chooser_2.Views.HelpWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:NPC_Plugin_Chooser_2.Views"
+        xmlns:help="clr-namespace:NPC_Plugin_Chooser_2.View_Models.Help"
+        xmlns:themes="clr-namespace:NPC_Plugin_Chooser_2.Themes"
+        xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=help:VM_HelpWindow}"
+        Title="{Binding Title}"
+        Width="760" Height="720" MinWidth="380" MinHeight="240"
+        ShowInTaskbar="True"
+        Style="{DynamicResource ThemedWindowStyle}">
+
+    <i:Interaction.Behaviors>
+        <themes:TitleBarThemingBehavior />
+    </i:Interaction.Behaviors>
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" x:Name="ContentScroller"
+                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="16,12,16,8">
+                <TextBlock Text="{Binding Title}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"
+                           Margin="0,0,0,10"/>
+
+                <ItemsControl ItemsSource="{Binding Paragraphs}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type help:HelpParagraph}">
+                            <Grid x:Name="Row" Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="Bullet" Grid.Column="0" Text="•" Margin="8,0,8,0"
+                                           Visibility="Collapsed"/>
+                                <TextBlock Grid.Column="1" TextWrapping="Wrap" LineHeight="19"
+                                           local:HelpText.Runs="{Binding Runs}"/>
+                            </Grid>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsBullet}" Value="True">
+                                    <Setter TargetName="Bullet" Property="Visibility" Value="Visible"/>
+                                    <Setter TargetName="Row" Property="Margin" Value="0,0,0,5"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <ItemsControl ItemsSource="{Binding Pictures}" Focusable="False" Margin="0,6,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type help:HelpPictureView}">
+                            <!-- The picture is a grid of equal cells. Labels sit above its columns and
+                                 left of its rows, in grids sized to the image as drawn, so each label
+                                 stays over its cell at any window width. -->
+                            <Grid Margin="0,4,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <ItemsControl Grid.Row="0" Grid.Column="1" ItemsSource="{Binding ColumnLabels}"
+                                              Focusable="False" HorizontalAlignment="Left" Margin="0,0,0,4"
+                                              Width="{Binding ActualWidth, ElementName=PictureImage}"
+                                              Visibility="{Binding HasColumnLabels, Converter={StaticResource BoolToVis}}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Rows="1" Columns="{Binding ColumnCount}"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                                       TextAlignment="Center" VerticalAlignment="Bottom" Margin="2,0"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <ItemsControl Grid.Row="1" Grid.Column="0" ItemsSource="{Binding RowLabels}"
+                                              Focusable="False" VerticalAlignment="Top" MaxWidth="120" Margin="0,0,8,0"
+                                              Height="{Binding ActualHeight, ElementName=PictureImage}"
+                                              Visibility="{Binding HasRowLabels, Converter={StaticResource BoolToVis}}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="1" Rows="{Binding RowCount}"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                                       TextAlignment="Right" VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <!-- Never wider than the file: a small picture is not blown up. -->
+                                <Image x:Name="PictureImage" Grid.Row="1" Grid.Column="1"
+                                       Source="{Binding Image}" Stretch="Uniform" HorizontalAlignment="Left"
+                                       VerticalAlignment="Top" MaxWidth="{Binding PixelWidth}"
+                                       RenderOptions.BitmapScalingMode="HighQuality"/>
+
+                                <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                                           Text="{Binding Caption}" TextWrapping="Wrap" FontStyle="Italic"
+                                           Margin="0,4,0,0" Foreground="{DynamicResource SecondaryForeground}"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Button Grid.Row="1" Content="Close" Width="75" Height="25" Margin="10"
+                HorizontalAlignment="Right" IsCancel="True" Click="CloseButton_Click"/>
+    </Grid>
+</Window>

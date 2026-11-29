@@ -4,6 +4,8 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:vm="clr-namespace:NPC_Plugin_Chooser_2.View_Models"
+             xmlns:local="clr-namespace:NPC_Plugin_Chooser_2.Views"
+             xmlns:help="clr-namespace:NPC_Plugin_Chooser_2.View_Models.Help"
              xmlns:glWpf="clr-namespace:OpenTK.Wpf;assembly=GLWpfControl"
              xmlns:cvrv="clr-namespace:SkyRender.Character.Views;assembly=SkyRender.Character"
              mc:Ignorable="d"
@@ -104,7 +106,11 @@
                         DataContext="{Binding WigTint}"
                         Visibility="{Binding IsAvailable, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
                     <StackPanel Orientation="Vertical">
-                        <TextBlock Text="Converted wig hair color" Foreground="White"/>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Converted wig hair color" Foreground="White" VerticalAlignment="Center"/>
+                            <local:HelpButton TopicId="{x:Static help:HelpTopicIds.ConvertedWigHairColor}"
+                                              Margin="6,0,0,0" Padding="5,0"/>
+                        </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                             <!-- Each label is its own white TextBlock. The panel is dark in every theme,
                                  and Foreground="White" on the button alone is not enough: the themes'
@@ -140,9 +146,12 @@
                      the NPC's WornArmor carries no hair-slot ArmorAddons). Unlike
                      the antler selector, auto-detected rows stay toggleable:
                      unchecking one vetoes a scan false positive. -->
-                <Button Content="Set Wig Meshes" Margin="0,6,0,0" HorizontalAlignment="Left" Padding="6,2"
-                        Command="{Binding ToggleWigSelectorCommand}"
-                        Visibility="{Binding IsWigSelectorAvailable, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}"/>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0" HorizontalAlignment="Left"
+                            Visibility="{Binding IsWigSelectorAvailable, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                    <Button Content="Set Wig Meshes" Padding="6,2"
+                            Command="{Binding ToggleWigSelectorCommand}"/>
+                    <local:HelpButton TopicId="{x:Static help:HelpTopicIds.MarkingByHand}"/>
+                </StackPanel>
 
                 <Border Margin="0,6,0,0" Width="300" MaxHeight="380"
                         Background="#E0202020" CornerRadius="4" Padding="8"
@@ -152,7 +161,7 @@
                                    FontWeight="Bold" Margin="0,0,0,4"/>
                         <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="#CCCCCC" FontSize="11"
                                    Margin="0,0,0,6"
-                                   Text="Hair meshes carried in this NPC's skin (worn armor). Hover a row to highlight it in the preview. Checked rows are treated as wigs — with this mod's Wig Handling Mode set to Convert To Head Parts they become real hair on the patched NPC. Uncheck an auto-detected row if it is not actually a wig."/>
+                                   Text="Hair meshes carried in this NPC's skin (worn armor). Hover a row to highlight it in the preview. Checked rows are treated as wigs — with this mod's Wig Handling Mode set to Convert To Headparts they become real hair on the patched NPC. Uncheck an auto-detected row if it is not actually a wig."/>
                         <ListBox ItemsSource="{Binding WigArmatureCandidates}" Background="Transparent"
                                  BorderThickness="0" MaxHeight="300"
                                  ScrollViewer.VerticalScrollBarVisibility="Auto">
@@ -171,7 +180,7 @@
                                         <StackPanel Orientation="Horizontal">
                                             <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}"
                                                       VerticalAlignment="Center"
-                                                      ToolTip="Checked = this skin-carried hair mesh is a wig (converted to head parts when the mod's Wig Handling Mode is Convert To Head Parts)."/>
+                                                      ToolTip="Checked = this skin-carried hair mesh is a wig (converted to head parts when the mod's Wig Handling Mode is Convert To Headparts)."/>
                                             <TextBlock Text="{Binding DisplayName}" Foreground="White"
                                                        Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                             <TextBlock Text="(auto)" Foreground="#66CCFF" FontSize="10"
@@ -197,9 +206,12 @@
 
                 <!-- "Set Antler Head Parts" selector (per-tile 3D popup only; hidden
                      when the NPC has no head parts or on the Settings-tab preview). -->
-                <Button Content="Set Antler Head Parts" Margin="0,6,0,0" HorizontalAlignment="Left" Padding="6,2"
-                        Command="{Binding ToggleAntlerSelectorCommand}"
-                        Visibility="{Binding IsAntlerSelectorAvailable, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}"/>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0" HorizontalAlignment="Left"
+                            Visibility="{Binding IsAntlerSelectorAvailable, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                    <Button Content="Set Antler Head Parts" Padding="6,2"
+                            Command="{Binding ToggleAntlerSelectorCommand}"/>
+                    <local:HelpButton TopicId="{x:Static help:HelpTopicIds.MarkingByHand}"/>
+                </StackPanel>
 
                 <Border Margin="0,6,0,0" Width="300" MaxHeight="380"
                         Background="#E0202020" CornerRadius="4" Padding="8"

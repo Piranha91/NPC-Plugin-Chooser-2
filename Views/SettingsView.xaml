@@ -6,6 +6,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:NPC_Plugin_Chooser_2.Views"
              xmlns:vm="clr-namespace:NPC_Plugin_Chooser_2.View_Models"
+             xmlns:help="clr-namespace:NPC_Plugin_Chooser_2.View_Models.Help"
              xmlns:bsky="clr-namespace:Mutagen.Bethesda.Skyrim;assembly=Mutagen.Bethesda.Skyrim"
              xmlns:models="clr-namespace:NPC_Plugin_Chooser_2.Models"
              xmlns:plugins="clr-namespace:Mutagen.Bethesda.WPF.Plugins;assembly=Mutagen.Bethesda.WPF"
@@ -418,9 +419,11 @@
                         <TextBlock Grid.Column="0" Text="Patching Mode:" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <StackPanel Grid.Column="1" Orientation="Horizontal">
                             <ComboBox ItemsSource="{Binding PatchingModes}"
-                                      SelectedItem="{Binding SelectedPatchingMode, Mode=TwoWay}"
-                                      MinWidth="160" VerticalAlignment="Center"/>
-                            <Button Content="?" Command="{Binding ShowPatchingModeHelpCommand}" Padding="6,2" Margin="5,0,0,0"/>
+                                      SelectedValuePath="Key" DisplayMemberPath="Value"
+                                      SelectedValue="{Binding SelectedPatchingMode, Mode=TwoWay}"
+                                      MinWidth="160" VerticalAlignment="Center"
+                                      ToolTip="Create and Patch changes the NPCs your load order ends up with. Create copies each NPC straight from the appearance mod. Press ? for details."/>
+                            <local:HelpButton TopicId="{x:Static help:HelpTopicIds.PatchingMode}"/>
                         </StackPanel>
                     </Grid>
 
@@ -430,11 +433,14 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="Output Mode:" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                        <ComboBox Grid.Column="1" ItemsSource="{Binding OutputBackends}"
-                                  SelectedValuePath="Key" DisplayMemberPath="Value"
-                                  SelectedValue="{Binding SelectedOutputBackend, Mode=TwoWay}"
-                                  MinWidth="160" VerticalAlignment="Center" HorizontalAlignment="Left"
-                                  ToolTip="ESP: the selected appearances are written as NPC records in the output plugin. SkyPatcher: the output plugin carries a copy of each chosen appearance, and a SkyPatcher .ini applies it at runtime; an advanced feature that may conflict with other runtime patchers. Recast: like SkyPatcher, but the appearance is applied at runtime by Recast (requires Recast)."/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <ComboBox ItemsSource="{Binding OutputBackends}"
+                                      SelectedValuePath="Key" DisplayMemberPath="Value"
+                                      SelectedValue="{Binding SelectedOutputBackend, Mode=TwoWay}"
+                                      MinWidth="160" VerticalAlignment="Center"
+                                      ToolTip="How the new look reaches the game: in NPC records (ESP), or applied at run time by SkyPatcher or Recast. Press ? for details."/>
+                            <local:HelpButton TopicId="{x:Static help:HelpTopicIds.OutputMode}"/>
+                        </StackPanel>
                     </Grid>
 
                     <!-- Recast sub-options sit in the field column, under the Output Mode dropdown. -->
@@ -501,27 +507,14 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="Templated NPCs:" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                        <ComboBox Grid.Column="1" ItemsSource="{Binding TemplateHandlingModes}"
-                                  SelectedValuePath="Key" DisplayMemberPath="Value"
-                                  SelectedValue="{Binding SelectedTemplateHandlingMode, Mode=TwoWay}"
-                                  MinWidth="220" VerticalAlignment="Center" HorizontalAlignment="Left">
-                            <ComboBox.ToolTip>
-                                <ToolTip>
-                                    <TextBlock TextWrapping="Wrap" Width="340">
-                                        Some NPCs copy their face from another NPC instead of having one of their own
-                                        (the NPC menu marks them with a Template icon).
-                                        <LineBreak/><LineBreak/>
-                                        Use the template's appearance (default): they keep showing the other NPC's face,
-                                        and any appearance you pick for them is ignored.
-                                        <LineBreak/><LineBreak/>
-                                        Give each NPC its own copy: your choice is applied to each of them individually,
-                                        so NPCs that share a template can look different. Adds one copy of the face files
-                                        per NPC. NPCs whose face the game picks at random from a levelled list keep
-                                        inheriting either way.
-                                    </TextBlock>
-                                </ToolTip>
-                            </ComboBox.ToolTip>
-                        </ComboBox>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <ComboBox ItemsSource="{Binding TemplateHandlingModes}"
+                                      SelectedValuePath="Key" DisplayMemberPath="Value"
+                                      SelectedValue="{Binding SelectedTemplateHandlingMode, Mode=TwoWay}"
+                                      MinWidth="220" VerticalAlignment="Center"
+                                      ToolTip="What a pick does for NPCs that copy their face from another NPC: keep copying, or give each its own copy. Press ? for details."/>
+                            <local:HelpButton TopicId="{x:Static help:HelpTopicIds.TemplatedNpcs}"/>
+                        </StackPanel>
                     </Grid>
 
                     <Grid Margin="0,10,0,0">
@@ -532,10 +525,11 @@
                         <TextBlock Grid.Column="0" Text="Default Override Handling Mode:" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <StackPanel Grid.Column="1" Orientation="Horizontal">
                             <ComboBox ItemsSource="{Binding RecordOverrideHandlingModes}"
-                                      SelectedItem="{Binding SelectedRecordOverrideHandlingMode, Mode=TwoWay}"
+                                      SelectedValuePath="Key" DisplayMemberPath="Value"
+                                      SelectedValue="{Binding SelectedRecordOverrideHandlingMode, Mode=TwoWay}"
                                       MinWidth="120"
-                                      ToolTip="Determines how overriden records of other plugins are handled."/>
-                            <Button Content="?" Command="{Binding ShowOverrideHandlingModeHelpCommand}" Padding="6,2" Margin="5,0,0,0"/>
+                                      ToolTip="What happens to a mod's changes to records that already exist (races, outfits, lists). Leave on Ignore unless a mod's NPCs look wrong. Press ? for details."/>
+                            <local:HelpButton TopicId="{x:Static help:HelpTopicIds.RecordOverrideHandling}"/>
                         
                             <!-- Override Handling Sub-options (inline) -->
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="15,0,0,0"
@@ -585,44 +579,14 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Default Wig Handling Mode:" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <ComboBox Grid.Column="1" ItemsSource="{Binding WigHandlingModes}"
-                                          SelectedValuePath="Key" DisplayMemberPath="Value"
-                                          SelectedValue="{Binding SelectedDefaultWigHandlingMode, Mode=TwoWay}"
-                                          MinWidth="120" HorizontalAlignment="Left">
-                                    <ComboBox.ToolTip>
-                                        <ToolTip>
-                                            <TextBlock TextWrapping="Wrap" Width="340">
-                                                How detected wigs are handled during patching. Wigs come from two places: hair-slot
-                                                wig armors in a mod's Default Outfits, and hair meshes carried directly in an NPC's
-                                                skin (worn armor — the High Poly NPC Overhaul pattern). Applies in Create and Patch
-                                                mode and in SkyPatcher mode; individual mods can override this in the Mods menu when
-                                                a wig is detected. Antlers are controlled separately (below).
-                                                <LineBreak/><LineBreak/>
-                                                Forward To Skin: an outfit wig becomes part of the NPC's skin (WornArmor), so it
-                                                shows no matter what outfit the NPC wears (falls back to Forward To Outfit if the
-                                                appearance plugin assigns no WornArmor). A skin-carried wig is already in this
-                                                state and is left as-is.
-                                                <LineBreak/><LineBreak/>
-                                                Forward To Outfit: the outfit the NPC actually wears in game is duplicated and
-                                                the wig added to the duplicate (no change if it already contains the wig). A
-                                                skin-carried wig is moved into that outfit as a generated wig armor.
-                                                <LineBreak/><LineBreak/>
-                                                Convert To Headparts: the wig armor is discarded entirely and the
-                                                wig becomes the NPC's hair — new head part records are generated and the wig mesh
-                                                is baked into the FaceGen file (HDT-SMP physics is preserved). Survives outfit
-                                                changes and helmets hide it like normal hair. Works for outfit wigs AND
-                                                skin-carried wigs (the 3D preview's "Set Wig Meshes" button corrects which skin
-                                                meshes count as wigs). An outfit wig falls back to Forward To Skin per NPC when
-                                                the bake would be unsafe (e.g. the appearance mod ships no baked hair to
-                                                replace); a skin-carried wig is left as-is instead.
-                                                <LineBreak/><LineBreak/>
-                                                Leave As Is: wigs are treated like any other outfit/skin element — an outfit wig is
-                                                forwarded only if Include Outfits is selected; a skin-carried wig stays in the
-                                                skin.
-                                            </TextBlock>
-                                        </ToolTip>
-                                    </ComboBox.ToolTip>
-                                </ComboBox>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <ComboBox ItemsSource="{Binding WigHandlingModes}"
+                                              SelectedValuePath="Key" DisplayMemberPath="Value"
+                                              SelectedValue="{Binding SelectedDefaultWigHandlingMode, Mode=TwoWay}"
+                                              MinWidth="120"
+                                              ToolTip="How hair that a mod supplies as a worn wig is kept on the NPC: in the skin, in the outfit, or converted to real hair. Press ? for details."/>
+                                    <local:HelpButton TopicId="{x:Static help:HelpTopicIds.WigHandling}"/>
+                                </StackPanel>
                             </Grid>
 
                             <!-- Wig-and-headgear answers given with "Remember this choice for these NPCs"
@@ -639,37 +603,14 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Converted Wig Hair Color:" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <ComboBox Grid.Column="1" ItemsSource="{Binding WigHairTintModes}"
-                                          SelectedValuePath="Key" DisplayMemberPath="Value"
-                                          SelectedValue="{Binding SelectedDefaultWigHairTintMode, Mode=TwoWay}"
-                                          MinWidth="120" HorizontalAlignment="Left">
-                                    <ComboBox.ToolTip>
-                                        <ToolTip>
-                                            <TextBlock TextWrapping="Wrap" Width="340">
-                                                Only applies to wigs handled with Convert To Headparts. Many wig meshes are
-                                                authored with a near-black placeholder hair color because they expect RaceMenu
-                                                to recolor them in game (RaceMenu automatically tints worn hair-slot items — it
-                                                is why some mods, notably High Poly NPC Overhaul, give every NPC black hair
-                                                until RaceMenu is installed). Once a wig is baked into the FaceGen file it is no
-                                                longer a worn item, so RaceMenu stops recoloring it and the placeholder becomes
-                                                permanent. This setting can bake the NPC's own hair colour in instead, which is
-                                                what the Creation Kit does for normal hair.
-                                                <LineBreak/><LineBreak/>
-                                                Auto (follow RaceMenu): a converted wig gets the NPC's hair colour only when
-                                                RaceMenu is installed and its hair-slot tint is on, which is what the game shows
-                                                for the worn wig. Without RaceMenu the wig keeps the colour it came with, as it
-                                                does in game. The default.
-                                                <LineBreak/><LineBreak/>
-                                                On: a converted wig always gets the NPC's hair colour.
-                                                <LineBreak/><LineBreak/>
-                                                Off: a converted wig never does; it keeps the colour its mesh came with.
-                                                <LineBreak/><LineBreak/>
-                                                A single NPC can be given its own setting from its 3D preview ("Keep for this
-                                                NPC"); that wins over this and over the mod's setting.
-                                            </TextBlock>
-                                        </ToolTip>
-                                    </ComboBox.ToolTip>
-                                </ComboBox>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <ComboBox ItemsSource="{Binding WigHairTintModes}"
+                                              SelectedValuePath="Key" DisplayMemberPath="Value"
+                                              SelectedValue="{Binding SelectedDefaultWigHairTintMode, Mode=TwoWay}"
+                                              MinWidth="120"
+                                              ToolTip="Whether a converted wig gets the NPC's hair color. Auto does what RaceMenu did for the worn wig. Press ? for details."/>
+                                    <local:HelpButton TopicId="{x:Static help:HelpTopicIds.ConvertedWigHairColor}"/>
+                                </StackPanel>
                             </Grid>
 
                             <CheckBox Content="Preview worn wigs the way RaceMenu tints them"
@@ -696,28 +637,14 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Manual Wig Designation Scope:" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <ComboBox Grid.Column="1" ItemsSource="{Binding WigBlockScopes}"
-                                          SelectedValuePath="Key" DisplayMemberPath="Value"
-                                          SelectedValue="{Binding SelectedWigBlockScope, Mode=TwoWay}"
-                                          MinWidth="120" HorizontalAlignment="Left">
-                                    <ComboBox.ToolTip>
-                                        <ToolTip>
-                                            <TextBlock TextWrapping="Wrap" Width="340">
-                                                How broadly a skin-carried hair mesh you manually mark as a wig — or as NOT a
-                                                wig — (via the 3D preview's "Set Wig Meshes" button) applies. This controls
-                                                scope only — a wig is still converted only when its mod's Wig Handling Mode
-                                                is Convert To Head Parts.
-                                                <LineBreak/><LineBreak/>
-                                                All NPCs (any mod): apply the designation to that mesh's EditorID wherever it
-                                                appears (the default).
-                                                <LineBreak/><LineBreak/>
-                                                Same mod only: apply it only in the mod it was designated in.
-                                                <LineBreak/><LineBreak/>
-                                                Specific NPC(s) only: apply it only on the NPC(s) it was designated on.
-                                            </TextBlock>
-                                        </ToolTip>
-                                    </ComboBox.ToolTip>
-                                </ComboBox>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <ComboBox ItemsSource="{Binding WigBlockScopes}"
+                                              SelectedValuePath="Key" DisplayMemberPath="Value"
+                                              SelectedValue="{Binding SelectedWigBlockScope, Mode=TwoWay}"
+                                              MinWidth="120"
+                                              ToolTip="How far a wig or antler you marked by hand in the 3D preview applies: everywhere, this mod, or these NPCs. Press ? for details."/>
+                                    <local:HelpButton TopicId="{x:Static help:HelpTopicIds.MarkingByHand}"/>
+                                </StackPanel>
                             </Grid>
 
                             <Grid Margin="0,0,0,10">
@@ -726,35 +653,14 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Default Antler Handling Mode:" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <ComboBox Grid.Column="1" ItemsSource="{Binding AntlerHandlingModes}"
-                                          SelectedValuePath="Key" DisplayMemberPath="Value"
-                                          SelectedValue="{Binding SelectedDefaultAntlerHandlingMode, Mode=TwoWay}"
-                                          MinWidth="120" HorizontalAlignment="Left">
-                                    <ComboBox.ToolTip>
-                                        <ToolTip>
-                                            <TextBlock TextWrapping="Wrap" Width="340">
-                                                How detected antler armors/head parts are handled during patching. Applies in
-                                                Create and Patch mode and in SkyPatcher mode; individual mods can override this
-                                                in the Mods menu when an antler is detected.
-                                                <LineBreak/><LineBreak/>
-                                                Forward To Skin: the antler becomes part of the NPC's skin (WornArmor), so it shows
-                                                no matter what outfit the NPC wears. Falls back to Forward To Outfit if the
-                                                appearance plugin assigns no WornArmor. (The pre-split default — leave this to keep
-                                                existing behavior.)
-                                                <LineBreak/><LineBreak/>
-                                                Forward To Outfit: the outfit the NPC actually wears in game is duplicated and
-                                                the antler added to the duplicate.
-                                                <LineBreak/><LineBreak/>
-                                                Remove: keep the antler OFF the NPC entirely — stripped from a forwarded outfit,
-                                                from the worn armor, and from the FaceGen (keyword-detected antler head parts).
-                                                Antlers baked into an outfit the load order owns (not forwarded) can't be reached.
-                                                <LineBreak/><LineBreak/>
-                                                Leave As Is: the antler is treated like any other outfit element — forwarded only if
-                                                Include Outfits is selected.
-                                            </TextBlock>
-                                        </ToolTip>
-                                    </ComboBox.ToolTip>
-                                </ComboBox>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <ComboBox ItemsSource="{Binding AntlerHandlingModes}"
+                                              SelectedValuePath="Key" DisplayMemberPath="Value"
+                                              SelectedValue="{Binding SelectedDefaultAntlerHandlingMode, Mode=TwoWay}"
+                                              MinWidth="120"
+                                              ToolTip="How antlers and other head extras a mod supplies are kept or removed. Press ? for details."/>
+                                    <local:HelpButton TopicId="{x:Static help:HelpTopicIds.AntlerHandling}"/>
+                                </StackPanel>
                             </Grid>
 
                             <Grid Margin="0,0,0,0">
@@ -763,52 +669,23 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Manual Antler Block Scope:" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <ComboBox Grid.Column="1" ItemsSource="{Binding AntlerBlockScopes}"
-                                          SelectedValuePath="Key" DisplayMemberPath="Value"
-                                          SelectedValue="{Binding SelectedAntlerBlockScope, Mode=TwoWay}"
-                                          MinWidth="120" HorizontalAlignment="Left">
-                                    <ComboBox.ToolTip>
-                                        <ToolTip>
-                                            <TextBlock TextWrapping="Wrap" Width="340">
-                                                How broadly a head part you manually designate as an antler (via the 3D preview's
-                                                "Set Antler Head Parts" button) is blocked. This controls scope only — a head part
-                                                is still removed only when its mod's Antler Handling Mode is Remove.
-                                                <LineBreak/><LineBreak/>
-                                                All NPCs (any mod): block that head part's EditorID wherever it appears (the default).
-                                                <LineBreak/><LineBreak/>
-                                                Same mod only: block it only in the mod it was designated in.
-                                                <LineBreak/><LineBreak/>
-                                                Specific NPC(s) only: block it only on the NPC(s) it was designated on, regardless
-                                                of which mod supplies that NPC's appearance.
-                                            </TextBlock>
-                                        </ToolTip>
-                                    </ComboBox.ToolTip>
-                                </ComboBox>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <ComboBox ItemsSource="{Binding AntlerBlockScopes}"
+                                              SelectedValuePath="Key" DisplayMemberPath="Value"
+                                              SelectedValue="{Binding SelectedAntlerBlockScope, Mode=TwoWay}"
+                                              MinWidth="120"
+                                              ToolTip="How far a wig or antler you marked by hand in the 3D preview applies: everywhere, this mod, or these NPCs. Press ? for details."/>
+                                    <local:HelpButton TopicId="{x:Static help:HelpTopicIds.MarkingByHand}"/>
+                                </StackPanel>
                             </Grid>
 
-                            <CheckBox Content="Publish forwarded outfits to SkyPatcher/SPID"
-                                      IsChecked="{Binding PublishForwardedOutfitsToDistributors, Mode=TwoWay}"
-                                      Margin="0,10,0,0">
-                                <CheckBox.ToolTip>
-                                    <ToolTip>
-                                        <TextBlock TextWrapping="Wrap" Width="340">
-                                            Some NPCs have their outfit assigned at runtime by SkyPatcher or SPID rather
-                                            than by a plugin record. For those NPCs a wig or antler forwarded to the
-                                            outfit would be wiped out in game, because the distributor overwrites the
-                                            outfit the patch assigned.
-                                            <LineBreak/><LineBreak/>
-                                            With this on, the patcher writes its own config for exactly those NPCs — a
-                                            SkyPatcher entry when a SkyPatcher config contests the outfit, a generated
-                                            *_DISTR.ini when a SPID config does — pointing at the duplicated outfit that
-                                            carries the wig/antler, so it survives. Nothing is written for NPCs whose
-                                            outfit no distributor touches.
-                                            <LineBreak/><LineBreak/>
-                                            With this off, those NPCs are only warned about in the patch log and the
-                                            forwarded wig/antler will most likely not appear in game.
-                                        </TextBlock>
-                                    </ToolTip>
-                                </CheckBox.ToolTip>
-                            </CheckBox>
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <CheckBox Content="Publish forwarded outfits to SkyPatcher/SPID"
+                                          IsChecked="{Binding PublishForwardedOutfitsToDistributors, Mode=TwoWay}"
+                                          VerticalAlignment="Center"
+                                          ToolTip="Keeps a forwarded wig or antler on NPCs whose outfit SkyPatcher or SPID hands out. Press ? for details."/>
+                                <local:HelpButton TopicId="{x:Static help:HelpTopicIds.PublishForwardedOutfits}"/>
+                            </StackPanel>
                         </StackPanel>
                     </Expander>
                 </StackPanel>

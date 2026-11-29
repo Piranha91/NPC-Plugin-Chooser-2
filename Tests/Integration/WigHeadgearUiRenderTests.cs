@@ -386,8 +386,10 @@ public class WigHeadgearUiRenderTests
                     var list = Descendants<ListBox>(content).Single();
                     list.Items.Count.Should().Be(7, "two group rows and five NPC rows");
 
-                    Descendants<Button>(content).Select(b => b.Content as string).Should().Equal(
-                        "Continue (forward the wig)", "Continue (omit the wig)", "Convert to head parts", "Cancel run");
+                    Descendants<HelpButton>(content).Single().TopicId.Should()
+                        .Be(NPC_Plugin_Chooser_2.View_Models.Help.HelpTopicIds.WigAndHeadgear);
+                    Descendants<Button>(content).Where(b => b is not HelpButton).Select(b => b.Content as string).Should().Equal(
+                        "Continue (forward the wig)", "Continue (omit the wig)", "Convert to Headparts", "Cancel run");
                     Descendants<Button>(content).Should().NotContain(b => b.IsDefault, "Enter must not choose for the user");
 
                     var remember = Descendants<CheckBox>(content).Single();

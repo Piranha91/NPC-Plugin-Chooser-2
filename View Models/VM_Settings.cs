@@ -359,7 +359,10 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
     [Reactive] public int? SplitOutputMaxNpcs { get; set; }
 
     [Reactive] public PatchingMode SelectedPatchingMode { get; set; }
-    public IEnumerable<PatchingMode> PatchingModes { get; } = Enum.GetValues(typeof(PatchingMode)).Cast<PatchingMode>();
+    public IEnumerable<KeyValuePair<PatchingMode, string>> PatchingModes { get; } =
+        HandlingModeDisplay.PatchingModesInDisplayOrder
+            .Select(m => new KeyValuePair<PatchingMode, string>(m, HandlingModeDisplay.ToDisplayString(m)))
+            .ToList();
     [Reactive] public RecordOverrideHandlingMode SelectedRecordOverrideHandlingMode { get; set; }
     [Reactive] public bool DefaultIncludeAllOverrides { get; set; }
     [Reactive] public bool IsDefaultOverrideHandlingControlsVisible { get; set; }
@@ -377,8 +380,10 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
     [ObservableAsProperty] public string DefaultOverrideTraversalRootsSummary { get; }
     public ReactiveCommand<Unit, Unit> SetDefaultOverrideTraversalRootsCommand { get; }
 
-    public IEnumerable<RecordOverrideHandlingMode> RecordOverrideHandlingModes { get; } =
-        Enum.GetValues(typeof(RecordOverrideHandlingMode)).Cast<RecordOverrideHandlingMode>();
+    public IEnumerable<KeyValuePair<RecordOverrideHandlingMode, string>> RecordOverrideHandlingModes { get; } =
+        HandlingModeDisplay.RecordOverrideModesInDisplayOrder
+            .Select(m => new KeyValuePair<RecordOverrideHandlingMode, string>(m, HandlingModeDisplay.ToDisplayString(m)))
+            .ToList();
 
     // Global Templated-NPC handling (Settings.TemplateHandlingMode): whether a
     // Traits-templated NPC keeps showing its template's face (selections on it
@@ -431,12 +436,10 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
     // how broadly a designated EditorID is treated as an antler across the load order.
     [Reactive] public AntlerBlockScope SelectedAntlerBlockScope { get; set; }
 
-    public IEnumerable<KeyValuePair<AntlerBlockScope, string>> AntlerBlockScopes { get; } = new[]
-    {
-        new KeyValuePair<AntlerBlockScope, string>(AntlerBlockScope.AllNpcs, "All NPCs (any mod)"),
-        new KeyValuePair<AntlerBlockScope, string>(AntlerBlockScope.SameMod, "Same mod only"),
-        new KeyValuePair<AntlerBlockScope, string>(AntlerBlockScope.SpecificNpc, "Specific NPC(s) only"),
-    };
+    public IEnumerable<KeyValuePair<AntlerBlockScope, string>> AntlerBlockScopes { get; } =
+        HandlingModeDisplay.BlockScopesInDisplayOrder
+            .Select(s => new KeyValuePair<AntlerBlockScope, string>(s, HandlingModeDisplay.ToDisplayString(s)))
+            .ToList();
 
     // Scope of manual is/is-not-a-wig ArmorAddon designations
     // (Settings.ManualWigBlockScope) — same semantics as the antler scope,
@@ -454,7 +457,6 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
     // (Settings.WigHeadgearConflictChoices): shown only while N > 0.
     public VM_WigHeadgearChoiceReset WigHeadgearChoiceReset { get; }
 
-    public ReactiveCommand<Unit, Unit> ShowOverrideHandlingModeHelpCommand { get; }
 
     // --- New EasyNPC Transfer Properties ---
     // Assuming ModKeyMultiPicker binds directly to an ObservableCollection-like source
@@ -587,7 +589,6 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
     public ReactiveCommand<Unit, Unit> ResetFaceFinderMugshotsFolderCommand { get; }
     public ReactiveCommand<Unit, Unit> ResetAutogenMugshotsFolderCommand { get; }
     public ReactiveCommand<Unit, Unit> SelectOutputDirectoryCommand { get; } // New
-    public ReactiveCommand<Unit, Unit> ShowPatchingModeHelpCommand { get; } // New
     public ReactiveCommand<Unit, Unit> ImportEasyNpcCommand { get; } // New
     public ReactiveCommand<Unit, Unit> ImportEasyNpcAutosaveCommand { get; }
     public ReactiveCommand<Unit, Unit> ExportEasyNpcCommand { get; } // New
@@ -991,9 +992,6 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
             () => _faceGenAnalysisCache.Clear()).DisposeWith(_disposables);
         SelectOutputDirectoryCommand =
             ReactiveCommand.CreateFromTask(SelectOutputDirectoryAsync).DisposeWith(_disposables);
-        ShowPatchingModeHelpCommand = ReactiveCommand.Create(ShowPatchingModeHelp).DisposeWith(_disposables);
-        ShowOverrideHandlingModeHelpCommand =
-            ReactiveCommand.Create(ShowOverrideHandlingModeHelp).DisposeWith(_disposables);
         ImportEasyNpcCommand = ReactiveCommand.Create(_easyNpcTranslator.ImportEasyNpc).DisposeWith(_disposables);
         ImportEasyNpcAutosaveCommand = ReactiveCommand.Create(_easyNpcTranslator.ImportEasyNpcAutosave).DisposeWith(_disposables);
         ExportEasyNpcCommand = ReactiveCommand.Create(_easyNpcTranslator.ExportEasyNpc).DisposeWith(_disposables);
@@ -3257,47 +3255,6 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
             progressWindow?.Close();
             ScrollableMessageBox.ShowError($"An error occurred: {ExceptionLogger.GetExceptionStack(ex)}");
         }
-    }
-
-    // --- Placeholder Command Handlers ---
-    private void ShowPatchingModeHelp() // New
-    {
-        string helpText = @"Patching Mode Help:
-
-Create:
-NPC Plugins are imported directly from their selected Appearance Mods.
-When the output plugin is generated, place it as high as it will go in your load order, and then use Synthesis FaceFixer (or manually perform conflict resolution) to forward the faces to your final load order.
-
-Create And Patch:
-NPC plugins are imported from their conflict-winning override in your load order, and their appearance is modified to match their selected Appearance Mod.
-When the ouptut plugin is generated, put it at the end of your load order.";
-
-        ScrollableMessageBox.Show(helpText, "Patching Mode Information");
-    }
-
-    private void ShowOverrideHandlingModeHelp()
-    {
-        string helpText = @"Override Handling Mode:
-
-This setting determines how the default behavior for how the patcher handles mods that override/modify non-appearance records from the base game or other mods.
-
-IMPORANT: Handling overrides makes patching take longer, and is only needed in very rare cases. You almost certainly should leave the default behavior as Ignore.
-
-Options:
-
-- Ignore:
-  - The overriden records will be left as-is. If there are conflicts, it'll be up to you to patch them yourself.
-  - The output plugin will be mastered to the mods providing the records being overridden.
-
-- Include:
-  - The overriden records will be copied into the output plugin.
-  - In Create And Patch mode, only the changed aspects of the record will be applied.
-  - The output plugin will still be mastered to the mods providing the records being overridden.
-
-- Include As New:
-  - The overridden records will be added to the output plugin as new records.
-  - This mode may be appropriate if you have two Appearance Mods overriding the same record in different ways, which would make them incompatible with each other otherwise.";
-        ScrollableMessageBox.Show(helpText, "Override Handling Mode Information");
     }
 
 // --- NEW: Method to launch the color picker dialog ---

@@ -7,6 +7,8 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:NPC_Plugin_Chooser_2.View_Models"
+        xmlns:local="clr-namespace:NPC_Plugin_Chooser_2.Views"
+        xmlns:help="clr-namespace:NPC_Plugin_Chooser_2.View_Models.Help"
         xmlns:themes="clr-namespace:NPC_Plugin_Chooser_2.Themes"
         xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
         mc:Ignorable="d"
@@ -32,7 +34,11 @@
         </Grid.RowDefinitions>
 
         <!-- The problem, stated once. -->
-        <TextBlock Grid.Row="0" Text="{Binding Explanation}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+        <DockPanel Grid.Row="0" Margin="0,0,0,8">
+            <local:HelpButton DockPanel.Dock="Right" VerticalAlignment="Top" Margin="12,0,0,0"
+                              TopicId="{x:Static help:HelpTopicIds.WigAndHeadgear}"/>
+            <TextBlock Text="{Binding Explanation}" TextWrapping="Wrap"/>
+        </DockPanel>
 
         <!-- "N NPCs in M groups" -->
         <TextBlock Grid.Row="1" Text="{Binding TotalsText}" FontWeight="SemiBold" Margin="0,0,0,8"/>
@@ -122,7 +128,7 @@
             <Button Content="Continue (omit the wig)" Command="{Binding OmitCommand}"
                     Height="30" Padding="12,0" Margin="10,0,0,0"
                     ToolTip="{Binding OmitToolTip}"/>
-            <Button Content="Convert to head parts" Command="{Binding ConvertCommand}"
+            <Button Content="Convert to Headparts" Command="{Binding ConvertCommand}"
                     Height="30" Padding="12,0" Margin="10,0,0,0"
                     ToolTip="{Binding ConvertToolTip}"/>
             <Button Content="Cancel run" Command="{Binding CancelCommand}"

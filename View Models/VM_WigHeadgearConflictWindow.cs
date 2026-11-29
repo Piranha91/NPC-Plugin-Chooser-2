@@ -36,14 +36,14 @@ public sealed class VM_WigHeadgearConflictWindow : ReactiveObject, IDisposable
     public const string WindowTitle = "Wig and headgear on the same slot";
 
     public const string ExplanationText =
-        "Wig handling would add a wig to the outfit of the NPCs below ('Forward to Outfit', or 'Forward to Skin' " +
+        "Wig handling would add a wig to the outfit of the NPCs below ('Forward To Outfit', or 'Forward To Skin' " +
         "for an NPC whose appearance record has no skin to carry the wig), and that outfit already holds " +
         "headgear on the same body slot. Skyrim shows only one of two items on the same slot, so either the " +
         "wig or the headgear would be missing in game. Choose what NPC2 should do for these NPCs.";
 
     public const string ForwardButtonText = "Continue (forward the wig)";
     public const string OmitButtonText = "Continue (omit the wig)";
-    public const string ConvertButtonText = "Convert to head parts";
+    public const string ConvertButtonText = "Convert to Headparts";
     public const string CancelButtonText = "Cancel run";
     public const string RememberText = "Remember this choice for these NPCs";
 

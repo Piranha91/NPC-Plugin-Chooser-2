@@ -128,7 +128,7 @@ public sealed class VM_RuntimeOutfitWigWindow : ReactiveObject, IDisposable
 
     public const string ContinueButtonText = "Continue (the wig may be lost)";
     public const string SkinButtonText = "Forward the wig to the skin";
-    public const string ConvertButtonText = "Convert to head parts";
+    public const string ConvertButtonText = "Convert to Headparts";
     public const string CancelButtonText = "Cancel run";
     public const string RememberText = "Remember this choice for these NPCs";
 
@@ -136,11 +136,11 @@ public sealed class VM_RuntimeOutfitWigWindow : ReactiveObject, IDisposable
         "The wig stays in the outfit, as the mod's settings ask. Where the distributor's outfit is worn, the " +
         "NPC has no wig.";
     public const string SkinToolTipText =
-        "The wig is moved onto the NPC's skin (wig handling 'Forward to Skin' for these NPCs), which no outfit " +
+        "The wig is moved onto the NPC's skin (wig handling 'Forward To Skin' for these NPCs), which no outfit " +
         "replaces. For an NPC whose appearance record has no skin, NPC2 adds the wig to the outfit the NPC " +
         "really wears instead.";
     public const string ConvertToolTipText =
-        "The wig becomes part of the head for these NPCs (wig handling 'Convert to Head Parts'), so no outfit " +
+        "The wig becomes part of the head for these NPCs (wig handling 'Convert To Headparts'), so no outfit " +
         "can take it away.";
     public const string CancelToolTipText = "Abort without patching anything.";
     public const string RememberToolTipText =
