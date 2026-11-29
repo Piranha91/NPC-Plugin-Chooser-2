@@ -77,6 +77,8 @@ public sealed class FrontendVmHarness : IDisposable
         builder.RegisterType<HeadPartWigConverter>().AsSelf().SingleInstance();
         builder.RegisterType<RaceMenuDetector>().AsSelf().SingleInstance();
         builder.RegisterType<OutputValidator>().AsSelf().SingleInstance();
+        // VM_Validate takes it since ff919ed; registered as App.xaml.cs does.
+        builder.RegisterType<NpcIssueReport>().AsSelf().SingleInstance();
         builder.RegisterType<EasyNpcTranslator>().AsSelf().SingleInstance();
         builder.RegisterType<FaceFinderClient>().AsSelf().SingleInstance();
         builder.RegisterType<PortraitCreator>().AsSelf().SingleInstance();
