@@ -1106,9 +1106,9 @@
                                                   as "No Antlers") when the wig will NOT reach the game:
                                                   Wig Handling Mode inert and the outfit carrying it not
                                                   forwarded, or a SPID/SkyPatcher outfit replacing that
-                                                  outfit at runtime. The mugshot draws the wig regardless
-                                                  — it is the NPC's hair — so without this the tile
-                                                  would promise an appearance the patch won't deliver. -->
+                                                  outfit at runtime. The mugshot leaves such a wig off,
+                                                  as the game will (NpcMeshResolver, since 0a7f33e);
+                                                  this badge says why the mod's wig is missing. -->
                                              <Viewbox Stretch="Uniform"
                                                       HorizontalAlignment="Center"
                                                       VerticalAlignment="Center"
