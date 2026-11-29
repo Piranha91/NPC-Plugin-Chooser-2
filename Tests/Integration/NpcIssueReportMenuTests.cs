@@ -55,6 +55,7 @@ public class NpcIssueReportMenuTests
                 item.GetBindingExpression(MenuItem.CommandProperty)!.UpdateTarget();
                 item.GetBindingExpression(MenuItem.CommandParameterProperty)!.UpdateTarget();
 
+                menu.Items[menu.Items.Count - 1].Should().BeSameAs(item);
                 item.Command.Should().BeSameAs(command);
                 item.CommandParameter.Should().BeSameAs(clickedRow);
                 item.Command.Execute(item.CommandParameter);

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using NPC_Plugin_Chooser_2.BackEnd.OutfitDistribution;
@@ -159,7 +160,7 @@ public sealed class NpcIssueReport
             var token = JSONhandler<NpcToken>.LoadJSONFile(path, out var ok, out var error);
             if (!ok || token == null) { log.AppendLine($"Ledger unreadable: {error}"); return; }
             log.AppendLine($"Created: {token.CreationDate}; backend: {token.GetEffectiveOutputBackend()}; patching mode: {token.PatchingMode}; Recast mode: {token.RecastMode}");
-            log.AppendLine($"Created plugins: {string.Join(", ", token.CreatedPlugins)}");
+            log.AppendLine($"Created plugin count: {token.CreatedPlugins.Count}");
             if (token.ProcessedNpcs.TryGetValue(npcKey, out var entry))
                 log.AppendLine($"Patched with: {entry.ModName}; donor: {entry.SourceNpcFormKey}; appearance plugin: {entry.AppearancePlugin}; output plugin: {entry.OutputPlugin}");
             else
@@ -182,7 +183,10 @@ public sealed class NpcIssueReport
         }
         ct.ThrowIfCancellationRequested();
         AppendValidation(log, validation);
-        return new NpcIssueReportResult(log.ToString(), GetRecommendations(validation, outputWrittenThisSession));
+        // Sanitize at the export boundary so validation traces, exceptions and advice are
+        // covered as well as the paths collected directly by this report.
+        return new NpcIssueReportResult(RedactUserPaths(log.ToString()),
+            GetRecommendations(validation, outputWrittenThisSession).Select(x => RedactUserPaths(x)).ToArray());
 
         void Section(string title, Action append)
         {
@@ -193,6 +197,44 @@ public sealed class NpcIssueReport
             catch (OperationCanceledException) { throw; }
             catch (Exception ex) { log.AppendLine($"Section unavailable: {ex}"); }
         }
+    }
+
+    internal static string RedactUserPaths(string text, string? userName = null, string? userProfile = null)
+    {
+        userName ??= Environment.UserName;
+        userProfile ??= Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+        // Also cover stored paths belonging to another Windows profile (including
+        // developer paths in exception stacks), forward slashes and JSON-escaped paths.
+        text = Regex.Replace(text,
+            @"(?<root>[\\/]+(?:Users|Documents and Settings)[\\/]+)[^\\/\r\n""<>|:;]+",
+            match => match.Groups["root"].Value + "[REDACTED]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        // Profiles can live outside C:\Users and need not match the login name.
+        var profileParts = userProfile.TrimEnd('\\', '/').Split(new[] { '\\', '/' },
+            StringSplitOptions.RemoveEmptyEntries);
+        if (profileParts.Length > 1)
+        {
+            var prefix = userProfile.StartsWith(@"\\") || userProfile.StartsWith("//") ? @"[\\/]{2,}" : "";
+            var pattern = prefix + string.Join(@"[\\/]+", profileParts.Select(Regex.Escape))
+                + @"(?=[\\/]|$|[\r\n""';,)])";
+            text = Regex.Replace(text, pattern, _ => "%USERPROFILE%",
+                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        }
+
+        if (!string.IsNullOrWhiteSpace(userName))
+        {
+            // Redact the login name anywhere in an absolute path, including custom
+            // folders such as D:\Alice's Mods, without changing names in ordinary prose.
+            text = Regex.Replace(text, @"(?:[A-Z]:[\\/]+|[\\/]{2})[^\r\n""<>|;]+",
+                match => string.Join("[REDACTED]", match.Value.Split("[REDACTED]", StringSplitOptions.None)
+                    .Select(part => part.Replace(userName, "[REDACTED]", StringComparison.OrdinalIgnoreCase))),
+                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            text = Regex.Replace(text, @"(?<=[\\/])" + Regex.Escape(userName) + @"(?=[\\/]|$)",
+                _ => "[REDACTED]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        }
+
+        return text;
     }
 
     internal static void AppendSettings(StringBuilder log, Settings settings, ModSetting? mod, FormKey npcKey)
@@ -212,10 +254,9 @@ public sealed class NpcIssueReport
         log.AppendLine($"SkyPatcher directives available in selected backend: {settings.SkyPatcherDirectivesAvailable}");
         log.AppendLine($"Auto ESL: {settings.AutoEslIfy}; auto split: {settings.AutoSplitOutput}; split: {settings.SplitOutput}; gender: {settings.SplitOutputByGender}; race: {settings.SplitOutputByRace}; NPC limit: {settings.SplitOutputMaxNpcs}");
         log.AppendLine($"Manual wig scope: {settings.ManualWigBlockScope}; manual antler scope: {settings.ManualAntlerBlockScope}");
-        // Designations can be scoped to another NPC and still apply globally or to this mod.
-        // Retain the complete small designation lists, including provenance, to explain that scope.
-        log.AppendLine("Manual head designations: " + Newtonsoft.Json.JsonConvert.SerializeObject(new
-        { settings.ManualWigArmatures, settings.ManualNonWigArmatures, settings.ManualAntlerHeadParts }));
+        // The effective wig sources are logged separately. Global designation provenance
+        // can name unrelated NPCs/mods, so keep only counts here.
+        log.AppendLine($"Manual designation counts: wigs={settings.ManualWigArmatures.Count}; non-wigs={settings.ManualNonWigArmatures.Count}; antlers={settings.ManualAntlerHeadParts.Count}");
     }
 
     private static void AppendNpc(StringBuilder log, string label, INpcGetter? npc)

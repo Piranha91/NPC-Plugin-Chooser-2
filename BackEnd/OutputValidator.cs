@@ -59,6 +59,38 @@ public class OutputValidator
         _faceGenConsistency = faceGenConsistency;
     }
 
+    internal static void AppendNpcLoadOrder(StringBuilder log, IReadOnlyList<FormKey> npcsToValidate,
+        ILinkCache<ISkyrimMod, ISkyrimModGetter> linkCache,
+        IReadOnlyList<IModListingGetter<ISkyrimModGetter>> listings, CancellationToken ct)
+    {
+        var providers = new HashSet<ModKey>();
+        foreach (var npcKey in npcsToValidate)
+        {
+            ct.ThrowIfCancellationRequested();
+            foreach (var context in linkCache.ResolveAllContexts<INpc, INpcGetter>(npcKey))
+                providers.Add(context.ModKey);
+        }
+
+        log.AppendLine("Deployed plugins containing the requested NPC(s) (including output; first to last):");
+        foreach (var listing in listings.Where(x => providers.Contains(x.ModKey)))
+            log.AppendLine($"  {listing.ModKey}: enabled={listing.Enabled}, loaded={listing.Mod != null}");
+        // FormID prefixes must still use the FULL order: omitted plugins occupy slots.
+        var prefixes = Auxilliary.BuildFormIdPrefixes(listings);
+        foreach (var npcKey in npcsToValidate)
+        {
+            ct.ThrowIfCancellationRequested();
+            log.AppendLine($"Requested NPC: {npcKey}; deployed FormID: {Auxilliary.FormatFormId(npcKey, prefixes)}");
+            var winner = linkCache.ResolveAllContexts<INpc, INpcGetter>(npcKey).FirstOrDefault();
+            if (winner != null)
+            {
+                var npc = winner.Record;
+                log.AppendLine($"  Deployed record winner: {winner.ModKey}; EditorID={npc.EditorID}; race={npc.Race.FormKey}");
+                log.AppendLine($"  Deployed record fields: outfit={npc.DefaultOutfit.FormKey}; skin={npc.WornArmor.FormKey}; template={npc.Template.FormKey}; template flags={npc.Configuration.TemplateFlags}");
+                log.AppendLine("  Runtime distributors may replace these record fields; see outfit prediction and runtime validation findings.");
+            }
+        }
+    }
+
     /// <summary>
     /// Runs validation for the supplied NPCs (FormKeys that must each have an appearance
     /// selection). Heavy work (building the load order, hashing FaceGen) — call from a
@@ -107,25 +139,7 @@ public class OutputValidator
         var listings = env.LoadOrder.ListedOrder.ToList();
         var dataFolder = env.DataFolderPath.Path;
         if (!includeOutputWideChecks)
-        {
-            log.AppendLine("Deployed load order (including output; first to last):");
-            foreach (var listing in listings)
-                log.AppendLine($"  {listing.ModKey}: enabled={listing.Enabled}, loaded={listing.Mod != null}");
-            var prefixes = Auxilliary.BuildFormIdPrefixes(listings);
-            foreach (var npcKey in npcsToValidate)
-            {
-                ct.ThrowIfCancellationRequested();
-                log.AppendLine($"Requested NPC: {npcKey}; deployed FormID: {Auxilliary.FormatFormId(npcKey, prefixes)}");
-                var winner = linkCache.ResolveAllContexts<INpc, INpcGetter>(npcKey).FirstOrDefault();
-                if (winner != null)
-                {
-                    var npc = winner.Record;
-                    log.AppendLine($"  Deployed record winner: {winner.ModKey}; EditorID={npc.EditorID}; race={npc.Race.FormKey}");
-                    log.AppendLine($"  Deployed record fields: outfit={npc.DefaultOutfit.FormKey}; skin={npc.WornArmor.FormKey}; template={npc.Template.FormKey}; template flags={npc.Configuration.TemplateFlags}");
-                    log.AppendLine("  Runtime distributors may replace these record fields; see outfit prediction and runtime validation findings.");
-                }
-            }
-        }
+            AppendNpcLoadOrder(log, npcsToValidate, linkCache, listings, ct);
         AppendPerfLine(log, $"[perf] Untrimmed environment built in {swPhase.ElapsedMilliseconds} ms ({listings.Count} plugins).");
         swPhase.Restart();
 
@@ -164,10 +178,11 @@ public class OutputValidator
         // --- Recast index (parse all patch TOMLs once) ---
         // A third-party Recast face replaces this app's appearance at runtime whatever backend wrote it.
         progress?.Report((0, 0, "Scanning Recast patches..."));
-        var recastIndex = BuildRecastIndex(dataFolder, log);
+        // Failed unrelated files do not affect this NPC and can disclose other mods.
+        var recastIndex = BuildRecastIndex(dataFolder, includeOutputWideChecks ? log : new StringBuilder());
         AppendPerfLine(log, $"[perf] Recast index built in {swPhase.ElapsedMilliseconds} ms.");
         swPhase.Restart();
-        if (recastIndex.SkippedFiles.Count > 0)
+        if (includeOutputWideChecks && recastIndex.SkippedFiles.Count > 0)
         {
             result.Notes.Add(
                 $"{recastIndex.SkippedFiles.Count} Recast patch file(s) are skipped by Recast itself (TOML error, " +

@@ -1,7 +1,11 @@
 using System.IO;
 using System.Text;
 using FluentAssertions;
+using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Cache;
+using Mutagen.Bethesda.Plugins.Order;
+using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using NPC_Plugin_Chooser_2.BackEnd;
 using NPC_Plugin_Chooser_2.BackEnd.OutfitDistribution;
@@ -55,6 +59,96 @@ public class NpcIssueReportTests
             .And.Contain("NPCs checked: 1").And.NotContain("Unrelated selection");
         report.Recommendations.Should().BeEmpty();
         settings.SelectedAppearanceMods.Count.Should().Be(2);
+    }
+
+    [Theory]
+    [InlineData(@"C:\Users\Alice\AppData\Local\plugins.txt", @"C:\Users\[REDACTED]\AppData\Local\plugins.txt")]
+    [InlineData(@"c:/users/ALICE/My Mods/Face.esp", @"c:/users/[REDACTED]/My Mods/Face.esp")]
+    [InlineData(@"C:\\Users\\Alice\\mods", @"C:\\Users\\[REDACTED]\\mods")]
+    [InlineData(@"C:\Users\Other Person\source\Reporter.cs:line 42", @"C:\Users\[REDACTED]\source\Reporter.cs:line 42")]
+    [InlineData(@"C:\Users\O'Brien\Mods", @"C:\Users\[REDACTED]\Mods")]
+    [InlineData(@"C:\Documents and Settings\Alice\Mods", @"C:\Documents and Settings\[REDACTED]\Mods")]
+    [InlineData(@"D:\Alice's Mods\Face.esp", @"D:\[REDACTED]'s Mods\Face.esp")]
+    [InlineData(@"\\server\home\Alice\Mods", @"\\server\home\[REDACTED]\Mods")]
+    [InlineData(@"..\Alice\Mods", @"..\[REDACTED]\Mods")]
+    [InlineData(@"D:\Profiles\Different Name\Mods", @"%USERPROFILE%\Mods")]
+    [InlineData(@"D:\\Profiles\\Different Name\\Mods", @"%USERPROFILE%\\Mods")]
+    [InlineData(@"d:/profiles/different name", @"%USERPROFILE%")]
+    [InlineData(@"D:\Profiles\Different Name Else\Mods", @"D:\Profiles\Different Name Else\Mods")]
+    [InlineData(@"Alice is the NPC. Face.esp lives in D:\Mods\Face.esp", @"Alice is the NPC. Face.esp lives in D:\Mods\Face.esp")]
+    public void UserPaths_AreRedactedAcrossPathFormats_WithoutHidingUnrelatedText(string input, string expected)
+    {
+        NpcIssueReport.RedactUserPaths(input, "Alice", @"D:\Profiles\Different Name")
+            .Should().Be(expected);
+    }
+
+    [Fact]
+    public void UserPaths_ShortLoginNameDoesNotAlterTheRedactionMarker()
+    {
+        NpcIssueReport.RedactUserPaths(@"C:\Users\Ed\Mods", "Ed", "")
+            .Should().Be(@"C:\Users\[REDACTED]\Mods");
+    }
+
+    [Fact]
+    public void Generate_RedactsSettingsValidationErrorsAndRecommendations_WithoutChangingSettings()
+    {
+        using var temp = new TempDir();
+        var settings = Choices();
+        settings.ModsFolder = @"C:\Users\Private Name\My Mods";
+        settings.AddManualWigArmature("UnrelatedWig", "Unrelated private mod",
+            FormKey.Factory("000789:UnrelatedPrivate.esp"), true);
+        var result = new ValidationRunResult
+        {
+            Blocked = true,
+            BlockReason = @"Cannot open C:\Users\Private Name\output",
+            DiagnosticLog = @"Source C:\\Users\\Private Name\\source.cs"
+        };
+        result.Recommendations.Add(@"Check C:\Users\Private Name\output.");
+        var reporter = new NpcIssueReport(settings, EnvironmentAt(temp.Path), null!,
+            (_, _, _, _) => result);
+
+        var report = reporter.Generate(Target, "NPC", false, null, CancellationToken.None);
+
+        report.Text.Should().NotContain("Private Name").And.Contain("[REDACTED]")
+            .And.NotContain("Unrelated private mod").And.NotContain("UnrelatedPrivate.esp");
+        report.Recommendations.Should().Equal(@"Check C:\Users\[REDACTED]\output.");
+        settings.ModsFolder.Should().Be(@"C:\Users\Private Name\My Mods");
+        result.DiagnosticLog.Should().Contain("Private Name");
+
+        var failingReporter = new NpcIssueReport(settings, EnvironmentAt(temp.Path), null!,
+            (_, _, _, _) => throw new IOException(@"Cannot read C:\Users\Private Name\output"));
+        failingReporter.Generate(Target, "NPC", false, null, CancellationToken.None).Text
+            .Should().Contain("Cannot read").And.NotContain("Private Name");
+    }
+
+    [Fact]
+    public void NpcLoadOrder_OnlyListsRecordProviders_AndKeepsActualFormIdAndWinningOverride()
+    {
+        var unrelated = MutagenFixtures.NewMod("UnrelatedPrivate.esp");
+        MutagenFixtures.NewNpc(unrelated, "SomeOtherNpc");
+        var original = MutagenFixtures.NewMod("Original.esp");
+        var npc = MutagenFixtures.NewNpc(original, "ReportedNpc");
+        var appearance = MutagenFixtures.NewMod("Appearance.esp");
+        appearance.Npcs.GetOrAddAsOverride(npc);
+        var output = MutagenFixtures.NewMod("NPC.esp");
+        output.Npcs.GetOrAddAsOverride(npc).EditorID = "OutputWinner";
+        ISkyrimModGetter[] mods = { unrelated, original, appearance, output };
+        using var cache = mods.ToImmutableLinkCache();
+        var listings = mods.Select(mod => (IModListingGetter<ISkyrimModGetter>)
+            new ModListing<ISkyrimModGetter>(mod, enabled: true)).ToList();
+        var log = new StringBuilder();
+
+        OutputValidator.AppendNpcLoadOrder(log, new[] { npc.FormKey }, cache, listings, CancellationToken.None);
+
+        var text = log.ToString();
+        text.Should().NotContain("UnrelatedPrivate").And.NotContain("SomeOtherNpc");
+        text.Should().Contain("  Original.esp: enabled=True, loaded=True")
+            .And.Contain("  Appearance.esp: enabled=True, loaded=True")
+            .And.Contain("  NPC.esp: enabled=True, loaded=True")
+            .And.Contain($"deployed FormID: 01{npc.FormKey.ID:X6}")
+            .And.Contain("Deployed record winner: NPC.esp; EditorID=OutputWinner");
+        text.IndexOf("  Original.esp:").Should().BeLessThan(text.IndexOf("  Appearance.esp:"));
+        text.IndexOf("  Appearance.esp:").Should().BeLessThan(text.IndexOf("  NPC.esp:"));
     }
 
     [Fact]
