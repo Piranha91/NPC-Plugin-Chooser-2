@@ -17,6 +17,11 @@
 
     <Window.Resources>
         <local:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+        <local:ModeDisplayNameConverter x:Key="ModeDisplayName"/>
+        <!-- Mode dropdowns show the names the Settings tab uses ("Create and Patch", "ESP (NPC records)"). -->
+        <DataTemplate x:Key="ModeDisplayItem">
+            <TextBlock Text="{Binding Converter={StaticResource ModeDisplayName}}"/>
+        </DataTemplate>
 
         <Style x:Key="PathRow" TargetType="DockPanel">
             <Setter Property="Margin" Value="0,4,0,4"/>
@@ -203,7 +208,8 @@
             <StackPanel>
                 <TextBlock Text="Patching mode:" Margin="0,10,0,2" FontWeight="SemiBold"/>
                 <ComboBox Width="220" HorizontalAlignment="Left"
-                          ItemsSource="{Binding Wizard.PatchingModes}" SelectedItem="{Binding Wizard.PatchingMode}"/>
+                          ItemsSource="{Binding Wizard.PatchingModes}" SelectedItem="{Binding Wizard.PatchingMode}"
+                          ItemTemplate="{StaticResource ModeDisplayItem}"/>
             </StackPanel>
         </DataTemplate>
 
@@ -211,11 +217,13 @@
             <StackPanel>
                 <TextBlock Text="Output type:" Margin="0,10,0,2" FontWeight="SemiBold"/>
                 <ComboBox Width="220" HorizontalAlignment="Left"
-                          ItemsSource="{Binding Wizard.OutputBackends}" SelectedItem="{Binding Wizard.OutputBackend}"/>
+                          ItemsSource="{Binding Wizard.OutputBackends}" SelectedItem="{Binding Wizard.OutputBackend}"
+                          ItemTemplate="{StaticResource ModeDisplayItem}"/>
                 <StackPanel x:Name="RecastPanel" Visibility="Collapsed">
                     <TextBlock Text="Recast mode:" Margin="0,10,0,2" FontWeight="SemiBold"/>
                     <ComboBox Width="220" HorizontalAlignment="Left"
-                              ItemsSource="{Binding Wizard.RecastModes}" SelectedItem="{Binding Wizard.RecastMode}"/>
+                              ItemsSource="{Binding Wizard.RecastModes}" SelectedItem="{Binding Wizard.RecastMode}"
+                              ItemTemplate="{StaticResource ModeDisplayItem}"/>
                 </StackPanel>
             </StackPanel>
             <DataTemplate.Triggers>
