@@ -6,6 +6,7 @@ using System.IO;
 using System.Reactive;
 using SkyRender;
 using SkyRender.Character;
+using System.Reactive.Concurrency;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
@@ -424,6 +425,32 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
     // NPC's hair color (Settings.DefaultWigHairTintMode; per-mod entries with
     // "Default" resolve to this via Settings.GetEffectiveWigHairTintMode).
     [Reactive] public WigHairTintMode SelectedDefaultWigHairTintMode { get; set; }
+
+    // The global Converted Wig Hair Color row shows only where it can matter: the default wig
+    // mode is Convert To Headparts, or some mod's own wig mode is (that mod's "Default" hair color
+    // resolves to this value). Mods report themselves through ReportModConvertsWigs.
+    [Reactive] public bool IsDefaultWigHairTintVisible { get; private set; }
+    private readonly HashSet<object> _modsConvertingWigs = new();
+
+    /// <summary>Called by each mod entry when whether its OWN wig mode is Convert To Headparts
+    /// changes (false when the entry goes away).</summary>
+    public void ReportModConvertsWigs(object mod, bool converts)
+    {
+        lock (_modsConvertingWigs)
+        {
+            bool changed = converts ? _modsConvertingWigs.Add(mod) : _modsConvertingWigs.Remove(mod);
+            if (!changed) return;
+        }
+        RxApp.MainThreadScheduler.Schedule(UpdateDefaultWigHairTintVisibility);
+    }
+
+    private void UpdateDefaultWigHairTintVisibility()
+    {
+        bool anyMod;
+        lock (_modsConvertingWigs) anyMod = _modsConvertingWigs.Count > 0;
+        IsDefaultWigHairTintVisible =
+            SelectedDefaultWigHandlingMode == WigHandlingMode.ConvertToHeadParts || anyMod;
+    }
 
     // Settings.EmulateRaceMenuHairSlotTint: render-only RaceMenu hair-slot tint
     // emulation for worn wigs (mugshots + 3D preview; never the patch output).
@@ -1353,6 +1380,9 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
                         .Subscribe(_ => { SelectedDefaultWigHandlingMode = previous; });
                 }
             })
+            .DisposeWith(_disposables);
+        this.WhenAnyValue(x => x.SelectedDefaultWigHandlingMode)
+            .Subscribe(_ => UpdateDefaultWigHairTintVisibility())
             .DisposeWith(_disposables);
         this.WhenAnyValue(x => x.SelectedDefaultAntlerHandlingMode).Skip(1)
             .Subscribe(m => _model.DefaultAntlerHandlingMode = m).DisposeWith(_disposables);

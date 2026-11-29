@@ -597,7 +597,10 @@
                                     HorizontalAlignment="Left" Padding="6,1" Margin="0,0,0,10"
                                     Visibility="{Binding WigHeadgearChoiceReset.HasRememberedChoices, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
-                            <Grid Margin="0,0,0,10">
+                            <!-- Only where it can matter: the default wig mode, or some mod's own,
+                                 is Convert To Headparts (VM_Settings.IsDefaultWigHairTintVisible). -->
+                            <Grid Margin="0,0,0,10"
+                                  Visibility="{Binding IsDefaultWigHairTintVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" SharedSizeGroup="HeadEditLabel"/>
                                     <ColumnDefinition Width="*"/>

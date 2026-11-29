@@ -184,6 +184,9 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
     /// alongside the wig dropdown whenever <see cref="HasWigs"/>.</summary>
     [Reactive] public WigHairTintMode? OverrideWigHairTintMode { get; set; }
     [Reactive] public bool IsWigHandlingVisible { get; set; }
+    /// <summary>The Converted Wig Hair Color dropdown: shown with the wig dropdown, and only while
+    /// this mod's effective wig mode (its own, or the Settings default) is Convert To Headparts.</summary>
+    [Reactive] public bool IsWigHairTintVisible { get; set; }
     [Reactive] public bool IsAntlerHandlingVisible { get; set; }
 
     /// <summary>Per-mod override of the global Templated NPCs setting
@@ -866,6 +869,23 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
                 (hasWigs, output) => hasWigs &&
                                      (output.Item2 != OutputBackend.ESP || output.Item1 == PatchingMode.CreateAndPatch))
             .Subscribe(visible => IsWigHandlingVisible = visible)
+            .DisposeWith(_disposables);
+
+        // Converted Wig Hair Color only matters for Convert To Headparts. The mod's own choice
+        // also tells Settings whether its global hair-color row is needed (see
+        // VM_Settings.ReportModConvertsWigs); the entry withdraws that report when it goes away.
+        this.WhenAnyValue(x => x.IsWigHandlingVisible, x => x.OverrideWigHandlingMode)
+            .CombineLatest(_lazySettingsVm.Value.WhenAnyValue(x => x.SelectedDefaultWigHandlingMode),
+                (own, globalMode) => (Visible: own.Item1, Own: own.Item2, Global: globalMode))
+            .Subscribe(s =>
+            {
+                IsWigHairTintVisible = s.Visible &&
+                                       (s.Own ?? s.Global) == WigHandlingMode.ConvertToHeadParts;
+                _lazySettingsVm.Value.ReportModConvertsWigs(this,
+                    s.Visible && s.Own == WigHandlingMode.ConvertToHeadParts);
+            })
+            .DisposeWith(_disposables);
+        Disposable.Create(() => _lazySettingsVm.Value.ReportModConvertsWigs(this, false))
             .DisposeWith(_disposables);
 
         this.WhenAnyValue(x => x.HasAntlers)

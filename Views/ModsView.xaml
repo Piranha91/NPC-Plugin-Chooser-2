@@ -657,10 +657,11 @@
                                              <local:HelpButton TopicId="{x:Static help:HelpTopicIds.WigHandling}"/>
                                          </StackPanel>
 
-                                         <!-- Converted Wig Hair Color: same visibility gate as the wig dropdown
-                                              above (it is a sub-option of Convert To Headparts). -->
+                                         <!-- Converted Wig Hair Color: a sub-option of Convert To Headparts, so
+                                              shown only while this mod's effective wig mode is that
+                                              (VM_ModSetting.IsWigHairTintVisible). -->
                                          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="15,0,0,3"
-                                                     Visibility="{Binding IsWigHandlingVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                     Visibility="{Binding IsWigHairTintVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
                                              <TextBlock Text="Converted Wig Hair Color" VerticalAlignment="Center"
                                                         ToolTip="Whether a converted wig gets the NPC's hair color. Auto does what RaceMenu did for the worn wig. Press ? for details.&#x0a;Default: use the value from the Settings tab."/>
 

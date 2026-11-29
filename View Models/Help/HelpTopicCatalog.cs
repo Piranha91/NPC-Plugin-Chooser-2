@@ -146,7 +146,7 @@ public static class HelpTopicCatalog
 
             Do not use Forward To Outfit with Output Mode SkyPatcher: SkyPatcher assigns the copied outfit to the NPC, but the game does not always put it on. Some NPCs then stand there without clothes, with the outfit unworn in their inventory. Which NPCs are affected changes from one playthrough to the next, and N.P.C.2 cannot detect it.
 
-            **Convert To Headparts.** The wig armor is dropped and the wig becomes the NPC's real hair, built into the face file. Neither an outfit change nor a skin change removes it, helmets hide it like normal hair, and HDT-SMP hair physics is preserved. Its color is set by a separate setting, "Converted Wig Hair Color", right next to this one; it has its own ?. A wig from the outfit that cannot be converted safely is forwarded to the skin instead; a wig that is already in the skin then stays there.
+            **Convert To Headparts.** The wig armor is dropped and the wig becomes the NPC's real hair, built into the face file. Neither an outfit change nor a skin change removes it, helmets hide it like normal hair, and HDT-SMP hair physics is preserved. Its color is set by a separate setting, "Converted Wig Hair Color", which appears next to this one once Convert To Headparts is chosen; it has its own ?. A wig from the outfit that cannot be converted safely is forwarded to the skin instead; a wig that is already in the skin then stays there.
 
             **Leave As Is** (default). N.P.C.2 does not change how the wig is delivered: the output has it where the mod's author put it. A wig in the skin is written with the skin. A wig in the outfit is written only if Include Outfits is on; with it off, the mod's outfit is not carried over, so neither is its wig.
 
@@ -170,7 +170,7 @@ public static class HelpTopicCatalog
 
         new HelpTopic(HelpTopicIds.ConvertedWigHairColor, "H6", "Converted Wig Hair Color",
             """
-            This only matters for wigs handled with **Convert To Headparts**.
+            This only matters for wigs handled with **Convert To Headparts**, so the setting appears only once that is chosen: in Settings when it is the default Wig Handling Mode or any mod's own, on the Mods tab for each mod that uses it.
 
             Many wigs are made with a dark stand-in color, because their authors expect RaceMenu to recolor a worn wig with the NPC's hair color in game. Without RaceMenu you see the stand-in color. Example: the Forsworn Briarheart's wig from High Poly NPC Overhaul is black; with RaceMenu installed the game shows it auburn.
 
