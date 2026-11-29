@@ -185,6 +185,18 @@ public class ModSetting
     // live plugin resolution. Sparse: NPCs with no plausible wig records
     // have no entry.
     public Dictionary<FormKey, List<NpcWigSource>> NpcWigSources { get; set; } = new();
+
+    // Override-need scan (BackEnd/OverrideNeedDetector), same cache-miss lifecycle as the wig scan:
+    // the mod's NPCs that only look right when its non-NPC overrides reach the output (race head
+    // defaults, the FaceGen Head flag, skin/outfit armature races). Read after population to offer
+    // Include / Include As New in one prompt (VM_Mods.OfferOverrideHandlingForNewFindings).
+    public List<OverrideNeedFinding> OverrideNeedFindings { get; set; } = new();
+    /// <summary>The <see cref="OverrideNeedDetector.ScanVersion"/> these findings were made with; an
+    /// older value turns the next analysis pass into a cache miss so existing mods get scanned.</summary>
+    public int OverrideNeedScanVersion { get; set; }
+    /// <summary>Signature of the findings the user last chose to leave as they are; the prompt stays
+    /// quiet for this mod until its findings change.</summary>
+    public string? OverrideNeedDismissedSignature { get; set; }
     public WigHandlingMode? ModWigHandlingMode { get; set; } = null;
     public AntlerHandlingMode? ModAntlerHandlingMode { get; set; } = null;
 

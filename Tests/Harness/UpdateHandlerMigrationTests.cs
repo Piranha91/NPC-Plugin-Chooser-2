@@ -444,13 +444,30 @@ public class UpdateHandlerMigrationTests
     {
         var s = new Settings { ProgramVersion = "2.2.2" };
 
-        // Gate closed by version (2.2.2 is not < 2.2.2): the migration doesn't run, so the
-        // null services are never dereferenced.
+        // Gate closed by version (2.2.2 is not < 2.2.2): UpdateTo2_2_2_Final doesn't run. The later
+        // 2.2.7 gate is open for this version and faults on the null modsVm, so check where.
+        var fault = await Record.ExceptionAsync(() => Make(s).FinalCheckForUpdatesAndPatch(
+            npcsVm: null!, modsVm: null!, pluginProvider: null!, aux: null!,
+            environmentStateProvider: null!, splashReporter: null));
+
+        (fault?.StackTrace ?? "").Should().NotContain("UpdateTo2_2_2_Final");
+    }
+
+    // ---- FinalCheckForUpdatesAndPatch : 2.2.7 override-need scan gate ------------------
+    // From 2.2.4 every earlier *_Final gate is closed, so a fault on the null modsVm can only
+    // come from UpdateTo2_2_7_Final (the real scan belongs to the integration wave).
+
+    [Fact]
+    public async Task FinalCheck_From2_2_4_OpensOverrideNeedScanGate()
+    {
+        var s = new Settings { ProgramVersion = "2.2.4" };
+
         var act = () => Make(s).FinalCheckForUpdatesAndPatch(
             npcsVm: null!, modsVm: null!, pluginProvider: null!, aux: null!,
             environmentStateProvider: null!, splashReporter: null);
 
-        await act.Should().NotThrowAsync();
+        (await act.Should().ThrowAsync<NullReferenceException>())
+            .Which.StackTrace.Should().Contain("UpdateTo2_2_7_Final");
     }
 
     [Fact]

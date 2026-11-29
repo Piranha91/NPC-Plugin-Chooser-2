@@ -203,6 +203,8 @@ namespace NPC_Plugin_Chooser_2
                 {
                     WarnIfInstalledInsideGameOrModsFolder(settingsModel);
                 }
+
+                OfferOverrideHandlingAfterStartup();
             }
         }
 
@@ -238,6 +240,20 @@ namespace NPC_Plugin_Chooser_2
                 ScrollableMessageBox.ShowError("The setup wizard could not be opened:\n" + ExceptionLogger.GetExceptionStack(ex),
                     "Setup Wizard");
                 return false;
+            }
+        }
+
+        /// <summary>The startup run of the override-need prompt (<see cref="VM_Mods.OfferOverrideHandlingForNewFindings"/>):
+        /// after the splash and the install checks, once per launch.</summary>
+        private void OfferOverrideHandlingAfterStartup()
+        {
+            try
+            {
+                _container?.Resolve<VM_Mods>().OfferOverrideHandlingForNewFindings();
+            }
+            catch (Exception ex)
+            {
+                StartupLogger.Log("Override-need prompt failed: " + ex.Message, "WARN");
             }
         }
 

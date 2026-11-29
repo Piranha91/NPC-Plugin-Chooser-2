@@ -942,6 +942,14 @@ An NPC the search meets on the way, such as a template, is searched through but 
 
 Override handling writes changed versions of existing records into your output, which almost no mod needs, so **only enable it for the specific mods that visibly need it** (an NPC looks bugged in-game). See the FAQ for a deeper explanation of the trade-offs.
 
+**N.P.C.2 checks for the common cases itself.** When a mod is added or changes, its records are scanned for NPCs that will look wrong without the mod's other edits:
+
+* **Dark face** — the mod changes the default head parts of a race its NPCs use (a head, mouth or other part the NPC doesn't set itself), and the face meshes were built for the mod's version.
+* **Head not drawn** — the mod turns on its race's FaceGen Head setting and your load order's version of the race has it off.
+* **Missing body or clothing piece** — the mod edits a skin or outfit piece (or its armatures) so it fits its NPCs' race, and without that edit the piece has nothing to draw on that race.
+
+Edits that don't change how these NPCs look, such as a race's tint options or face texture choices, aren't flagged. If any mod set to Ignore has a finding, one window lists them all after startup or a refresh, with a recommendation for each: **Include As New** for race edits (plain Include would change every NPC of that race, including ones from other mods), **Include** for skin and outfit edits. Pick *Leave as Ignore* to stop being asked about a mod until its findings change, or *Ask Me Later* to decide next time. The window doesn't appear when popup warnings are turned off in Settings.
+
 ### Wig and Antler Handling (Per-Mod)
 
 ![Per-mod wig and antler handling dropdowns](docs/Screenshots/Mods/Wig_And_Antler_Handling_Mode.png)
