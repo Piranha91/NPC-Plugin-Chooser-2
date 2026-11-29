@@ -340,6 +340,8 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
     // are delivered (Settings.RecastMode). Dropdowns bind SelectedValue/Key like the other mode
     // dropdowns so the persisted enums stay the source of truth.
     [Reactive] public OutputBackend SelectedOutputBackend { get; set; }
+    // True while a declined SkyPatcher/Recast confirmation puts the previous backend back.
+    private bool _revertingOutputBackend;
     public IEnumerable<KeyValuePair<OutputBackend, string>> OutputBackends { get; } =
         HandlingModeDisplay.OutputBackendsInDisplayOrder
             .Select(b => new KeyValuePair<OutputBackend, string>(b, HandlingModeDisplay.ToDisplayString(b)))
@@ -1637,6 +1639,15 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
                 var current = pair[1];
                 if (current == previous) return;
 
+                // A declined confirmation puts the previous backend back. That value was chosen
+                // before, so it is not asked about again (reverting Recast to SkyPatcher must not
+                // raise the SkyPatcher question).
+                if (_revertingOutputBackend)
+                {
+                    _model.OutputBackend = current;
+                    return;
+                }
+
                 if (current == OutputBackend.SkyPatcher)
                 {
                     var message = new StringBuilder(
@@ -1655,9 +1666,33 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
                     if (!SuppressPopupWarnings &&
                         !ScrollableMessageBox.Confirm(message.ToString(), "Confirm SkyPatcher Mode"))
                     {
-                        // Declined: restore the previous backend. The assignment re-enters this
-                        // subscription with (SkyPatcher, previous), which persists it below.
-                        SelectedOutputBackend = previous;
+                        RevertOutputBackend(previous);
+                        return;
+                    }
+                }
+                else if (current == OutputBackend.Recast)
+                {
+                    // Recast patches at run time like SkyPatcher, so it gets the same confirmation.
+                    // Under Hybrid a SkyPatcher .ini carries the outfits (Settings.SkyPatcherDirectivesAvailable),
+                    // so the Forward To Outfit warning applies there too. The title says "output", not
+                    // "mode": "Recast Mode" is the name of the Hybrid / Recast only setting.
+                    var message = new StringBuilder(
+                        "Recast applies the look while the game runs. That adds one more place where two mods can " +
+                        "fight over the same NPC, which a plugin that N.P.C.2 has already merged does not have. " +
+                        "Recast must be installed, and SkyPatcher too when Recast Mode is Hybrid.");
+
+                    if (SelectedRecastMode == RecastMode.Hybrid &&
+                        SelectedDefaultWigHandlingMode == WigHandlingMode.ForwardToOutfit)
+                    {
+                        message.Append("\n\n").Append(HandlingModeDisplay.SkyPatcherForwardToOutfitWarning);
+                    }
+
+                    message.Append("\n\nAre you sure you want to use Recast output?");
+
+                    if (!SuppressPopupWarnings &&
+                        !ScrollableMessageBox.Confirm(message.ToString(), "Confirm Recast output"))
+                    {
+                        RevertOutputBackend(previous);
                         return;
                     }
                 }
@@ -1665,6 +1700,19 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
                 _model.OutputBackend = current;
             })
             .DisposeWith(_disposables);
+
+        // Declined: put the previous backend back, after a tick. Set while the ComboBox is still
+        // handling its own selection, the value reaches the model but the dropdown keeps showing
+        // the declined one (same pattern as the wig-mode and Include All reverts above). The
+        // model is not written for the declined value, so until the tick it still holds `previous`.
+        void RevertOutputBackend(OutputBackend previous) =>
+            Observable.Timer(TimeSpan.FromMilliseconds(1), RxApp.MainThreadScheduler)
+                .Subscribe(_ =>
+                {
+                    _revertingOutputBackend = true;
+                    try { SelectedOutputBackend = previous; }
+                    finally { _revertingOutputBackend = false; }
+                });
 
         this.WhenAnyValue(x => x.SelectedRecastMode)
             .Skip(1)
