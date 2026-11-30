@@ -42,7 +42,7 @@
          A build can override the version (for example -p:SkyRenderVersion=3.0.2-beta.1 to test a
          prerelease from a local feed). -->
     <PropertyGroup>
-      <SkyRenderVersion Condition="'$(SkyRenderVersion)' == ''">4.0.0</SkyRenderVersion>
+      <SkyRenderVersion Condition="'$(SkyRenderVersion)' == ''">4.1.0</SkyRenderVersion>
     </PropertyGroup>
     <ItemGroup>
       <PackageReference Include="SkyRender.Character" Version="$(SkyRenderVersion)" />
@@ -66,7 +66,7 @@
            008f205, which includes the NiTriStripsData strip-count fix (PR #44), plus a local fix
            that rejects garbage ref-array counts on load (.1); nuget.config maps Nifly to
            LocalPackages/ until a release past 1.1.0 is published. This direct reference
-           also wins over SkyRender 4.0's Nifly >= 1.1.0-a. -->
+           also wins over SkyRender 4.1's Nifly >= 1.1.0-a. -->
       <PackageReference Include="Nifly" Version="1.2.0-npc2.008f205.1" />
       <PackageReference Include="ReactiveUI.Fody" Version="19.5.41" />
       <PackageReference Include="ReactiveUI.WPF" Version="23.2.28" />

@@ -589,7 +589,10 @@ namespace NPC_Plugin_Chooser_2
             // NpcChooserBsaProviderAdapter's TryReadBytes) and AssetCache.Resolver.
             // 3.1.1 added OrbitCamera.OnMouseMove(x, y, viewportHeight), the
             // cursor-locked pan both 3D viewports call.
-            var requiredViewerVersion = new Version(3, 1, 1);
+            // 4.1.0 added VM_CharacterViewer.SetWornHairSlotTint (the preview's
+            // in-place wig recolor) and tints worn wigs that arrive as armor or
+            // headgear overrides (MeshOverride.IsWornHairSlotItem).
+            var requiredViewerVersion = new Version(4, 1, 0);
             if (SkyRenderInfo.Version < requiredViewerVersion)
             {
                 StartupLogger.Log(
