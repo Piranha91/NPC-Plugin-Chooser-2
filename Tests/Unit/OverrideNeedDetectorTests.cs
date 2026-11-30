@@ -105,6 +105,33 @@ public class OverrideNeedDetectorTests
         Scan().Should().BeEmpty();
     }
 
+    /// <summary>Sa'chil - Chooey's Choice (in game 2026-11-29): the NPC's own head and eyes live in the mod's
+    /// resource-only plugin. Those parts must still fill their slots, so only the mouth default counts.</summary>
+    [Fact]
+    public void NpcPartsFromAResourceOnlyPlugin_FillTheirSlots()
+    {
+        var (race, head, npc) = Setup();
+        var resource = MutagenFixtures.NewMod("AppRequirements.esp");
+        npc.HeadParts.Add(Part("CCMaleHead", HeadPart.TypeEnum.Face, mod: resource).FormKey.ToLink<IHeadPartGetter>());
+        npc.HeadParts.Add(Part("CCMaleEyes", HeadPart.TypeEnum.Eyes, mod: resource).FormKey.ToLink<IHeadPartGetter>());
+        var liveEyes = Part("KhajiitEyes", HeadPart.TypeEnum.Eyes);
+        var liveMouth = Part("KhajiitMouth", HeadPart.TypeEnum.Misc);
+        SetMaleDefaults(race, head, liveEyes, liveMouth);
+        var modHead = Part("MaleHeadBreton", HeadPart.TypeEnum.Face);
+        var modEyes = Part("MaleEyesBrown", HeadPart.TypeEnum.Eyes);
+        var modMouth = Part("MaleMouthHumanoidDefault", HeadPart.TypeEnum.Misc);
+        SetMaleDefaults(OverrideRace(race), modHead, modEyes, modMouth);
+
+        var withResource = OverrideNeedDetector.Scan(new[] { _app }, Live(), new[] { resource });
+        var f = withResource.Should().ContainSingle().Subject;
+        f.Kind.Should().Be(OverrideNeedKind.RaceHeadDefaults);
+        f.Detail.Should().Contain("KhajiitMouth").And.NotContain("KhajiitEyes").And.NotContain("MaleHeadNord");
+
+        // Without the resource plugin the NPC's parts do not resolve, every slot looks empty and the
+        // head and eyes defaults are wrongly listed too (what the popup showed before this fix).
+        Scan().Should().ContainSingle().Which.Detail.Should().Contain("KhajiitEyes");
+    }
+
     [Fact]
     public void P06_LiveRaceDropsADefault_IsTolerated()
     {

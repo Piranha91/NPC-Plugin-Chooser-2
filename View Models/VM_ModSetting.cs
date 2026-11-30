@@ -1013,15 +1013,17 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
     /// </summary>
     /// <summary>Runs <see cref="OverrideNeedDetector"/> on this mod's loaded plugins (same cache-miss
     /// lifecycle as <see cref="ScanForWigs"/>) and stamps the scan version. Resource-only plugins are
-    /// skipped, as in <see cref="RecordHandler.ResolveRacePreferringMod"/>.</summary>
+    /// not scanned, as in <see cref="RecordHandler.ResolveRacePreferringMod"/>, but their head parts are looked
+    /// up (an NPC's own parts may live there).</summary>
     public void ScanForOverrideNeeds(IReadOnlyCollection<ISkyrimModGetter> plugins)
     {
         var linkCache = _environmentStateProvider.LinkCache;
         var order = CorrespondingModKeys.Select((k, i) => (k, i)).ToDictionary(x => x.k, x => x.i);
         var ordered = plugins
-            .Where(p => !ResourceOnlyModKeys.Contains(p.ModKey))
             .OrderBy(p => order.TryGetValue(p.ModKey, out var i) ? i : int.MaxValue)
             .ToList();
+        var resource = ordered.Where(p => ResourceOnlyModKeys.Contains(p.ModKey)).ToList();
+        ordered = ordered.Where(p => !ResourceOnlyModKeys.Contains(p.ModKey)).ToList();
         T? Live<T>(FormKey fk) where T : class, IMajorRecordGetter =>
             linkCache != null && linkCache.TryResolve<T>(fk, out var r) ? r : null;
 
@@ -1034,7 +1036,7 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
                 Armor = Live<IArmorGetter>,
                 ArmorAddon = Live<IArmorAddonGetter>,
                 Outfit = Live<IOutfitGetter>,
-            });
+            }, resource);
         OverrideNeedScanVersion = OverrideNeedDetector.ScanVersion;
     }
 

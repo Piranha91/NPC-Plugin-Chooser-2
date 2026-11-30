@@ -71,7 +71,9 @@ public sealed class VM_OverrideNeedRow : ReactiveObject
 
     private static string Symptom(OverrideNeedKind kind) => kind switch
     {
-        OverrideNeedKind.RaceHeadDefaults => "Dark face —",
+        // "missing": the game rebuilds the head from each part's own mesh, and a mod whose parts ship no mesh
+        // (only the baked face) loses them (Sa'chil - Chooey's Choice; missing-mesh probe, 2026-11-29).
+        OverrideNeedKind.RaceHeadDefaults => "Dark or missing face —",
         OverrideNeedKind.RaceFaceGenHeadFlag => "Head not drawn —",
         _ => "Missing body or clothing piece —",
     };

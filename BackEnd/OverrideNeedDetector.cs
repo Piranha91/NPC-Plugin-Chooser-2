@@ -33,8 +33,9 @@ namespace NPC_Plugin_Chooser_2.BackEnd;
 /// </summary>
 public static class OverrideNeedDetector
 {
-    /// <summary>Bump when the detection rules change: a mod whose stored scan version is older is
-    /// treated as an analysis cache miss and re-scanned.</summary>
+    /// <summary>Stamped on each scanned mod. The 2.2.7 migration (UpdateHandler.UpdateTo2_2_7_Final) skips mods
+    /// already at this version; after a release, a rule change that must reach existing mods needs its own
+    /// version-gated migration as well as a bump here.</summary>
     public const int ScanVersion = 1;
 
     private static readonly HashSet<HeadPart.TypeEnum> SingularSlots = new()
@@ -54,12 +55,18 @@ public static class OverrideNeedDetector
 
     /// <param name="pluginsInOrder">The mod's plugins, lowest priority first (a later plugin's
     /// version of a record wins inside the mod).</param>
-    public static List<OverrideNeedFinding> Scan(IEnumerable<ISkyrimModGetter> pluginsInOrder, LiveResolvers live)
+    /// <param name="resourcePlugins">The mod's resource-only plugins. Not scanned, but the head parts they
+    /// define are looked up: an NPC's own parts often live there (Chooey's Choice keeps every head part in
+    /// ChooeysChoiceRequirements.esp), and a part that does not resolve leaves its slot looking empty, so the
+    /// race's default for that slot would be counted as one the NPC depends on.</param>
+    public static List<OverrideNeedFinding> Scan(IEnumerable<ISkyrimModGetter> pluginsInOrder, LiveResolvers live,
+        IEnumerable<ISkyrimModGetter>? resourcePlugins = null)
     {
         var plugins = pluginsInOrder.ToList();
         var own = new HashSet<ModKey>(plugins.Select(p => p.ModKey));
         var races = Index(plugins.SelectMany(p => p.Races));
-        var headParts = Index(plugins.SelectMany(p => p.HeadParts));
+        var headParts = Index((resourcePlugins ?? Enumerable.Empty<ISkyrimModGetter>()).SelectMany(p => p.HeadParts)
+            .Concat(plugins.SelectMany(p => p.HeadParts)));
         var armors = Index(plugins.SelectMany(p => p.Armors));
         var armas = Index(plugins.SelectMany(p => p.ArmorAddons));
         var outfits = Index(plugins.SelectMany(p => p.Outfits));

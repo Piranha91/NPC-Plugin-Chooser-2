@@ -944,7 +944,7 @@ Override handling writes changed versions of existing records into your output, 
 
 **N.P.C.2 checks for the common cases itself.** When a mod is added or changes, its records are scanned for NPCs that will look wrong without the mod's other edits:
 
-* **Dark face** — the mod changes the default head parts of a race its NPCs use (a head, mouth or other part the NPC doesn't set itself), and the face meshes were built for the mod's version.
+* **Dark or missing face** — the mod changes the default head parts of a race its NPCs use (a head, mouth or other part the NPC doesn't set itself), and the face meshes were built for the mod's version. The game then rebuilds the head from its parts: usually that gives a dark face, but parts the mod ships no separate mesh for aren't drawn at all.
 * **Head not drawn** — the mod turns on its race's FaceGen Head setting and your load order's version of the race has it off.
 * **Missing body or clothing piece** — the mod edits a skin or outfit piece (or its armatures) so it fits its NPCs' race, and without that edit the piece has nothing to draw on that race.
 

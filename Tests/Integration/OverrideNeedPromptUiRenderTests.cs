@@ -88,7 +88,7 @@ public class OverrideNeedPromptUiRenderTests
                         OverrideNeedChoice.Include,           // "Iron Helm Clones" sorts first: armature only
                         OverrideNeedChoice.IncludeAsNew);     // race head defaults
                     vm.Rows[1].Reasons.Should().ContainSingle()
-                        .Which.Should().StartWith("Dark face").And.Contain("Christer").And.Contain("Orgnar");
+                        .Which.Should().StartWith("Dark or missing face").And.Contain("Christer").And.Contain("Orgnar");
 
                     var client = (FrameworkElement)VisualTreeHelper.GetChild(window, 0);
                     int w = (int)Math.Ceiling(client.ActualWidth), h = (int)Math.Ceiling(client.ActualHeight);
