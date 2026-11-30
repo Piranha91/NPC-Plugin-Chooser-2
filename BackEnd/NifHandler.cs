@@ -654,7 +654,8 @@ public class NifHandler
         IReadOnlyCollection<string>? OnlyRenderShapes = null,
         bool SynthesizeHairPartitionIfNoDonor = false,
         bool ApplyHairTint = false,
-        (float R, float G, float B)? HairTintRgb = null);
+        (float R, float G, float B)? HairTintRgb = null,
+        ushort SyntheticPartitionId = HairDismemberPartitionId);
 
     /// <summary>
     /// Names of the render shapes (shapes carrying a shader property) in a NIF, in
@@ -701,6 +702,22 @@ public class NifHandler
             if (NifEdit.GetShapePartitions(nif, shape, out _)) return true;
         }
         return false;
+    }
+
+    /// <summary>The distinct dismember partition ids (BSDismemberSkinInstance body parts) of every
+    /// shape in a NIF, ascending. Empty when the NIF does not load or no shape is partitioned.
+    /// Used to pick the partition of a converted antler.</summary>
+    public static IReadOnlyCollection<ushort> GetPartitionIds(string nifPath)
+    {
+        var ids = new SortedSet<ushort>();
+        var nif = TryLoad(nifPath);
+        if (nif == null) return ids;
+        foreach (var shape in NifEdit.GetShapes(nif))
+        {
+            if (!NifEdit.GetShapePartitions(nif, shape, out var parts)) continue;
+            foreach (var p in parts) ids.Add((ushort)p.BodyPart);
+        }
+        return ids;
     }
 
     /// <summary>BSLightingShaderProperty shader type for hair (BSLSP_HAIRTINT).
@@ -835,7 +852,7 @@ public class NifHandler
 
     /// <summary>SSE facegen hair dismember partition (SBP_131_HAIR) — the ID
     /// helmets key on to hide hair.</summary>
-    private const ushort HairDismemberPartitionId = 131;
+    internal const ushort HairDismemberPartitionId = 131;
 
     /// <summary>First-partition flags: PF_EDITOR_VISIBLE (0x0001) |
     /// PF_START_NET_BONESET (0x0100).</summary>
@@ -852,12 +869,13 @@ public class NifHandler
     /// 0x0101 on the FIRST entry and 0x0001 on the rest, so a single-entry
     /// template takes the start-net-boneset bit.
     /// </summary>
-    internal static List<BodyPartList> CreateSyntheticHairPartitionTemplate() =>
+    internal static List<BodyPartList> CreateSyntheticHairPartitionTemplate(
+        ushort partitionId = HairDismemberPartitionId) =>
     [
         new BodyPartList
         {
             PartFlag = (BSPartFlag)HairDismemberPartitionFlags,
-            BodyPart = (BSDismemberBodyPartType)HairDismemberPartitionId
+            BodyPart = (BSDismemberBodyPartType)partitionId
         }
     ];
 
@@ -965,9 +983,9 @@ public class NifHandler
         }
         if (hairPartitionTemplate == null && ins.SynthesizeHairPartitionIfNoDonor)
         {
-            hairPartitionTemplate = CreateSyntheticHairPartitionTemplate();
+            hairPartitionTemplate = CreateSyntheticHairPartitionTemplate(ins.SyntheticPartitionId);
             log?.Invoke("BakeWigIntoFaceGen: no donor hair shape with partitions; " +
-                        "synthesized SBP_131_HAIR partition template.");
+                        $"synthesized partition template {ins.SyntheticPartitionId}.");
         }
         else if (hairPartitionTemplate == null)
         {

@@ -1011,6 +1011,7 @@ public class Patcher : OptionalUIModule
                             Npc? patchNpc = null;
                             WigForwarder.Result? wigForward = null;
                             HeadPartWigConverter.Result? wigConvert = null;
+                            HeadPartWigConverter.AntlerResult? antlerConvert = null;
                             // Assigned alongside patchNpc below; both are null only on the paths
                             // that never reach the asset stage.
                             FaceGenLadderDecision? faceGenDecision = null;
@@ -1246,8 +1247,28 @@ public class Patcher : OptionalUIModule
                                     : ResolveRuntimeOutfitWigAnswerMode(npcFormKey, appearanceNpcFormKey,
                                         appearanceModSetting, npcIdentifier);
 
+                                // The antler mode of THIS NPC: the mod's, or a stored runtime-outfit
+                                // antler answer (RuntimeOutfitAntlerChoice, the preview banner's
+                                // "This NPC" remedy) while its loss still exists. Same resolver the
+                                // previews and the validator ask.
+                                AntlerHandlingMode effectiveAntlerMode = isFaceGenOnly || appearanceModSetting == null
+                                    ? AntlerHandlingMode.None
+                                    : _outfitDisplayResolver.GetEffectiveAntlerModeForNpc(npcFormKey,
+                                        appearanceNpcFormKey, appearanceModSetting);
+                                bool antlerAnswerApplies = appearanceModSetting != null &&
+                                                           effectiveAntlerMode != _settings.GetEffectiveAntlerMode(appearanceModSetting);
+                                if (antlerAnswerApplies)
+                                {
+                                    AppendLog($"      Antler handling: a SPID/SkyPatcher outfit replaces the outfit carrying " +
+                                              $"{npcIdentifier}'s antlers. Stored choice for this NPC: " +
+                                              (effectiveAntlerMode == AntlerHandlingMode.ForwardToSkin
+                                                  ? "forward the antlers to the skin."
+                                                  : "convert the antlers to head parts."), false, false);
+                                }
+
                                 if (!isFaceGenOnly && appearanceModSetting != null &&
-                                    (_settings.WigOrAntlerHandlingActive(appearanceModSetting) || runtimeAnswerMode != null))
+                                    (_settings.WigOrAntlerHandlingActive(appearanceModSetting) || runtimeAnswerMode != null ||
+                                     antlerAnswerApplies))
                                 {
                                     WigHandlingMode? wigModeOverride = runtimeAnswerMode;
                                     var effectiveWigMode = runtimeAnswerMode ?? _settings.GetEffectiveWigMode(appearanceModSetting);
@@ -1338,16 +1359,52 @@ public class Patcher : OptionalUIModule
                                         }
                                     }
 
-                                    // The converter's superseded skin-carried wig ARMAs are
+                                    // Antler ConvertToHeadParts: every armor-carried antler of the
+                                    // NPC becomes a minted head part baked into the FaceGen. All or
+                                    // nothing; a decline routes the NPC to ForwardToSkin, so the
+                                    // antlers still show.
+                                    AntlerHandlingMode? antlerModeOverride = antlerAnswerApplies ? effectiveAntlerMode : null;
+                                    if (effectiveAntlerMode == AntlerHandlingMode.ConvertToHeadParts)
+                                    {
+                                        antlerConvert = _headPartWigConverter.ApplyAntlers(appearanceNpcRecord,
+                                            appearanceModSetting, currentModFolderPaths, npcIdentifier, AppendLog,
+                                            out bool antlerFallBack,
+                                            faceGenSubjectFormKey: FlattenedFaceGenSubject(faceGenDecision),
+                                            flattenTerminusNpc: flattenTerminus,
+                                            wornOutfitSlotMask: _outfitDisplayResolver.GetWornOutfitOtherSlotMask(
+                                                npcFormKey, appearanceNpcFormKey, appearanceModSetting));
+                                        if (antlerConvert != null)
+                                        {
+                                            RegisterRecordOwnerships(npcFormKey, antlerConvert.MintedRecords.ToList(),
+                                                npcContributions);
+                                            antlerModeOverride = AntlerHandlingMode.ConvertToHeadParts;
+                                        }
+                                        else
+                                        {
+                                            // Nothing armor-carried to convert leaves nothing for any
+                                            // mode to do either; a risky one goes to the skin.
+                                            antlerModeOverride = antlerFallBack
+                                                ? AntlerHandlingMode.ForwardToSkin
+                                                : AntlerHandlingMode.None;
+                                        }
+                                    }
+
+                                    // The converters' superseded skin-carried wig and antler ARMAs are
                                     // stripped from the WNAM duplicate by the forwarder (sole
                                     // duplicate owner). A ForwardToSkin downgrade passes null —
                                     // nothing was converted.
+                                    HashSet<FormKey>? wnamConvertedStrips = null;
+                                    if (wigConvert?.WnamArmatureKeysToStrip is { Count: > 0 } wigStrips)
+                                        (wnamConvertedStrips ??= new()).UnionWith(wigStrips);
+                                    if (antlerConvert?.WnamArmatureKeysToStrip is { Count: > 0 } antlerStrips)
+                                        (wnamConvertedStrips ??= new()).UnionWith(antlerStrips);
                                     wigForward = _wigForwarder.Apply(npcFormKey, appearanceNpcRecord,
                                         appearanceModSetting, appearanceModKey.Value, currentModFolderPaths,
                                         mergeInDependencyRecords, includeOutfit, npcIdentifier, AppendLog,
                                         wigModeOverride,
-                                        wnamConvertedWigStrips: wigConvert?.WnamArmatureKeysToStrip,
-                                        flattenTerminusNpc: flattenTerminus);
+                                        wnamConvertedWigStrips: wnamConvertedStrips,
+                                        flattenTerminusNpc: flattenTerminus,
+                                        antlerModeOverride: antlerModeOverride);
                                     if (wigForward != null)
                                     {
                                         RegisterRecordOwnerships(npcFormKey, wigForward.MergedRecords,
@@ -1448,6 +1505,14 @@ public class Patcher : OptionalUIModule
                                         {
                                             _headPartWigConverter.FinalizeNpcRecord(wigConvert, patchNpc,
                                                 npcIdentifier, AppendLog);
+                                        }
+
+                                        // Antler ConvertToHeadParts: add the minted antler parents.
+                                        if (antlerConvert != null)
+                                        {
+                                            foreach (var conversion in antlerConvert.Conversions)
+                                                _headPartWigConverter.FinalizeNpcRecord(conversion, patchNpc,
+                                                    npcIdentifier, AppendLog);
                                         }
 
                                         if (mergeInDependencyRecords)
@@ -1925,6 +1990,14 @@ public class Patcher : OptionalUIModule
                                                 npcIdentifier, AppendLog);
                                         }
 
+                                        // Antler ConvertToHeadParts: add the minted antler parents.
+                                        if (antlerConvert != null)
+                                        {
+                                            foreach (var conversion in antlerConvert.Conversions)
+                                                _headPartWigConverter.FinalizeNpcRecord(conversion, patchNpc,
+                                                    npcIdentifier, AppendLog);
+                                        }
+
                                         if (mergeInDependencyRecords)
                                         {
                                             List<string> mergeInExceptions = new();
@@ -2266,6 +2339,23 @@ public class Patcher : OptionalUIModule
                                     _pendingWigBakes.Add((
                                         Path.Combine(_currentRunOutputAssetPath, bakeFaceGenRelPath),
                                         wigConvert, npcIdentifier));
+                                }
+
+                                // Antler ConvertToHeadParts: the same, once per converted antler mesh.
+                                // ApplyPendingWigBakes runs the bakes of one FaceGen file in sequence.
+                                if (antlerConvert != null)
+                                {
+                                    var (antlerBakeRelPath, _) =
+                                        Auxilliary.GetFaceGenSubPathStrings(patchNpc.FormKey, true);
+                                    foreach (var conversion in antlerConvert.Conversions)
+                                    {
+                                        _assetHandler.ScheduleWigConversionAssets(conversion, appearanceModSetting,
+                                            _currentRunOutputAssetPath, faceTintPath, npcFormKey,
+                                            appearanceNpcRecord, npcIdentifier);
+                                        _pendingWigBakes.Add((
+                                            Path.Combine(_currentRunOutputAssetPath, antlerBakeRelPath),
+                                            conversion, npcIdentifier));
+                                    }
                                 }
 
                                 // Head parts this run duplicated under a new EditorID need their
@@ -3165,15 +3255,18 @@ public class Patcher : OptionalUIModule
                         convert.PhysicsXmlNewDataRelPath,
                         SynthesizeHairPartitionIfNoDonor: convert.SynthesizeHairPartitionTemplate,
                         ApplyHairTint: convert.ApplyHairTint,
-                        HairTintRgb: convert.HairTintRgb),
+                        HairTintRgb: convert.HairTintRgb,
+                        SyntheticPartitionId: convert.SyntheticPartitionId),
                     msg => AppendLog("    " + msg, false, false));
 
                 if (baked > 0)
                 {
                     NoteFaceGenEdited(nifPath);
-                    AppendLog($"  {npcIdentifier}: baked {baked} wig shape(s) from " +
+                    AppendLog($"  {npcIdentifier}: baked {baked} {(convert.IsAntler ? "antler" : "wig")} shape(s) from " +
                               $"{Path.GetFileName(convert.WigNifSourcePath)} into {Path.GetFileName(nifPath)} " +
-                              (convert.FaceGenShapeNamesToStrip.Count > 0
+                              (convert.IsAntler
+                                  ? $"(partition {convert.SyntheticPartitionId})."
+                                  : convert.FaceGenShapeNamesToStrip.Count > 0
                                   ? $"(donor hair [{string.Join(", ", convert.FaceGenShapeNamesToStrip)}] stripped)."
                                   : "(bald donor — synthesized hair partition)."),
                         false, false);
@@ -3197,9 +3290,19 @@ public class Patcher : OptionalUIModule
         // FaceGen copy, on NifFile instances local to the call — safe to fan out.
         // (The first bake running alone dates from the old native library's
         // singleton priming; it is harmless now.)
-        BakeOne(pendingBakes[0]);
-        Parallel.ForEach(pendingBakes.Skip(1),
-            new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, BakeOne);
+        // A FaceGen can take more than one bake (a converted wig and converted antlers): those run
+        // in sequence, each on the file the previous one saved. Different files fan out.
+        var byFile = pendingBakes
+            .GroupBy(b => b.NifPath, StringComparer.OrdinalIgnoreCase)
+            .Select(g => g.ToList())
+            .ToList();
+        void BakeFile(List<(string NifPath, HeadPartWigConverter.Result Convert, string NpcIdentifier)> bakes)
+        {
+            foreach (var bake in bakes) BakeOne(bake);
+        }
+        BakeFile(byFile[0]);
+        Parallel.ForEach(byFile.Skip(1),
+            new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, BakeFile);
     }
 
     /// <param name="flattenTerminus">

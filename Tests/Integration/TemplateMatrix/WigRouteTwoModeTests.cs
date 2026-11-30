@@ -1030,6 +1030,99 @@ public class WigRouteTwoModeTests
             "and neither is the stripped antler armature's");
     }
 
+    /// <summary>
+    /// Antler Convert To Headparts with both armor sources: the outfit antler and the skin-carried
+    /// antler ArmorAddon each become a minted Scars head part on the NPC, the armor copies are
+    /// stripped from the forwarded outfit and the skin duplicate, and the NPC's own hair and its
+    /// existing antler head part are left alone. The NIF seams are stubbed as in Route 4 (a
+    /// synthetic fixture cannot supply parseable meshes); the partition reported for the mesh is
+    /// the Circlet one, so the bake would use 42.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Route5b_AntlerConvertToHeadParts_BothArmorSources(bool skyPatcherMode)
+    {
+        const string outfitAntlerNif = @"actors\NPC2Route\antler_outfit.nif";
+        const string skinAntlerNif = @"actors\NPC2Route\antler_skin.nif";
+        using var fx = new WigRouteFixture("r5b");
+        var npc = fx.AddBaseNpc("NPC2Route_R5b");
+
+        var bodyArma = fx.AddResArmorAddon("NPC2Route_BodyAA", BipedObjectFlag.Body);
+        var skinAntlerArma = fx.AddResArmorAddon("NPC2Route_SkinAntlerAA", BipedObjectFlag.Circlet);
+        skinAntlerArma.WorldModel = new GenderedItem<Model?>(
+            new Model { File = skinAntlerNif }, new Model { File = skinAntlerNif });
+        var skin = fx.AddResArmor("NPC2Route_Skin", bodyArma, skinAntlerArma);
+
+        var outfitAntlerArma = fx.AddResArmorAddon("NPC2Route_OutfitAntlerAA", BipedObjectFlag.Circlet);
+        outfitAntlerArma.WorldModel = new GenderedItem<Model?>(
+            new Model { File = outfitAntlerNif }, new Model { File = outfitAntlerNif });
+        var antlerArmo = fx.AddResArmor("NPC2Route_AntlerArmor", outfitAntlerArma);
+        var dress = fx.AddResArmor("NPC2Route_Dress", bodyArma);
+        var donorOutfit = fx.AddResOutfit("NPC2Route_DonorOutfit", antlerArmo, dress);
+
+        var antlerHdpt = MutagenFixtures.NewHeadPart(fx.ResMod, "NPC2Route_AntlerHP", HeadPart.TypeEnum.Misc);
+        var donorHair = MutagenFixtures.NewHeadPart(fx.ResMod, "NPC2Route_DonorHair", HeadPart.TypeEnum.Hair);
+
+        var modNpc = fx.AppearanceMod.Npcs.GetOrAddAsOverride(npc);
+        modNpc.WornArmor.SetTo(skin);
+        modNpc.DefaultOutfit.SetTo(donorOutfit);
+        modNpc.HeadParts.Clear();
+        modNpc.HeadParts.Add(donorHair.FormKey);
+        modNpc.HeadParts.Add(antlerHdpt.FormKey);
+
+        fx.WriteLooseFile(@"meshes\" + outfitAntlerNif, "dummy");
+        fx.WriteLooseFile(@"meshes\" + skinAntlerNif, "dummy");
+        fx.WriteFaceGen(npc.FormKey);
+        fx.WritePlugins();
+
+        var settings = fx.NewSettings(skyPatcherMode, Label(skyPatcherMode));
+        settings.DefaultAntlerHandlingMode = AntlerHandlingMode.ConvertToHeadParts;
+        var modSetting = fx.NewModSetting();
+        modSetting.IncludeOutfits = true;
+        modSetting.DetectedAntlerArmors.Add(antlerArmo.FormKey);
+        modSetting.DetectedAntlerArmatures.Add(skinAntlerArma.FormKey);
+        modSetting.DetectedAntlerArmatures.Add(outfitAntlerArma.FormKey);
+        modSetting.DetectedAntlerHeadParts.Add(antlerHdpt.FormKey);
+        Select(fx, settings, modSetting, npc.FormKey);
+
+        using var run = await fx.RunAsync(settings, _output, Label(skyPatcherMode), configure: h =>
+        {
+            var converter = h.HeadPartWigConverter;
+            converter.RenderShapeNamesProvider = _ => new[] { "antlerMain" };
+            converter.PhysicsXmlProvider = _ => Array.Empty<string>();
+            converter.MeshPartitionIdsProvider = _ => new ushort[] { 42 };
+        });
+        if (run == null) return;
+
+        AssertCleanWrite(run, npc.FormKey);
+        var outNpc = PatchedNpc(run);
+
+        var minted = run.Output.HeadParts
+            .Where(h => h.EditorID != null &&
+                        h.EditorID.StartsWith(HeadPartWigConverter.MintedAntlerEditorIdPrefix, StringComparison.Ordinal))
+            .ToList();
+        minted.Should().HaveCount(2, "one head part per converted antler mesh (outfit and skin)");
+        minted.Should().OnlyContain(h => h.Type == HeadPart.TypeEnum.Scars);
+
+        var headPartEids = outNpc.HeadParts.Select(l =>
+            run.Output.HeadParts.FirstOrDefault(h => h.FormKey == l.FormKey)?.EditorID
+            ?? $"(not in output: {l.FormKey})").ToList();
+        headPartEids.Count(e => e.StartsWith(HeadPartWigConverter.MintedAntlerEditorIdPrefix, StringComparison.Ordinal))
+            .Should().Be(2, "both minted antlers are added to the NPC");
+        headPartEids.Should().Contain("NPC2Route_DonorHair", "nothing of the NPC's own head is removed");
+        headPartEids.Should().Contain("NPC2Route_AntlerHP", "an antler that already is a head part stays");
+
+        // The armor copies come off, so the antlers are not drawn twice.
+        var outSkin = run.Output.Armors.Single(a => a.FormKey == outNpc.WornArmor.FormKey);
+        ArmatureEditorIds(run, outSkin).Should().BeEquivalentTo(new[] { "NPC2Route_BodyAA" },
+            "the converted skin antler armature is stripped from the skin duplicate");
+        var outfit = AssignedOutfit(run, outNpc, npc.FormKey);
+        var itemEids = OutfitItemEditorIds(run, outfit).ToList();
+        itemEids.Should().NotContain("NPC2Route_AntlerArmor", "the converted outfit antler is stripped");
+        itemEids.Should().Contain("NPC2Route_Dress", "the rest of the outfit is preserved");
+    }
+
     // =============================================================================================
     // Route 6 — Include Outfit ON: StripWigsFromForwardedOutfit.
     // =============================================================================================

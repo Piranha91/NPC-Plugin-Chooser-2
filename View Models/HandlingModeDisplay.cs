@@ -27,6 +27,7 @@ public static class HandlingModeDisplay
         AntlerHandlingMode.ForwardToSkin => "Forward To Skin",
         AntlerHandlingMode.ForwardToOutfit => "Forward To Outfit",
         AntlerHandlingMode.Remove => "Remove",
+        AntlerHandlingMode.ConvertToHeadParts => "Convert To Headparts",
         AntlerHandlingMode.None => "Leave As Is",
         _ => mode.ToString(),
     };
@@ -144,6 +145,7 @@ public static class HandlingModeDisplay
     {
         AntlerHandlingMode.ForwardToSkin,
         AntlerHandlingMode.ForwardToOutfit,
+        AntlerHandlingMode.ConvertToHeadParts,
         AntlerHandlingMode.Remove,
         AntlerHandlingMode.None,
     };

@@ -2133,6 +2133,10 @@ public class OutputValidator
             if (excludeKeys != null && excludeKeys.Contains(hp.FormKey)) continue;
             if (excludeHair && IsHairHeadPart(hp, linkCache, src)) continue;
             var eid = ResolveEditorId(hp, linkCache, src);
+            // A minted antler head part (antler Convert To Headparts) is NPC2's own addition: the
+            // donor carried the antler as armor, so there is nothing on the other side to match.
+            if (eid != null && eid.StartsWith(HeadPartWigConverter.MintedAntlerEditorIdPrefix,
+                    StringComparison.OrdinalIgnoreCase)) continue;
             // Same normalisation as AppearanceLinkEquivalent, so an "Include As New" copy of a head
             // part is the same set member as the part it was copied from. Each side is keyed
             // independently here, hence the candidates covering both the mod's plugins and this

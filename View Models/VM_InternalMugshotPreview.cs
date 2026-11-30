@@ -96,6 +96,28 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
     [Reactive] public bool HasAntlerLostNotice { get; private set; }
     [Reactive] public string AntlerLostNoticeText { get; private set; } = string.Empty;
 
+    // --- Antler remedy (the Remedy row under the "Antlers lost in game" banner) ---
+    /// <summary>Scope of the Remedy buttons: false = This NPC (a stored
+    /// <see cref="RuntimeOutfitAntlerChoice"/> for the patch target), true = Whole Mod (the
+    /// mod's Antler Handling Mode).</summary>
+    [Reactive] public bool AntlerRemedyWholeMod { get; set; }
+    /// <summary>Two-way partner of <see cref="AntlerRemedyWholeMod"/> for the "This NPC"
+    /// radio button.</summary>
+    public bool AntlerRemedyThisNpc
+    {
+        get => !AntlerRemedyWholeMod;
+        set => AntlerRemedyWholeMod = !value;
+    }
+    /// <summary>False in plain Create output, which cannot run antler handling at all.</summary>
+    [Reactive] public bool CanApplyAntlerRemedy { get; private set; }
+    [Reactive] public bool HasAntlerRemedyApplied { get; private set; }
+    [Reactive] public string AntlerRemedyAppliedText { get; private set; } = string.Empty;
+    public ReactiveCommand<string, Unit> ApplyAntlerRemedyCommand { get; }
+    public ReactiveCommand<Unit, Unit> UndoAntlerRemedyCommand { get; }
+    private ModSetting? _antlerRemedyMod;
+    private FormKey _antlerRemedySource = FormKey.Null;
+    private FormKey _antlerRemedyTarget = FormKey.Null;
+
     // --- "Show This Mod's Outfit" ---
     /// <summary>True when the loaded appearance's own outfit is not the one worn in
     /// game (runtime distributor, unforwarded outfit, inventory template…), so there
@@ -314,6 +336,13 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
         ToggleAntlerSelectorCommand = ReactiveCommand.Create(() => { ShowAntlerSelector = !ShowAntlerSelector; })
             .DisposeWith(_disposables);
         ToggleWigSelectorCommand = ReactiveCommand.Create(() => { ShowWigSelector = !ShowWigSelector; })
+            .DisposeWith(_disposables);
+        ApplyAntlerRemedyCommand = ReactiveCommand.CreateFromTask<string>(ApplyAntlerRemedyAsync)
+            .DisposeWith(_disposables);
+        UndoAntlerRemedyCommand = ReactiveCommand.CreateFromTask(UndoAntlerRemedyAsync)
+            .DisposeWith(_disposables);
+        this.WhenAnyValue(x => x.AntlerRemedyWholeMod)
+            .Subscribe(_ => this.RaisePropertyChanged(nameof(AntlerRemedyThisNpc)))
             .DisposeWith(_disposables);
 
         // When the host UC's GL context is reset (WPF recreated the UC; see
@@ -694,7 +723,8 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
             SetModOutfitState(null);
             ApplyOutfitNotice(outfitDisplay);
             SetAntlerRemovalNotice(_resolver.AntlerRemovalAppliesForActiveSelection(formKey));
-            SetAntlerLostNotice(_resolver.AntlerRuntimeLossNoticeForActiveSelection(formKey));
+            var selectedMod = _resolver.GetSelectedModSetting(formKey, out var selectedSource);
+            UpdateAntlerRemedy(selectedSource, selectedMod, formKey);
             SetWigNotPersistedNotice(_resolver.WigNotPersistedAppliesForActiveSelection(formKey));
             ClearAntlerSelector(); // no explicit mod scope on the active-selection path
             ClearWigSelector();
@@ -772,7 +802,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
             SetModOutfitState(_resolver.CompareModOutfit(formKey, modSetting, targetNpcFormKey));
             ApplyOutfitNotice(outfitDisplay);
             SetAntlerRemovalNotice(_resolver.AntlerRemovalApplies(formKey, modSetting));
-            SetAntlerLostNotice(_resolver.AntlerRuntimeLossNotice(formKey, modSetting, targetNpcFormKey));
+            UpdateAntlerRemedy(formKey, modSetting, targetNpcFormKey ?? formKey);
             SetWigNotPersistedNotice(_resolver.WigNotPersistedApplies(formKey, modSetting, targetNpcFormKey));
             PopulateAntlerSelector(modSetting, formKey);
             PopulateWigSelector(modSetting, formKey);
@@ -905,6 +935,96 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
     {
         HasAntlerLostNotice = notice.Length > 0;
         AntlerLostNoticeText = notice;
+    }
+
+    /// <summary>Refreshes the antler-lost banner, its Remedy row and the applied-remedy banner
+    /// for the loaded selection, and remembers that selection for the Remedy buttons.</summary>
+    private void UpdateAntlerRemedy(FormKey sourceFormKey, ModSetting? modSetting, FormKey targetNpcFormKey)
+    {
+        _antlerRemedyMod = modSetting;
+        _antlerRemedySource = sourceFormKey;
+        _antlerRemedyTarget = targetNpcFormKey;
+        SetAntlerLostNotice(_resolver.AntlerRuntimeLossNotice(sourceFormKey, modSetting, targetNpcFormKey));
+        AntlerRemedyAppliedText = _resolver.AntlerRemedyAppliedNotice(sourceFormKey, modSetting, targetNpcFormKey);
+        HasAntlerRemedyApplied = AntlerRemedyAppliedText.Length > 0;
+        CanApplyAntlerRemedy = _settings.WigHandlingActiveForOutputMode;
+    }
+
+    /// <summary>
+    /// A Remedy button: "Convert" or "Skin". This NPC stores a
+    /// <see cref="RuntimeOutfitAntlerChoice"/> for the patch target (acted on while the loss
+    /// lasts); Whole Mod sets the mod's Antler Handling Mode, through its row in the Mods list so
+    /// the dropdown and the next save agree, and on the ModSetting this preview holds so the
+    /// reload shows it at once.
+    /// </summary>
+    private async Task ApplyAntlerRemedyAsync(string kind)
+    {
+        var mod = _antlerRemedyMod;
+        if (mod == null || _antlerRemedyTarget.IsNull || !_settings.WigHandlingActiveForOutputMode) return;
+        bool convert = string.Equals(kind, "Convert", StringComparison.OrdinalIgnoreCase);
+
+        if (AntlerRemedyWholeMod)
+        {
+            var mode = convert ? AntlerHandlingMode.ConvertToHeadParts : AntlerHandlingMode.ForwardToSkin;
+            var modRow = Locator.Current.GetService<VM_Mods>()?.AllModSettings
+                .FirstOrDefault(m => string.Equals(m.DisplayName, mod.DisplayName, StringComparison.Ordinal));
+            if (modRow != null) modRow.OverrideAntlerHandlingMode = mode;
+            mod.ModAntlerHandlingMode = mode;
+            foreach (var persisted in _settings.ModSettings.Where(m =>
+                         string.Equals(m.DisplayName, mod.DisplayName, StringComparison.Ordinal)))
+            {
+                persisted.ModAntlerHandlingMode = mode;
+            }
+        }
+        else
+        {
+            var choice = convert ? RuntimeOutfitAntlerChoice.ConvertToHeadParts : RuntimeOutfitAntlerChoice.ForwardToSkin;
+            var coordinator = Locator.Current.GetService<WigHeadgearChoiceCoordinator>();
+            if (coordinator != null)
+            {
+                if (!coordinator.RememberRuntimeOutfitAntler(_antlerRemedyTarget, choice))
+                {
+                    StatusText = "A patch run is in progress; try the remedy again when it ends.";
+                    return;
+                }
+            }
+            else
+            {
+                _settings.SetRuntimeOutfitAntlerChoice(_antlerRemedyTarget, choice);
+            }
+        }
+        PersistThrottled();
+        await ReloadAfterAntlerRemedyAsync();
+    }
+
+    /// <summary>Forgets the This NPC remedy stored for the loaded patch target.</summary>
+    private async Task UndoAntlerRemedyAsync()
+    {
+        if (_antlerRemedyTarget.IsNull) return;
+        var coordinator = Locator.Current.GetService<WigHeadgearChoiceCoordinator>();
+        if (coordinator != null)
+        {
+            if (!coordinator.ForgetRuntimeOutfitAntler(_antlerRemedyTarget))
+            {
+                StatusText = "A patch run is in progress; undo the remedy when it ends.";
+                return;
+            }
+        }
+        else
+        {
+            _settings.RemoveRuntimeOutfitAntlerChoices(new[] { _antlerRemedyTarget });
+        }
+        PersistThrottled();
+        await ReloadAfterAntlerRemedyAsync();
+    }
+
+    private async Task ReloadAfterAntlerRemedyAsync()
+    {
+        try { await ReloadCurrentAsync(); }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine("VM_InternalMugshotPreview: antler remedy reload failed: " + ex.Message);
+        }
     }
 
     /// <summary>Offers the "Show This Mod's Outfit" toggle when the mod's outfit differs

@@ -518,6 +518,9 @@ public class NpcMeshResolver
     /// includes one (guest appearances) and falls back to
     /// <paramref name="targetNpcFormKey"/> otherwise.
     /// </summary>
+    public ModSetting? GetSelectedModSetting(FormKey targetNpcFormKey, out FormKey sourceFormKey) =>
+        LookupSelectedModSetting(targetNpcFormKey, out sourceFormKey);
+
     private ModSetting? LookupSelectedModSetting(FormKey targetNpcFormKey, out FormKey sourceFormKey)
     {
         var selection = _consistency.GetSelectedMod(targetNpcFormKey);
@@ -1261,33 +1264,50 @@ public class NpcMeshResolver
     {
         if (modSetting == null || !_settings.ModHasAntlers(modSetting)) return string.Empty;
         if (_settings.GetEffectiveAntlerMode(modSetting) != AntlerHandlingMode.None) return string.Empty;
-        var linkCache = _env.LinkCache;
-        if (linkCache == null) return string.Empty;
-        // Same record AntlerRemovalApplies reads its outfit antlers off.
-        var appearanceKey = ResolveAppearanceNpcKey(npcFormKey, modSetting);
-        var context = BuildContext(appearanceKey, modSetting);
-        var npc = ResolveRecord<INpcGetter>(appearanceKey.ToLink<INpcGetter>(), linkCache, context);
-        if (npc == null || npc.DefaultOutfit.IsNull) return string.Empty;
-        var outfit = ResolveRecord<IOutfitGetter>(npc.DefaultOutfit, linkCache, context);
-        if (outfit?.Items == null) return string.Empty;
-        var antlers = outfit.Items
-            .Where(i => i != null && !i.IsNull && modSetting.DetectedAntlerArmors.Contains(i.FormKey))
-            .Select(i => i.FormKey)
-            .ToList();
+        var target = targetNpcFormKey ?? npcFormKey;
+        // A remedy stored for this NPC (the banner's "This NPC" scope) keeps the antlers.
+        if (_outfitDisplayResolver.GetAppliedRuntimeOutfitAntlerChoice(target, npcFormKey, modSetting) != null)
+            return string.Empty;
 
-        var loss = _outfitDisplayResolver.FindRuntimeDroppedOutfitPieces(
-            npcFormKey, targetNpcFormKey ?? npcFormKey, modSetting, antlers);
+        var loss = _outfitDisplayResolver.FindRuntimeOutfitAntlerLoss(target, npcFormKey, modSetting);
         if (!loss.AnyDropped) return string.Empty;
         return $"The antlers this mod gives this NPC are lost in game: {loss.SourceDetail} replaces " +
                "the outfit carrying them. " +
                (_settings.WigHandlingActiveForOutputMode
                    ? "Include Outfits can't help: the runtime outfit wins over the record. To keep them, " +
-                     "set this mod's Antler Handling Mode to \"Forward To Outfit\" (adds them to the outfit " +
-                     "the NPC actually wears) or \"Forward To Skin\"."
+                     "use a Remedy below, or set this mod's Antler Handling Mode to \"Forward To Outfit\" " +
+                     "(adds them to the outfit the NPC actually wears)."
                    : "Include Outfits can't help: the runtime outfit wins over the record, and plain Create " +
                      "output mode can't run antler handling. To keep them, switch to Create and Patch or " +
-                     "SkyPatcher output and set this mod's Antler Handling Mode to \"Forward To Outfit\" or " +
-                     "\"Forward To Skin\".");
+                     "SkyPatcher output and use a Remedy below.");
+    }
+
+    /// <summary>Active-selection companion to <see cref="AntlerRemedyAppliedNotice"/>.</summary>
+    public string AntlerRemedyAppliedNoticeForActiveSelection(FormKey targetNpcFormKey)
+    {
+        var modSetting = LookupSelectedModSetting(targetNpcFormKey, out var sourceFormKey);
+        return AntlerRemedyAppliedNotice(sourceFormKey, modSetting, targetNpcFormKey);
+    }
+
+    /// <summary>
+    /// Non-empty when a remedy stored for this NPC alone (<see cref="RuntimeOutfitAntlerChoice"/>)
+    /// is what keeps its antlers: the loss <see cref="AntlerRuntimeLossNotice"/> reports is there,
+    /// and the stored answer moves the antlers to the skin or converts them. The preview shows it
+    /// in place of the loss banner, with an Undo.
+    /// </summary>
+    public string AntlerRemedyAppliedNotice(FormKey npcFormKey, ModSetting? modSetting,
+        FormKey? targetNpcFormKey = null)
+    {
+        var applied = _outfitDisplayResolver.GetAppliedRuntimeOutfitAntlerChoice(
+            targetNpcFormKey ?? npcFormKey, npcFormKey, modSetting);
+        return applied switch
+        {
+            RuntimeOutfitAntlerChoice.ForwardToSkin =>
+                "Antlers forwarded to the skin for this NPC (a runtime outfit replaces the one carrying them)",
+            RuntimeOutfitAntlerChoice.ConvertToHeadParts =>
+                "Antlers converted to head parts for this NPC (a runtime outfit replaces the one carrying them)",
+            _ => string.Empty,
+        };
     }
 
     /// <summary>One ExtraPart baked shape of a head part, for a child row of the
@@ -1502,10 +1522,12 @@ public class NpcMeshResolver
         // OutfitDisplayResolver.GetEffectiveRenderWigModeForNpc.
         var wigMode = _outfitDisplayResolver.GetEffectiveRenderWigModeForNpc(targetNpcFormKey ?? npcFormKey,
             npcFormKey, modSetting);
-        var antlerMode = _settings.GetEffectiveRenderAntlerMode(modSetting);
+        var antlerMode = _outfitDisplayResolver.GetEffectiveRenderAntlerModeForNpc(targetNpcFormKey ?? npcFormKey,
+            npcFormKey, modSetting);
         bool anySkinForward = wigMode == WigHandlingMode.ForwardToSkin ||
                               wigMode == WigHandlingMode.ConvertToHeadParts ||
-                              antlerMode == AntlerHandlingMode.ForwardToSkin;
+                              antlerMode == AntlerHandlingMode.ForwardToSkin ||
+                              antlerMode == AntlerHandlingMode.ConvertToHeadParts;
         // A mode-None outfit wig or antler the mugshot depicts anyway
         // (PieceForward.Depiction) renders with both toggles off, exactly like a
         // skin-forwarded one, so it has to defeat this bail too.
@@ -1594,6 +1616,7 @@ public class NpcMeshResolver
         bool anySkinForward = wigMode == WigHandlingMode.ForwardToSkin ||
                               wigMode == WigHandlingMode.ConvertToHeadParts ||
                               antlerMode == AntlerHandlingMode.ForwardToSkin ||
+                              antlerMode == AntlerHandlingMode.ConvertToHeadParts ||
                               (alwaysRenderOutfitWigsAndAntlers &&
                                (wigMode == WigHandlingMode.None || antlerMode == AntlerHandlingMode.None));
         if (!includeDefaultOutfit && !includeHeadgear && !(maybeWigsOrAntlers && anySkinForward))
@@ -1920,6 +1943,12 @@ public class NpcMeshResolver
                         break;
                     case AntlerHandlingMode.ForwardToOutfit:
                         AddRenderPiece(plan, item.FormKey, true, PieceForward.Outfit, linkCache, context);
+                        break;
+                    case AntlerHandlingMode.ConvertToHeadParts:
+                        // Post-patch the antler is baked into the FaceGen as a head part,
+                        // so it shows regardless of outfit: the ForwardToSkin visual with no
+                        // WNAM requirement, as for a converted wig.
+                        AddRenderPiece(plan, item.FormKey, true, PieceForward.Skin, linkCache, context);
                         break;
                     case AntlerHandlingMode.Remove:
                         plan.SuppressedOutfitItemKeys.Add(item.FormKey);

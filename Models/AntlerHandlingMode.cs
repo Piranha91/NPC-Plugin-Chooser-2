@@ -51,5 +51,17 @@ public enum AntlerHandlingMode
     /// No special handling — the antler is forwarded only if Include Outfit is
     /// selected, like any other outfit element.
     /// </summary>
-    None
+    None,
+
+    /// <summary>
+    /// Deliver armor-carried antlers (an antler ARMO in the Default Outfit, or
+    /// antler ArmorAddon(s) in the WornArmor) as head parts baked into the NPC's
+    /// FaceGen, so no outfit or skin change can take them off
+    /// (<see cref="BackEnd.HeadPartWigConverter.ApplyAntlers"/>). The armor copies are
+    /// stripped from any forwarded outfit and from the skin duplicate. Antlers that
+    /// are already head parts are left as they are. A conversion that cannot be
+    /// done safely for an NPC falls back to <see cref="ForwardToSkin"/>.
+    /// Appended last: <c>WigForwarder.ModePairTag</c> casts the enum to int.
+    /// </summary>
+    ConvertToHeadParts
 }

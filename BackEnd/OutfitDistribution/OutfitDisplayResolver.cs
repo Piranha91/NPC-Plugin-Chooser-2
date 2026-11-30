@@ -1030,7 +1030,8 @@ public partial class OutfitDisplayResolver
         // The mode of THIS NPC, not of its mod (N6 gap a): an inert outfit field, or a stored
         // answer whose conflict still exists, changes what the patch makes of this NPC's wig.
         var wigMode = GetEffectiveRenderWigModeForNpc(targetNpcFormKey ?? sourceNpcFormKey, sourceNpcFormKey, modSetting);
-        var antlerMode = _settings.GetEffectiveRenderAntlerMode(modSetting);
+        var antlerMode = GetEffectiveRenderAntlerModeForNpc(targetNpcFormKey ?? sourceNpcFormKey, sourceNpcFormKey,
+            modSetting);
         // Both modes inert still needs the walk when the mod has outfit wigs or
         // antlers: the mugshot depicts those regardless of mode (+wigdepict /
         // +antlerdepict below). HasWigArmors/HasAntlerArmors are the cheap
@@ -1152,6 +1153,7 @@ public partial class OutfitDisplayResolver
                         ? AntlerHandlingMode.ForwardToOutfit
                         : antlerMode;
                     bool depicted = effAntler == AntlerHandlingMode.ForwardToSkin ||
+                                    effAntler == AntlerHandlingMode.ConvertToHeadParts ||
                                     effAntler == AntlerHandlingMode.Remove ||
                                     includeDefaultOutfitRenderFlag;
                     if (depicted)

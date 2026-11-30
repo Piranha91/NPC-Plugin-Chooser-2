@@ -372,6 +372,44 @@ public class Settings
     /// <summary>Forgets every stored runtime-outfit wig answer.</summary>
     public void ClearRuntimeOutfitWigChoices() => RuntimeOutfitWigChoices?.Clear();
 
+    // The antler counterpart (see RuntimeOutfitAntlerChoice): the user's per-NPC remedy for
+    // "this NPC's antlers ride an outfit that an installed SPID or SkyPatcher line replaces".
+    // Keyed by the TARGET NPC; acted on only while that loss exists and the mod's own antler
+    // mode is Leave As Is. An absent field in an old Settings.json deserializes to empty.
+    public Dictionary<FormKey, RuntimeOutfitAntlerChoice> RuntimeOutfitAntlerChoices { get; set; } = new();
+
+    /// <summary>The stored runtime-outfit antler answer for <paramref name="targetNpcFormKey"/>,
+    /// or null when the user has not answered for that NPC.</summary>
+    public RuntimeOutfitAntlerChoice? GetRuntimeOutfitAntlerChoice(FormKey targetNpcFormKey) =>
+        RuntimeOutfitAntlerChoices != null &&
+        RuntimeOutfitAntlerChoices.TryGetValue(targetNpcFormKey, out var choice)
+            ? choice
+            : null;
+
+    /// <summary>Stores one runtime-outfit antler answer for <paramref name="targetNpcFormKey"/>,
+    /// replacing any earlier answer.</summary>
+    public void SetRuntimeOutfitAntlerChoice(FormKey targetNpcFormKey, RuntimeOutfitAntlerChoice choice)
+    {
+        RuntimeOutfitAntlerChoices ??= new();
+        RuntimeOutfitAntlerChoices[targetNpcFormKey] = choice;
+    }
+
+    /// <summary>Forgets the stored runtime-outfit antler answer of each NPC in
+    /// <paramref name="targetNpcFormKeys"/>. Returns how many answers were removed.</summary>
+    public int RemoveRuntimeOutfitAntlerChoices(IEnumerable<FormKey> targetNpcFormKeys)
+    {
+        if (RuntimeOutfitAntlerChoices == null) return 0;
+        int removed = 0;
+        foreach (var npcFormKey in targetNpcFormKeys)
+        {
+            if (RuntimeOutfitAntlerChoices.Remove(npcFormKey)) removed++;
+        }
+        return removed;
+    }
+
+    /// <summary>Forgets every stored runtime-outfit antler answer.</summary>
+    public void ClearRuntimeOutfitAntlerChoices() => RuntimeOutfitAntlerChoices?.Clear();
+
     /// <summary>True when wig/antler handling is active for the current output
     /// mode: Create-and-Patch record mode, or SkyPatcher output in either
     /// PatchingMode. Inert in plain Create record mode.</summary>

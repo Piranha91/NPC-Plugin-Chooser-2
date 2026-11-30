@@ -341,8 +341,45 @@
                         Background="#C0703000" CornerRadius="4" Padding="6,3"
                         ToolTip="{Binding AntlerLostNoticeText}"
                         Visibility="{Binding HasAntlerLostNotice, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
-                    <TextBlock Text="Antlers lost in game: a runtime outfit replaces the one carrying them"
-                               Foreground="White" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <StackPanel>
+                        <TextBlock Text="Antlers lost in game: a runtime outfit replaces the one carrying them"
+                                   Foreground="White" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <!-- Remedy row. This NPC stores an answer for the patch target alone
+                             (RuntimeOutfitAntlerChoice); Whole Mod sets the mod's Antler
+                             Handling Mode. Disabled in plain Create output, which cannot run
+                             antler handling (the banner's tooltip says what to switch). -->
+                        <WrapPanel Margin="0,4,0,0" IsEnabled="{Binding CanApplyAntlerRemedy}">
+                            <TextBlock Text="Remedy:" Foreground="White" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <Button Content="Convert to Headparts" Padding="6,1" Margin="0,0,4,2"
+                                    Command="{Binding ApplyAntlerRemedyCommand}" CommandParameter="Convert"
+                                    ToolTip="Bake the antlers into the NPC's face as head parts. No outfit can take them off."/>
+                            <Button Content="Forward to Skin" Padding="6,1" Margin="0,0,4,2"
+                                    Command="{Binding ApplyAntlerRemedyCommand}" CommandParameter="Skin"
+                                    ToolTip="Move the antlers onto the NPC's skin, which no outfit replaces."/>
+                        </WrapPanel>
+                        <WrapPanel Margin="0,2,0,0" IsEnabled="{Binding CanApplyAntlerRemedy}">
+                            <RadioButton Content="This NPC" Foreground="White" Margin="0,0,10,0"
+                                         GroupName="AntlerRemedyScope"
+                                         IsChecked="{Binding AntlerRemedyThisNpc, Mode=TwoWay}"
+                                         ToolTip="Apply the remedy to this NPC only. Undo it from the banner that replaces this one."/>
+                            <RadioButton Content="Whole Mod" Foreground="White"
+                                         GroupName="AntlerRemedyScope"
+                                         IsChecked="{Binding AntlerRemedyWholeMod, Mode=TwoWay}"
+                                         ToolTip="Set this mod's Antler Handling Mode, for every NPC it gives antlers."/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+                <!-- Antler remedy applied for this NPC alone: informational blue, with Undo. -->
+                <Border HorizontalAlignment="Right" Margin="0,4,0,0" MaxWidth="320"
+                        Background="#C0305870" CornerRadius="4" Padding="6,3"
+                        Visibility="{Binding HasAntlerRemedyApplied, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding AntlerRemedyAppliedText}" Foreground="White"
+                                   FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <Button Content="Undo" HorizontalAlignment="Left" Padding="6,1" Margin="0,4,0,0"
+                                Command="{Binding UndoAntlerRemedyCommand}"
+                                ToolTip="Forget the remedy stored for this NPC."/>
+                    </StackPanel>
                 </Border>
                 <!-- Wig not persisted: this NPC's Default-Outfit wig will not reach
                      the output (Wig Handling Mode inert AND the outfit not

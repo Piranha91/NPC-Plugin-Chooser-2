@@ -698,7 +698,7 @@ public class VM_Run : ReactiveObject, IDisposable
             var stale = await Task.Run(() => _wigForwarder.FindStaleWigAnswers(screened, token), token);
             if (stale.Count == 0) return;
 
-            int removed = _wigHeadgearChoices.ForgetStale(stale.Headgear, stale.RuntimeOutfit);
+            int removed = _wigHeadgearChoices.ForgetStale(stale.Headgear, stale.RuntimeOutfit, stale.RuntimeOutfitAntlers);
             if (removed > 0)
             {
                 AppendLog($"Forgot {removed} remembered wig choice(s) whose case no longer exists " +

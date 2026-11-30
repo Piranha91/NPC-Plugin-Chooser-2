@@ -212,11 +212,15 @@ public static class HelpTopicCatalog
 
             **Forward To Outfit.** The outfit the NPC really wears in game is copied and the antlers are added to the copy.
 
+            **Convert To Headparts.** Antlers carried in the outfit or the skin become head parts, baked into the NPC's face, so no outfit can take them off. Antlers that are already head parts stay as they are. An NPC whose antlers can't be converted safely gets Forward To Skin instead.
+
             **Remove.** The antlers are taken off the NPC in all three places. Pick this if you like a mod's face but not its antlers. Antlers inside an outfit that N.P.C.2 does not carry over cannot be removed.
 
             **Leave As Is** (default). N.P.C.2 does not change how the antlers are delivered: the output has them where the mod's author put them. Antlers in the outfit are written only if Include Outfits is on; with it off, the mod's outfit is not carried over, so neither are its antlers.
 
             A mugshot whose antlers will be removed carries the No Antlers badge.
+
+            **Antlers lost in game.** When an installed SPID or SkyPatcher file gives the NPC a different outfit, antlers left in the mod's outfit are lost with it. The 3D preview says so and offers a Remedy: Convert to Headparts or Forward to Skin, for This NPC or the Whole Mod. A remedy for one NPC can be undone from the preview.
 
             **Antlers N.P.C.2 did not recognize** stay on. Tick those yourself: in the NPC's 3D preview, **Set Antler Head Parts** lists every head part. Tick one, and Remove takes it off. Example: Ordinary People gives Faendal horns that N.P.C.2 does not recognize by itself. Tick them in the list and they are removed.
 
@@ -231,7 +235,7 @@ public static class HelpTopicCatalog
                     ColumnLabels: new[] { "Mod alone", "Antler Handling Mode Remove" }),
             },
             new[] { typeof(AntlerHandlingMode) }, NoTexts,
-            "Head Editing (wigs & antlers)", "30371490BE4E7A0D"),
+            "Head Editing (wigs & antlers)", "451D9C5FE84FF718"),
 
         new HelpTopic(HelpTopicIds.WigAndHeadgear, "H8", "Wig and headgear on the same slot",
             """

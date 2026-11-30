@@ -628,6 +628,33 @@ public class SerializableModelsRoundTripTests
     }
 
     [Fact]
+    public void Settings_RuntimeOutfitAntlerChoices_SurviveRoundTrip()
+    {
+        // The 3D preview's This NPC antler remedy, keyed by the target NPC and written by name.
+        var settings = new Settings();
+        settings.SetRuntimeOutfitAntlerChoice(Npc1, RuntimeOutfitAntlerChoice.ForwardToSkin);
+        settings.SetRuntimeOutfitAntlerChoice(Npc2, RuntimeOutfitAntlerChoice.ConvertToHeadParts);
+
+        var json = JSONhandler<Settings>.Serialize(settings, out var ok, out _);
+        ok.Should().BeTrue();
+        json.Should().Contain("\"00ABCD:Skyrim.esm\": \"ConvertToHeadParts\"");
+
+        var clone = RoundTrip(settings);
+        clone.GetRuntimeOutfitAntlerChoice(Npc1).Should().Be(RuntimeOutfitAntlerChoice.ForwardToSkin);
+        clone.GetRuntimeOutfitAntlerChoice(Npc2).Should().Be(RuntimeOutfitAntlerChoice.ConvertToHeadParts);
+        clone.GetRuntimeOutfitAntlerChoice(Npc3).Should().BeNull();
+        clone.RemoveRuntimeOutfitAntlerChoices(new[] { Npc1, Npc3 }).Should().Be(1);
+    }
+
+    [Fact]
+    public void Settings_WithoutRuntimeOutfitAntlerChoices_DeserializesToEmpty()
+    {
+        var clone = JSONhandler<Settings>.Deserialize("{ \"OutputDirectory\": \"NPC Output\" }", out var ok, out var err);
+        ok.Should().BeTrue("deserialization should succeed: {0}", err);
+        clone!.RuntimeOutfitAntlerChoices.Should().NotBeNull().And.BeEmpty();
+    }
+
+    [Fact]
     public void Settings_WithoutWigHeadgearConflictChoices_DeserializesToEmpty()
     {
         // A Settings.json written before the option existed has no such field.

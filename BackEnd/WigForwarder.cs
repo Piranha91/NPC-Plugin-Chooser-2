@@ -418,10 +418,15 @@ public partial class WigForwarder
         Action<string, bool, bool> appendLog,
         WigHandlingMode? wigModeOverride = null,
         IReadOnlyCollection<FormKey>? wnamConvertedWigStrips = null,
-        INpcGetter? flattenTerminusNpc = null)
+        INpcGetter? flattenTerminusNpc = null,
+        AntlerHandlingMode? antlerModeOverride = null)
     {
         var wigMode = wigModeOverride ?? _settings.GetEffectiveWigMode(appearanceModSetting);
-        var antlerMode = _settings.GetEffectiveAntlerMode(appearanceModSetting);
+        // The patcher passes the mode of THIS NPC (a stored runtime-outfit answer, or a converter
+        // decline downgraded to ForwardToSkin). ConvertToHeadParts reaches here only after the
+        // converter took every armor-carried antler of the NPC; its superseded skin ArmorAddons
+        // ride in wnamConvertedWigStrips with the wig's.
+        var antlerMode = antlerModeOverride ?? _settings.GetEffectiveAntlerMode(appearanceModSetting);
         if (wigMode == WigHandlingMode.None && antlerMode == AntlerHandlingMode.None) return null;
 
         // Which pieces go where. Decided by DetermineRouting, which the pre-run headgear scan
@@ -505,6 +510,8 @@ public partial class WigForwarder
         // so it must NOT also be worn — strip it from any forwarded outfit.
         if (wigMode == WigHandlingMode.ConvertToHeadParts) outfitStripPieces.AddRange(wigItems);
         if (antlerToSkin || antlerRemove) outfitStripPieces.AddRange(antlerItems);
+        // Antler ConvertToHeadParts: the antlers are now head parts, so they must not also be worn.
+        if (antlerMode == AntlerHandlingMode.ConvertToHeadParts) outfitStripPieces.AddRange(antlerItems);
 
         // Source 2: ArmorAddons baked directly into the WornArmor that must come
         // OFF the WNAM duplicate — antler Remove strips the detected antler

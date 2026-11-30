@@ -52,7 +52,8 @@ public sealed class VM_WigHeadgearChoiceReset : ReactiveObject, IDisposable
         "Before a run NPC2 asks what to do with a wig in two cases: the wig would be added to an outfit " +
         "that already holds headgear on the same body slot, or the wig is carried in an outfit that an " +
         "installed SPID or SkyPatcher outfit file replaces. Answers given with 'Remember this choice for " +
-        "these NPCs' are kept and those NPCs are not asked about again. An answer is used only while its " +
+        "these NPCs' are kept and those NPCs are not asked about again. Antler remedies chosen for one NPC " +
+        "in the 3D preview are kept here too. An answer is used only while its " +
         "case still exists, and each run forgets the answers whose case it no longer finds. This forgets " +
         "all of them, so the next run asks again. Not available while a patch run is in progress.";
 

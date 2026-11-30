@@ -55,7 +55,7 @@ namespace NPC_Plugin_Chooser_2.BackEnd;
 /// template in the bake
 /// (<see cref="NifHandler.WigBakeInstruction"/>.SynthesizeHairPartitionIfNoDonor).</para>
 /// </summary>
-public class HeadPartWigConverter
+public partial class HeadPartWigConverter
 {
     private readonly EnvironmentStateProvider _environmentStateProvider;
     private readonly RecordHandler _recordHandler;
@@ -235,6 +235,16 @@ public class HeadPartWigConverter
         /// (the WNAM bald-donor pattern). Threaded into
         /// <see cref="NifHandler.WigBakeInstruction"/>.</summary>
         public bool SynthesizeHairPartitionTemplate { get; init; }
+
+        /// <summary>The dismember partition id the bake synthesizes when
+        /// <see cref="SynthesizeHairPartitionTemplate"/> is set and nothing is harvested: 131
+        /// (SBP_131_HAIR) for a wig; chosen per antler by
+        /// <see cref="AntlerPartitionRule"/> for a converted antler.</summary>
+        public ushort SyntheticPartitionId { get; init; } = NifHandler.HairDismemberPartitionId;
+
+        /// <summary>True for a converted antler (<see cref="ApplyAntlers"/>): a Misc head part
+        /// added beside the NPC's own, with no hair removed and no tint.</summary>
+        public bool IsAntler { get; init; }
 
         /// <summary>The <see cref="Models.WigHairTintMode"/> that applied to this NPC: its own
         /// override, else the mod's, else the global default
@@ -759,6 +769,12 @@ public class HeadPartWigConverter
     public void FinalizeNpcRecord(Result result, Npc patchNpc, string npcIdentifier,
         Action<string, bool, bool> appendLog)
     {
+        if (result.IsAntler)
+        {
+            FinalizeAntlerNpcRecord(result, patchNpc, npcIdentifier, appendLog);
+            return;
+        }
+
         var removeKeys = ExpandWithDuplicateMappings(result.DonorHairHeadPartKeys);
         int removed = patchNpc.HeadParts.RemoveAll(l => l != null && removeKeys.Contains(l.FormKey));
 
@@ -1012,8 +1028,10 @@ public class HeadPartWigConverter
     /// hair-part convention.</para></summary>
     private MintedWigSet? GetOrMintWigSet(string? sourceEditorId, FormKey wigKey, string wigNifSourcePath,
         string wigNifDataRelPath, string wigNifRecordPath, bool female, FormKey? raceKey,
-        ModSetting appearanceModSetting, string npcIdentifier, Action<string, bool, bool> appendLog)
+        ModSetting appearanceModSetting, string npcIdentifier, Action<string, bool, bool> appendLog,
+        bool antler = false)
     {
+        string label = antler ? "Antler conversion" : "Wig conversion";
         lock (_lock)
         {
             if (_mintedSets.TryGetValue((wigKey, wigNifSourcePath, female), out var existing))
@@ -1028,14 +1046,14 @@ public class HeadPartWigConverter
         var renderShapes = RenderShapeNamesProvider(wigNifSourcePath);
         if (renderShapes.Count == 0)
         {
-            appendLog($"      Wig conversion: wig NIF '{wigNifDataRelPath}' contains no render shapes " +
+            appendLog($"      {label}: NIF '{wigNifDataRelPath}' contains no render shapes " +
                       $"(shader-bearing) for {npcIdentifier}. Skipping conversion for this wig.", false, true);
             return null;
         }
 
         if (renderShapes.Distinct(StringComparer.OrdinalIgnoreCase).Count() != renderShapes.Count)
         {
-            appendLog($"      Wig conversion: wig NIF '{wigNifDataRelPath}' has duplicate render shape names — " +
+            appendLog($"      {label}: NIF '{wigNifDataRelPath}' has duplicate render shape names — " +
                       "EDID==shape-name reconciliation would be ambiguous. Skipping conversion for this wig.",
                 false, true);
             return null;
@@ -1049,13 +1067,14 @@ public class HeadPartWigConverter
         // mesh pair) gets a short disambiguator so EDIDs stay unique per set.
         string wigId = SanitizeForEditorId(sourceEditorId) ?? SanitizeForEditorId(wigKey.ToString())!;
         wigId += female ? "_F" : "_M";
-        string prefix = MintedEditorIdPrefix + wigId + "_";
+        string idPrefix = antler ? MintedAntlerEditorIdPrefix : MintedEditorIdPrefix;
+        string prefix = idPrefix + wigId + "_";
         lock (_lock)
         {
             if (_renamePrefixOwners.TryGetValue(prefix, out var owner) &&
                 !string.Equals(owner, wigNifSourcePath, StringComparison.OrdinalIgnoreCase))
             {
-                prefix = MintedEditorIdPrefix + wigId + "_" + wigKey.ID.ToString("X8") + "_";
+                prefix = idPrefix + wigId + "_" + wigKey.ID.ToString("X8") + "_";
             }
             _renamePrefixOwners[prefix] = wigNifSourcePath;
         }
@@ -1139,14 +1158,16 @@ public class HeadPartWigConverter
                 hp.Model = new Model { File = wigNifRecordPath };
                 if (parent == null)
                 {
-                    hp.Type = HeadPart.TypeEnum.Hair;
-                    hp.Flags = genderFlag | HeadPart.Flag.UseSolidTint;
+                    hp.Type = antler ? AntlerParentHeadPartType : HeadPart.TypeEnum.Hair;
+                    hp.Flags = antler ? genderFlag : genderFlag | HeadPart.Flag.UseSolidTint;
                     parent = hp;
                 }
                 else
                 {
                     hp.Type = HeadPart.TypeEnum.Misc;
-                    hp.Flags = genderFlag | HeadPart.Flag.UseSolidTint | HeadPart.Flag.IsExtraPart;
+                    hp.Flags = antler
+                        ? genderFlag | HeadPart.Flag.IsExtraPart
+                        : genderFlag | HeadPart.Flag.UseSolidTint | HeadPart.Flag.IsExtraPart;
                     parent.ExtraParts.Add(hp.FormKey.ToLink<IHeadPartGetter>());
                 }
                 RecordProvenanceDiag.RecordGenerated(hp.FormKey, hp.EditorID, "HeadPart");
@@ -1160,7 +1181,7 @@ public class HeadPartWigConverter
             _mintedSets[(wigKey, wigNifSourcePath, female)] = set;
         }
 
-        appendLog($"      Wig conversion: minted {set.MintedRecords.Count} head part record(s) for wig " +
+        appendLog($"      {label}: minted {set.MintedRecords.Count} head part record(s) for " +
                   $"'{sourceEditorId ?? wigKey.ToString()}' (parent '{set.ParentEditorId}').", false, false);
         return set;
     }

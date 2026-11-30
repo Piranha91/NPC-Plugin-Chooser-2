@@ -42,6 +42,7 @@ public sealed class WigHeadgearChoiceCoordinator
     private readonly object _gate = new();
     private readonly Store<WigHeadgearChoice> _headgear;
     private readonly Store<RuntimeOutfitWigChoice> _runtimeOutfit;
+    private readonly Store<RuntimeOutfitAntlerChoice> _runtimeOutfitAntler;
     private readonly Subject<Unit> _changed = new();
     private int _activeRuns;
 
@@ -58,6 +59,13 @@ public sealed class WigHeadgearChoiceCoordinator
             _settings.GetRuntimeOutfitWigChoice,
             _settings.SetRuntimeOutfitWigChoice,
             keys => _settings.RemoveRuntimeOutfitWigChoices(keys));
+        // The antler remedy is only ever stored from the 3D preview, one NPC at a time and always
+        // remembered; it shares this store's stale cleanup and the Settings "Clear" button.
+        _runtimeOutfitAntler = new Store<RuntimeOutfitAntlerChoice>(
+            () => _settings.RuntimeOutfitAntlerChoices?.Keys,
+            _settings.GetRuntimeOutfitAntlerChoice,
+            (keys, choice) => { foreach (var key in keys) _settings.SetRuntimeOutfitAntlerChoice(key, choice); },
+            keys => _settings.RemoveRuntimeOutfitAntlerChoices(keys));
     }
 
     /// <summary>Fires after answers were stored or removed, and when a run starts or ends. May
@@ -70,7 +78,9 @@ public sealed class WigHeadgearChoiceCoordinator
     {
         get
         {
-            lock (_gate) return _headgear.RememberedKeys().Count + _runtimeOutfit.RememberedKeys().Count;
+            lock (_gate)
+                return _headgear.RememberedKeys().Count + _runtimeOutfit.RememberedKeys().Count +
+                       _runtimeOutfitAntler.RememberedKeys().Count;
         }
     }
 
@@ -112,17 +122,44 @@ public sealed class WigHeadgearChoiceCoordinator
     public IDisposable ApplyForRun(IEnumerable<FormKey> targetNpcFormKeys, RuntimeOutfitWigChoice choice, bool remember) =>
         Apply(_runtimeOutfit, targetNpcFormKeys, choice, remember);
 
+    /// <summary>Remembers the 3D preview's This NPC antler remedy for one NPC. Returns false,
+    /// having changed nothing, while a run is in progress (the patcher is reading the answers).</summary>
+    public bool RememberRuntimeOutfitAntler(FormKey targetNpcFormKey, RuntimeOutfitAntlerChoice choice)
+    {
+        lock (_gate)
+        {
+            if (_activeRuns > 0) return false;
+            _settings.SetRuntimeOutfitAntlerChoice(targetNpcFormKey, choice);
+        }
+        _changed.OnNext(Unit.Default);
+        return true;
+    }
+
+    /// <summary>Forgets the This NPC antler remedy of one NPC; false while a run is in progress.</summary>
+    public bool ForgetRuntimeOutfitAntler(FormKey targetNpcFormKey)
+    {
+        lock (_gate)
+        {
+            if (_activeRuns > 0) return false;
+            _settings.RemoveRuntimeOutfitAntlerChoices(new[] { targetNpcFormKey });
+        }
+        _changed.OnNext(Unit.Default);
+        return true;
+    }
+
     /// <summary>
     /// Forgets the remembered answers named stale (their conflict is gone). Answers held for the
     /// run in progress are never touched; nor is anything else. Returns how many were removed.
     /// May be called during a run (the pre-run scan does, before the patcher starts reading).
     /// </summary>
-    public int ForgetStale(IEnumerable<FormKey> staleHeadgear, IEnumerable<FormKey> staleRuntimeOutfit)
+    public int ForgetStale(IEnumerable<FormKey> staleHeadgear, IEnumerable<FormKey> staleRuntimeOutfit,
+        IEnumerable<FormKey>? staleRuntimeOutfitAntler = null)
     {
         int removed;
         lock (_gate)
         {
-            removed = _headgear.RemoveRemembered(staleHeadgear) + _runtimeOutfit.RemoveRemembered(staleRuntimeOutfit);
+            removed = _headgear.RemoveRemembered(staleHeadgear) + _runtimeOutfit.RemoveRemembered(staleRuntimeOutfit) +
+                      _runtimeOutfitAntler.RemoveRemembered(staleRuntimeOutfitAntler ?? Array.Empty<FormKey>());
         }
         if (removed > 0) _changed.OnNext(Unit.Default);
         return removed;
@@ -139,6 +176,7 @@ public sealed class WigHeadgearChoiceCoordinator
             if (_activeRuns > 0) return false;
             _headgear.RemoveRemembered(_headgear.RememberedKeys());
             _runtimeOutfit.RemoveRemembered(_runtimeOutfit.RememberedKeys());
+            _runtimeOutfitAntler.RemoveRemembered(_runtimeOutfitAntler.RememberedKeys());
         }
         _changed.OnNext(Unit.Default);
         return true;

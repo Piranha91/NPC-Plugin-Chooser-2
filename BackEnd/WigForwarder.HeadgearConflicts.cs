@@ -550,10 +550,12 @@ public partial class WigForwarder
 
     /// <summary>Stored wig answers whose conflict no longer exists. See
     /// <see cref="FindStaleWigAnswers"/>.</summary>
-    public sealed record StaleWigAnswers(IReadOnlyList<FormKey> Headgear, IReadOnlyList<FormKey> RuntimeOutfit)
+    public sealed record StaleWigAnswers(IReadOnlyList<FormKey> Headgear, IReadOnlyList<FormKey> RuntimeOutfit,
+        IReadOnlyList<FormKey>? RuntimeOutfitAntler = null)
     {
         public static readonly StaleWigAnswers None = new(Array.Empty<FormKey>(), Array.Empty<FormKey>());
-        public int Count => Headgear.Count + RuntimeOutfit.Count;
+        public IReadOnlyList<FormKey> RuntimeOutfitAntlers => RuntimeOutfitAntler ?? Array.Empty<FormKey>();
+        public int Count => Headgear.Count + RuntimeOutfit.Count + RuntimeOutfitAntlers.Count;
     }
 
     /// <summary>
@@ -578,7 +580,9 @@ public partial class WigForwarder
     {
         var headgearAnswers = _settings.WigHeadgearConflictChoices?.Keys.ToList() ?? new List<FormKey>();
         var runtimeAnswers = _settings.RuntimeOutfitWigChoices?.Keys.ToList() ?? new List<FormKey>();
-        if (headgearAnswers.Count == 0 && runtimeAnswers.Count == 0) return StaleWigAnswers.None;
+        var antlerAnswers = _settings.RuntimeOutfitAntlerChoices?.Keys.ToList() ?? new List<FormKey>();
+        if (headgearAnswers.Count == 0 && runtimeAnswers.Count == 0 && antlerAnswers.Count == 0)
+            return StaleWigAnswers.None;
 
         var screened = new Dictionary<FormKey, ScreeningResult>();
         foreach (var (key, screening) in screenedSelections) screened[key] = screening;
@@ -628,7 +632,21 @@ public partial class WigForwarder
             }
         }
 
-        return new StaleWigAnswers(staleHeadgear, staleRuntime);
+        // Runtime-outfit ANTLER answers (the preview's This NPC remedy): in force while the mod's
+        // own antler mode is Leave As Is and a SPID/SkyPatcher outfit still drops the antlers.
+        var staleAntler = new List<FormKey>();
+        foreach (var npc in antlerAnswers)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (IsStale(npc, s => _settings.GetEffectiveAntlerMode(s.AppearanceModSetting) == AntlerHandlingMode.None &&
+                                  _outfitDisplayResolver.FindRuntimeOutfitAntlerLoss(npc, s.AppearanceNpcFormKey,
+                                      s.AppearanceModSetting).AnyDropped))
+            {
+                staleAntler.Add(npc);
+            }
+        }
+
+        return new StaleWigAnswers(staleHeadgear, staleRuntime, staleAntler);
     }
 
     /// <summary>
