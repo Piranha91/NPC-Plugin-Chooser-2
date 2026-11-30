@@ -1397,10 +1397,18 @@ public class NifHandler
         foreach (var shape in toConvert)
         {
             nif.GetBlockIndex(shape, out int id);
+            if (shape is NiTriShape legacy)
+            {
+                // A legacy NiTriShape (geometry in NiTriShapeData, weights in NiSkinData): common
+                // in antler meshes ported from LE without conversion, e.g. the 0bosmerihorns
+                // antlers FoxGlove Auri and Familiar Faces ship. Read the same inputs from there.
+                if (!ConvertLegacyShapeToDynamic(nif, legacy, id, version, partitionTemplate, log)) return false;
+                continue;
+            }
             if (shape is not BSTriShape src)
             {
                 log?.Invoke($"BakeWigIntoFaceGen: ERROR - render shape block {id} is " +
-                            $"{nif.Header.GetBlockTypeNameById(id)}, not BSTriShape; cannot convert. Aborting.");
+                            $"{nif.Header.GetBlockTypeNameById(id)}, not BSTriShape or NiTriShape; cannot convert. Aborting.");
                 return false;
             }
 
@@ -1516,6 +1524,152 @@ public class NifHandler
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// The NiTriShape branch of <see cref="ConvertRenderShapesToDynamic"/>: vertices, normals, the
+    /// first UV set and triangles come from the shape's NiGeometryData, and the per-vertex skin
+    /// weights from NiSkinData (each bone's (vertex, weight) list, up to four bones per vertex,
+    /// strongest kept). Everything after that is the BSTriShape path: a BSDynamicTriShape built
+    /// from those inputs, weights restored into its vertData, the partition template applied and
+    /// the skin partitions rebuilt. Accessors as SkyRender's NifAccess / NifMeshBuilder read them.
+    /// </summary>
+    private static bool ConvertLegacyShapeToDynamic(NifFile nif, NiTriShape src, int id, NiVersion version,
+        List<BodyPartList>? partitionTemplate, Action<string>? log)
+    {
+        string name = src.Name?.String ?? string.Empty;
+        var data = src.DataRef == null || src.DataRef.IsEmpty() ? null : nif.GetBlock<NiGeometryData>(src.DataRef);
+        if (data?.Vertices == null || data.Vertices.Count == 0)
+        {
+            log?.Invoke($"BakeWigIntoFaceGen: ERROR - NiTriShape '{name}' (block {id}) has no geometry data. Aborting.");
+            return false;
+        }
+
+        var verts = data.Vertices.ToList();
+        int numVerts = verts.Count;
+        var normals = data.HasNormals && data.Normals != null && data.Normals.Count == numVerts
+            ? data.Normals.ToList()
+            : null;
+        var uvs = data.UVSets != null && data.UVSets.Count >= numVerts
+            ? data.UVSets.Take(numVerts).ToList()
+            : null;
+        var tris = new List<Triangle>(src.Triangles ?? new List<Triangle>());
+        if (uvs == null || tris.Count == 0)
+        {
+            log?.Invoke($"BakeWigIntoFaceGen: ERROR - NiTriShape '{name}' (block {id}) has no UVs or triangles. Aborting.");
+            return false;
+        }
+
+        // Skin weights from NiSkinData, strongest four per vertex.
+        bool skinned = src.SkinInstanceRef is { } skinRef && !skinRef.IsEmpty();
+        List<(byte Bone, float Weight)>[]? perVertex = null;
+        if (skinned)
+        {
+            var skin = nif.GetBlock<NiSkinInstance>(src.SkinInstanceRef);
+            var skinData = skin?.Data == null || skin.Data.IsEmpty() ? null : nif.GetBlock<NiSkinData>(skin.Data);
+            if (skinData?.BoneList == null)
+            {
+                log?.Invoke($"BakeWigIntoFaceGen: ERROR - skinned NiTriShape '{name}' (block {id}) has no NiSkinData. Aborting.");
+                return false;
+            }
+            perVertex = new List<(byte, float)>[numVerts];
+            for (int b = 0; b < skinData.BoneList.Count && b < 256; b++)
+            {
+                var weights = skinData.BoneList[b].VertexWeights;
+                if (weights == null) continue;
+                foreach (var w in weights)
+                {
+                    if (w.Weight <= 0f || w.Index >= numVerts) continue;
+                    (perVertex[w.Index] ??= new List<(byte, float)>()).Add(((byte)b, w.Weight));
+                }
+            }
+
+            // A mesh rigidly bound to one bone (the usual antler) may carry its weights only in the
+            // skin partition: every vertex then belongs to that bone in full.
+            if (skinData.BoneList.Count == 1 && perVertex.All(l => l == null))
+            {
+                for (int v = 0; v < numVerts; v++) perVertex[v] = new List<(byte, float)> { (0, 1f) };
+                log?.Invoke($"BakeWigIntoFaceGen: NiTriShape '{name}' has no NiSkinData weights; bound whole to its one bone.");
+            }
+        }
+
+        var dyn = new BSDynamicTriShape();
+        dyn.Create(version, verts, tris, uvs, normals);
+        NifEdit.CalcTangentSpace(dyn);
+        dyn.Flags_ui = src.Flags_ui;
+        dyn.Flags_us = src.Flags_us;
+        dyn.Translation = src.Translation;
+        dyn.Rotation = src.Rotation;
+        dyn.Scale = src.Scale;
+
+        if (src.ShaderPropertyRef is { } shaderRef && !shaderRef.IsEmpty())
+            dyn.ShaderPropertyRef = new NiBlockRef<BSShaderProperty>(shaderRef.Index);
+        if (src.AlphaPropertyRef is { } alphaRef && !alphaRef.IsEmpty())
+            dyn.AlphaPropertyRef = new NiBlockRef<NiAlphaProperty>(alphaRef.Index);
+        if (skinned)
+        {
+            dyn.IsSkinned = true;
+            dyn.SkinInstanceRef = new NiBlockRef<NiObject>(src.SkinInstanceRef.Index);
+        }
+
+        nif.ReplaceBlock(id, dyn);
+        NifEdit.RenameShape(dyn, name);
+
+        if (skinned && perVertex != null)
+        {
+            var weightTarget = NifEdit.FindShapeForVertWeights(nif, name);
+            var boneIds = new List<byte>(4);
+            var weightsVec = new List<float>(4);
+            for (ushort v = 0; v < numVerts; v++)
+            {
+                if (perVertex[v] is not { Count: > 0 } list) continue;
+                boneIds.Clear();
+                weightsVec.Clear();
+                foreach (var (bone, weight) in list.OrderByDescending(x => x.Weight).Take(4))
+                {
+                    boneIds.Add(bone);
+                    weightsVec.Add(weight);
+                }
+                NifEdit.SetShapeVertWeights(weightTarget, v, boneIds, weightsVec);
+            }
+
+            if (partitionTemplate != null)
+            {
+                var allFirstPartition = new int[tris.Count];
+                NifEdit.SetShapePartitions(nif, dyn, partitionTemplate, allFirstPartition, true);
+                NifEdit.RemoveEmptyPartitions(nif, dyn);
+            }
+            nif.UpdateSkinPartitions(dyn);
+        }
+
+        log?.Invoke($"BakeWigIntoFaceGen: converted '{name}' NiTriShape → BSDynamicTriShape " +
+                    $"({numVerts} vertices{(skinned ? ", weights from NiSkinData" : string.Empty)}).");
+        return true;
+    }
+
+    /// <summary>Whether <see cref="BakeWigIntoFaceGen"/> can convert every render shape of a NIF:
+    /// each is a BSTriShape (or already BSDynamicTriShape), or a NiTriShape with vertices,
+    /// triangles and UVs. The antler converter asks before minting, so a mesh the bake would
+    /// refuse falls back instead of leaving a head part with no baked shape.</summary>
+    public static bool CanBakeRenderShapes(string nifPath)
+    {
+        var nif = TryLoad(nifPath);
+        if (nif == null) return false;
+        bool any = false;
+        foreach (var shape in NifEdit.GetShapes(nif))
+        {
+            if (!shape.HasShaderProperty) continue;
+            any = true;
+            if (shape is BSTriShape) continue;
+            if (shape is NiTriShape legacy &&
+                legacy.DataRef != null && !legacy.DataRef.IsEmpty() &&
+                nif.GetBlock<NiGeometryData>(legacy.DataRef) is { Vertices.Count: > 0 } data &&
+                data.UVSets != null && data.UVSets.Count >= data.Vertices.Count &&
+                legacy.Triangles is { Count: > 0 })
+                continue;
+            return false;
+        }
+        return any;
     }
 
     /// <summary>Collects all NiNode names in a cloned subtree (root inclusive).</summary>

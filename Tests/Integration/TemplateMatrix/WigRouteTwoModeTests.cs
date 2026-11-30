@@ -1092,6 +1092,7 @@ public class WigRouteTwoModeTests
             converter.RenderShapeNamesProvider = _ => new[] { "antlerMain" };
             converter.PhysicsXmlProvider = _ => Array.Empty<string>();
             converter.MeshPartitionIdsProvider = _ => new ushort[] { 42 };
+            converter.BakeableProbe = _ => true;
         });
         if (run == null) return;
 

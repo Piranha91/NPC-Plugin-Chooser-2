@@ -219,6 +219,14 @@ public partial class HeadPartWigConverter
                 return null;
             }
 
+            if (!BakeableProbe(nifSourcePath))
+            {
+                appendLog($"      Antler conversion: antler NIF '{nifDataRelPath}' holds a shape the FaceGen bake cannot " +
+                          $"convert. Falling back to ForwardToSkin for {npcIdentifier}.", false, true);
+                fallBackToForwardToSkin = true;
+                return null;
+            }
+
             // The baked FaceGen carries one physics reference, which a converted wig may need.
             if (PhysicsXmlProvider(nifSourcePath).Count > 0)
             {
@@ -285,4 +293,7 @@ public partial class HeadPartWigConverter
     /// Seam for tests.</summary>
     internal Func<string, IReadOnlyCollection<ushort>> MeshPartitionIdsProvider { get; set; }
         = NifHandler.GetPartitionIds;
+
+    /// <summary>Whether the bake can convert the mesh's render shapes. Seam for tests.</summary>
+    internal Func<string, bool> BakeableProbe { get; set; } = NifHandler.CanBakeRenderShapes;
 }
