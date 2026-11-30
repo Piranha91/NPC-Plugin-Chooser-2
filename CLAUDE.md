@@ -202,7 +202,7 @@ Two guards say when:
 | `Models/PatchingMode.cs`, `BackEnd/Patcher.cs` (Create / Create and Patch paths) | H1 Patching Mode | Output Settings |
 | `Models/OutputBackend.cs`, `Models/RecastMode.cs`, `BackEnd/SkyPatcherInterface.cs`, `BackEnd/RecastInterface.cs`, `BackEnd/RecastRaceCompatibility.cs` | H2 Output Mode | Output Mode and Recast |
 | `Models/TemplateHandlingMode.cs`, `BackEnd/FaceGenLadder.cs` | H3 Templated NPCs | Output Settings; Templated NPCs (Per-Mod) |
-| `Models/RecordOverrideHandlingMode.cs`, `BackEnd/RecordHandler.OverrideSearch.cs`, `BackEnd/RecordDeltaPatcher.cs`, `BackEnd/NpcRootFieldCatalog.cs`, `BackEnd/AppearanceRecordTypeCatalog.cs` | H4 Record Override Handling | Record Override Handling |
+| `Models/RecordOverrideHandlingMode.cs`, `BackEnd/RecordHandler.OverrideSearch.cs`, `BackEnd/RecordDeltaPatcher.cs`, `BackEnd/NpcRootFieldCatalog.cs`, `BackEnd/AppearanceRecordTypeCatalog.cs`, `BackEnd/OverrideNeedDetector.cs`, `View Models/VM_OverrideNeedPrompt.cs` | H4 Record Override Handling | Record Override Handling |
 | `Models/WigHandlingMode.cs`, `BackEnd/WigForwarder.cs`, `BackEnd/HeadPartWigConverter.cs`, `View Models/HandlingModeDisplay.cs` (SkyPatcher warning) | H5 Wig Handling | Head Editing (wigs & antlers) |
 | `Models/WigHairTintMode.cs`, `BackEnd/RaceMenuDetector.cs`, the 3D preview's hair color panel (`Views/UC_InternalMugshotPreview.xaml`) | H6 Converted Wig Hair Color | Head Editing; Why converted wigs need a hair color |
 | `Models/AntlerHandlingMode.cs`, `BackEnd/AntlerHeadPartWalk.cs` | H7 Antler Handling | Head Editing (wigs & antlers) |

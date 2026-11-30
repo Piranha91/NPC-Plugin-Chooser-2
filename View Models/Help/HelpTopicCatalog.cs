@@ -118,7 +118,7 @@ public static class HelpTopicCatalog
 
             **Include As New.** The changed record is copied as a new record and the NPC is pointed at the copy. Pick this when two appearance mods change the same record in different ways.
 
-            Leave the default on Ignore and set Include only for the mods that need it, on the Mods tab. It makes patching slower.
+            There are a few known cases where Override Handling matters. N.P.C.2 finds them automatically when it analyzes an appearance mod, and asks you how to handle that mod. In all other cases, leave it on Ignore unless you're troubleshooting or you know what you're doing. Include makes patching slower.
 
             With Include or Include As New, more controls appear:
 
