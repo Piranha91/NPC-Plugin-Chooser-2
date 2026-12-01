@@ -506,6 +506,8 @@ public partial class RecordHandler
     {
         // The mod's list is read from the plugin instances cleared here.
         ClearModOverrideLists();
+        // Scope snapshots hold the link caches removed below.
+        InvalidateScopeSnapshots();
         foreach (var modKey in modKeys)
         {
             lock (GetModLinkCacheLock(modKey))
@@ -754,6 +756,8 @@ public partial class RecordHandler
                 if (success)
                 {
                     _modLinkCaches[modKey] = new ImmutableModLinkCache<ISkyrimMod, ISkyrimModGetter>(plugin, new LinkCachePreferences());
+                    // A scope snapshot may hold the cache this replaced.
+                    InvalidateScopeSnapshots();
                 }
                 _warmedPlugins[modKey] = success;
             }
@@ -1703,12 +1707,25 @@ public partial class RecordHandler
             TraceLookup($"TryGetRecordFromMods fk={formLink.FormKey} fallback={fallbackMode} reverseOrder={reverseOrder} keys=[{string.Join(", ", toSearch.Select(k => k.FileName.String))}]");
         }
 
-        foreach (var mk in toSearch)
+        // A long plugin list (a merged output folder registered as one mod) is walked against
+        // a snapshot of its plugins' link caches: see RecordHandler.ScopeSnapshots.cs. A render
+        // log capture keeps the per-plugin path, whose trace lines it records.
+        if (!capturing && toSearch.Length >= ScopeSnapshotMinPlugins)
         {
-            if (TryGetRecordGetterFromMod(formLink, mk, fallBackModFolderNames, RecordLookupFallBack.None, out record) && record != null)
+            if (TryResolveAcrossScope(formLink, toSearch, fallBackModFolderNames, out record) && record != null)
             {
-                if (capturing) TraceLookup($"  → MATCHED via {mk.FileName}");
                 return true;
+            }
+        }
+        else
+        {
+            foreach (var mk in toSearch)
+            {
+                if (TryGetRecordGetterFromMod(formLink, mk, fallBackModFolderNames, RecordLookupFallBack.None, out record) && record != null)
+                {
+                    if (capturing) TraceLookup($"  → MATCHED via {mk.FileName}");
+                    return true;
+                }
             }
         }
 
