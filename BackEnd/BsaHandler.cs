@@ -172,13 +172,110 @@ public class BsaHandler : OptionalUIModule
         return bsaPaths;
     }
 
+    /// <summary>Below this many plugin-folder pairs each pair is asked on its own, as before.</summary>
+    internal const int ArchiveListingMinPairs = 16;
+
+    /// <summary>A plugin name no archive is named after: asking Mutagen about it in a folder
+    /// returns exactly the archives it returns there for every plugin (the INI-listed ones).</summary>
+    private static readonly ModKey ArchiveListingProbe = ModKey.FromFileName("NPC2ArchiveListingProbe_5d0c1b7e.esp");
+
+    /// <summary>One folder's archives, read once for a whole plugin list.</summary>
+    private sealed class FolderArchives
+    {
+        /// <summary>Every archive file directly in the folder.</summary>
+        public required FilePath[] All;
+        /// <summary>The ones Mutagen returns whatever plugin is asked about.</summary>
+        public required HashSet<string> ForEveryPlugin;
+        /// <summary>Mutagen cannot answer for this folder at all; every plugin gets the
+        /// <see cref="PluginArchiveIndex"/> answer, as <see cref="GetBsaPathsForPluginInDir"/> gives.</summary>
+        public required bool MutagenFails;
+    }
+
+    /// <summary>
+    /// Reads <paramref name="directory"/> the way Mutagen's GetApplicableArchivePaths does
+    /// (0.54.0: top-level files matching the archive extension, paths through Noggog's
+    /// FilePath). Null when there is no archive in it, which is every plugin's answer too.
+    /// </summary>
+    private FolderArchives? ReadFolderArchives(string directory, GameRelease gameRelease)
+    {
+        string folder = new DirectoryPath(directory).Path;
+        if (!Directory.Exists(folder)) return null;
+
+        var all = Directory.EnumerateFiles(folder, "*" + Archive.GetExtension(gameRelease))
+            .Select(x => new FilePath(x))
+            .ToArray();
+        if (all.Length == 0) return null;
+
+        try
+        {
+            var forEveryPlugin = Archive.GetApplicableArchivePaths(gameRelease, directory, ArchiveListingProbe)
+                .Where(x => !Archive.IsApplicable(gameRelease, ArchiveListingProbe, x.Name))
+                .Select(x => x.Path)
+                .ToHashSet();
+            return new FolderArchives { All = all, ForEveryPlugin = forEveryPlugin, MutagenFails = false };
+        }
+        catch (InvalidOperationException)
+        {
+            return new FolderArchives { All = all, ForEveryPlugin = new HashSet<string>(), MutagenFails = true };
+        }
+    }
+
+    /// <summary>
+    /// <see cref="GetBsaPathsForPluginInDir"/>'s answer for one plugin, from a folder already
+    /// read. Mutagen returns an archive when the INI lists it or its name belongs to the plugin,
+    /// then sorts the result; the sort is where it throws for some names, so any answer of two
+    /// or more archives is left to the real call.
+    /// </summary>
+    private HashSet<string> ArchivesOfPluginIn(FolderArchives folder, ModKey modKey, string directory,
+        GameRelease gameRelease)
+    {
+        if (modKey.IsNull) return new HashSet<string>();
+        if (folder.MutagenFails) return PluginArchiveIndex.GetOwnedBsaFiles(modKey, directory);
+
+        var result = new HashSet<string>(folder.ForEveryPlugin);
+        foreach (var archive in folder.All)
+        {
+            if (Archive.IsApplicable(gameRelease, modKey, archive.Name)) result.Add(archive.Path);
+        }
+        return result.Count >= 2 ? GetBsaPathsForPluginInDir(modKey, directory, gameRelease) : result;
+    }
+
     public Dictionary<ModKey, HashSet<string>> GetBsaPathsForPluginsInDirs(IEnumerable<ModKey> modKeys,
         IEnumerable<string> directories, GameRelease gameRelease)
     {
+        var keys = modKeys.Distinct().ToList();
+        var folders = directories as IReadOnlyCollection<string> ?? directories.ToList();
         Dictionary<ModKey, HashSet<string>> bsaPaths = new();
-        foreach (var modKey in modKeys.Distinct())
+
+        if ((long)keys.Count * folders.Count < ArchiveListingMinPairs)
         {
-            bsaPaths.Add(modKey, GetBsaPathsForPluginInDirs(modKey, directories, gameRelease));
+            foreach (var modKey in keys)
+            {
+                bsaPaths.Add(modKey, GetBsaPathsForPluginInDirs(modKey, folders, gameRelease));
+            }
+            return bsaPaths;
+        }
+
+        // A merged output folder registered as one mod has hundreds of plugins and keeps the
+        // folders of the mods it was built from. Asking Mutagen per pair builds its container
+        // and lists the folder every time (measured 2026-12-01: 532 plugins x 161 folders,
+        // 263 s). Each folder is read once here instead, for this call only: nothing is kept
+        // between calls, so a later call sees what is on disk then.
+        foreach (var modKey in keys) bsaPaths.Add(modKey, new HashSet<string>());
+        foreach (var directory in folders)
+        {
+            if (directory.Equals(_environmentStateProvider.DataFolderPath, StringComparison.OrdinalIgnoreCase))
+            {
+                // Already answered from an index of the folder.
+                foreach (var modKey in keys)
+                    bsaPaths[modKey].UnionWith(GetBsaPathsForPluginInDir(modKey, directory, gameRelease));
+                continue;
+            }
+
+            var folder = ReadFolderArchives(directory, gameRelease);
+            if (folder == null) continue;
+            foreach (var modKey in keys)
+                bsaPaths[modKey].UnionWith(ArchivesOfPluginIn(folder, modKey, directory, gameRelease));
         }
         return bsaPaths;
     }
