@@ -440,15 +440,18 @@ namespace NPC_Plugin_Chooser_2
             builder.RegisterType<VM_Mods>().AsSelf().SingleInstance();
             builder.RegisterType<VM_ModIssues>().AsSelf().SingleInstance();
             builder.RegisterType<VM_Summary>().AsSelf().SingleInstance();
-            builder.RegisterType<VM_FavoriteFaces>().AsSelf();
+            // The disposable per-item view models below are ExternallyOwned: whoever creates one disposes it.
+            // Without that, the root scope tracks every instance until exit, so each mugshot tile ever shown
+            // stayed alive together with its decoded image.
+            builder.RegisterType<VM_FavoriteFaces>().AsSelf().ExternallyOwned();
             builder.RegisterType<VM_FullScreenImage>().AsSelf();
-            builder.RegisterType<VM_ModsMenuMugshot>().AsSelf();
-            builder.RegisterType<VM_NpcsMenuMugshot>().AsSelf();
-            builder.RegisterType<VM_SummaryMugshot >().AsSelf();
-            builder.RegisterType<VM_MultiImageDisplay>().AsSelf(); 
+            builder.RegisterType<VM_ModsMenuMugshot>().AsSelf().ExternallyOwned();
+            builder.RegisterType<VM_NpcsMenuMugshot>().AsSelf().ExternallyOwned();
+            builder.RegisterType<VM_SummaryMugshot >().AsSelf().ExternallyOwned();
+            builder.RegisterType<VM_MultiImageDisplay>().AsSelf().ExternallyOwned();
             builder.RegisterType<VM_ModSetting>().AsSelf();
             builder.RegisterType<VM_ModFaceFinderLinker>().AsSelf();
-            builder.RegisterType<VM_InternalMugshotPreview>().AsSelf();
+            builder.RegisterType<VM_InternalMugshotPreview>().AsSelf().ExternallyOwned();
             builder.RegisterType<VM_FullScreen3DPreview>().AsSelf();
             builder.RegisterType<ImagePacker>().AsSelf().SingleInstance();
             
