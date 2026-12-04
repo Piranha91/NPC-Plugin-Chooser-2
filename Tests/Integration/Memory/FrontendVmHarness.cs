@@ -144,15 +144,17 @@ public sealed class FrontendVmHarness : IDisposable
         builder.RegisterType<VM_Mods>().AsSelf().SingleInstance();
         builder.RegisterType<VM_ModIssues>().AsSelf().SingleInstance();
         builder.RegisterType<VM_Summary>().AsSelf().SingleInstance();
-        builder.RegisterType<VM_FavoriteFaces>().AsSelf();
+        // ExternallyOwned as in App.xaml.cs: whoever creates one of these disposes it, and the container
+        // does not keep it. Without that the root scope holds every instance until the harness is disposed.
+        builder.RegisterType<VM_FavoriteFaces>().AsSelf().ExternallyOwned();
         builder.RegisterType<VM_FullScreenImage>().AsSelf();
-        builder.RegisterType<VM_ModsMenuMugshot>().AsSelf();
-        builder.RegisterType<VM_NpcsMenuMugshot>().AsSelf();
-        builder.RegisterType<VM_SummaryMugshot>().AsSelf();
-        builder.RegisterType<VM_MultiImageDisplay>().AsSelf();
+        builder.RegisterType<VM_ModsMenuMugshot>().AsSelf().ExternallyOwned();
+        builder.RegisterType<VM_NpcsMenuMugshot>().AsSelf().ExternallyOwned();
+        builder.RegisterType<VM_SummaryMugshot>().AsSelf().ExternallyOwned();
+        builder.RegisterType<VM_MultiImageDisplay>().AsSelf().ExternallyOwned();
         builder.RegisterType<VM_ModSetting>().AsSelf();
         builder.RegisterType<VM_ModFaceFinderLinker>().AsSelf();
-        builder.RegisterType<VM_InternalMugshotPreview>().AsSelf();
+        builder.RegisterType<VM_InternalMugshotPreview>().AsSelf().ExternallyOwned();
         builder.RegisterType<VM_FullScreen3DPreview>().AsSelf();
         builder.RegisterType<ImagePacker>().AsSelf().SingleInstance();
         builder.RegisterType<EventLogger>().AsSelf().SingleInstance();

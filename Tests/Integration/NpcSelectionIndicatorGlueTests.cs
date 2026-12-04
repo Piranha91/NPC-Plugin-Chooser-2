@@ -89,6 +89,7 @@ public class NpcSelectionIndicatorGlueTests
         mod.DetectedAntlerHeadParts = new HashSet<FormKey>();
         mod.NpcWigSources = new Dictionary<FormKey, List<NpcWigSource>>();
         mod.Keywords = new ObservableCollection<string>();
+        mod.OverrideNeedFindings = new List<OverrideNeedFinding>();
         rig.Mod = mod;
 
         var mods = Reflect.Uninitialized<VM_Mods>();
