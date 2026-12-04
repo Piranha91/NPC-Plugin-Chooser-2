@@ -100,7 +100,7 @@ public sealed class FrontendVmHarness : IDisposable
         builder.RegisterType<RenderLogGate>().AsSelf().SingleInstance();
         builder.RegisterType<GameAssetResolver>().AsSelf().SingleInstance();
         builder.RegisterType<CharacterPreviewCache>().AsSelf().SingleInstance();
-        builder.RegisterType<VM_CharacterViewer>().AsSelf();
+        builder.RegisterType<VM_CharacterViewer>().AsSelf().ExternallyOwned();
 
         builder.RegisterType<InternalMugshotGenerator>().AsSelf().SingleInstance();
         builder.RegisterType<BatchMugshotGenerator>().AsSelf().SingleInstance();

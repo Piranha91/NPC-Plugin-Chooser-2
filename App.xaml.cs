@@ -398,7 +398,10 @@ namespace NPC_Plugin_Chooser_2
                 })
                 .AsSelf().SingleInstance();
             builder.RegisterType<CharacterPreviewCache>().AsSelf().SingleInstance();
-            builder.RegisterType<VM_CharacterViewer>().AsSelf();  // transient — one per preview window
+            // Transient, one per preview window or live tile. ExternallyOwned: VM_InternalMugshotPreview
+            // disposes its viewer. Without that the root scope keeps every viewer, and through it the
+            // preview and its tile, until exit.
+            builder.RegisterType<VM_CharacterViewer>().AsSelf().ExternallyOwned();
 
             builder.RegisterType<InternalMugshotGenerator>().AsSelf().SingleInstance();
             builder.RegisterType<BatchMugshotGenerator>().AsSelf().SingleInstance();

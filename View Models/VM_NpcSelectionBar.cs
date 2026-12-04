@@ -1393,6 +1393,9 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         // Find the currently active window to set as the owner.
         window.Owner = Application.Current.Windows.OfType<Window>().SingleOrDefault(x => x.IsActive);
 
+        // The view model subscribes to this bar's selection; without a dispose on close that
+        // subscription kept it, and its tiles, alive after the window was gone.
+        window.Closed += (_, _) => vm.Dispose();
         window.Show();
     }
 
@@ -1404,7 +1407,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
     
         // Find the currently active window to set as the owner.
         window.Owner = Application.Current.Windows.OfType<Window>().SingleOrDefault(x => x.IsActive);
-    
+
+        window.Closed += (_, _) => vm.Dispose();
         window.ShowDialog();
     }
 

@@ -12,7 +12,17 @@ public class TitleBarThemingBehavior : Behavior<Window>
     {
         base.OnAttached();
         AssociatedObject.SourceInitialized += OnSourceInitialized;
+        AssociatedObject.Closed += OnWindowClosed;
         ThemeManager.ThemeChanged += OnThemeChanged;
+    }
+
+    // OnDetaching only runs when the behavior is removed by hand, which closing a window does not
+    // do. Without this, the static ThemeChanged event kept every closed window, and its view
+    // model, alive until exit.
+    private void OnWindowClosed(object? sender, EventArgs e)
+    {
+        ThemeManager.ThemeChanged -= OnThemeChanged;
+        if (sender is Window window) window.Closed -= OnWindowClosed;
     }
 
     protected override void OnDetaching()
