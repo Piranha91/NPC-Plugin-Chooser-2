@@ -444,8 +444,8 @@ public class UpdateHandlerMigrationTests
     {
         var s = new Settings { ProgramVersion = "2.2.2" };
 
-        // Gate closed by version (2.2.2 is not < 2.2.2): UpdateTo2_2_2_Final doesn't run. The later
-        // 2.2.7 gate is open for this version and faults on the null modsVm, so check where.
+        // Gate closed by version (2.2.2 is not < 2.2.2): UpdateTo2_2_2_Final doesn't run. The stale
+        // override-need rescan always runs and faults on the null modsVm, so check where.
         var fault = await Record.ExceptionAsync(() => Make(s).FinalCheckForUpdatesAndPatch(
             npcsVm: null!, modsVm: null!, pluginProvider: null!, aux: null!,
             environmentStateProvider: null!, splashReporter: null));
@@ -453,21 +453,25 @@ public class UpdateHandlerMigrationTests
         (fault?.StackTrace ?? "").Should().NotContain("UpdateTo2_2_2_Final");
     }
 
-    // ---- FinalCheckForUpdatesAndPatch : 2.2.7 override-need scan gate ------------------
-    // From 2.2.4 every earlier *_Final gate is closed, so a fault on the null modsVm can only
-    // come from UpdateTo2_2_7_Final (the real scan belongs to the integration wave).
+    // ---- FinalCheckForUpdatesAndPatch : stale override-need rescan ----------------------
+    // Not version-gated: it runs after the migrations and also when settings are already current,
+    // so a ScanVersion bump reaches installs that are past the release that introduced the scan.
+    // From 2.2.4 every earlier *_Final gate is closed, so a fault on the null modsVm can only come
+    // from RescanStaleOverrideNeeds (the real scan belongs to the integration wave).
 
-    [Fact]
-    public async Task FinalCheck_From2_2_4_OpensOverrideNeedScanGate()
+    [Theory]
+    [InlineData("2.2.4")]
+    [InlineData(App.ProgramVersion)]
+    public async Task FinalCheck_RunsStaleOverrideNeedRescan(string version)
     {
-        var s = new Settings { ProgramVersion = "2.2.4" };
+        var s = new Settings { ProgramVersion = version };
 
         var act = () => Make(s).FinalCheckForUpdatesAndPatch(
             npcsVm: null!, modsVm: null!, pluginProvider: null!, aux: null!,
             environmentStateProvider: null!, splashReporter: null);
 
         (await act.Should().ThrowAsync<NullReferenceException>())
-            .Which.StackTrace.Should().Contain("UpdateTo2_2_7_Final");
+            .Which.StackTrace.Should().Contain("RescanStaleOverrideNeeds");
     }
 
     [Fact]

@@ -944,7 +944,7 @@ An NPC the search meets on the way, such as a template, is searched through but 
 
 Override handling writes changed versions of existing records into your output, which almost no mod needs, so **only enable it for the specific mods that visibly need it** (an NPC looks bugged in-game). See the FAQ for a deeper explanation of the trade-offs.
 
-**N.P.C.2 checks for the common cases itself.** When a mod is added or changes, its records are scanned for NPCs that will look wrong without the mod's other edits:
+**N.P.C.2 checks for the common cases itself.** When a mod is added or changes, its records are scanned for NPCs that will look wrong without the mod's other edits. Edits in plugins you've marked resource-only count too, because Include carries them: a patch built on another mod is checked against that mod's edits as well as its own. It looks for:
 
 * **Dark or missing face** — the mod changes the default head parts of a race its NPCs use (a head, mouth or other part the NPC doesn't set itself), and the face meshes were built for the mod's version. The game then rebuilds the head from its parts: usually that gives a dark face, but parts the mod ships no separate mesh for aren't drawn at all.
 * **Head not drawn** — the mod turns on its race's FaceGen Head setting and your load order's version of the race has it off.

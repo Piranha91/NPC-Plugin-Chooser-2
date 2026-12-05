@@ -33,10 +33,12 @@ namespace NPC_Plugin_Chooser_2.BackEnd;
 /// </summary>
 public static class OverrideNeedDetector
 {
-    /// <summary>Stamped on each scanned mod. The 2.2.7 migration (UpdateHandler.UpdateTo2_2_7_Final) skips mods
-    /// already at this version; after a release, a rule change that must reach existing mods needs its own
-    /// version-gated migration as well as a bump here.</summary>
-    public const int ScanVersion = 1;
+    /// <summary>Stamped on each scanned mod. Every startup rescans the mods stamped with an older version
+    /// (UpdateHandler.RescanStaleOverrideNeeds), so a rule change that must reach existing mods needs only a
+    /// bump here.</summary>
+    /// <remarks>2: resource-only plugins' overrides count as the mod's (patches for RS Children were missed).
+    /// Stale mods are rescanned at startup by UpdateHandler.RescanStaleOverrideNeeds.</remarks>
+    public const int ScanVersion = 2;
 
     private static readonly HashSet<HeadPart.TypeEnum> SingularSlots = new()
     {
@@ -55,21 +57,26 @@ public static class OverrideNeedDetector
 
     /// <param name="pluginsInOrder">The mod's plugins, lowest priority first (a later plugin's
     /// version of a record wins inside the mod).</param>
-    /// <param name="resourcePlugins">The mod's resource-only plugins. Not scanned, but the head parts they
-    /// define are looked up: an NPC's own parts often live there (Chooey's Choice keeps every head part in
-    /// ChooeysChoiceRequirements.esp), and a part that does not resolve leaves its slot looking empty, so the
-    /// race's default for that slot would be counted as one the NPC depends on.</param>
+    /// <param name="resourcePlugins">The mod's resource-only plugins. Their NPCs are not scanned (they belong
+    /// to another mod entry), but every other record they carry is part of the mod's view, ranked below
+    /// <paramref name="pluginsInOrder"/>: the patcher's Include / Include As New search reads all of the mod's
+    /// plugins, resource-only ones included, so their overrides are what Include would deliver. A patch for
+    /// RS Children lists RSkyrimChildren.esm as resource-only, and the child races its NPCs were baked
+    /// against are overridden there, not in the patch. The head parts matter too: an NPC's own parts often
+    /// live there (Chooey's Choice keeps every head part in ChooeysChoiceRequirements.esp), and a part that
+    /// does not resolve leaves its slot looking empty.</param>
     public static List<OverrideNeedFinding> Scan(IEnumerable<ISkyrimModGetter> pluginsInOrder, LiveResolvers live,
         IEnumerable<ISkyrimModGetter>? resourcePlugins = null)
     {
         var plugins = pluginsInOrder.ToList();
-        var own = new HashSet<ModKey>(plugins.Select(p => p.ModKey));
-        var races = Index(plugins.SelectMany(p => p.Races));
-        var headParts = Index((resourcePlugins ?? Enumerable.Empty<ISkyrimModGetter>()).SelectMany(p => p.HeadParts)
-            .Concat(plugins.SelectMany(p => p.HeadParts)));
-        var armors = Index(plugins.SelectMany(p => p.Armors));
-        var armas = Index(plugins.SelectMany(p => p.ArmorAddons));
-        var outfits = Index(plugins.SelectMany(p => p.Outfits));
+        // Resource-only plugins first, so the scanned plugins win (a patch ranks above the mod it patches).
+        var all = (resourcePlugins ?? Enumerable.Empty<ISkyrimModGetter>()).Concat(plugins).ToList();
+        var own = new HashSet<ModKey>(all.Select(p => p.ModKey));
+        var races = Index(all.SelectMany(p => p.Races));
+        var headParts = Index(all.SelectMany(p => p.HeadParts));
+        var armors = Index(all.SelectMany(p => p.Armors));
+        var armas = Index(all.SelectMany(p => p.ArmorAddons));
+        var outfits = Index(all.SelectMany(p => p.Outfits));
         var npcs = Index(plugins.SelectMany(p => p.Npcs));
 
         bool Overrides(FormKey fk, IReadOnlyDictionary<FormKey, ISkyrimMajorRecordGetter> map) =>

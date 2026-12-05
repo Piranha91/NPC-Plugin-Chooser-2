@@ -2653,8 +2653,8 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                 }
 
                 var currentSnapshot = vm.GenerateSnapshot();
-                // Mods never scanned for override needs are not forced to miss here: the 2.2.7
-                // migration (UpdateHandler.UpdateTo2_2_7_Final) runs only that scan on them.
+                // Mods never scanned for override needs, or scanned under an older rule, are not
+                // forced to miss here: UpdateHandler.RescanStaleOverrideNeeds runs only that scan on them.
                 if (currentSnapshot != null && vm.LastKnownState != null && currentSnapshot.Equals(vm.LastKnownState))
                 {
                     // CACHE HIT: The mod is unchanged. Do nothing.

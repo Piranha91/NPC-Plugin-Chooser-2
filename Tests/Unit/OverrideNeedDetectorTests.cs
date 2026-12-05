@@ -132,6 +132,36 @@ public class OverrideNeedDetectorTests
         Scan().Should().ContainSingle().Which.Detail.Should().Contain("KhajiitEyes");
     }
 
+    /// <summary>A patch for RS Children (in the app 2026-12-05): the patch's NPCs were baked against the child
+    /// races that RSkyrimChildren.esm overrides, and the patch entry lists that master as resource-only. The
+    /// Include search reads it, so its race overrides are the mod's; its own NPCs belong to its own entry.</summary>
+    [Fact]
+    public void RaceOverriddenInAResourceOnlyMaster_FlagsThePatchsNpcsOnly()
+    {
+        var (race, _, npc) = Setup();
+        var master = MutagenFixtures.NewMod("RSkyrimChildren.esm");
+        SetMaleDefaults(master.Races.GetOrAddAsOverride(race), Part("RSMaleHeadChild", HeadPart.TypeEnum.Face));
+        MutagenFixtures.NewNpc(master, "MasterKid", "MasterKid", race: race);   // the master's own NPC
+
+        var f = OverrideNeedDetector.Scan(new[] { _app }, Live(), new[] { master }).Should().ContainSingle().Subject;
+        f.Kind.Should().Be(OverrideNeedKind.RaceHeadDefaults);
+        f.NpcFormKey.Should().Be(npc.FormKey);
+        f.Detail.Should().Contain("MaleHeadNord").And.Contain("RSMaleHeadChild");
+
+        Scan().Should().BeEmpty();   // without the master the patch looks like it edits nothing
+    }
+
+    [Fact]
+    public void PatchsOwnRaceOverride_WinsOverTheResourceOnlyMasters()
+    {
+        var (race, head, _) = Setup();
+        var master = MutagenFixtures.NewMod("RSkyrimChildren.esm");
+        SetMaleDefaults(master.Races.GetOrAddAsOverride(race), Part("RSMaleHeadChild", HeadPart.TypeEnum.Face));
+        SetMaleDefaults(OverrideRace(race), head);   // the patch puts the live default back
+
+        OverrideNeedDetector.Scan(new[] { _app }, Live(), new[] { master }).Should().BeEmpty();
+    }
+
     [Fact]
     public void P06_LiveRaceDropsADefault_IsTolerated()
     {
