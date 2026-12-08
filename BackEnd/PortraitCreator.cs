@@ -143,8 +143,13 @@ public class PortraitCreator
 
         string winningPath = string.Empty;
         
-        // ModKey info for BSA access
-        var modKey = modSetting.CorrespondingModKeys.Last();
+        // ModKey info for BSA access. A plugin-free (FaceGen-only) mod has no
+        // CorrespondingModKeys at all — .Last() threw there, and every caller
+        // swallowed it as "no NIF". Fall back to the NPC's own plugin, which is
+        // also the folder name its loose FaceGen sits under.
+        var modKey = modSetting.CorrespondingModKeys.Count > 0
+            ? modSetting.CorrespondingModKeys.Last()
+            : npcFormKey.ModKey;
         if (modSetting.NpcPluginDisambiguation.TryGetValue(npcFormKey, out var trueSourcePLugin))
         {
             modKey = trueSourcePLugin;
