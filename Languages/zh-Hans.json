@@ -1746,7 +1746,7 @@
     },
     "Dialogs.RandomizeResults.ShowUnloaded.ToolTip": {
       "en": "Unloaded NPCs ('Base NPC not found in load order') have their defining plugin missing or disabled, so the run skipped them. Untick to hide their rows.",
-      "tr": "未加载的 NPC（「Base NPC not found in load order」）的定义插件缺失或被禁用，因此本次运行跳过了它们。取消勾选可隐藏这些行。"
+      "tr": "未加载的 NPC（「在加载顺序中未找到基础 NPC」）的定义插件缺失或被禁用，因此本次运行跳过了它们。取消勾选可隐藏这些行。"
     },
     "Dialogs.RandomizeResults.Title": {
       "en": "Randomize Complete with Warnings",
@@ -5366,7 +5366,7 @@
     },
     "Npcs.Choices.ClearError": {
       "en": "Clear Error",
-      "tr": "清除错误"
+      "tr": "清除时发生错误"
     },
     "Npcs.Choices.ClearTooltip": {
       "en": "Clear all selections you have made.",
@@ -9021,7 +9021,7 @@
       "tr": "警告（筛查）：{0}"
     },
     "Run.SkyPatcher.ClearFailed": {
-      "en": "Failed to clear SkyPatcher ini at{0}",
+      "en": "Failed to clear SkyPatcher ini at {0}",
       "tr": "清除位于 {0} 的 SkyPatcher ini 失败"
     },
     "Run.SkyPatcher.ClearStaleFailed": {
@@ -11918,7 +11918,7 @@
     },
     "Wizard.Probe.BuildFailure.MalformedFix": {
       "en": "The file is not valid Skyrim SE data: usually a corrupt or incomplete file, or an LE (Oldrim) plugin that was never converted for SE. If it is a base-game or Creation Club plugin, verify your game files in Steam/GOG; otherwise disable or reinstall the mod it comes from.",
-      "tr": "该文件不是有效的 Skyrim SE 数据：通常是文件损坏或不完整，或是未转换为 SE 格式的 LE（老滚5 原版）插件。如果它是原版游戏或 Creation Club 插件，请在 Steam/GOG 中验证游戏文件；否则请禁用或重新安装它所属的模组。"
+      "tr": "该文件不是有效的 Skyrim SE 数据：通常是文件损坏或不完整，或是未转换为 SE 格式的 LE（旧版 Skyrim）插件。如果它是原版游戏或 Creation Club 插件，请在 Steam/GOG 中验证游戏文件；否则请禁用或重新安装它所属的模组。"
     },
     "Wizard.Probe.BuildFailure.SelfMaster": {
       "en": "{0} lists itself as a master. This usually means a patch was renamed to the same file name as the plugin it patches. Delete or rename that patch.\n\nError: {1}",

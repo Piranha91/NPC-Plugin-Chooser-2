@@ -9019,7 +9019,7 @@
       "tr": ""
     },
     "Run.SkyPatcher.ClearFailed": {
-      "en": "Failed to clear SkyPatcher ini at{0}",
+      "en": "Failed to clear SkyPatcher ini at {0}",
       "tr": ""
     },
     "Run.SkyPatcher.ClearStaleFailed": {

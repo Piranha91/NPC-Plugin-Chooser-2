@@ -547,7 +547,7 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
     [Reactive] public bool FixGarbledText { get; set; } = true;
 
     // --- Interface language (N.P.C.2's own text; separate from the plugin localization above) ---
-    public sealed record InterfaceLanguageOption(Language? Value, string Display)
+    public sealed record InterfaceLanguageOption(string? Value, string Display)
     {
         public override string ToString() => Display;
     }
@@ -558,14 +558,14 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
 
     private static List<InterfaceLanguageOption> BuildInterfaceLanguageOptions()
     {
-        var windows = Localization.InterfaceLanguages.Get(Localization.InterfaceLanguages.FromWindows());
+        var windows = Localization.InterfaceLanguages.FromWindows();
         var list = new List<InterfaceLanguageOption>
         {
             // "Automatic" is written in the current language with the Windows language's own
             // name after it, so it reads correctly whichever language is showing.
             new(null, L.F("Settings.Display.InterfaceLanguage.Automatic", windows.NativeName)),
         };
-        list.AddRange(Localization.InterfaceLanguages.All.Select(i => new InterfaceLanguageOption(i.Language, i.NativeName)));
+        list.AddRange(Localization.InterfaceLanguages.All.Select(i => new InterfaceLanguageOption(i.Code, i.NativeName)));
         return list;
     }
 
@@ -961,7 +961,9 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
             SelectedThemeName = _model.ThemeName;
         else if (AvailableThemes.Count > 0)
             SelectedThemeName = _model.IsDarkMode ? "Dark" : "Light";
-        SelectedInterfaceLanguage = InterfaceLanguageOptions.FirstOrDefault(o => o.Value == _model.InterfaceLanguage)
+        // CodeFor also reads a choice saved as a game-language name by early builds.
+        var savedCode = _model.InterfaceLanguage == null ? null : Localization.InterfaceLanguages.CodeFor(_model.InterfaceLanguage);
+        SelectedInterfaceLanguage = InterfaceLanguageOptions.FirstOrDefault(o => o.Value == savedCode)
                                     ?? InterfaceLanguageOptions[0];
         InterfaceLanguageNote = L.LoadError != null ? L.F("Settings.Display.InterfaceLanguage.LoadError", L.LoadError) : null;
         SelectedTabStyle = _model.TabStyle;

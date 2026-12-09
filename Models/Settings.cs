@@ -911,8 +911,9 @@ public class Settings
     public Language? LocalizationLanguage { get; set; } = null;
     // Language of N.P.C.2's own interface (Languages/<code>.json), separate from
     // LocalizationLanguage above, which picks the game string files NPC names are read from.
-    // Null = follow the Windows display language. Takes effect at the next start.
-    public Language? InterfaceLanguage { get; set; } = null;
+    // Stored as the file's culture code ("de", "uk"), since some interface languages are not game
+    // languages. Null = follow the Windows display language. Takes effect at the next start.
+    public string? InterfaceLanguage { get; set; } = null;
     public bool IsDarkMode { get; set; } = true;
     public string? ThemeName { get; set; }
     public string TabStyle { get; set; } = "Underline";

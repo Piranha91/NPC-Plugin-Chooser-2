@@ -122,27 +122,39 @@ public class LocalizationCatalogTests
     // ---- the language list -----------------------------------------------------------------
 
     [Fact]
-    public void InterfaceLanguages_AreExactlyMutagensLanguages()
+    public void InterfaceLanguages_CoverEveryMutagenLanguage()
     {
-        InterfaceLanguages.All.Select(i => i.Language)
+        InterfaceLanguages.All.Where(i => i.GameLanguage != null).Select(i => i.GameLanguage!.Value)
             .Should().BeEquivalentTo(Enum.GetValues<Language>());
         InterfaceLanguages.All.Select(i => i.Code).Should().OnlyHaveUniqueItems();
+        InterfaceLanguages.All.Select(i => i.Code).Should().Contain("uk");
     }
 
     [Theory]
-    [InlineData("zh-CN", Language.ChineseSimplified)]
-    [InlineData("zh-TW", Language.Chinese)]
-    [InlineData("de-AT", Language.German)]
-    [InlineData("pt-PT", Language.Portuguese_Brazil)]
-    [InlineData("es-AR", Language.Spanish_Mexico)]
-    [InlineData("es-ES", Language.Spanish)]
-    [InlineData("nb-NO", Language.Norwegian)]
-    [InlineData("en-GB", Language.English)]
-    [InlineData("vi-VN", Language.English)]
-    public void WindowsCulture_MapsToTheNearestLanguage(string culture, Language expected)
+    [InlineData("zh-CN", "zh-Hans")]
+    [InlineData("zh-TW", "zh-Hant")]
+    [InlineData("de-AT", "de")]
+    [InlineData("pt-PT", "pt-BR")]
+    [InlineData("es-AR", "es-MX")]
+    [InlineData("es-ES", "es-ES")]
+    [InlineData("nb-NO", "nb")]
+    [InlineData("uk-UA", "uk")]
+    [InlineData("en-GB", "en")]
+    [InlineData("vi-VN", "en")]
+    public void WindowsCulture_MapsToTheNearestLanguage(string culture, string expected)
     {
-        InterfaceLanguages.FromCulture(System.Globalization.CultureInfo.GetCultureInfo(culture))
+        InterfaceLanguages.FromCulture(System.Globalization.CultureInfo.GetCultureInfo(culture)).Code
             .Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData("uk", "uk")]
+    [InlineData("DE", "de")]
+    [InlineData("German", "de")]            // saved by name in early builds
+    [InlineData("ChineseSimplified", "zh-Hans")]
+    public void StoredChoice_MapsToItsFile(string stored, string expected)
+    {
+        InterfaceLanguages.CodeFor(stored).Should().Be(expected);
     }
 
     // ---- translation files -----------------------------------------------------------------

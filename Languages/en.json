@@ -2181,7 +2181,7 @@
     "Run.Screening.UnwritableLink": "SCREENING ERROR: For NPC {0}, the appearance chosen from '{1}' {2} This selection is invalid.",
     "Run.Screening.UnwritableLinkNote": "NOTE: the appearances listed below come from records that reference something your output cannot point at — either a plugin that is neither enabled nor set to merge in, or a record that is missing from the version of a plugin you have installed (an appearance mod built against a different version of the mod it patches). Patching them anyway produces an output plugin that either refuses to save at the end of the run or loads into the game with broken references, so they are skipped. Enabling or merging the missing plugin, installing the version the appearance mod was built for, or choosing a different appearance for these NPCs all resolve it.",
     "Run.Screening.WarningPrefix": "SCREENING WARNING: {0}",
-    "Run.SkyPatcher.ClearFailed": "Failed to clear SkyPatcher ini at{0}",
+    "Run.SkyPatcher.ClearFailed": "Failed to clear SkyPatcher ini at {0}",
     "Run.SkyPatcher.ClearStaleFailed": "Failed to clear stale SkyPatcher ini at {0}",
     "Run.SkyPatcher.Saved": "Saved SkyPatcher Ini File to {0}",
     "Run.SkyPatcher.WriteFailed": "Failed to write SkyPatcher ini to: {0}",
