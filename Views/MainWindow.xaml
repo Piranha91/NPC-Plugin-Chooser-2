@@ -2,6 +2,7 @@
 <reactiveui:ReactiveWindow x:Class="NPC_Plugin_Chooser_2.Views.MainWindow"
                            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                           xmlns:loc="clr-namespace:NPC_Plugin_Chooser_2.Localization"
                            xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                            xmlns:local="clr-namespace:NPC_Plugin_Chooser_2.Views"
@@ -128,37 +129,37 @@
 
           <RadioButton x:Name="NpcsRadioButton"
                        Style="{StaticResource TabToggleButtonStyle}"
-                       Content="NPCs"
+                       Content="{loc:T Main.Tab.Npcs}"
                        GroupName="MainTabs" />
 
           <RadioButton x:Name="ModsRadioButton"
                        Style="{StaticResource TabToggleButtonStyle}"
-                       Content="Mods"
+                       Content="{loc:T Main.Tab.Mods}"
                        GroupName="MainTabs" />
 
           <RadioButton x:Name="ModIssuesRadioButton"
                        Style="{StaticResource TabToggleButtonStyle}"
-                       Content="Mod Issues"
+                       Content="{loc:T Main.Tab.ModIssues}"
                        GroupName="MainTabs" />
 
           <RadioButton x:Name="SummaryRadioButton"
                        Style="{StaticResource TabToggleButtonStyle}"
-                       Content="Summary"
+                       Content="{loc:T Main.Tab.Summary}"
                        GroupName="MainTabs" />
 
           <RadioButton x:Name="SettingsRadioButton"
                        Style="{StaticResource TabToggleButtonStyle}"
-                       Content="Settings"
+                       Content="{loc:T Main.Tab.Settings}"
                        GroupName="MainTabs" />
 
           <RadioButton x:Name="RunRadioButton"
                        Style="{StaticResource TabToggleButtonStyle}"
-                       Content="Run"
+                       Content="{loc:T Main.Tab.Run}"
                        GroupName="MainTabs" />
 
           <RadioButton x:Name="ValidateRadioButton"
                        Style="{StaticResource TabToggleButtonStyle}"
-                       Content="Validate"
+                       Content="{loc:T Main.Tab.Validate}"
                        GroupName="MainTabs" />
 
         </StackPanel>

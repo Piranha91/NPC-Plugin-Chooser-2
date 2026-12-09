@@ -142,7 +142,7 @@ public class ForwardedOutfitDistributor : OptionalUIModule
             }
             catch (Exception e)
             {
-                AppendLog("Failed to clear the generated SPID outfit ini at " + path + Environment.NewLine +
+                AppendLog(L.F("Run.Records.OutfitPublish.ClearIniFailed", path) + Environment.NewLine +
                           ExceptionLogger.GetExceptionStack(e), true, true);
             }
         }
@@ -166,7 +166,7 @@ public class ForwardedOutfitDistributor : OptionalUIModule
         var who = new List<string>();
         if (contest.SkyPatcher) who.Add($"SkyPatcher ({contest.SkyPatcherDetail})");
         if (contest.Spid) who.Add($"SPID ({contest.SpidDetail})");
-        string whoStr = string.Join(" and ", who);
+        string whoStr = string.Join(L.T("Run.Records.WigForward.ListAnd"), who);
 
         // SkyPatcher output mode already covers this: the patcher emits an
         // outfitDefault= directive for every forwarded outfit, and that directive also
@@ -181,9 +181,7 @@ public class ForwardedOutfitDistributor : OptionalUIModule
 
         if (!_settings.PublishForwardedOutfitsToDistributors)
         {
-            AppendLog($"      WARNING: {npcIdentifier}'s outfit is distributed at runtime by {whoStr}, which will " +
-                      "overwrite the forwarded wig/antler outfit in game. Enable 'Publish forwarded outfits to " +
-                      "SkyPatcher/SPID' in Settings > Head Editing to have NPC2 republish it there.", false, true);
+            AppendLog("      " + L.F("Run.Records.OutfitPublish.PublishDisabledWarning", npcIdentifier, whoStr), false, true);
             return;
         }
 
@@ -209,9 +207,8 @@ public class ForwardedOutfitDistributor : OptionalUIModule
             if (!string.IsNullOrEmpty(contest.SpidSourceFile)) _contestingSpidFiles.Add(contest.SpidSourceFile);
         }
 
-        AppendLog($"      Wig/antler handling: {npcIdentifier}'s outfit is distributed at runtime by {whoStr}; " +
-                  $"republishing the forwarded outfit {outfitFormKey} through {string.Join(" and ", channels)} " +
-                  "so it wins in game.", false, false);
+        AppendLog("      " + L.F("Run.Records.OutfitPublish.Republishing", npcIdentifier, whoStr, outfitFormKey,
+                  string.Join(L.T("Run.Records.WigForward.ListAnd"), channels)), false, false);
     }
 
     /// <summary>The per-NPC provenance note: who the NPC is, and which config was the
@@ -227,10 +224,8 @@ public class ForwardedOutfitDistributor : OptionalUIModule
 
     private void WarnOutranked(string npcIdentifier, RuntimeOutfitContest contest)
     {
-        AppendLog($"      WARNING: SkyPatcher config '{contest.SkyPatcherDetail}' is read AFTER NPC2's own ini " +
-                  $"('{OutfitDisplayResolver.Npc2SkyPatcherSubfolder}' subfolder) and will overwrite " +
-                  $"{npcIdentifier}'s forwarded wig/antler outfit. Move that config to a folder sorting before " +
-                  $"'{OutfitDisplayResolver.Npc2SkyPatcherSubfolder}' to let NPC2 win.", false, true);
+        AppendLog("      " + L.F("Run.Records.OutfitPublish.SkyPatcherOutranked", contest.SkyPatcherDetail,
+                  OutfitDisplayResolver.Npc2SkyPatcherSubfolder, npcIdentifier), false, true);
     }
 
     /// <summary>
@@ -255,10 +250,7 @@ public class ForwardedOutfitDistributor : OptionalUIModule
             .ToList();
         if (earlier.Count > 0)
         {
-            AppendLog($"WARNING: SPID reads '{string.Join("', '", earlier)}' before the generated '{fileName}' " +
-                      "(ordinal file-name order) and applies the first matching outfit entry, so the forwarded " +
-                      "wig/antler outfit will lose for the NPCs those files cover. Rename the generated file (or " +
-                      "the competing one) so it sorts first.", false, true);
+            AppendLog(L.F("Run.Records.OutfitPublish.SpidOrderWarning", string.Join("', '", earlier), fileName), false, true);
         }
 
         try
@@ -296,12 +288,12 @@ public class ForwardedOutfitDistributor : OptionalUIModule
             }
 
             File.WriteAllText(outputPath, sb.ToString(), new UTF8Encoding(false));
-            AppendLog($"Saved SPID outfit ini ({_spidAssignments.Count} NPC(s)) to " + outputPath, false, true);
+            AppendLog(L.F("Run.Records.OutfitPublish.SavedSpidIni", _spidAssignments.Count, outputPath), false, true);
             return true;
         }
         catch (Exception ex)
         {
-            AppendLog("Failed to write the generated SPID outfit ini to: " + outputPath + Environment.NewLine +
+            AppendLog(L.F("Run.Records.OutfitPublish.WriteIniFailed", outputPath) + Environment.NewLine +
                       ExceptionLogger.GetExceptionStack(ex), true, true);
             return false;
         }

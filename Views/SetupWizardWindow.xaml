@@ -1,13 +1,14 @@
 <Window x:Class="NPC_Plugin_Chooser_2.Views.SetupWizardWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:NPC_Plugin_Chooser_2.Localization"
         xmlns:local="clr-namespace:NPC_Plugin_Chooser_2.Views"
         xmlns:wiz="clr-namespace:NPC_Plugin_Chooser_2.View_Models.SetupWizard"
         xmlns:sv="clr-namespace:NPC_Plugin_Chooser_2.BackEnd.SetupValidation"
         xmlns:themes="clr-namespace:NPC_Plugin_Chooser_2.Themes"
         xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
         Style="{DynamicResource ThemedWindowStyle}"
-        Title="N.P.C.2 Setup Wizard"
+        Title="{loc:T Wizard.WindowTitle}"
         Width="760" Height="620" MinWidth="560" MinHeight="460"
         WindowStartupLocation="CenterOwner">
 
@@ -31,7 +32,7 @@
 
         <DataTemplate DataType="{x:Type wiz:ModManagerStep}">
             <StackPanel>
-                <TextBlock Text="Mod manager:" Margin="0,10,0,2" FontWeight="SemiBold"/>
+                <TextBlock Text="{loc:T Wizard.ModManager.Label}" Margin="0,10,0,2" FontWeight="SemiBold"/>
                 <ComboBox Width="220" HorizontalAlignment="Left"
                           ItemsSource="{Binding Wizard.ModManagers}" SelectedItem="{Binding Wizard.ModManager}"/>
             </StackPanel>
@@ -43,7 +44,7 @@
 
         <DataTemplate DataType="{x:Type wiz:GameVersionStep}">
             <StackPanel>
-                <TextBlock Text="Skyrim version:" Margin="0,10,0,2" FontWeight="SemiBold"/>
+                <TextBlock Text="{loc:T Wizard.GameVersion.Label}" Margin="0,10,0,2" FontWeight="SemiBold"/>
                 <ComboBox Width="220" HorizontalAlignment="Left"
                           ItemsSource="{Binding Wizard.SkyrimReleases}" SelectedItem="{Binding Wizard.SkyrimRelease}"/>
                 <TextBlock Text="{Binding DetectedInstallsText}" TextWrapping="Wrap" Margin="0,10,0,0"
@@ -53,19 +54,19 @@
 
         <DataTemplate DataType="{x:Type wiz:GameDataStep}">
             <StackPanel>
-                <TextBlock Text="Game Data folder (blank = standard install):" Margin="0,10,0,2" FontWeight="SemiBold"/>
+                <TextBlock Text="{loc:T Wizard.GameData.FolderLabel}" Margin="0,10,0,2" FontWeight="SemiBold"/>
                 <DockPanel Style="{StaticResource PathRow}">
-                    <Button DockPanel.Dock="Right" Content="Browse..." Padding="10,2" Margin="6,0,0,0"
+                    <Button DockPanel.Dock="Right" Content="{loc:T Common.Browse}" Padding="10,2" Margin="6,0,0,0"
                             Command="{Binding Wizard.BrowseFolderCommand}" CommandParameter="SkyrimGamePath"/>
                     <TextBox Text="{Binding Wizard.SkyrimGamePath, UpdateSourceTrigger=PropertyChanged}"/>
                 </DockPanel>
-                <TextBlock Text="Portable game copies found near N.P.C.2:" Margin="0,10,0,2" FontWeight="SemiBold"
+                <TextBlock Text="{loc:T Wizard.GameData.PortableCopiesLabel}" Margin="0,10,0,2" FontWeight="SemiBold"
                            Visibility="{Binding HasPortableGameDataFolders, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                 <ItemsControl ItemsSource="{Binding PortableGameDataFolders}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <DockPanel Margin="0,2">
-                                <Button DockPanel.Dock="Right" Content="Use this" Padding="10,1" Margin="6,0,0,0"
+                                <Button DockPanel.Dock="Right" Content="{loc:T Wizard.UseThis}" Padding="10,1" Margin="6,0,0,0"
                                         Command="{Binding DataContext.UseFolderCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                         CommandParameter="{Binding}"/>
                                 <TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
@@ -78,9 +79,9 @@
 
         <DataTemplate DataType="{x:Type wiz:ModsFolderStep}">
             <StackPanel>
-                <TextBlock Text="Mods folder:" Margin="0,10,0,2" FontWeight="SemiBold"/>
+                <TextBlock Text="{loc:T Wizard.ModsFolder.Label}" Margin="0,10,0,2" FontWeight="SemiBold"/>
                 <DockPanel Style="{StaticResource PathRow}">
-                    <Button DockPanel.Dock="Right" Content="Browse..." Padding="10,2" Margin="6,0,0,0"
+                    <Button DockPanel.Dock="Right" Content="{loc:T Common.Browse}" Padding="10,2" Margin="6,0,0,0"
                             Command="{Binding Wizard.BrowseFolderCommand}" CommandParameter="ModsFolder"/>
                     <TextBox Text="{Binding Wizard.ModsFolder, UpdateSourceTrigger=PropertyChanged}"/>
                 </DockPanel>
@@ -89,21 +90,21 @@
 
         <DataTemplate DataType="{x:Type wiz:ModlistFilterStep}">
             <StackPanel>
-                <CheckBox Content="Only scan mods that are enabled in this modlist.txt" Margin="0,10,0,0"
+                <CheckBox Content="{loc:T Wizard.ModlistFilter.Enable}" Margin="0,10,0,0"
                           IsChecked="{Binding Wizard.FilterByActiveModsMO2}"/>
                 <StackPanel IsEnabled="{Binding Wizard.FilterByActiveModsMO2}">
                     <DockPanel Style="{StaticResource PathRow}">
-                        <Button DockPanel.Dock="Right" Content="Browse..." Padding="10,2" Margin="6,0,0,0" Command="{Binding Wizard.BrowseModlistCommand}"/>
+                        <Button DockPanel.Dock="Right" Content="{loc:T Common.Browse}" Padding="10,2" Margin="6,0,0,0" Command="{Binding Wizard.BrowseModlistCommand}"/>
                         <TextBox Text="{Binding Wizard.MO2ModlistPath, UpdateSourceTrigger=PropertyChanged}"/>
                     </DockPanel>
                 </StackPanel>
-                <TextBlock Text="Profiles found in this MO2 instance:" Margin="0,10,0,2" FontWeight="SemiBold"
+                <TextBlock Text="{loc:T Wizard.ModlistFilter.ProfilesLabel}" Margin="0,10,0,2" FontWeight="SemiBold"
                            Visibility="{Binding HasProfileModlists, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                 <ItemsControl ItemsSource="{Binding ProfileModlists}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <DockPanel Margin="0,2">
-                                <Button DockPanel.Dock="Right" Content="Use this" Padding="10,1" Margin="6,0,0,0"
+                                <Button DockPanel.Dock="Right" Content="{loc:T Wizard.UseThis}" Padding="10,1" Margin="6,0,0,0"
                                         Command="{Binding DataContext.UseModlistCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                         CommandParameter="{Binding}"/>
                                 <TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
@@ -116,11 +117,11 @@
 
         <DataTemplate DataType="{x:Type wiz:MugshotSourcesStep}">
             <StackPanel>
-                <CheckBox Content="Downloaded (curated) mugshot packs" Margin="0,10,0,0" FontWeight="SemiBold"
+                <CheckBox Content="{loc:T Wizard.MugshotSources.Curated}" Margin="0,10,0,0" FontWeight="SemiBold"
                           IsChecked="{Binding Wizard.UseCuratedMugshots}"/>
                 <StackPanel Margin="22,4,0,0"
                             Visibility="{Binding Wizard.UseCuratedMugshots, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <TextBlock Text="Get mugshot packs from:" Margin="0,0,0,2"/>
+                    <TextBlock Text="{loc:T Wizard.MugshotSources.GetPacksFrom}" Margin="0,0,0,2"/>
                     <ItemsControl ItemsSource="{Binding CuratedSources}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -136,22 +137,22 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource SecondaryForeground}"
-                               Text="The EasyNPC Discord also shares mugshots. Extract every pack into one folder."/>
+                               Text="{loc:T Wizard.MugshotSources.DiscordNote}"/>
                 </StackPanel>
-                <CheckBox Content="FaceFinder (download previews from npcfacefinder.com)" Margin="0,10,0,0"
+                <CheckBox Content="{loc:T Wizard.MugshotSources.FaceFinder}" Margin="0,10,0,0"
                           IsChecked="{Binding Wizard.UseFaceFinder}"/>
-                <CheckBox Content="Auto-generate missing mugshots (rendered on your PC)" Margin="0,6,0,0"
+                <CheckBox Content="{loc:T Wizard.MugshotSources.AutoGenerate}" Margin="0,6,0,0"
                           IsChecked="{Binding Wizard.UseAutoGeneration}"/>
-                <CheckBox Content="Live 3D tiles when you select an NPC" Margin="0,6,0,0"
+                <CheckBox Content="{loc:T Wizard.MugshotSources.LiveTiles}" Margin="0,6,0,0"
                           IsChecked="{Binding Wizard.UseLiveTiles}"/>
             </StackPanel>
         </DataTemplate>
 
         <DataTemplate DataType="{x:Type wiz:MugshotsFolderStep}">
             <StackPanel>
-                <TextBlock Text="Mugshots folder:" Margin="0,10,0,2" FontWeight="SemiBold"/>
+                <TextBlock Text="{loc:T Wizard.MugshotsFolder.Label}" Margin="0,10,0,2" FontWeight="SemiBold"/>
                 <DockPanel Style="{StaticResource PathRow}">
-                    <Button DockPanel.Dock="Right" Content="Browse..." Padding="10,2" Margin="6,0,0,0"
+                    <Button DockPanel.Dock="Right" Content="{loc:T Common.Browse}" Padding="10,2" Margin="6,0,0,0"
                             Command="{Binding Wizard.BrowseFolderCommand}" CommandParameter="MugshotsFolder"/>
                     <TextBox Text="{Binding Wizard.MugshotsFolder, UpdateSourceTrigger=PropertyChanged}"/>
                 </DockPanel>
@@ -160,26 +161,26 @@
 
         <DataTemplate DataType="{x:Type wiz:FaceFinderStep}">
             <StackPanel>
-                <TextBlock Text="FaceFinder cache folder (blank = default):" Margin="0,10,0,2" FontWeight="SemiBold"/>
+                <TextBlock Text="{loc:T Wizard.FaceFinder.FolderLabel}" Margin="0,10,0,2" FontWeight="SemiBold"/>
                 <DockPanel Style="{StaticResource PathRow}">
-                    <Button DockPanel.Dock="Right" Content="Browse..." Padding="10,2" Margin="6,0,0,0"
+                    <Button DockPanel.Dock="Right" Content="{loc:T Common.Browse}" Padding="10,2" Margin="6,0,0,0"
                             Command="{Binding Wizard.BrowseFolderCommand}" CommandParameter="FaceFinderMugshotsFolder"/>
                     <TextBox Text="{Binding Wizard.FaceFinderMugshotsFolder, UpdateSourceTrigger=PropertyChanged}"/>
                 </DockPanel>
-                <Button Content="Test Connection" HorizontalAlignment="Left" Padding="10,2" Margin="0,8,0,0"
+                <Button Content="{loc:T Wizard.FaceFinder.TestConnection}" HorizontalAlignment="Left" Padding="10,2" Margin="0,8,0,0"
                         Command="{Binding Wizard.TestFaceFinderCommand}"/>
             </StackPanel>
         </DataTemplate>
 
         <DataTemplate DataType="{x:Type wiz:AutoGenerationStep}">
             <StackPanel>
-                <TextBlock Text="Auto-generated mugshots folder (blank = default):" Margin="0,10,0,2" FontWeight="SemiBold"/>
+                <TextBlock Text="{loc:T Wizard.AutoGen.FolderLabel}" Margin="0,10,0,2" FontWeight="SemiBold"/>
                 <DockPanel Style="{StaticResource PathRow}">
-                    <Button DockPanel.Dock="Right" Content="Browse..." Padding="10,2" Margin="6,0,0,0"
+                    <Button DockPanel.Dock="Right" Content="{loc:T Common.Browse}" Padding="10,2" Margin="6,0,0,0"
                             Command="{Binding Wizard.BrowseFolderCommand}" CommandParameter="AutogenMugshotsFolder"/>
                     <TextBox Text="{Binding Wizard.AutogenMugshotsFolder, UpdateSourceTrigger=PropertyChanged}"/>
                 </DockPanel>
-                <TextBlock Text="Renderer:" Margin="0,10,0,2" FontWeight="SemiBold"/>
+                <TextBlock Text="{loc:T Wizard.AutoGen.RendererLabel}" Margin="0,10,0,2" FontWeight="SemiBold"/>
                 <ComboBox Width="220" HorizontalAlignment="Left"
                           ItemsSource="{Binding Wizard.Renderers}" SelectedItem="{Binding Wizard.Renderer}"/>
             </StackPanel>
@@ -187,9 +188,9 @@
 
         <DataTemplate DataType="{x:Type wiz:OutputDirectoryStep}">
             <StackPanel>
-                <TextBlock Text="Output folder:" Margin="0,10,0,2" FontWeight="SemiBold"/>
+                <TextBlock Text="{loc:T Wizard.OutputDirectory.Label}" Margin="0,10,0,2" FontWeight="SemiBold"/>
                 <DockPanel Style="{StaticResource PathRow}">
-                    <Button DockPanel.Dock="Right" Content="Browse..." Padding="10,2" Margin="6,0,0,0"
+                    <Button DockPanel.Dock="Right" Content="{loc:T Common.Browse}" Padding="10,2" Margin="6,0,0,0"
                             Command="{Binding Wizard.BrowseFolderCommand}" CommandParameter="OutputDirectory"/>
                     <TextBox Text="{Binding Wizard.OutputDirectory, UpdateSourceTrigger=PropertyChanged}"/>
                 </DockPanel>
@@ -198,7 +199,7 @@
 
         <DataTemplate DataType="{x:Type wiz:OutputPluginNameStep}">
             <StackPanel>
-                <TextBlock Text="Output plugin name:" Margin="0,10,0,2" FontWeight="SemiBold"/>
+                <TextBlock Text="{loc:T Wizard.OutputPluginName.Label}" Margin="0,10,0,2" FontWeight="SemiBold"/>
                 <TextBox Width="260" HorizontalAlignment="Left"
                          Text="{Binding Wizard.OutputPluginName, UpdateSourceTrigger=PropertyChanged}"/>
             </StackPanel>
@@ -206,7 +207,7 @@
 
         <DataTemplate DataType="{x:Type wiz:PatchingModeStep}">
             <StackPanel>
-                <TextBlock Text="Patching mode:" Margin="0,10,0,2" FontWeight="SemiBold"/>
+                <TextBlock Text="{loc:T Wizard.PatchingMode.Label}" Margin="0,10,0,2" FontWeight="SemiBold"/>
                 <ComboBox Width="220" HorizontalAlignment="Left"
                           ItemsSource="{Binding Wizard.PatchingModes}" SelectedItem="{Binding Wizard.PatchingMode}"
                           ItemTemplate="{StaticResource ModeDisplayItem}"/>
@@ -215,12 +216,12 @@
 
         <DataTemplate DataType="{x:Type wiz:OutputBackendStep}">
             <StackPanel>
-                <TextBlock Text="Output type:" Margin="0,10,0,2" FontWeight="SemiBold"/>
+                <TextBlock Text="{loc:T Wizard.OutputBackend.Label}" Margin="0,10,0,2" FontWeight="SemiBold"/>
                 <ComboBox Width="220" HorizontalAlignment="Left"
                           ItemsSource="{Binding Wizard.OutputBackends}" SelectedItem="{Binding Wizard.OutputBackend}"
                           ItemTemplate="{StaticResource ModeDisplayItem}"/>
                 <StackPanel x:Name="RecastPanel" Visibility="Collapsed">
-                    <TextBlock Text="Recast mode:" Margin="0,10,0,2" FontWeight="SemiBold"/>
+                    <TextBlock Text="{loc:T Wizard.OutputBackend.RecastModeLabel}" Margin="0,10,0,2" FontWeight="SemiBold"/>
                     <ComboBox Width="220" HorizontalAlignment="Left"
                               ItemsSource="{Binding Wizard.RecastModes}" SelectedItem="{Binding Wizard.RecastMode}"
                               ItemTemplate="{StaticResource ModeDisplayItem}"/>
@@ -292,10 +293,10 @@
 
                 <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,14,0,0" Padding="0,8,0,0">
                     <StackPanel>
-                        <TextBlock Text="Checking..." FontStyle="Italic"
+                        <TextBlock Text="{loc:T Wizard.Checking}" FontStyle="Italic"
                                    Visibility="{Binding CurrentStep.IsValidating, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                         <ItemsControl ItemsSource="{Binding CurrentStep.Findings}"/>
-                        <CheckBox Content="I have read the warnings above and want to continue anyway" Margin="0,8,0,0"
+                        <CheckBox Content="{loc:T Wizard.AcknowledgeWarnings}" Margin="0,8,0,0"
                                   IsChecked="{Binding CurrentStep.WarningsAcknowledged}"
                                   Visibility="{Binding CurrentStep.HasWarnings, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                     </StackPanel>
@@ -305,9 +306,9 @@
 
         <!-- Navigation -->
         <DockPanel Grid.Row="2">
-            <Button DockPanel.Dock="Left" Content="Cancel" Width="90" Command="{Binding CancelCommand}"/>
+            <Button DockPanel.Dock="Left" Content="{loc:T Common.Cancel}" Width="90" Command="{Binding CancelCommand}"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="&lt; Back" Width="90" Margin="0,0,8,0" Command="{Binding BackCommand}"/>
+                <Button Content="{loc:T Wizard.BackButton}" Width="90" Margin="0,0,8,0" Command="{Binding BackCommand}"/>
                 <Button Content="{Binding NextButtonText}" Width="90" IsDefault="True" Command="{Binding NextCommand}"/>
             </StackPanel>
         </DockPanel>

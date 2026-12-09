@@ -1271,15 +1271,10 @@ public class NpcMeshResolver
 
         var loss = _outfitDisplayResolver.FindRuntimeOutfitAntlerLoss(target, npcFormKey, modSetting);
         if (!loss.AnyDropped) return string.Empty;
-        return $"The antlers this mod gives this NPC are lost in game: {loss.SourceDetail} replaces " +
-               "the outfit carrying them. " +
+        return L.F("Preview.AntlerLost.Notice", loss.SourceDetail) +
                (_settings.WigHandlingActiveForOutputMode
-                   ? "Include Outfits can't help: the runtime outfit wins over the record. To keep them, " +
-                     "use a Remedy below, or set this mod's Antler Handling Mode to \"Forward To Outfit\" " +
-                     "(adds them to the outfit the NPC actually wears)."
-                   : "Include Outfits can't help: the runtime outfit wins over the record, and plain Create " +
-                     "output mode can't run antler handling. To keep them, switch to Create and Patch or " +
-                     "SkyPatcher output and use a Remedy below.");
+                   ? L.T("Preview.AntlerLost.AdviceActive")
+                   : L.T("Preview.AntlerLost.AdviceCreate"));
     }
 
     /// <summary>Active-selection companion to <see cref="AntlerRemedyAppliedNotice"/>.</summary>
@@ -1303,9 +1298,9 @@ public class NpcMeshResolver
         return applied switch
         {
             RuntimeOutfitAntlerChoice.ForwardToSkin =>
-                "Antlers forwarded to the skin for this NPC (a runtime outfit replaces the one carrying them)",
+                L.T("Preview.AntlerRemedy.AppliedSkin"),
             RuntimeOutfitAntlerChoice.ConvertToHeadParts =>
-                "Antlers converted to head parts for this NPC (a runtime outfit replaces the one carrying them)",
+                L.T("Preview.AntlerRemedy.AppliedConvert"),
             _ => string.Empty,
         };
     }

@@ -342,8 +342,7 @@ public static class FaceGenLadder
         {
             return Build(i, FaceGenLadderRow.Neither, legacy,
                 FaceGenSourceChoice.None, FaceGenSourceChoice.None, false,
-                $"{i.NpcIdentifier} takes its appearance from a levelled list, so the game picks a " +
-                $"face for it at runtime. No face files are needed and none were copied.");
+                L.F("Mods.FaceGenLadder.LevelledList", i.NpcIdentifier));
         }
 
         // An unfollowable chain means there is no face to evaluate anywhere — not the donor's
@@ -352,8 +351,7 @@ public static class FaceGenLadder
         if (i.ChainStatus == FaceGenChainStatus.Unfollowable)
         {
             return Abort(i, FaceGenLadderRow.Neither, legacy,
-                "this NPC inherits its appearance from another NPC, but that chain could not be " +
-                "followed (the template is missing, points at a levelled NPC, or loops)");
+                L.T("Mods.FaceGenLadder.UnfollowableChain"));
         }
 
         // The output record keeps inheriting, so there is no path this pass may write to — see
@@ -365,10 +363,7 @@ public static class FaceGenLadder
         {
             return Build(i, FaceGenLadderRow.Neither, legacy,
                 FaceGenSourceChoice.None, FaceGenSourceChoice.None, false,
-                $"{i.NpcIdentifier} takes its appearance from another NPC, and Templated NPCs is set to " +
-                $"use the template's appearance, so nothing from '{i.ModName}' can reach it. No face " +
-                $"files were copied: they would have to be written under the template's name, which " +
-                $"would break that NPC's face as well as leaving this one unchanged.");
+                L.F("Mods.FaceGenLadder.KeepsInheritedFace", i.NpcIdentifier, i.ModName));
         }
 
         bool hasNif = i.SourceNif != FaceGenAssetPresence.NotFound;
@@ -387,7 +382,7 @@ public static class FaceGenLadder
         {
             FaceGenLadderRow.NifAndDds => Build(i, row, legacy,
                 FaceGenSourceChoice.AppearanceMod, FaceGenSourceChoice.AppearanceMod, false,
-                $"'{i.ModName}' supplies both the face mesh and the face tint."),
+                L.F("Mods.FaceGenLadder.NifAndDds", i.ModName)),
 
             FaceGenLadderRow.NifOnly => ResolveNifOnly(i, row, legacy),
 
@@ -417,9 +412,7 @@ public static class FaceGenLadder
         if (i.OriginDds != FaceGenAssetPresence.NotFound)
         {
             return Build(i, row, legacy, FaceGenSourceChoice.AppearanceMod, FaceGenSourceChoice.Origin, false,
-                $"'{i.ModName}' supplies the face mesh but no face tint, so the tint is being taken " +
-                $"from the mod that originally added this NPC. If the skin tone looks wrong, that mod " +
-                $"is the reason.");
+                L.F("Mods.FaceGenLadder.NifOnly.OriginTint", i.ModName));
         }
 
         if (i.WinnerDdsExists)
@@ -431,16 +424,13 @@ public static class FaceGenLadder
                 : FaceGenSourceChoice.Winner;
 
             return Build(i, row, legacy, FaceGenSourceChoice.AppearanceMod, choice, false,
-                $"'{i.ModName}' supplies the face mesh but no face tint, and the mod that originally " +
-                $"added this NPC has none either, so the tint already installed by another mod is being " +
-                $"used. If the skin tone looks wrong, that is why.");
+                L.F("Mods.FaceGenLadder.NifOnly.WinnerTint", i.ModName));
         }
 
         // The discoloured-face consequence rides on MissingTintEverywhere (reported after the run
         // by NpcWarningReporter) rather than being stated here, where it would be verbose-gated.
         return Build(i, row, legacy, FaceGenSourceChoice.AppearanceMod, FaceGenSourceChoice.None, false,
-            $"'{i.ModName}' supplies the face mesh but no face tint, and no replacement tint could be " +
-            $"found.");
+            L.F("Mods.FaceGenLadder.NifOnly.NoTint", i.ModName));
     }
 
     // Row 3 — tint present, mesh missing, and the mod edits the record. The mesh has to match
@@ -455,14 +445,13 @@ public static class FaceGenLadder
         if (originUsable)
         {
             return Build(i, row, legacy, FaceGenSourceChoice.Origin, FaceGenSourceChoice.AppearanceMod, false,
-                $"'{i.ModName}' supplies a face tint but no face mesh, so the mesh is being taken from " +
-                $"the mod that originally added this NPC. This is the normal shape of a tint-only mod.");
+                L.F("Mods.FaceGenLadder.DdsOnly.OriginMesh", i.ModName));
         }
 
         bool winnerUsable = i.WinnerNifExists && (i.WinnerNifCompatible ?? true);
         if (winnerUsable)
         {
-            string owner = string.IsNullOrWhiteSpace(i.WinnerNifOwner) ? "another mod" : $"'{i.WinnerNifOwner}'";
+            string owner = string.IsNullOrWhiteSpace(i.WinnerNifOwner) ? L.T("Mods.FaceGenLadder.AnotherMod") : $"'{i.WinnerNifOwner}'";
 
             // When the destination IS the path the winner already occupies, the correct action is
             // to copy nothing and let the game resolve it as it already does. The other cases
@@ -470,18 +459,13 @@ public static class FaceGenLadder
             // copied under the new name.
             return WinnerAlreadyAtDestination(i)
                 ? Build(i, row, legacy, FaceGenSourceChoice.WinnerInPlace, FaceGenSourceChoice.AppearanceMod, false,
-                    $"'{i.ModName}' supplies a face tint but no face mesh, and the original mod's mesh does " +
-                    $"not fit. The face mesh already installed by {owner} does fit, so it is being left in " +
-                    $"place and used as-is.")
+                    L.F("Mods.FaceGenLadder.DdsOnly.WinnerMeshInPlace", i.ModName, owner))
                 : Build(i, row, legacy, FaceGenSourceChoice.Winner, FaceGenSourceChoice.AppearanceMod, false,
-                    $"'{i.ModName}' supplies a face tint but no face mesh, and the original mod's mesh does " +
-                    $"not fit. The face mesh installed by {owner} does fit, so it is being copied for this NPC.");
+                    L.F("Mods.FaceGenLadder.DdsOnly.WinnerMeshCopied", i.ModName, owner));
         }
 
         return Abort(i, row, legacy,
-            $"'{i.ModName}' supplies a face tint but no face mesh, and no other installed mesh matches " +
-            $"this NPC's head parts. Patching it would produce the dark-face bug, so it is being left " +
-            $"unchanged. Pick a different mod for this NPC, or install one that provides its face mesh.");
+            L.F("Mods.FaceGenLadder.DdsOnly.NoMesh", i.ModName));
     }
 
     // Rows 4 and 5 — the mod ships no record for this NPC, so the record and the mesh both come
@@ -500,8 +484,7 @@ public static class FaceGenLadder
         if (forwardOriginRecord && !i.OriginRecordExists)
         {
             return Abort(i, row, legacy,
-                $"'{i.ModName}' does not change this NPC's appearance record, and the mod that " +
-                $"originally added the NPC could not be read, so there is nothing to copy from.");
+                L.F("Mods.FaceGenLadder.OriginUnreadable", i.ModName));
         }
 
         // Row 5 has no tint from the appearance mod either, so it falls back the same way row 2 does.
@@ -531,27 +514,23 @@ public static class FaceGenLadder
             // verbose-gated sentence.
             return Build(i, row, legacy, FaceGenSourceChoice.Origin, ddsChoice, forwardOriginRecord,
                 forwardOriginRecord
-                    ? $"'{i.ModName}' does not change this NPC's appearance record, so both the record and " +
-                      $"the face mesh are being taken from the mod that originally added the NPC."
-                    : $"'{i.ModName}' changes this NPC's appearance but ships no face files for it, so the " +
-                      $"face mesh is being taken from the mod that originally added the NPC.");
+                    ? L.F("Mods.FaceGenLadder.OriginRecordAndMesh", i.ModName)
+                    : L.F("Mods.FaceGenLadder.OriginMeshOnly", i.ModName));
         }
 
         if (i.WinnerNifExists && (i.WinnerNifCompatible ?? true))
         {
-            string owner = string.IsNullOrWhiteSpace(i.WinnerNifOwner) ? "another mod" : $"'{i.WinnerNifOwner}'";
+            string owner = string.IsNullOrWhiteSpace(i.WinnerNifOwner) ? L.T("Mods.FaceGenLadder.AnotherMod") : $"'{i.WinnerNifOwner}'";
             var choice = WinnerAlreadyAtDestination(i)
                 ? FaceGenSourceChoice.WinnerInPlace
                 : FaceGenSourceChoice.Winner;
 
             return Build(i, row, legacy, choice, ddsChoice, forwardOriginRecord,
-                $"'{i.ModName}' ships no face mesh for this NPC and neither does the mod that originally " +
-                $"added it, so the mesh installed by {owner} is being used.");
+                L.F("Mods.FaceGenLadder.WinnerMesh", i.ModName, owner));
         }
 
         return Abort(i, row, legacy,
-            $"no face mesh could be found for this NPC in '{i.ModName}', in the mod that originally " +
-            $"added it, or anywhere else in your mod list, so it is being left unchanged.");
+            L.F("Mods.FaceGenLadder.NoMeshAnywhere", i.ModName));
     }
 
     /// <summary>
@@ -590,5 +569,5 @@ public static class FaceGenLadder
                                     || i.SourceNifCompatible.HasValue,
             PlannedAction: "Abort",
             LegacyAction: legacy,
-            LogLine: $"Skipping {i.NpcIdentifier}: {reason}");
+            LogLine: L.F("Mods.FaceGenLadder.Skipping", i.NpcIdentifier, reason));
 }

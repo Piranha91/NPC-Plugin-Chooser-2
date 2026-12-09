@@ -49,7 +49,7 @@ public static class RecastRaceCompatibility
         if (donorRace.FormKey.Equals(targetRace.FormKey)) return new Verdict(null, null);
 
         bool female = Auxilliary.GetGender(donor) == Gender.Female;
-        string sexLabel = female ? "female" : "male";
+        string sexLabel = female ? L.T("Run.RecastRace.Female") : L.T("Run.RecastRace.Male");
 
         // 1. Effective skin.
         FormKey? donorSkin = !donor.WornArmor.IsNull ? donor.WornArmor.FormKey : NullableKey(donorRace.Skin);
@@ -63,8 +63,8 @@ public static class RecastRaceCompatibility
             if (!targetSlots.TryGetValue(slot, out var targetAddon))
             {
                 return new Verdict(
-                    $"its {slot} would be invisible: the skin it would wear ({Describe(targetSkin)}) has no ArmorAddon " +
-                    $"for {Describe(targetRace)}, while the donor's {Describe(donorRace)} body has one ({donorAddon.FormKey})", null);
+                    L.F("Run.RecastRace.SlotInvisible", slot, Describe(targetSkin), Describe(targetRace),
+                        Describe(donorRace), donorAddon.FormKey), null);
             }
 
             if (donorAddon.FormKey.Equals(targetAddon.FormKey)) continue;
@@ -76,16 +76,14 @@ public static class RecastRaceCompatibility
             if (!string.Equals(donorModel, targetModel, StringComparison.OrdinalIgnoreCase))
             {
                 return new Verdict(
-                    $"its {slot} would not match the face: {Describe(targetRace)} renders the {sexLabel} mesh " +
-                    $"'{targetModel ?? "(none)"}' (ArmorAddon {targetAddon.FormKey}), but the donor's face was made " +
-                    $"for '{donorModel ?? "(none)"}' (ArmorAddon {donorAddon.FormKey}), so a seam shows", null);
+                    L.F("Run.RecastRace.MeshMismatch", slot, Describe(targetRace), sexLabel,
+                        targetModel ?? "(none)", targetAddon.FormKey, donorModel ?? "(none)", donorAddon.FormKey), null);
             }
             if (!Nullable.Equals(donorTexture, targetTexture))
             {
                 return new Verdict(
-                    $"its {slot} would not match the face: {Describe(targetRace)} renders the {sexLabel} skin texture " +
-                    $"{Describe(targetTexture)} (ArmorAddon {targetAddon.FormKey}), but the donor's face was made for " +
-                    $"{Describe(donorTexture)} (ArmorAddon {donorAddon.FormKey}), so the skin tone changes at the neck", null);
+                    L.F("Run.RecastRace.SkinTextureMismatch", slot, Describe(targetRace), sexLabel,
+                        Describe(targetTexture), targetAddon.FormKey, Describe(donorTexture), donorAddon.FormKey), null);
             }
         }
 
@@ -95,8 +93,8 @@ public static class RecastRaceCompatibility
         if (!string.Equals(donorSkeleton, targetSkeleton, StringComparison.OrdinalIgnoreCase))
         {
             return new Verdict(
-                $"{Describe(targetRace)} uses a different {sexLabel} skeleton ('{targetSkeleton ?? "none"}') from the " +
-                $"donor's {Describe(donorRace)} ('{donorSkeleton ?? "none"}'), so the head would not sit on the body", null);
+                L.F("Run.RecastRace.SkeletonMismatch", Describe(targetRace), sexLabel, targetSkeleton ?? "none",
+                    Describe(donorRace), donorSkeleton ?? "none"), null);
         }
 
         // 5. Height.

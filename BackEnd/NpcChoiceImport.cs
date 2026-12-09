@@ -43,7 +43,7 @@ internal static class NpcChoiceImport
                     (entry.GetValue(nameof(NpcChoiceDto.ModName), StringComparison.OrdinalIgnoreCase) != null ||
                      entry.GetValue(nameof(NpcChoiceDto.SourceNpcFormKey), StringComparison.OrdinalIgnoreCase) != null))))
             {
-                error = "The selected JSON is not an NPC choices export or an NPC_Token.json patch token.";
+                error = L.T("Mods.ImportChoices.NotAnExport");
                 return false;
             }
 
@@ -71,7 +71,7 @@ internal static class NpcChoiceImport
         }
         catch (JsonException ex)
         {
-            error = $"Could not read the file as an NPC choices export or an NPC_Token.json patch token: {ex.Message}";
+            error = L.F("Mods.ImportChoices.ReadFailed", ex.Message);
             return false;
         }
     }

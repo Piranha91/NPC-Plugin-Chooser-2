@@ -10,3 +10,4 @@
 //  injects its own global `Noggog.IDisposableExt.DisposeWith` with an identical signature, so those
 //  call sites continue to resolve without a shim.)
 global using RxApp = ReactiveUI.RxSchedulers;
+global using L = NPC_Plugin_Chooser_2.Localization.L;

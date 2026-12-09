@@ -191,8 +191,7 @@ public partial class WigForwarder
             int removedAntler = patchNpc.HeadParts.RemoveAll(l => l != null && antlerRemoveKeys.Contains(l.FormKey));
             if (removedAntler > 0)
             {
-                appendLog($"      Antler handling (Remove): removed {removedAntler} antler head part(s) from " +
-                          $"{npcIdentifier}; the baked FaceGen shape(s) are stripped after asset copy.",
+                appendLog("      " + L.F("Run.Records.WigForward.AntlerRemoved", removedAntler, npcIdentifier),
                     false, false);
             }
         }
@@ -209,9 +208,7 @@ public partial class WigForwarder
                 // The donor already pairs its wig with its own modeless bald placeholder, which
                 // survived the removal above. It discharges the same "must have a Hair part"
                 // requirement, so minting ours would only leave the NPC with two Hair parts.
-                appendLog($"      Wig handling: removed {removed} hair head part(s) from {npcIdentifier}; " +
-                          "the donor's own modeless bald hair head part is kept (the forwarded wig supplies " +
-                          "the hair). The baked FaceGen shape(s) are stripped after asset copy.",
+                appendLog("      " + L.F("Run.Records.WigForward.HairRemovedKeptBald", removed, npcIdentifier),
                     false, false);
             }
             else if (removed > 0)
@@ -222,9 +219,7 @@ public partial class WigForwarder
                     patchNpc.HeadParts.Add(baldKey.ToLink<IHeadPartGetter>());
                 }
 
-                appendLog($"      Wig handling: replaced {removed} hair head part(s) on {npcIdentifier} " +
-                          $"with the modeless '{BaldHairEditorId}' record (the forwarded wig supplies the hair; " +
-                          "the baked FaceGen shape(s) are stripped after asset copy).",
+                appendLog("      " + L.F("Run.Records.WigForward.HairReplacedWithBald", removed, npcIdentifier, BaldHairEditorId),
                     false, false);
             }
         }
@@ -241,8 +236,7 @@ public partial class WigForwarder
             if (repointed > 0 && patchNpc.HeadParts.All(l => l.FormKey != dupKey))
             {
                 patchNpc.HeadParts.Add(dupKey.ToLink<IHeadPartGetter>());
-                appendLog($"      Antler handling: repointed {npcIdentifier}'s head part to {dupKey} " +
-                          "(antler ExtraPart removed from the record for this NPC).", false, false);
+                appendLog("      " + L.F("Run.Records.WigForward.AntlerHeadPartRepointed", npcIdentifier, dupKey), false, false);
             }
         }
     }
@@ -305,8 +299,7 @@ public partial class WigForwarder
             result.MergedRecords.Add(armo);
             _mintedWigArmors[arma.FormKey] = armo.FormKey;
 
-            appendLog($"      Wig handling (ForwardToOutfit): minted wearable wig armor '{armo.EditorID}' " +
-                      $"({armo.FormKey}) for skin-carried ArmorAddon {arma.FormKey} ({npcIdentifier}).",
+            appendLog("      " + L.F("Run.Records.WigForward.WearableWigMinted", armo.EditorID, armo.FormKey, arma.FormKey, npcIdentifier),
                 false, false);
             return armo.FormKey;
         }
@@ -345,8 +338,8 @@ public partial class WigForwarder
 
         if (exceptions.Any())
         {
-            appendLog($"      Wig handling ERROR for {npcIdentifier}: could not merge wig ArmorAddon " +
-                      $"{arma.FormKey}:" + Environment.NewLine + string.Join(Environment.NewLine, exceptions),
+            appendLog("      " + L.F("Run.Records.WigForward.MergeArmaError", npcIdentifier, arma.FormKey) +
+                      Environment.NewLine + string.Join(Environment.NewLine, exceptions),
                 true, true);
         }
 
@@ -449,10 +442,10 @@ public partial class WigForwarder
         bool antlerRemove = routing.AntlerRemove;
 
         if (wigMode == WigHandlingMode.ForwardToSkin && !hasWnam && wigItems.Count > 0)
-            appendLog($"      Wig handling: {npcIdentifier} has no WNAM in the appearance plugin — the wig falls back to ForwardToOutfit.",
+            appendLog("      " + L.F("Run.Records.WigForward.NoWnam.Wig", npcIdentifier),
                 false, false);
         if (antlerMode == AntlerHandlingMode.ForwardToSkin && !hasWnam && antlerItems.Count > 0)
-            appendLog($"      Antler handling: {npcIdentifier} has no WNAM in the appearance plugin — the antler falls back to ForwardToOutfit.",
+            appendLog("      " + L.F("Run.Records.WigForward.NoWnam.Antler", npcIdentifier),
                 false, false);
 
         // Wig forwarded into an outfit that already holds headgear on the wig's biped slot (see
@@ -474,8 +467,7 @@ public partial class WigForwarder
             {
                 // The test only informs; a record it cannot read must not stop the forwarding
                 // that would have happened without it.
-                appendLog($"      Wig handling: could not check {npcIdentifier}'s outfit for headgear on the wig's " +
-                          $"body slot ({ex.Message}); forwarding the wig as usual.", true, false);
+                appendLog("      " + L.F("Run.Records.WigForward.HeadgearCheckFailed", npcIdentifier, ex.Message), true, false);
             }
 
             if (headgearConflicts.Count > 0 &&
@@ -485,11 +477,10 @@ public partial class WigForwarder
                 // still comes off the skin below (as ForwardToOutfit always does); it is just not
                 // added to the outfit, and no wearable wig armor is generated for it.
                 omitWigFromOutfit = true;
-                appendLog($"      Wig handling ({wigMode}): {npcIdentifier}'s wig is not added to outfit " +
-                          $"'{headgearConflicts[0].OutfitLabel}', which holds " +
-                          string.Join(" and ", headgearConflicts.Select(c => $"'{c.Headgear.Label}'").Distinct()) +
-                          " on the same body slot (stored choice: omit the wig). The NPC keeps the headgear " +
-                          "and has no wig.", false, false);
+                appendLog("      " + L.F("Run.Records.WigForward.WigOmittedForHeadgear", wigMode, npcIdentifier,
+                          headgearConflicts[0].OutfitLabel,
+                          string.Join(L.T("Run.Records.WigForward.ListAnd"), headgearConflicts.Select(c => $"'{c.Headgear.Label}'").Distinct())),
+                    false, false);
             }
         }
 
@@ -632,9 +623,7 @@ public partial class WigForwarder
         //    carries it.)
         if (antlerRemove && antlerItems.Count > 0 && result.OutfitDuplicateKey == null && !includeOutfit)
         {
-            appendLog($"      Antler handling (Remove): {npcIdentifier}'s worn outfit is not being forwarded " +
-                      "(Include Outfit off), so the outfit antler cannot be stripped here — the load order owns " +
-                      "the worn outfit. The antler is not forwarded, so it will only appear if that outfit already carries it.",
+            appendLog("      " + L.F("Run.Records.WigForward.AntlerOutfitNotForwarded", npcIdentifier),
                 false, false);
         }
 
@@ -712,7 +701,7 @@ public partial class WigForwarder
         if (!Auxilliary.TryDuplicateGenericRecordAsNew(wnamGetter, _environmentStateProvider.OutputMod,
                 out dynamic? dupDyn, out string exceptionString) || dupDyn is not Armor dup)
         {
-            appendLog($"      Wig handling ERROR for {npcIdentifier}: could not duplicate WNAM {wnamKey}: {exceptionString}",
+            appendLog("      " + L.F("Run.Records.WigForward.DuplicateWnamError", npcIdentifier, wnamKey, exceptionString),
                 true, true);
             return;
         }
@@ -778,14 +767,14 @@ public partial class WigForwarder
             result.MergedRecords.AddRange(merged);
             if (exceptions.Any())
             {
-                appendLog("Exceptions during wig skin-forwarding merge for " + npcIdentifier + ":" +
+                appendLog(L.F("Run.Records.WigForward.SkinMergeExceptions", npcIdentifier) +
                           Environment.NewLine + string.Join(Environment.NewLine, exceptions), true, false);
             }
         }
 
-        string addPart = appended > 0 ? $"transferred {appended} wig/antler ArmorAddon(s)" : "no ArmorAddons transferred";
-        string rmPart = removedArmas > 0 ? $", stripped {removedArmas} baked-in ArmorAddon(s)" : "";
-        appendLog($"      Wig/antler handling (skin): duplicated WNAM {wnamKey} as {dup.FormKey} — {addPart}{rmPart}.",
+        string addPart = appended > 0 ? L.F("Run.Records.WigForward.Skin.Transferred", appended) : L.T("Run.Records.WigForward.Skin.NoneTransferred");
+        string rmPart = removedArmas > 0 ? L.F("Run.Records.WigForward.Skin.Stripped", removedArmas) : "";
+        appendLog("      " + L.F("Run.Records.WigForward.Skin.WnamDuplicated", wnamKey, dup.FormKey, addPart, rmPart),
             false, false);
     }
 
@@ -856,7 +845,7 @@ public partial class WigForwarder
             if (!Auxilliary.TryDuplicateGenericRecordAsNew(effectiveOutfit, _environmentStateProvider.OutputMod,
                     out dynamic? dupDyn, out string exceptionString) || dupDyn is not Outfit dup)
             {
-                appendLog($"      Wig handling ERROR for {npcIdentifier}: could not duplicate outfit {display.OutfitFormKey}: {exceptionString}",
+                appendLog("      " + L.F("Run.Records.WigForward.DuplicateOutfitError", npcIdentifier, display.OutfitFormKey, exceptionString),
                     true, true);
                 return;
             }
@@ -908,16 +897,16 @@ public partial class WigForwarder
             result.MergedRecords.AddRange(merged);
             if (exceptions.Any())
             {
-                appendLog("Exceptions during wig outfit-forwarding merge for " + npcIdentifier + ":" +
+                appendLog(L.F("Run.Records.WigForward.OutfitMergeExceptions", npcIdentifier) +
                           Environment.NewLine + string.Join(Environment.NewLine, exceptions), true, false);
             }
         }
 
-        string stripNote = stripped > 0 ? $", stripped {stripped} skin/removed item(s)" : "";
-        appendLog($"      Wig/antler handling (ForwardToOutfit): duplicated outfit " +
-                  $"{(display.OutfitFormKey?.ToString() ?? "(none — authored new)")} as {dupOutfit.FormKey} " +
-                  $"and added {addPieces.Count} wig/antler armor(s){stripNote} " +
-                  $"(effective outfit source: {display.Source}{(display.SourceDetail != null ? ", " + display.SourceDetail : "")}).",
+        string stripNote = stripped > 0 ? L.F("Run.Records.WigForward.Outfit.Stripped", stripped) : "";
+        appendLog("      " + L.F("Run.Records.WigForward.Outfit.Duplicated",
+                  display.OutfitFormKey?.ToString() ?? L.T("Run.Records.WigForward.Outfit.NoneAuthoredNew"), dupOutfit.FormKey,
+                  addPieces.Count, stripNote,
+                  $"{display.Source}{(display.SourceDetail != null ? ", " + display.SourceDetail : "")}"),
             false, false);
 
         // A record-level DefaultOutfit assignment does not survive a runtime
@@ -929,8 +918,7 @@ public partial class WigForwarder
             var who = new List<string>();
             if (display.Contest.SkyPatcher) who.Add($"SkyPatcher ({display.Contest.SkyPatcherDetail})");
             if (display.Contest.Spid) who.Add($"SPID ({display.Contest.SpidDetail})");
-            appendLog($"      Note: {npcIdentifier}'s outfit is also distributed at runtime by " +
-                      string.Join(" and ", who) + " — the forwarded outfit must be republished there to stick.",
+            appendLog("      " + L.F("Run.Records.WigForward.Outfit.RuntimeDistributed", npcIdentifier, string.Join(L.T("Run.Records.WigForward.ListAnd"), who)),
                 false, false);
         }
     }
@@ -973,8 +961,8 @@ public partial class WigForwarder
         if (!Auxilliary.TryDuplicateGenericRecordAsNew(donorOutfit, _environmentStateProvider.OutputMod,
                 out dynamic? dupDyn, out string exceptionString) || dupDyn is not Outfit dup)
         {
-            appendLog($"      Wig handling ERROR for {npcIdentifier}: could not duplicate forwarded outfit " +
-                      $"{donorOutfit.FormKey} for wig removal: {exceptionString}", true, true);
+            appendLog("      " + L.F("Run.Records.WigForward.DuplicateForwardedOutfitError", npcIdentifier, donorOutfit.FormKey,
+                      exceptionString), true, true);
             return;
         }
 
@@ -1000,13 +988,12 @@ public partial class WigForwarder
             result.MergedRecords.AddRange(merged);
             if (exceptions.Any())
             {
-                appendLog("Exceptions during wig outfit-strip merge for " + npcIdentifier + ":" +
+                appendLog(L.F("Run.Records.WigForward.OutfitStripMergeExceptions", npcIdentifier) +
                           Environment.NewLine + string.Join(Environment.NewLine, exceptions), true, false);
             }
         }
 
-        appendLog($"      Wig/antler handling: duplicated forwarded outfit {donorOutfit.FormKey} " +
-                  $"as {dup.FormKey} with {removed} wig/antler item(s) removed (moved to skin, or antler Remove).",
+        appendLog("      " + L.F("Run.Records.WigForward.ForwardedOutfitStripped", donorOutfit.FormKey, dup.FormKey, removed),
             false, false);
     }
 
@@ -1201,9 +1188,8 @@ public partial class WigForwarder
             if (dup == null) return;
             dupKey = dup.FormKey;
 
-            appendLog($"      Antler handling: duplicated head part '{parentHp.EditorID}' {parentHp.FormKey} " +
-                      $"as {dupKey} minus {removed} baked antler ExtraPart(s) — the head part stays, its antler " +
-                      $"shape is stripped from the record and the NIF ({(perNpc ? "this NPC only" : "shared across NPCs")}).",
+            appendLog("      " + L.F("Run.Records.WigForward.AntlerHeadPartDuplicated", parentHp.EditorID, parentHp.FormKey, dupKey, removed,
+                      perNpc ? L.T("Run.Records.WigForward.Scope.ThisNpcOnly") : L.T("Run.Records.WigForward.Scope.SharedAcrossNpcs")),
                 false, false);
         }
 
@@ -1276,8 +1262,7 @@ public partial class WigForwarder
         if (!Auxilliary.TryDuplicateGenericRecordAsNew(source, _environmentStateProvider.OutputMod,
                 out dynamic? dupDyn, out string err) || dupDyn is not HeadPart dup)
         {
-            appendLog($"      Antler handling ERROR: could not duplicate head part '{source.EditorID}' " +
-                      $"{source.FormKey} to strip its antler ExtraPart(s): {err}", true, true);
+            appendLog("      " + L.F("Run.Records.WigForward.DuplicateHeadPartError", source.EditorID, source.FormKey, err), true, true);
             return null;
         }
 
@@ -1307,8 +1292,8 @@ public partial class WigForwarder
             result.MergedRecords.AddRange(merged);
             if (exceptions.Any())
             {
-                appendLog("Exceptions during antler ExtraPart head-part strip merge for " +
-                          Auxilliary.GetLogString(donorNpc, _settings.LocalizationLanguage) + ":" +
+                appendLog(L.F("Run.Records.WigForward.HeadPartStripMergeExceptions",
+                          Auxilliary.GetLogString(donorNpc, _settings.LocalizationLanguage)) +
                           Environment.NewLine + string.Join(Environment.NewLine, exceptions), true, false);
             }
         }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -27,23 +27,24 @@ public sealed class VM_HelpWindow
     public VM_HelpWindow(HelpTopic topic, string? pictureFolder = null)
     {
         Topic = topic;
-        Paragraphs = HelpMarkup.Parse(topic.Text);
-        Pictures = LoadPictures(topic.Pictures, pictureFolder ?? PictureFolder);
+        Paragraphs = HelpMarkup.Parse(Localization.LocalizationCatalog.HelpText(topic));
+        Pictures = LoadPictures(topic, pictureFolder ?? PictureFolder);
     }
 
     public HelpTopic Topic { get; }
-    public string Title => Topic.Title;
+    public string Title => Localization.LocalizationCatalog.HelpTitle(Topic);
     public IReadOnlyList<HelpParagraph> Paragraphs { get; }
     public IReadOnlyList<HelpPictureView> Pictures { get; }
     public bool HasPictures => Pictures.Count > 0;
 
     /// <summary>Loads each picture that exists. A missing or unreadable file is skipped, so the
     /// topic shows its text without it.</summary>
-    private static IReadOnlyList<HelpPictureView> LoadPictures(IEnumerable<HelpPicture> pictures, string folder)
+    private static IReadOnlyList<HelpPictureView> LoadPictures(HelpTopic topic, string folder)
     {
         var loaded = new List<HelpPictureView>();
-        foreach (var picture in pictures)
+        for (int p = 0; p < topic.Pictures.Count; p++)
         {
+            var picture = topic.Pictures[p];
             string path = Path.Combine(folder, picture.FileName);
             if (!File.Exists(path)) continue;
             try
@@ -54,8 +55,13 @@ public sealed class VM_HelpWindow
                 image.UriSource = new Uri(path, UriKind.Absolute);
                 image.EndInit();
                 image.Freeze();
-                loaded.Add(new HelpPictureView(image, image.PixelWidth, picture.Caption,
-                    picture.ColumnLabels ?? Array.Empty<string>(), picture.RowLabels ?? Array.Empty<string>()));
+                // In the interface language; the keys are LocalizationCatalog's.
+                var columns = (picture.ColumnLabels ?? Array.Empty<string>())
+                    .Select((label, i) => L.Tr(Localization.LocalizationCatalog.HelpColumnKey(topic, p, i), label)).ToArray();
+                var rows = (picture.RowLabels ?? Array.Empty<string>())
+                    .Select((label, i) => L.Tr(Localization.LocalizationCatalog.HelpRowKey(topic, p, i), label)).ToArray();
+                loaded.Add(new HelpPictureView(image, image.PixelWidth,
+                    L.Tr(Localization.LocalizationCatalog.HelpCaptionKey(topic, p), picture.Caption), columns, rows));
             }
             catch (Exception)
             {

@@ -124,14 +124,8 @@ public static class GlViewportFailsafe
         try
         {
             ScrollableMessageBox.ShowWarning(
-                "N.P.C.2 could not display an interactive 3D view on this PC's graphics setup, " +
-                "so it has been closed and Live Tiles have been turned off.\n\n" +
-                "Mugshot images and mugshot generation are not affected. Interactive 3D previews " +
-                "will likely fail the same way on this setup.\n\n" +
-                "If this is a laptop with two graphics cards, setting N.P.C.2 to use the " +
-                "high-performance GPU in Windows Graphics settings may fix it.\n\n" +
-                $"Details: {ex.GetType().Name}: {ex.Message}",
-                "3D View Unavailable");
+                L.F("Preview.GlFailsafe.Message", ex.GetType().Name, ex.Message),
+                L.T("Preview.GlFailsafe.Title"));
         }
         catch (Exception dialogEx)
         {

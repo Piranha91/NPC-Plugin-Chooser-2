@@ -109,6 +109,13 @@
       <Content Include="Help\*.jpg">
         <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       </Content>
+      <!-- Interface translations: loose files beside the exe, read at startup by
+           Localization.L, so a native speaker can correct one with a text editor.
+           en.json is the English master; see Languages\README.md. -->
+      <None Remove="Languages\**" />
+      <Content Include="Languages\*.json;Languages\README.md">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </Content>
     </ItemGroup>
 
     <ItemGroup>

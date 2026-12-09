@@ -7,6 +7,7 @@ using System.Reactive.Disposables.Fluent;
 using Mutagen.Bethesda.Plugins;
 using NPC_Plugin_Chooser_2.BackEnd;
 using NPC_Plugin_Chooser_2.BackEnd.OutfitDistribution;
+using NPC_Plugin_Chooser_2.Localization;
 using NPC_Plugin_Chooser_2.Models;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
@@ -29,7 +30,7 @@ public sealed record RuntimeOutfitWigGroupRow(RuntimeOutfitWigRisk Risk, IReadOn
     public string Description => RuntimeOutfitWigGrouping.Describe(Risk);
 
     /// <summary>"1 NPC" / "12 NPCs".</summary>
-    public string CountText => WigHeadgearConflictGrouping.Plural(Npcs.Count, "NPC");
+    public string CountText => WigHeadgearConflictGrouping.NpcCountText(Npcs.Count);
 }
 
 /// <summary>
@@ -57,9 +58,7 @@ public sealed class RuntimeOutfitWigGrouping
     public IReadOnlyList<object> Rows { get; }
 
     /// <summary>"3 NPCs in 2 groups".</summary>
-    public string TotalsText =>
-        $"{WigHeadgearConflictGrouping.Plural(NpcFormKeys.Count, "NPC")} in " +
-        $"{WigHeadgearConflictGrouping.Plural(Groups.Count, "group")}";
+    public string TotalsText => WigHeadgearConflictGrouping.FormatTotals(NpcFormKeys.Count, Groups.Count);
 
     public static RuntimeOutfitWigGrouping From(IEnumerable<RuntimeOutfitWigCase>? cases)
     {
@@ -95,16 +94,15 @@ public sealed class RuntimeOutfitWigGrouping
     /// <summary>The case as a sentence about what WOULD happen in game.</summary>
     public static string Describe(RuntimeOutfitWigRisk risk)
     {
-        string wigs = string.Join(", ", risk.WigPieces.Select(p => $"'{p.Label}'"));
+        string wigs = string.Join(", ", risk.WigPieces.Select(p => L.F("Dialogs.RuntimeOutfitWig.WigName", p.Label)));
         string carried = risk.ForwardedByNpc2
-            ? "would be forwarded by NPC2 into the outfit"
-            : "is carried in the mod's outfit";
+            ? L.T("Dialogs.RuntimeOutfitWig.CarriedForwarded")
+            : L.T("Dialogs.RuntimeOutfitWig.CarriedInMod");
         string outcome = risk.LossPredicted
-            ? "It replaces the NPC's whole outfit in game, so the wig would be lost."
-            : "SPID currently leaves this NPC's outfit alone, because NPC2's SkyPatcher line changes the " +
-              "default outfit after SPID recorded it. That can change (another outfit, a script, a SPID update), " +
-              "and the wig would then be lost.";
-        return $"Wig {wigs} {carried}. {risk.Distributor} gives outfit '{risk.DistributedOutfitLabel}'. {outcome}";
+            ? L.T("Dialogs.RuntimeOutfitWig.OutcomeLost")
+            : L.T("Dialogs.RuntimeOutfitWig.OutcomeDormant");
+        return L.F("Dialogs.RuntimeOutfitWig.GroupDescription",
+            wigs, carried, risk.Distributor, risk.DistributedOutfitLabel, outcome);
     }
 }
 
@@ -115,38 +113,24 @@ public sealed class RuntimeOutfitWigGrouping
 /// </summary>
 public sealed class VM_RuntimeOutfitWigWindow : ReactiveObject, IDisposable
 {
-    public const string WindowTitle = "Wig in an outfit an outfit distributor replaces";
+    // Display names the help guard (HelpTopicCatalog/HelpTopicWatch) checks against the English help text.
+    public static string WindowTitle => L.T("Dialogs.RuntimeOutfitWig.Title");
 
-    public const string ExplanationText =
-        "The NPCs below wear a wig that is carried in their outfit, and an installed SPID or SkyPatcher outfit " +
-        "file names them. Such a file replaces the whole outfit in game, so the wig can be lost with it. " +
-        "Choose what NPC2 should do with the wig for these NPCs.";
+    public static string ExplanationText => L.T("Dialogs.RuntimeOutfitWig.Explanation");
 
-    public const string CannotConvertText =
-        "Plain Create output cannot run wig handling, so the wig cannot be moved to the skin or converted " +
-        "here. Switch to Create and Patch or SkyPatcher output to have those choices.";
+    public static string CannotConvertText => L.T("Dialogs.RuntimeOutfitWig.CannotConvert");
 
-    public const string ContinueButtonText = "Continue (the wig may be lost)";
-    public const string SkinButtonText = "Forward the wig to the skin";
-    public const string ConvertButtonText = "Convert to Headparts";
-    public const string CancelButtonText = "Cancel run";
-    public const string RememberText = "Remember this choice for these NPCs";
+    public static string ContinueButtonText => L.T("Dialogs.RuntimeOutfitWig.ContinueButton");
+    public static string SkinButtonText => L.T("Dialogs.RuntimeOutfitWig.SkinButton");
+    public static string ConvertButtonText => L.T("Dialogs.WigHeadgearConflict.ConvertButton");
+    public static string CancelButtonText => L.T("Dialogs.WigHeadgearConflict.CancelButton");
+    public static string RememberText => L.T("Dialogs.WigHeadgearConflict.Remember");
 
-    public const string ContinueToolTipText =
-        "The wig stays in the outfit, as the mod's settings ask. Where the distributor's outfit is worn, the " +
-        "NPC has no wig.";
-    public const string SkinToolTipText =
-        "The wig is moved onto the NPC's skin (wig handling 'Forward To Skin' for these NPCs), which no outfit " +
-        "replaces. For an NPC whose appearance record has no skin, NPC2 adds the wig to the outfit the NPC " +
-        "really wears instead.";
-    public const string ConvertToolTipText =
-        "The wig becomes part of the head for these NPCs (wig handling 'Convert To Headparts'), so no outfit " +
-        "can take it away.";
-    public const string CancelToolTipText = "Abort without patching anything.";
-    public const string RememberToolTipText =
-        "Ticked: the choice is stored for the NPCs listed and the next runs do not ask about them again; it is " +
-        "used only while the case still exists. It can be cleared in Settings, under Head Editing. Not ticked: " +
-        "the choice applies to this run only.";
+    public static string ContinueToolTipText => L.T("Dialogs.RuntimeOutfitWig.ContinueToolTip");
+    public static string SkinToolTipText => L.T("Dialogs.RuntimeOutfitWig.SkinToolTip");
+    public static string ConvertToolTipText => L.T("Dialogs.RuntimeOutfitWig.ConvertToolTip");
+    public static string CancelToolTipText => L.T("Dialogs.WigHeadgearConflict.CancelToolTip");
+    public static string RememberToolTipText => L.T("Dialogs.RuntimeOutfitWig.RememberToolTip");
 
     private readonly CompositeDisposable _disposables = new();
     private readonly RuntimeOutfitWigGrouping _grouping;

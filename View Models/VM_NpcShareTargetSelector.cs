@@ -114,8 +114,7 @@ public class VM_NpcShareTargetSelector : ReactiveObject, IDisposable
                                            && FilteredNpcs.Count == 0
                                            && Filter(new[] { _excludedNpc }).Any();
         ExclusionNote = searchedForExcludedNpcAlone
-            ? $"{_excludedNpc!.DisplayName} is the NPC this appearance comes from, " +
-              "so it cannot be shared with itself."
+            ? L.F("Npcs.ShareTarget.ExclusionNote", _excludedNpc!.DisplayName)
             : string.Empty;
         HasExclusionNote = searchedForExcludedNpcAlone;
     }

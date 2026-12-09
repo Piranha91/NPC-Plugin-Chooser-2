@@ -147,8 +147,8 @@ public sealed class ModsFolderAssetLocator
         if (providers.Count == 0) return string.Empty;
         if (providers.Count == 1) return $"'{providers[0]}'";
         var shown = providers.Take(max).Select(p => $"'{p}'").ToList();
-        string joined = string.Join(", ", shown.Take(shown.Count - 1)) + " or " + shown[^1];
+        string joined = L.F("Mods.ProviderList.Or", string.Join(", ", shown.Take(shown.Count - 1)), shown[^1]);
         int remaining = providers.Count - shown.Count;
-        return remaining > 0 ? $"{joined} (+{remaining} more)" : joined;
+        return remaining > 0 ? L.F("Mods.ProviderList.More", joined, remaining) : joined;
     }
 }

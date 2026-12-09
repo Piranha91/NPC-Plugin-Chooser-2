@@ -114,7 +114,7 @@ namespace NPC_Plugin_Chooser_2
 
                 StartupLogger.Log("Showing splash screen");
                 var splashVM = VM_SplashScreen.InitializeAndShow(App.ProgramVersion, keepTopMost: false);
-                splashVM.UpdateProgress(0, "Initializing application...");
+                splashVM.UpdateProgress(0, L.T("App.Startup.Initializing"));
 
                 try
                 {
@@ -123,7 +123,7 @@ namespace NPC_Plugin_Chooser_2
                 catch (Exception ex)
                 {
                     StartupLogger.Log($"Fatal error during startup: {ex.Message}", "ERROR");
-                    splashVM?.ShowMessagesOnClose("An error occured during startup: " + Environment.NewLine + Environment.NewLine + ExceptionLogger.GetExceptionStack(ex));
+                    splashVM?.ShowMessagesOnClose(L.T("App.Startup.Error") + Environment.NewLine + Environment.NewLine + ExceptionLogger.GetExceptionStack(ex));
                 }
 
                 // A completed render-harness run (RenderHarness.json) exits
@@ -136,7 +136,7 @@ namespace NPC_Plugin_Chooser_2
                     return;
                 }
 
-                splashVM.UpdateProgress(95, "Loading main window...");
+                splashVM.UpdateProgress(95, L.T("App.Startup.LoadingMainWindow"));
 
                 Window mainWindow = null;
 
@@ -150,7 +150,7 @@ namespace NPC_Plugin_Chooser_2
                     else if (mainWindowView is Window genericWindow)
                     {
                         genericWindow.Show();
-                        splashVM.UpdateProgress(100, "Application loaded.");
+                        splashVM.UpdateProgress(100, L.T("App.Startup.Loaded"));
                         await Task.Delay(200);
                         await splashVM.CloseSplashScreenAsync();
                         return; // Skip further logic since it's not the real MainWindow
@@ -158,7 +158,7 @@ namespace NPC_Plugin_Chooser_2
                 }
                 catch (Exception ex)
                 {
-                    splashVM.UpdateProgress(96, $"Error resolving main window: {ex.Message.Split('\n')[0]}");
+                    splashVM.UpdateProgress(96, L.F("App.Startup.MainWindowError", ex.Message.Split('\n')[0]));
                     System.Diagnostics.Debug.WriteLine($"Error resolving MainWindow: {ex}");
                 }
 
@@ -181,7 +181,7 @@ namespace NPC_Plugin_Chooser_2
                     mainWindowViewModel?.InitializeApplicationState(isStartup: true);
                 }
 
-                splashVM.UpdateProgress(100, "Application loaded.");
+                splashVM.UpdateProgress(100, L.T("App.Startup.Loaded"));
 
                 // If mods folder is blank (e.g. first launch), defer log completion so that
                 // initialization after the user selects a mods folder is also captured.
@@ -237,8 +237,8 @@ namespace NPC_Plugin_Chooser_2
             catch (Exception ex)
             {
                 StartupLogger.Log("Setup wizard offer failed: " + ex.Message, "WARN");
-                ScrollableMessageBox.ShowError("The setup wizard could not be opened:\n" + ExceptionLogger.GetExceptionStack(ex),
-                    "Setup Wizard");
+                ScrollableMessageBox.ShowError(L.T("App.SetupWizardFailed.Message") + "\n" + ExceptionLogger.GetExceptionStack(ex),
+                    L.T("App.SetupWizardFailed.Title"));
                 return false;
             }
         }
@@ -269,7 +269,7 @@ namespace NPC_Plugin_Chooser_2
                     settingsModel?.ModsFolder);
                 if (warning == null) return;
                 StartupLogger.Log("Install location warning: " + warning.Split('\n')[0], "WARN");
-                ScrollableMessageBox.ShowWarning(warning, "N.P.C.2 Is Installed Inside the Game or Mods Folder");
+                ScrollableMessageBox.ShowWarning(warning, L.T("App.InstallLocation.Title"));
             }
             catch (Exception ex)
             {
@@ -280,10 +280,10 @@ namespace NPC_Plugin_Chooser_2
 
         private async Task<IContainer> InitializeCoreApplicationAsync(VM_SplashScreen splashVM)
         {
-            splashVM.UpdateProgress(5, "Configuring type descriptors...");
+            splashVM.UpdateProgress(5, L.T("App.Startup.ConfiguringTypeDescriptors"));
             TypeDescriptor.AddAttributes(typeof(FormKey), new TypeConverterAttribute(typeof(FormKeyTypeConverter)));
 
-            splashVM.UpdateProgress(10, "Setting up HTTP services...");
+            splashVM.UpdateProgress(10, L.T("App.Startup.SettingUpHttp"));
             var services = new ServiceCollection();
             services.AddHttpClient();
             
@@ -291,7 +291,7 @@ namespace NPC_Plugin_Chooser_2
             builder.Populate(services);
 
             StartupLogger.LogPhase("Loading Settings");
-            splashVM.UpdateProgress(15, "Loading settings model...");
+            splashVM.UpdateProgress(15, L.T("App.Startup.LoadingSettings"));
             StartupLogger.Log("Loading settings from disk");
             var settingsModel = VM_Settings.LoadSettings(); // Use the static method from your Settings model
             // Render-harness runs must own every render in the process: the NPC bar
@@ -314,13 +314,17 @@ namespace NPC_Plugin_Chooser_2
             // Likewise for "Log Record Provenance".
             RecordProvenanceDiag.SetEnabled(settingsModel.LogRecordProvenance);
             StartupLogger.Log("Settings loaded successfully");
+            // Interface language: before any view is built, since XAML text is looked up once
+            // when each element loads.
+            L.Load(Localization.InterfaceLanguages.CodeFor(settingsModel.InterfaceLanguage));
+            StartupLogger.Log($"Interface language: {L.CurrentCode}" + (L.LoadError != null ? $" (load error: {L.LoadError})" : ""));
             // Apply theme: prefer saved ThemeName, fall back to IsDarkMode for backward compat
             if (!string.IsNullOrEmpty(settingsModel.ThemeName))
                 ThemeManager.ApplyTheme(settingsModel.ThemeName);
             else
                 ThemeManager.ApplyTheme(settingsModel.IsDarkMode);
             // Run the update handler to migrate settings before they are used by the application.
-            splashVM.UpdateProgress(16, "Checking for setting updates...");
+            splashVM.UpdateProgress(16, L.T("App.Startup.CheckingSettingUpdates"));
             StartupLogger.Log("Running update handler");
             var updateHandler = new UpdateHandler(settingsModel);
             await updateHandler.InitialCheckForUpdatesAndPatch(splashVM);
@@ -330,7 +334,7 @@ namespace NPC_Plugin_Chooser_2
             builder.RegisterInstance(settingsModel).AsSelf().SingleInstance();
 
             StartupLogger.LogPhase("Dependency Injection Setup");
-            splashVM.UpdateProgress(20, "Registering core components...");
+            splashVM.UpdateProgress(20, L.T("App.Startup.RegisteringCoreComponents"));
             StartupLogger.Log("Registering core components");
             builder.RegisterType<EnvironmentStateProvider>().AsSelf().SingleInstance();
             builder.RegisterType<Auxilliary>().AsSelf().SingleInstance();
@@ -434,7 +438,7 @@ namespace NPC_Plugin_Chooser_2
                 .As<IOffscreenRenderer>()
                 .SingleInstance();
 
-            splashVM.UpdateProgress(30, "Registering ViewModels...");
+            splashVM.UpdateProgress(30, L.T("App.Startup.RegisteringViewModels"));
             builder.RegisterType<VM_MainWindow>().AsSelf().SingleInstance();
             builder.RegisterType<VM_NpcSelectionBar>().AsSelf().SingleInstance();
             builder.RegisterType<VM_Settings>().AsSelf().SingleInstance(); 
@@ -460,7 +464,7 @@ namespace NPC_Plugin_Chooser_2
             
             builder.RegisterType<EventLogger>().AsSelf().SingleInstance();
 
-            splashVM.UpdateProgress(40, "Registering Views with DI...");
+            splashVM.UpdateProgress(40, L.T("App.Startup.RegisteringViews"));
             builder.RegisterType<MainWindow>().As<IViewFor<VM_MainWindow>>();
             builder.RegisterType<NpcsView>().As<IViewFor<VM_NpcSelectionBar>>();
             builder.RegisterType<SettingsView>().As<IViewFor<VM_Settings>>();
@@ -474,7 +478,7 @@ namespace NPC_Plugin_Chooser_2
             builder.RegisterType<MultiImageDisplayView>().As<IViewFor<VM_MultiImageDisplay>>();
 
 
-            splashVM.UpdateProgress(50, "Initializing ReactiveUI and Splat...");
+            splashVM.UpdateProgress(50, L.T("App.Startup.InitializingReactiveUI"));
             var autofacResolver = builder.UseAutofacDependencyResolver();
             builder.RegisterInstance(autofacResolver);
             Locator.SetLocator(autofacResolver);
@@ -488,7 +492,7 @@ namespace NPC_Plugin_Chooser_2
                 .WithWpf()
                 .BuildApp();
 
-            splashVM.UpdateProgress(55, "Registering View Factories with Splat...");
+            splashVM.UpdateProgress(55, L.T("App.Startup.RegisteringViewFactories"));
             Locator.CurrentMutable.Register(() => new MainWindow(), typeof(IViewFor<VM_MainWindow>));
             Locator.CurrentMutable.Register(() => new NpcsView(), typeof(IViewFor<VM_NpcSelectionBar>));
             Locator.CurrentMutable.Register(() => new SettingsView(), typeof(IViewFor<VM_Settings>));
@@ -501,7 +505,7 @@ namespace NPC_Plugin_Chooser_2
             Locator.CurrentMutable.Register(() => new FullScreen3DPreviewView(), typeof(IViewFor<VM_FullScreen3DPreview>));
             Locator.CurrentMutable.Register(() => new MultiImageDisplayView(), typeof(IViewFor<VM_MultiImageDisplay>));
 
-            splashVM.UpdateProgress(60, "Building DI container...");
+            splashVM.UpdateProgress(60, L.T("App.Startup.BuildingContainer"));
             StartupLogger.Log("Building DI container");
             var container = builder.Build();
             autofacResolver.SetLifetimeScope(container);
@@ -522,7 +526,7 @@ namespace NPC_Plugin_Chooser_2
             container.Resolve<WigForwarder>();
 
             StartupLogger.LogPhase("Application Initialization");
-            splashVM.UpdateProgress(65, "Initializing main application services...");
+            splashVM.UpdateProgress(65, L.T("App.Startup.InitializingServices"));
             VM_Settings? settingsViewModel;
             StartupLogger.Log("Resolving VM_Settings");
             using (ContextualPerformanceTracer.Trace("InitializeCoreApplicationAsync.ResolveSettingsVM"))
@@ -679,7 +683,7 @@ namespace NPC_Plugin_Chooser_2
             if (RenderHarnessRunner.ConfigExists)
             {
                 StartupLogger.Log("RenderHarness.json detected — running render harness");
-                splashVM.UpdateProgress(90, "Running render harness...");
+                splashVM.UpdateProgress(90, L.T("App.Startup.RunningRenderHarness"));
                 _renderHarnessExitRequested = await RenderHarnessRunner.RunAsync(
                     container.Resolve<Settings>(),
                     container.Resolve<InternalMugshotGenerator>(),
@@ -696,7 +700,7 @@ namespace NPC_Plugin_Chooser_2
             if (AuditScanRunner.ConfigExists)
             {
                 StartupLogger.Log("AuditScan.json detected — running outfit-rendering audit scan");
-                splashVM.UpdateProgress(90, "Running audit scan...");
+                splashVM.UpdateProgress(90, L.T("App.Startup.RunningAuditScan"));
                 bool auditExitRequested = await AuditScanRunner.RunAsync(container);
                 _renderHarnessExitRequested = _renderHarnessExitRequested || auditExitRequested;
                 StartupLogger.Log("Audit scan finished");
@@ -710,13 +714,13 @@ namespace NPC_Plugin_Chooser_2
             if (PatchVerifyRunner.ConfigExists)
             {
                 StartupLogger.Log("PatchVerify.json detected — running patch verification harness");
-                splashVM.UpdateProgress(90, "Running patch verification...");
+                splashVM.UpdateProgress(90, L.T("App.Startup.RunningPatchVerification"));
                 bool verifyExitRequested = await PatchVerifyRunner.RunAsync(container);
                 _renderHarnessExitRequested = _renderHarnessExitRequested || verifyExitRequested;
                 StartupLogger.Log("Patch verification finished");
             }
 
-            splashVM.UpdateProgress(90, "Core initialization complete."); // After heavy lifting in InitializeAsync
+            splashVM.UpdateProgress(90, L.T("App.Startup.CoreInitComplete")); // After heavy lifting in InitializeAsync
             return container;
         }
 

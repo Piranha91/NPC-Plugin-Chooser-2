@@ -2,7 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:NPC_Plugin_Chooser_2"
-             xmlns:views="clr-namespace:NPC_Plugin_Chooser_2.Views">
+             xmlns:views="clr-namespace:NPC_Plugin_Chooser_2.Views"
+             xmlns:loc="clr-namespace:NPC_Plugin_Chooser_2.Localization">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -21,7 +22,7 @@
                 <Setter Property="Width" Value="{Binding ActualHeight, RelativeSource={RelativeSource Self}}"/>
                 <Setter Property="Focusable" Value="False"/>
                 <Setter Property="Cursor" Value="Hand"/>
-                <Setter Property="ToolTip" Value="Lock 3D View is OFF: each live tile's camera moves independently. Click to lock all live tiles to the same view."/>
+                <Setter Property="ToolTip" Value="{loc:T App.Lock3DView.OffToolTip}"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="ToggleButton">
@@ -89,7 +90,7 @@
                 </Setter>
                 <Style.Triggers>
                     <Trigger Property="IsChecked" Value="True">
-                        <Setter Property="ToolTip" Value="Lock 3D View is ON: rotating, moving or zooming any live tile moves all of them together. Click to unlock."/>
+                        <Setter Property="ToolTip" Value="{loc:T App.Lock3DView.OnToolTip}"/>
                     </Trigger>
                 </Style.Triggers>
             </Style>

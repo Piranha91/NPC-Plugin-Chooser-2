@@ -96,8 +96,7 @@ public partial class HeadPartWigConverter
                     modFolderPaths);
                 if (armor == null)
                 {
-                    appendLog($"      Antler conversion: could not resolve antler ARMO {item.FormKey} for " +
-                              $"{npcIdentifier}. Falling back to ForwardToSkin.", false, true);
+                    appendLog("      " + L.F("Run.Records.Antler.UnresolvedArmo", item.FormKey, npcIdentifier), false, true);
                     fallBackToForwardToSkin = true;
                     return null;
                 }
@@ -143,8 +142,7 @@ public partial class HeadPartWigConverter
         var armorRaceKey = ResolveArmorRaceKey(appearanceNpc, modKeys, modFolderPaths);
         if (raceKey != null && !HeadPartRaceAllowedProbe(raceKey.Value))
         {
-            appendLog($"      Antler conversion: {npcIdentifier}'s race does not build a FaceGen head, so there " +
-                      "is nothing to bake a head part into. Falling back to ForwardToSkin.", false, true);
+            appendLog("      " + L.F("Run.Records.Antler.RaceHasNoFaceGenHead", npcIdentifier), false, true);
             fallBackToForwardToSkin = true;
             return null;
         }
@@ -154,7 +152,7 @@ public partial class HeadPartWigConverter
         string? donorFaceGenPath = MaterializeDataRelFile(donorFaceGenRelPath, appearanceModSetting);
         if (donorFaceGenPath == null)
         {
-            LogMissingDonorFaceGen(donorNpc, npcIdentifier, "Antlers: falling back to ForwardToSkin.", appendLog,
+            LogMissingDonorFaceGen(donorNpc, npcIdentifier, L.T("Run.Records.Antler.Outcome.FallBackToSkin"), appendLog,
                 flattening: flattenTerminusNpc != null);
             fallBackToForwardToSkin = true;
             return null;
@@ -180,8 +178,8 @@ public partial class HeadPartWigConverter
                 .ToList());
             if (armas.Count == 0)
             {
-                appendLog($"      Antler conversion: antler '{armor.EditorID ?? armor.FormKey.ToString()}' has no " +
-                          $"resolvable ArmorAddon for {npcIdentifier}. Falling back to ForwardToSkin.", false, true);
+                appendLog("      " + L.F("Run.Records.Antler.NoResolvableArma", armor.EditorID ?? armor.FormKey.ToString(),
+                          npcIdentifier), false, true);
                 fallBackToForwardToSkin = true;
                 return null;
             }
@@ -197,14 +195,13 @@ public partial class HeadPartWigConverter
         var result = new AntlerResult();
         foreach (var (carrier, arma) in pieces)
         {
-            string armaLabel = $"antler ArmorAddon '{arma.EditorID ?? arma.FormKey.ToString()}'";
+            string armaLabel = L.F("Run.Records.Antler.ArmaLabel", arma.EditorID ?? arma.FormKey.ToString());
             string? nifRecordPath = ResolveArmaNifRecordPath(arma, appearanceNpc, appearanceModSetting,
                 npcIdentifier, armaLabel, appendLog);
             if (nifRecordPath == null ||
                 !Auxilliary.TryRegularizePath(nifRecordPath, out var nifDataRelPath))
             {
-                appendLog($"      Antler conversion: no usable mesh for {armaLabel} ({npcIdentifier}). " +
-                          "Falling back to ForwardToSkin.", false, true);
+                appendLog("      " + L.F("Run.Records.Antler.NoUsableMesh", armaLabel, npcIdentifier), false, true);
                 fallBackToForwardToSkin = true;
                 return null;
             }
@@ -212,17 +209,15 @@ public partial class HeadPartWigConverter
             string? nifSourcePath = MaterializeDataRelFile(nifDataRelPath, appearanceModSetting);
             if (nifSourcePath == null)
             {
-                appendLog($"      Antler conversion: antler NIF '{nifDataRelPath}' was not found in " +
-                          $"'{appearanceModSetting.DisplayName}' (loose or BSA) for {npcIdentifier}. " +
-                          "Falling back to ForwardToSkin.", false, true);
+                appendLog("      " + L.F("Run.Records.Antler.NifNotFound", nifDataRelPath, appearanceModSetting.DisplayName,
+                          npcIdentifier), false, true);
                 fallBackToForwardToSkin = true;
                 return null;
             }
 
             if (!BakeableProbe(nifSourcePath))
             {
-                appendLog($"      Antler conversion: antler NIF '{nifDataRelPath}' holds a shape the FaceGen bake cannot " +
-                          $"convert. Falling back to ForwardToSkin for {npcIdentifier}.", false, true);
+                appendLog("      " + L.F("Run.Records.Antler.NifNotBakeable", nifDataRelPath, npcIdentifier), false, true);
                 fallBackToForwardToSkin = true;
                 return null;
             }
@@ -230,8 +225,7 @@ public partial class HeadPartWigConverter
             // The baked FaceGen carries one physics reference, which a converted wig may need.
             if (PhysicsXmlProvider(nifSourcePath).Count > 0)
             {
-                appendLog($"      Antler conversion: antler NIF '{nifDataRelPath}' uses SMP physics, which a " +
-                          $"baked antler cannot keep beside a wig's. Falling back to ForwardToSkin for {npcIdentifier}.",
+                appendLog("      " + L.F("Run.Records.Antler.NifUsesSmp", nifDataRelPath, npcIdentifier),
                     false, true);
                 fallBackToForwardToSkin = true;
                 return null;
@@ -264,11 +258,10 @@ public partial class HeadPartWigConverter
                 CarrierAddonSlotMask = armaSlots,
             });
 
-            appendLog($"      Antler conversion: {npcIdentifier} → {armaLabel} as head part '{set.ParentEditorId}' " +
-                      $"(+{set.ShapeRenames.Count - 1} extra(s)), baked with partition {partitionId} " +
-                      $"(mesh partitions [{string.Join(", ", meshPartitions)}], ArmorAddon slots " +
-                      $"{RaceMenuHairTintState.DescribeSlots(armaSlots)}, other outfit slots " +
-                      $"{RaceMenuHairTintState.DescribeSlots(otherOutfitSlots)}).", false, false);
+            appendLog("      " + L.F("Run.Records.Antler.Converted", npcIdentifier, armaLabel, set.ParentEditorId,
+                      set.ShapeRenames.Count - 1, partitionId, string.Join(", ", meshPartitions),
+                      RaceMenuHairTintState.DescribeSlots(armaSlots),
+                      RaceMenuHairTintState.DescribeSlots(otherOutfitSlots)), false, false);
         }
 
         foreach (var armor in outfitAntlers) result.ConvertedOutfitArmorKeys.Add(armor.FormKey);
@@ -285,8 +278,8 @@ public partial class HeadPartWigConverter
         {
             patchNpc.HeadParts.Add(result.ParentHeadPartKey.ToLink<IHeadPartGetter>());
         }
-        appendLog($"      Antler conversion: added head part '{result.ParentEditorId}' ({result.ParentHeadPartKey}) " +
-                  $"to {npcIdentifier}; the antler is baked into the FaceGen NIF after asset copy.", false, false);
+        appendLog("      " + L.F("Run.Records.Antler.HeadPartAdded", result.ParentEditorId, result.ParentHeadPartKey,
+                  npcIdentifier), false, false);
     }
 
     /// <summary>Partition ids of the skinned shapes in a NIF (an antler mesh, or a FaceGen).

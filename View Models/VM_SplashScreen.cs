@@ -53,9 +53,9 @@ public class VM_SplashScreen : ReactiveObject, IDisposable
     public VM_SplashScreen(string programVersion)
     {
         ProgramVersion = programVersion;
-        OperationText = "Initializing...";
+        OperationText = L.T("Main.Splash.Initializing");
         ProgressValue = 0;
-        ElapsedTimeString = "Elapsed: 00:00:00"; // Initial value
+        ElapsedTimeString = L.F("Main.Splash.Elapsed", TimeSpan.Zero); // Initial value
         _dispatcher = Dispatcher.CurrentDispatcher;
 
         // --- Start of new code ---
@@ -64,7 +64,7 @@ public class VM_SplashScreen : ReactiveObject, IDisposable
         {
             Interval = TimeSpan.FromSeconds(1)
         };
-        _timer.Tick += (sender, args) => { ElapsedTimeString = $"Elapsed: {_stopwatch.Elapsed:hh\\:mm\\:ss}"; };
+        _timer.Tick += (sender, args) => { ElapsedTimeString = L.F("Main.Splash.Elapsed", _stopwatch.Elapsed); };
         _timer.Start();
         // --- End of new code ---
 
@@ -174,7 +174,7 @@ public class VM_SplashScreen : ReactiveObject, IDisposable
         {
             StepText = stepMessage;
             ProgressValue = 0; // Reset progress for the new step
-            OperationText = "Please wait..."; // Reset operation text
+            OperationText = L.T("Main.Splash.PleaseWait"); // Reset operation text
 
             // --- ADD THESE LINES ---
             _itemsProcessedInStep = 0;
@@ -201,7 +201,7 @@ public class VM_SplashScreen : ReactiveObject, IDisposable
         var rendered = RenderPendingWarnings();
         if (!string.IsNullOrEmpty(rendered))
         {
-            ScrollableMessageBox.Show(rendered, "Initialization Warning");
+            ScrollableMessageBox.Show(rendered, L.T("Main.Splash.InitializationWarningTitle"));
         }
 
         Dispose();

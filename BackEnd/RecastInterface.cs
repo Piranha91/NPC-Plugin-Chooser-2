@@ -125,12 +125,12 @@ public class RecastInterface : OptionalUIModule
             Directory.CreateDirectory(outputDir);
             string text = Render(_entries.Values, _settings.RecastPatchPriority, formKeyRemap);
             File.WriteAllText(outputPath, text, new UTF8Encoding(false));
-            AppendLog("Saved Recast patch to " + outputPath, false, true);
+            AppendLog(L.F("Run.Recast.Saved", outputPath), false, true);
             return true;
         }
         catch (Exception ex)
         {
-            AppendLog("Failed to write Recast patch to: " + outputPath + Environment.NewLine +
+            AppendLog(L.F("Run.Recast.WriteFailed", outputPath) + Environment.NewLine +
                       ExceptionLogger.GetExceptionStack(ex), true, true);
             return false;
         }
@@ -238,7 +238,7 @@ public class RecastInterface : OptionalUIModule
             }
             catch (Exception e)
             {
-                AppendLog("Failed to clear stale Recast patch at " + file + Environment.NewLine +
+                AppendLog(L.F("Run.Recast.ClearStaleFailed", file) + Environment.NewLine +
                           ExceptionLogger.GetExceptionStack(e), true, true);
             }
         }
@@ -265,7 +265,7 @@ public class RecastInterface : OptionalUIModule
         }
         catch (Exception e)
         {
-            exceptionStr = "Failed to clear Recast patch at " + outputPath + Environment.NewLine +
+            exceptionStr = L.F("Run.Recast.ClearFailed", outputPath) + Environment.NewLine +
                            ExceptionLogger.GetExceptionStack(e);
             return false;
         }

@@ -71,7 +71,7 @@ public class BsaHandler : OptionalUIModule
             }
             _openBsaArchiveReaders.Clear();
         }
-        AppendLog("Unloaded all cached BSA readers.");
+        AppendLog(L.T("Run.Records.Bsa.UnloadedReaders"));
     }
 
     /// <summary>
@@ -304,7 +304,7 @@ public class BsaHandler : OptionalUIModule
                 }
                 else
                 {
-                    string msg = $"Could not find {relativePath} within {bsaPath} for extraction.";
+                    string msg = L.F("Run.Records.Bsa.NotFoundForExtraction", relativePath, bsaPath);
                     AppendLog(msg, true, true);
                     return (false, msg);
                 }
@@ -312,8 +312,9 @@ public class BsaHandler : OptionalUIModule
             catch (Exception ex)
             {
                 string stack = ExceptionLogger.GetExceptionStack(ex);
-                AppendLog($"Failed to read from cached BSA reader for {bsaPath}: {stack}", true, true);
-                return (false, $"Failed to read from cached BSA reader for {bsaPath}: {stack}");
+                string msg = L.F("Run.Records.Bsa.CachedReaderFailed", bsaPath, stack);
+                AppendLog(msg, true, true);
+                return (false, msg);
             }
         });
     }
@@ -337,7 +338,7 @@ public class BsaHandler : OptionalUIModule
         {
             if (!TryGetFileFromSingleReader(relativePath, bsaReader, out var archiveFile) || archiveFile == null)
             {
-                error = $"Could not find {relativePath} within {bsaPath} for reading.";
+                error = L.F("Run.Records.Bsa.NotFoundForReading", relativePath, bsaPath);
                 AppendLog(error, true, true);
                 return false;
             }
@@ -354,7 +355,7 @@ public class BsaHandler : OptionalUIModule
         catch (Exception ex)
         {
             string stack = ExceptionLogger.GetExceptionStack(ex);
-            error = $"Failed to read {relativePath} from cached BSA reader for {bsaPath}: {stack}";
+            error = L.F("Run.Records.Bsa.ReadFromCachedReaderFailed", relativePath, bsaPath, stack);
             AppendLog(error, true, true);
             return false;
         }
@@ -383,10 +384,10 @@ public class BsaHandler : OptionalUIModule
         // as NotFound by the renderer's asset resolver for the rest of the
         // session (headless mugshots). Logged loudly because steady-state
         // code should never hit this — it signals a refcount/lifetime bug.
-        AppendLog($"BSA-CACHE-MISS: The reader for {bsaPath} was not pre-cached; opening on demand.", false, true);
+        AppendLog(L.F("Run.Records.Bsa.CacheMiss.OpeningOnDemand", bsaPath), false, true);
         if (!File.Exists(bsaPath))
         {
-            error = $"BSA-CACHE-MISS: {bsaPath} does not exist on disk; cannot read {relativePath}.";
+            error = L.F("Run.Records.Bsa.CacheMiss.NotOnDisk", bsaPath, relativePath);
             AppendLog(error, true, true);
             return false;
         }
@@ -397,13 +398,13 @@ public class BsaHandler : OptionalUIModule
         }
         catch (Exception ex)
         {
-            error = $"BSA-CACHE-MISS: failed to open {bsaPath} on demand: {ex.Message}";
+            error = L.F("Run.Records.Bsa.CacheMiss.OpenFailed", bsaPath, ex.Message);
             AppendLog(error, true, true);
             return false;
         }
         if (fresh == null)
         {
-            error = $"BSA-CACHE-MISS: on-demand reader for {bsaPath} is null.";
+            error = L.F("Run.Records.Bsa.CacheMiss.ReaderNull", bsaPath);
             AppendLog(error, true, true);
             return false;
         }
@@ -697,7 +698,7 @@ public class BsaHandler : OptionalUIModule
         string? dirPath = Path.GetDirectoryName(destPath);
         if (string.IsNullOrEmpty(dirPath)) // Also check for empty string
         {
-            string msg = $"ERROR: Could not get directory path from destination '{destPath}'";
+            string msg = L.F("Run.Records.Bsa.NoDestinationDirectory", destPath);
             AppendLog(msg, true);
             return (false, msg);
         }
@@ -723,7 +724,8 @@ public class BsaHandler : OptionalUIModule
             // Destination locked by another process (mod manager, antivirus, a duplicate
             // extraction). Usually benign — the file is typically already in place — so log
             // without the error flag; callers defer judgment to end-of-run verification.
-            string msg = $"{SharingViolationPrefix} extracting BSA file: {file.Path} to {destPath}. Error: {ExceptionLogger.GetExceptionStack(ioEx)}";
+            // The prefix stays English: callers test StartsWith(SharingViolationPrefix).
+            string msg = SharingViolationPrefix + " " + L.F("Run.Records.Bsa.ExtractErrorDetail", file.Path, destPath, ExceptionLogger.GetExceptionStack(ioEx));
             AppendLog(msg, false, true);
             return (false, msg);
         }
@@ -732,26 +734,27 @@ public class BsaHandler : OptionalUIModule
             // File.Create already made destPath; drop the truncated copy so nothing
             // later mistakes it for a complete extraction.
             try { File.Delete(destPath); } catch { /* best-effort */ }
-            string msg = $"{DiskFullPrefix} extracting BSA file: {file.Path} to {destPath}. Error: {ExceptionLogger.GetExceptionStack(ioEx)}";
+            // The prefix stays English: callers test StartsWith(DiskFullPrefix).
+            string msg = DiskFullPrefix + " " + L.F("Run.Records.Bsa.ExtractErrorDetail", file.Path, destPath, ExceptionLogger.GetExceptionStack(ioEx));
             AppendLog(msg, true);
             return (false, msg);
         }
         catch (IOException ioEx) // Catch specific IO errors
         {
-            string msg = $"IO ERROR extracting BSA file: {file.Path} to {destPath}. Error: {ExceptionLogger.GetExceptionStack(ioEx)}";
+            string msg = L.F("Run.Records.Bsa.ExtractIoError", file.Path, destPath, ExceptionLogger.GetExceptionStack(ioEx));
             AppendLog(msg, true);
             // Common issues: disk full, path too long
             return (false, msg);
         }
         catch (UnauthorizedAccessException authEx) // Catch permission errors
         {
-            string msg = $"ACCESS ERROR extracting BSA file: {file.Path} to {destPath}. Check permissions. Error: {ExceptionLogger.GetExceptionStack(authEx)}";
+            string msg = L.F("Run.Records.Bsa.ExtractAccessError", file.Path, destPath, ExceptionLogger.GetExceptionStack(authEx));
             AppendLog(msg, true);
             return (false, msg);
         }
         catch (Exception ex) // Catch any other unexpected errors
         {
-            string msg = $"GENERAL ERROR extracting BSA file: {file.Path} to {destPath}. Error: {ExceptionLogger.GetExceptionStack(ex)}";
+            string msg = L.F("Run.Records.Bsa.ExtractGeneralError", file.Path, destPath, ExceptionLogger.GetExceptionStack(ex));
             AppendLog(msg, true);
             return (false, msg);
         }
@@ -781,14 +784,14 @@ public class BsaHandler : OptionalUIModule
                     }
                     if (!File.Exists(bsaPath))
                     {
-                        AppendLog($"ERROR opening archive '{bsaPath}': Expected file does not exist", true);
+                        AppendLog(L.F("Run.Records.Bsa.ArchiveMissing", bsaPath), true);
                         continue;
                     }
-                    AppendLog($"Loading BSA archive for {bsaPath}");
+                    AppendLog(L.F("Run.Records.Bsa.LoadingArchive", bsaPath));
                     var bsaReader = Archive.CreateReader(gameRelease, bsaPath);
                     if (bsaReader == null)
                     {
-                        AppendLog($"ERROR opening archive '{bsaPath}': Reader is null", true);
+                        AppendLog(L.F("Run.Records.Bsa.ArchiveReaderNull", bsaPath), true);
                         continue;
                     }
                     _openBsaArchiveReaders[bsaPath] = new ReaderEntry { Reader = bsaReader, RefCount = 1 };
@@ -810,14 +813,14 @@ public class BsaHandler : OptionalUIModule
                 }
                 if (!File.Exists(bsaPath))
                 {
-                    AppendLog($"ERROR opening archive '{bsaPath}': Expected file does not exist", true);
+                    AppendLog(L.F("Run.Records.Bsa.ArchiveMissing", bsaPath), true);
                     continue;
                 }
-                AppendLog($"Loading BSA archive for {bsaPath}");
+                AppendLog(L.F("Run.Records.Bsa.LoadingArchive", bsaPath));
                 var bsaReader = Archive.CreateReader(gameRelease, bsaPath);
                 if (bsaReader == null)
                 {
-                    AppendLog($"ERROR opening archive '{bsaPath}': Reader is null", true);
+                    AppendLog(L.F("Run.Records.Bsa.ArchiveReaderNull", bsaPath), true);
                     continue;
                 }
                 readers.Add(bsaPath, bsaReader);
@@ -1168,7 +1171,7 @@ public class BsaHandler : OptionalUIModule
             {
                 BsaContentsDiag.Log($"EnsureDataFolderArchivesIndexed — FAILED for modKey={modkey.FileName.String}: {ex.Message}. " +
                                     "Its assets stay unresolvable for this session; the render continues without them.");
-                AppendLog($"Could not index Data-folder archives for {modkey.FileName.String}: {ex.Message}", true);
+                AppendLog(L.F("Run.Records.Bsa.DataFolderIndexFailed", modkey.FileName.String, ex.Message), true);
             }
         }
 
@@ -1251,7 +1254,7 @@ public class BsaHandler : OptionalUIModule
                         result.UnionWith(containedPaths);
                     }
                 }).ConfigureAwait(false);
-                AppendLog($"Indexed {result.Count} base game / Creation Club asset paths for overwrite protection.");
+                AppendLog(L.F("Run.Records.Bsa.IndexedProtectedPaths", result.Count));
             }
 
             _vanillaAssetPaths = result;

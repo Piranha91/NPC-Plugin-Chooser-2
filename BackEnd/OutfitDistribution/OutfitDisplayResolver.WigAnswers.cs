@@ -38,12 +38,11 @@ public sealed record RuntimeOutfitWigRisk(
     public string Describe()
     {
         string wigs = string.Join(", ", WigPieces.Select(p => $"'{p.Label}'"));
-        string carried = ForwardedByNpc2 ? "forwarded by NPC2 into the outfit" : "carried in the mod's outfit";
+        string carried = ForwardedByNpc2 ? L.T("Run.Records.WigRisk.Carried.Forwarded") : L.T("Run.Records.WigRisk.Carried.ModOutfit");
         string outcome = LossPredicted
-            ? "which replaces the whole outfit, so the wig is lost"
-            : "which SPID currently leaves aside because NPC2's SkyPatcher line changes the outfit; " +
-              "NPC2 cannot rely on that";
-        return $"wig {wigs} ({carried}): {Distributor} gives outfit '{DistributedOutfitLabel}', {outcome}";
+            ? L.T("Run.Records.WigRisk.Outcome.Lost")
+            : L.T("Run.Records.WigRisk.Outcome.Unreliable");
+        return L.F("Run.Records.WigRisk.Describe", wigs, carried, Distributor, DistributedOutfitLabel, outcome);
     }
 }
 

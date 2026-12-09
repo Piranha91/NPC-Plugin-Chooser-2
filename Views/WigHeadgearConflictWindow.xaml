@@ -11,6 +11,7 @@
         xmlns:help="clr-namespace:NPC_Plugin_Chooser_2.View_Models.Help"
         xmlns:themes="clr-namespace:NPC_Plugin_Chooser_2.Themes"
         xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+        xmlns:loc="clr-namespace:NPC_Plugin_Chooser_2.Localization"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:VM_WigHeadgearConflictWindow}"
         Title="{Binding Title}"
@@ -114,7 +115,7 @@
             </ListBox.Resources>
         </ListBox>
 
-        <CheckBox Grid.Row="3" Content="Remember this choice for these NPCs"
+        <CheckBox Grid.Row="3" Content="{loc:T Dialogs.WigHeadgearConflict.Remember}"
                   IsChecked="{Binding RememberChoice, Mode=TwoWay}"
                   ToolTip="{Binding RememberToolTip}"
                   Margin="0,10,0,0" HorizontalAlignment="Left"/>
@@ -122,16 +123,16 @@
         <!-- One choice applies to every NPC listed. No default button: Enter must not pick for
              the user. Esc and the title bar cancel the run. -->
         <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-            <Button Content="Continue (forward the wig)" Command="{Binding ForwardCommand}"
+            <Button Content="{loc:T Dialogs.WigHeadgearConflict.ForwardButton}" Command="{Binding ForwardCommand}"
                     Height="30" Padding="12,0"
                     ToolTip="{Binding ForwardToolTip}"/>
-            <Button Content="Continue (omit the wig)" Command="{Binding OmitCommand}"
+            <Button Content="{loc:T Dialogs.WigHeadgearConflict.OmitButton}" Command="{Binding OmitCommand}"
                     Height="30" Padding="12,0" Margin="10,0,0,0"
                     ToolTip="{Binding OmitToolTip}"/>
-            <Button Content="Convert to Headparts" Command="{Binding ConvertCommand}"
+            <Button Content="{loc:T Dialogs.WigHeadgearConflict.ConvertButton}" Command="{Binding ConvertCommand}"
                     Height="30" Padding="12,0" Margin="10,0,0,0"
                     ToolTip="{Binding ConvertToolTip}"/>
-            <Button Content="Cancel run" Command="{Binding CancelCommand}"
+            <Button Content="{loc:T Dialogs.WigHeadgearConflict.CancelButton}" Command="{Binding CancelCommand}"
                     Height="30" Padding="12,0" Margin="10,0,0,0" IsCancel="True"
                     ToolTip="{Binding CancelToolTip}"/>
         </StackPanel>

@@ -56,11 +56,8 @@ public partial class FullScreen3DPreviewView : ReactiveWindow<VM_FullScreen3DPre
         if (!vm.RenderSettingsChanged()) return;
 
         bool keep = ScrollableMessageBox.Confirm(
-            "You changed render settings while previewing this NPC.\n\n" +
-            "Save these changes as your global render defaults?\n\n" +
-            "Yes — keep changes globally.\n" +
-            "No — revert to the settings that were active before the preview opened.",
-            title: "Save Render Changes?");
+            L.T("Preview.SaveRenderChanges.Message"),
+            title: L.T("Preview.SaveRenderChanges.Title"));
         if (!keep)
         {
             vm.RevertRenderSettingsToSnapshot();

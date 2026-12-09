@@ -9,6 +9,7 @@
              xmlns:gong="clr-namespace:GongSolutions.Wpf.DragDrop;assembly=GongSolutions.Wpf.DragDrop"
              xmlns:reactiveui="http://reactiveui.net"
              xmlns:System="clr-namespace:System;assembly=mscorlib"
+             xmlns:loc="clr-namespace:NPC_Plugin_Chooser_2.Localization"
              mc:Ignorable="d"
              x:TypeArguments="vm:VM_Mods"
              d:DataContext="{d:DesignInstance Type=vm:VM_Mods}"
@@ -54,7 +55,7 @@
             <Setter Property="Foreground" Value="{DynamicResource PrimaryForeground}"/>
             <Setter Property="Opacity" Value="0.35"/>
             <Setter Property="Tag" Value="{StaticResource LockShackleOpenGeometry}"/>
-            <Setter Property="ToolTip" Value="Not locked. A Refresh rebuilds this list from the plugin master chain, so this folder is dropped unless something points at it. Click to lock it in place."/>
+            <Setter Property="ToolTip" Value="{loc:T Mods.FolderLock.Unlocked}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -89,7 +90,7 @@
                     <Setter Property="Tag" Value="{StaticResource LockShackleClosedGeometry}"/>
                     <Setter Property="Foreground" Value="#C9A227"/>
                     <Setter Property="Opacity" Value="1"/>
-                    <Setter Property="ToolTip" Value="Locked. This folder is kept, at this position, every time the mod is refreshed — use this for &quot;silent&quot; dependency mods that supply meshes or textures but no plugin. Click to unlock."/>
+                    <Setter Property="ToolTip" Value="{loc:T Mods.FolderLock.Locked}"/>
                 </DataTrigger>
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter Property="Opacity" Value="1"/>
@@ -99,7 +100,7 @@
 
         <Style x:Key="LinkButtonStyle" TargetType="Button">
              <Setter Property="Cursor" Value="Hand"/>
-             <Setter Property="ToolTip" Value="Show NPCs for this mod"/>
+             <Setter Property="ToolTip" Value="{loc:T Mods.ModList.ShowNpcsToolTip}"/>
              <Setter Property="BorderThickness" Value="0"/> 
              <Setter Property="Padding" Value="0"/> 
              <Setter Property="Foreground" Value="DodgerBlue"/>
@@ -155,34 +156,51 @@
                 <Border Grid.Row="0" BorderBrush="LightGray" BorderThickness="0,0,0,1" Margin="0,0,0,5" Padding="5">
                     <WrapPanel Orientation="Horizontal">
                         <StackPanel Orientation="Horizontal" Margin="0,2,15,2">
-                             <TextBlock Text="Filter Name:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                             <TextBlock Text="{loc:T Mods.Filter.Name}" VerticalAlignment="Center" Margin="0,0,5,0"/>
                              <TextBox Text="{Binding NameFilterText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MinWidth="120" VerticalAlignment="Center"
-                                      ToolTip="Filter the mod list by display name&#x0a;Ctrl+Shift+C clears all search filters"/>
+                                      ToolTip="{loc:T Mods.Filter.NameToolTip}"/>
                         </StackPanel>
                          <StackPanel Orientation="Horizontal" Margin="0,2,15,2">
-                            <TextBlock Text="Filter Plugin:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <TextBlock Text="{loc:T Mods.Filter.Plugin}" VerticalAlignment="Center" Margin="0,0,5,0"/>
                             <TextBox Text="{Binding PluginFilterText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MinWidth="120" VerticalAlignment="Center"
-                                     ToolTip="Filter the mod list by the plugins each mod owns&#x0a;Ctrl+Shift+C clears all search filters"/>
+                                     ToolTip="{loc:T Mods.Filter.PluginToolTip}"/>
                         </StackPanel>
                          <StackPanel Orientation="Horizontal" Margin="0,2,15,2">
-                            <TextBlock Text="Filter NPC:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <TextBlock Text="{loc:T Mods.Filter.Npc}" VerticalAlignment="Center" Margin="0,0,5,0"/>
                             <ComboBox ItemsSource="{Binding AvailableNpcSearchTypes}"
                                       SelectedItem="{Binding SelectedNpcSearchType, Mode=TwoWay}"
                                       MinWidth="80" VerticalAlignment="Center" Margin="0,0,5,0"
                                       IsEnabled="{Binding IsLoadingNpcData, Converter={StaticResource BooleanNegationConverter}}"
-                                      ToolTip="Select NPC field to filter by (active after initial load)"/>
+                                      ToolTip="{loc:T Mods.Filter.NpcFieldToolTip}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock>
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="{Binding}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding}" Value="{x:Static vm:ModNpcSearchType.Name}">
+                                                            <Setter Property="Text" Value="{loc:T Mods.Filter.NpcSearchType.Name}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
                             <TextBox Text="{Binding NpcSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      MinWidth="120" VerticalAlignment="Center"
                                      IsEnabled="{Binding IsLoadingNpcData, Converter={StaticResource BooleanNegationConverter}}"
-                                     ToolTip="Enter NPC search term (active after initial load)&#x0a;Ctrl+Shift+C clears all search filters"/>
+                                     ToolTip="{loc:T Mods.Filter.NpcTermToolTip}"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,2,15,2" VerticalAlignment="Center">
                             <CheckBox IsChecked="{Binding ShowMugshotOnlyMods, Mode=TwoWay}" 
-                                      Content="Show Mugshot-Only Mods"
-                                      ToolTip="If unchecked, mods that contain only images (no plugins or data folders) will be hidden from the list."
+                                      Content="{loc:T Mods.Filter.ShowMugshotOnly}"
+                                      ToolTip="{loc:T Mods.Filter.ShowMugshotOnlyToolTip}"
                                       VerticalAlignment="Center"/>
                         </StackPanel>
-                        <TextBlock Text="Loading NPC data..." FontStyle="Italic"
+                        <TextBlock Text="{loc:T Mods.Filter.LoadingNpcData}" FontStyle="Italic"
                                    Margin="15,0,0,0" VerticalAlignment="Center"
                                    Visibility="{Binding IsLoadingNpcData, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                     </WrapPanel>
@@ -248,7 +266,7 @@
                                  <Border.Style>
                                      <Style TargetType="Border">
                                          <Setter Property="BorderBrush" Value="DarkGray"/>
-                                         <Setter Property="ToolTip" Value="Status: Incomplete (Requires Mugshot Path and/or Mod Data Path assignment)."/>
+                                         <Setter Property="ToolTip" Value="{loc:T Mods.Status.Incomplete}"/>
                                          <Style.Triggers>
                                              <MultiDataTrigger>
                                                  <MultiDataTrigger.Conditions>
@@ -256,7 +274,7 @@
                                                      <Condition Binding="{Binding HasModPathsAssigned}" Value="True"/>
                                                  </MultiDataTrigger.Conditions>
                                                  <Setter Property="BorderBrush" Value="Green"/>
-                                                 <Setter Property="ToolTip" Value="Status: OK (Has Mugshot path and Mod Data path(s))."/>
+                                                 <Setter Property="ToolTip" Value="{loc:T Mods.Status.Ok}"/>
                                              </MultiDataTrigger>
                                              <MultiDataTrigger>
                                                  <MultiDataTrigger.Conditions>
@@ -264,7 +282,7 @@
                                                      <Condition Binding="{Binding HasModPathsAssigned}" Value="True"/>
                                                  </MultiDataTrigger.Conditions>
                                                  <Setter Property="BorderBrush" Value="Orange"/>
-                                                 <Setter Property="ToolTip" Value="Status: Partial (Has Mod Data path(s), but no Mugshot path assigned)."/>
+                                                 <Setter Property="ToolTip" Value="{loc:T Mods.Status.PartialNoMugshot}"/>
                                              </MultiDataTrigger>
                                              <MultiDataTrigger>
                                                  <MultiDataTrigger.Conditions>
@@ -272,7 +290,7 @@
                                                      <Condition Binding="{Binding HasModPathsAssigned}" Value="False"/>
                                                  </MultiDataTrigger.Conditions>
                                                  <Setter Property="BorderBrush" Value="Purple"/>
-                                                 <Setter Property="ToolTip" Value="Status: Partial (Has Mugshot path, but no Mod Data path(s) assigned)."/>
+                                                 <Setter Property="ToolTip" Value="{loc:T Mods.Status.PartialNoData}"/>
                                              </MultiDataTrigger>
                                              <!-- Auto-generated synthetic entries (Base Game / Creation Club) always have
                                                   data: their assets come from the game's BSA archives rather than from
@@ -285,7 +303,7 @@
                                                      <Condition Binding="{Binding IsAutoGenerated}" Value="True"/>
                                                  </MultiDataTrigger.Conditions>
                                                  <Setter Property="BorderBrush" Value="Green"/>
-                                                 <Setter Property="ToolTip" Value="Status: OK (auto-generated entry; mod data comes from the game archives)."/>
+                                                 <Setter Property="ToolTip" Value="{loc:T Mods.Status.OkAutoGenerated}"/>
                                              </MultiDataTrigger>
                                              <MultiDataTrigger>
                                                  <MultiDataTrigger.Conditions>
@@ -293,7 +311,7 @@
                                                      <Condition Binding="{Binding IsAutoGenerated}" Value="True"/>
                                                  </MultiDataTrigger.Conditions>
                                                  <Setter Property="BorderBrush" Value="Orange"/>
-                                                 <Setter Property="ToolTip" Value="Status: Partial (auto-generated entry; mod data comes from the game archives, but no Mugshot path assigned)."/>
+                                                 <Setter Property="ToolTip" Value="{loc:T Mods.Status.PartialAutoGenerated}"/>
                                              </MultiDataTrigger>
                                               <DataTrigger Binding="{Binding IsMugshotOnlyEntry}" Value="True">
                                                    <Setter Property="ToolTip">
@@ -334,21 +352,12 @@
                                                       Visibility="{Binding HasPluginWithOverrideRecords, Converter={StaticResource BooleanToVisibilityConverter}}">
                                                  <Viewbox.ToolTip>
                                                      <ToolTip>
-                                                         <TextBlock TextWrapping="Wrap">
-                                                             This mod has overrides of non-NPC records.
-                                                             <LineBreak/>
-                                                             NPC2 can handle these using the default option in the settings menu, or on a per-mod basis configured here.
-                                                             <LineBreak/>
-                                                             <LineBreak/>
-                                                             IMPORTANT: Just because the plugin has overrides doesn't mean these overrides need to be handled. In most cases, non-NPC overrides are safe to ignore,
-                                                             <LineBreak/>
-                                                             and handling them for large plugins can slow down patching considerably. Only handle them if the NPC appearance is bugged otherwise, or you know that it's required.
-                                                         </TextBlock>
+                                                         <TextBlock TextWrapping="Wrap" Text="{loc:T Mods.ModList.OverridesToolTip}"/>
                                                      </ToolTip>
                                                  </Viewbox.ToolTip>
                                                  <Image Source="/NPC Plugin Chooser 2;component/Resources/Contains Overrides.png" />
                                              </Viewbox>
-                                         <TextBlock Text="Refreshing: "
+                                         <TextBlock Text="{loc:T Mods.ModList.Refreshing}"
                                                     Foreground="DarkOrange"
                                                     FontWeight="Bold"
                                                     FontSize="14"
@@ -405,9 +414,9 @@
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="Mugshot Folders:" FontWeight="SemiBold" VerticalAlignment="Center" ToolTip="Folder(s) where mugshots for this mod are located."/>
-                                        <Button Grid.Column="2" Content="Add" Command="{Binding AddMugshotFolderPathCommand}" Padding="5,1" VerticalAlignment="Center" 
-                                                ToolTip="Add a folder where mugshots for this mod are located"/>
+                                        <TextBlock Grid.Column="0" Text="{loc:T Mods.ModList.MugshotFolders}" FontWeight="SemiBold" VerticalAlignment="Center" ToolTip="{loc:T Mods.ModList.MugshotFoldersToolTip}"/>
+                                        <Button Grid.Column="2" Content="{loc:T Common.Add}" Command="{Binding AddMugshotFolderPathCommand}" Padding="5,1" VerticalAlignment="Center" 
+                                                ToolTip="{loc:T Mods.ModList.AddMugshotFolderToolTip}"/>
                                     </Grid>
 
                                     <ItemsControl Grid.Row="2" Grid.Column="0" ItemsSource="{Binding MugShotFolderPaths}" Margin="10,0,0,0">
@@ -424,23 +433,23 @@
                                                             <Binding Path="." Converter="{StaticResource PathExistenceToBrushConverter}"/>
                                                         </TextBlock.Foreground>
                                                     </TextBlock>
-                                                    <Button Grid.Column="1" Content="Browse..." 
+                                                    <Button Grid.Column="1" Content="{loc:T Common.Browse}" 
                                                             Command="{Binding DataContext.BrowseMugshotFolderPathCommand, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}" 
-                                                            CommandParameter="{Binding}" Padding="5,1" Margin="5,0" VerticalAlignment="Center" ToolTip="Select a new folder for this path"/>
+                                                            CommandParameter="{Binding}" Padding="5,1" Margin="5,0" VerticalAlignment="Center" ToolTip="{loc:T Mods.ModList.BrowseMugshotFolderToolTip}"/>
                                                     <Button Grid.Column="2" Content="X" Foreground="Red" FontWeight="Bold" 
                                                             Command="{Binding DataContext.RemoveMugshotFolderPathCommand, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}" 
-                                                            CommandParameter="{Binding}" Padding="5,1" Margin="0,0,5,0" VerticalAlignment="Center" ToolTip="Delete this mugshot folder path"/>
+                                                            CommandParameter="{Binding}" Padding="5,1" Margin="0,0,5,0" VerticalAlignment="Center" ToolTip="{loc:T Mods.ModList.DeleteMugshotFolderToolTip}"/>
                                                 </Grid>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                      
                                      <Button Grid.Row="3" Grid.Column="0" 
-                                             Content="Unlink Mugshot Data" 
+                                             Content="{loc:T Mods.ModList.UnlinkMugshotData}" 
                                              Command="{Binding UnlinkMugshotDataCommand}" 
                                              HorizontalAlignment="Left" 
                                              Margin="0,10,0,0" Padding="5,2" 
-                                             ToolTip="Separates the assigned mugshot folder into its own entry, if its name differs from the primary mod data folder." 
+                                             ToolTip="{loc:T Mods.ModList.UnlinkMugshotDataToolTip}" 
                                              Visibility="{Binding CanUnlinkMugshots, Converter={StaticResource BooleanToVisibilityConverter}}"/> 
 
                                      <Grid Grid.Row="4" Grid.Column="0" Margin="0,5,0,5">
@@ -449,10 +458,10 @@
                                               <ColumnDefinition Width="*"/>
                                               <ColumnDefinition Width="Auto"/>
                                           </Grid.ColumnDefinitions>
-                                          <TextBlock Grid.Column="0" Text="Corresponding Mod Folder Paths:" FontWeight="SemiBold" VerticalAlignment="Center" ToolTip="Folder(s) containing plugins and resources (e.g. Meshes, Textures, FaceGen) for this mod."/>
-                                          <Button Grid.Column="2" Content="Add" Command="{Binding AddFolderPathCommand}" Padding="5,1" VerticalAlignment="Center" 
+                                          <TextBlock Grid.Column="0" Text="{loc:T Mods.ModList.ModFolderPaths}" FontWeight="SemiBold" VerticalAlignment="Center" ToolTip="{loc:T Mods.ModList.ModFolderPathsToolTip}"/>
+                                          <Button Grid.Column="2" Content="{loc:T Common.Add}" Command="{Binding AddFolderPathCommand}" Padding="5,1" VerticalAlignment="Center" 
                                                   Visibility="{Binding IsAutoGenerated, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Invert}"
-                                                  ToolTip="Add another data folder where the contents of this mod are located"/>
+                                                  ToolTip="{loc:T Mods.ModList.AddModFolderToolTip}"/>
                                      </Grid>
 
                                       <ItemsControl Grid.Row="5" Grid.Column="0" ItemsSource="{Binding CorrespondingFolderPaths}" Margin="10,0,0,0"
@@ -477,9 +486,9 @@
                                                      <!-- Hidden for the mod's own primary folder: too much of the app keys a mod
                                                           to the folder that shares its name, so repointing it (deliberately or
                                                           by a stray click) would quietly break that correspondence. -->
-                                                     <Button Grid.Column="1" Content="Browse..."
+                                                     <Button Grid.Column="1" Content="{loc:T Common.Browse}"
                                                              Command="{Binding DataContext.BrowseFolderPathCommand, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}"
-                                                             CommandParameter="{Binding}" Padding="5,1" Margin="5,0" VerticalAlignment="Center" ToolTip="Select a data folder for the contents of this mod">
+                                                             CommandParameter="{Binding}" Padding="5,1" Margin="5,0" VerticalAlignment="Center" ToolTip="{loc:T Mods.ModList.BrowseModFolderToolTip}">
                                                          <Button.Visibility>
                                                              <MultiBinding Converter="{StaticResource NonPrimaryFolderVisibilityConverter}">
                                                                  <Binding Path="."/>
@@ -508,7 +517,7 @@
                                                           costs a Refresh to arrive back where it started. -->
                                                      <Button Grid.Column="3" Content="X" Foreground="Red" FontWeight="Bold"
                                                              Command="{Binding DataContext.RemoveFolderPathCommand, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}"
-                                                             CommandParameter="{Binding}" Padding="5,1" Margin="0,0,5,0" VerticalAlignment="Center" ToolTip="Delete this data folder">
+                                                             CommandParameter="{Binding}" Padding="5,1" Margin="0,0,5,0" VerticalAlignment="Center" ToolTip="{loc:T Mods.ModList.DeleteModFolderToolTip}">
                                                          <Button.Visibility>
                                                              <MultiBinding Converter="{StaticResource NonPrimaryFolderVisibilityConverter}">
                                                                  <Binding Path="."/>
@@ -524,7 +533,7 @@
                                      
                                      <WrapPanel Grid.Row="6" Grid.Column="0" Margin="0,5,0,0">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
-                                            <TextBlock Text="Merge Dependencies" 
+                                            <TextBlock Text="{loc:T Mods.ModList.MergeDependencies}" 
                                                         VerticalAlignment="Center" 
                                                         ToolTip="{Binding MergeInToolTip}"
                                                         Visibility="{Binding MergeInDependencyRecordsVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -547,18 +556,18 @@
                                         </StackPanel>
 
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
-                                            <TextBlock Text="Copy Assets"
+                                            <TextBlock Text="{loc:T Mods.ModList.CopyAssets}"
                                                         VerticalAlignment="Center"
-                                                        ToolTip="If checked, all assets required for the NPC's appearance (meshes, textures, etc.) will be copied to the output folder. If unchecked, only FaceGen files will be copied."/>
+                                                        ToolTip="{loc:T Mods.ModList.CopyAssetsToolTip}"/>
                                             <CheckBox IsChecked="{Binding CopyAssets, Mode=TwoWay}"
                                                         VerticalAlignment="Center"
                                                         Margin="5 0 0 0"
-                                                        ToolTip="If checked, all assets required for the NPC's appearance (meshes, textures, etc.) will be copied to the output folder. If unchecked, only FaceGen files will be copied."/>
+                                                        ToolTip="{loc:T Mods.ModList.CopyAssetsToolTip}"/>
                                         </StackPanel>
 
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0"
                                                     Visibility="{Binding HasBaseGameAssetPaths, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                            <TextBlock Text="Overwrite Base Game Assets"
+                                            <TextBlock Text="{loc:T Mods.ModList.OverwriteBaseGameAssets}"
                                                         VerticalAlignment="Center"
                                                         ToolTip="{Binding OverwriteBaseGameAssetsToolTip}"/>
                                             <CheckBox IsChecked="{Binding OverwriteBaseGameAssets, Mode=TwoWay}"
@@ -568,17 +577,17 @@
                                         </StackPanel>
 
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0" Visibility="{Binding DataContext.CurrentPatchingMode, ElementName=ModSettingsItemsControl, Converter={StaticResource PatchingModeConverter}, ConverterParameter=CreateAndPatch}">
-                                            <TextBlock Text="Include Outfits" 
+                                            <TextBlock Text="{loc:T Mods.ModList.IncludeOutfits}" 
                                                         VerticalAlignment="Center" 
-                                                        ToolTip="If checked, outfits from this mod will be transferred along with NPC appearance when in Create and Patch mode."/>
+                                                        ToolTip="{loc:T Mods.ModList.IncludeOutfitsToolTip}"/>
                                             <CheckBox IsChecked="{Binding IncludeOutfits, Mode=TwoWay}"
                                                         VerticalAlignment="Center"
                                                         Margin="5 0 0 0"
-                                                        ToolTip="If checked, outfits from this mod will be transferred along with NPC appearance when in Create and Patch mode."/>
+                                                        ToolTip="{loc:T Mods.ModList.IncludeOutfitsToolTip}"/>
                                         </StackPanel>
                                         
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
-                                            <TextBlock Text="Handle Injected Records" 
+                                            <TextBlock Text="{loc:T Mods.ModList.HandleInjectedRecords}" 
                                                         VerticalAlignment="Center" 
                                                         ToolTip="{Binding HandleInjectedOverridesToolTip}"
                                                         Visibility="{Binding MergeInDependencyRecordsVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -596,9 +605,9 @@
                                             <CheckBox IsChecked="{Binding HandleInjectedRecords}"
                                                         VerticalAlignment="Center" 
                                                         Margin="5 0 0 0"
-                                                        ToolTip="If checked, the patcher will search for and merge in records that are injected. This can potentially make patching take longer."
+                                                        ToolTip="{loc:T Mods.ModList.HandleInjectedRecordsToolTip}"
                                                         Visibility="{Binding MergeInDependencyRecordsVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                                            <Button Content="Set Keywords"
+                                            <Button Content="{loc:T Mods.ModList.SetKeywords}"
                                                     Command="{Binding SetKeywordsCommand}"
                                                     Padding="5,2"
                                                     Margin="10,0,0,0"
@@ -616,8 +625,8 @@
                                           never splits a dropdown from its label — same shape as row 6. -->
                                      <WrapPanel Grid.Row="7" Grid.Column="0" Orientation="Horizontal" Margin="0,5,0,0">
                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,3">
-                                         <TextBlock Text="Record Override Handling Mode" VerticalAlignment="Center"
-                                                    ToolTip="What happens to a mod's changes to records that already exist (races, outfits, lists). Leave on Ignore unless a mod's NPCs look wrong. Press ? for details.&#x0a;Default: use the value from the Settings tab."/>
+                                         <TextBlock Text="{loc:T Mods.ModList.RecordOverrideHandlingMode}" VerticalAlignment="Center"
+                                                    ToolTip="{loc:T Mods.ModList.RecordOverrideHandlingModeToolTip}"/>
 
                                          <!-- SelectedItem (not SelectedValue): WPF can't establish a selection
                                               from a null SelectedValue, so the null-keyed "Default" entry rendered
@@ -641,8 +650,8 @@
                                               for the current output mode (Create and Patch, or SkyPatcher mode). -->
                                          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="15,0,0,3"
                                                      Visibility="{Binding IsWigHandlingVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                             <TextBlock Text="Wig Handling Mode" VerticalAlignment="Center"
-                                                        ToolTip="How hair that a mod supplies as a worn wig is kept on the NPC: in the skin, in the outfit, or converted to real hair. Press ? for details.&#x0a;Default: use the value from the Settings tab."/>
+                                             <TextBlock Text="{loc:T Mods.ModList.WigHandlingMode}" VerticalAlignment="Center"
+                                                        ToolTip="{loc:T Mods.ModList.WigHandlingModeToolTip}"/>
 
                                              <ComboBox
                                                  ItemsSource="{Binding WigHandlingModes}"
@@ -662,8 +671,8 @@
                                               (VM_ModSetting.IsWigHairTintVisible). -->
                                          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="15,0,0,3"
                                                      Visibility="{Binding IsWigHairTintVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                             <TextBlock Text="Converted Wig Hair Color" VerticalAlignment="Center"
-                                                        ToolTip="Whether a converted wig gets the NPC's hair color. Auto does what RaceMenu did for the worn wig. Press ? for details.&#x0a;Default: use the value from the Settings tab."/>
+                                             <TextBlock Text="{loc:T Mods.ModList.WigHairTint}" VerticalAlignment="Center"
+                                                        ToolTip="{loc:T Mods.ModList.WigHairTintToolTip}"/>
 
                                              <ComboBox
                                                  ItemsSource="{Binding WigHairTintModes}"
@@ -683,8 +692,8 @@
                                               for the current output mode. Independent of the wig dropdown. -->
                                          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="15,0,0,3"
                                                      Visibility="{Binding IsAntlerHandlingVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                             <TextBlock Text="Antler Handling Mode" VerticalAlignment="Center"
-                                                        ToolTip="How antlers and other head extras a mod supplies are kept or removed. Press ? for details.&#x0a;Default: use the value from the Settings tab."/>
+                                             <TextBlock Text="{loc:T Mods.ModList.AntlerHandlingMode}" VerticalAlignment="Center"
+                                                        ToolTip="{loc:T Mods.ModList.AntlerHandlingModeToolTip}"/>
 
                                              <ComboBox
                                                  ItemsSource="{Binding AntlerHandlingModes}"
@@ -705,8 +714,8 @@
                                               to record and SkyPatcher output alike. -->
                                          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="15,0,0,3"
                                                      Visibility="{Binding HasTemplatedNpcs, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                             <TextBlock Text="Templated NPCs" VerticalAlignment="Center"
-                                                        ToolTip="What a pick does for NPCs that copy their face from another NPC: keep copying, or give each its own copy. Press ? for details.&#x0a;Default: use the value from the Settings tab."/>
+                                             <TextBlock Text="{loc:T Mods.ModList.TemplatedNpcs}" VerticalAlignment="Center"
+                                                        ToolTip="{loc:T Mods.ModList.TemplatedNpcsToolTip}"/>
 
                                              <ComboBox
                                                  ItemsSource="{Binding TemplateHandlingModes}"
@@ -726,13 +735,13 @@
                                                 Visibility="{Binding IsOverrideHandlingControlsVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
                                         <!-- Include All checkbox - always visible when this row is visible -->
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="Include All" 
+                                            <TextBlock Text="{loc:T Mods.ModList.IncludeAll}" 
                                                        VerticalAlignment="Center"
-                                                       ToolTip="If checked, grabs ALL override records from the plugins instead of traversing from NPC records. Use with caution."/>
+                                                       ToolTip="{loc:T Mods.ModList.IncludeAllLabelToolTip}"/>
                                             <CheckBox IsChecked="{Binding IncludeAllOverrides, Mode=TwoWay}"
                                                       VerticalAlignment="Center"
                                                       Margin="5,0,0,0"
-                                                      ToolTip="If checked, grabs ALL override records from the plugins instead of traversing from NPC records. Use with caution - this may include irrelevant overrides."/>
+                                                      ToolTip="{loc:T Mods.ModList.IncludeAllToolTip}"/>
                                         </StackPanel>
 
                                         <!-- Which NPC fields the override search starts from. Hidden under
@@ -744,16 +753,7 @@
                                                 Visibility="{Binding IsOverrideSearchRootsVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
                                             <Button.ToolTip>
                                                 <ToolTip>
-                                                    <TextBlock TextWrapping="Wrap" Width="320">
-                                                        Choose which fields of an NPC record the search for this mod's overridden
-                                                        records may start from.
-                                                        <LineBreak/><LineBreak/>
-                                                        From a selected field the search follows every record this mod edits, as far
-                                                        as the chain goes, and the links that make up a look (outfit to armor to
-                                                        armature, race to skin, head part to texture) through records it does not edit.
-                                                        This decides only where the search begins, not which record types are kept.
-                                                        Defaults to the fields that carry appearance.
-                                                    </TextBlock>
+                                                    <TextBlock TextWrapping="Wrap" Width="320" Text="{loc:T Mods.ModList.OverrideRootsToolTip}"/>
                                                 </ToolTip>
                                             </Button.ToolTip>
                                         </Button>
@@ -761,38 +761,38 @@
                                         <!-- Appearance records only - modifies whichever override mode is active
                                              (walking or Include All), so it shows whenever this row does. -->
                                         <StackPanel Orientation="Horizontal" Margin="10,0,0,0">
-                                            <TextBlock Text="Appearance records only"
+                                            <TextBlock Text="{loc:T Mods.ModList.AppearanceRecordsOnly}"
                                                        VerticalAlignment="Center"
-                                                       ToolTip="Keep only this mod's overrides of records that decide how an NPC looks (armor and armatures, textures, head parts, hair colors, races, outfits). Other overrides the search passes through are left out."/>
+                                                       ToolTip="{loc:T Mods.ModList.AppearanceRecordsOnlyToolTip}"/>
                                             <CheckBox IsChecked="{Binding AppearanceOverridesOnly, Mode=TwoWay}"
                                                       VerticalAlignment="Center"
                                                       Margin="5,0,0,0"
-                                                      ToolTip="Keep only this mod's overrides of records that decide how an NPC looks (armor and armatures, textures, head parts, hair colors, races, outfits). Other overrides the search passes through are left out."/>
+                                                      ToolTip="{loc:T Mods.ModList.AppearanceRecordsOnlyToolTip}"/>
                                         </StackPanel>
                                     </StackPanel>
 
                                      <Button Grid.Row="9" Grid.Column="0"
-                                             Content="Delete"
+                                             Content="{loc:T Common.Delete}"
                                              Command="{Binding DeleteCommand}"
                                              HorizontalAlignment="Right"
                                              Margin="0,5,0,0" Padding="5,2"
                                              Foreground="Red" FontWeight="Bold"
-                                             ToolTip="Permanently delete this empty entry. Only visible if no paths or mugshots are assigned."
+                                             ToolTip="{loc:T Mods.ModList.DeleteEntryToolTip}"
                                              Visibility="{Binding CanDelete, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                                      
                                      <StackPanel Grid.Row="9" Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Left" 
                                                  Margin="0,5,0,0"
                                                  Visibility="{Binding CanDelete, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Invert}">
-                                         <Button Content="Set Resource Plugins"
+                                         <Button Content="{loc:T Mods.ModList.SetResourcePlugins}"
                                                  Command="{Binding SetResourcePluginsCommand}"
                                                  Padding="5,2"
-                                                 ToolTip="Select plugins within this mod to be treated as resource files, ignoring their NPCs."/>
+                                                 ToolTip="{loc:T Mods.ModList.SetResourcePluginsToolTip}"/>
     
                                          <Button Command="{Binding RefreshCommand}"
                                                  Margin="5,0,0,0" 
                                                  Padding="5,2"
-                                                 Content="Refresh"
-                                                 ToolTip="Refresh this mod's data from its source folders."/>
+                                                 Content="{loc:T Common.Refresh}"
+                                                 ToolTip="{loc:T Mods.ModList.RefreshToolTip}"/>
                                      </StackPanel>
                                  </Grid> 
                              </Border> 
@@ -812,9 +812,19 @@
 
                  <Border Grid.Row="0" BorderBrush="LightGray" BorderThickness="0,0,0,1" Padding="5" MinHeight="30">
                      <Grid>
-                          <TextBlock Text="{Binding SelectedModForMugshots.DisplayName, StringFormat='Mugshots for: {0}', TargetNullValue='Select a mod from the left panel'}"
-                                     FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis"/>
-                          <Button Content="Cancel Mugshot Load"
+                          <TextBlock FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis">
+                              <TextBlock.Style>
+                                  <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                      <Setter Property="Text" Value="{Binding SelectedModForMugshots.DisplayName, Converter={x:Static loc:LocFormat.Instance}, ConverterParameter=Mods.Mugshots.HeaderForMod}"/>
+                                      <Style.Triggers>
+                                          <DataTrigger Binding="{Binding SelectedModForMugshots}" Value="{x:Null}">
+                                              <Setter Property="Text" Value="{loc:T Mods.Mugshots.HeaderNoMod}"/>
+                                          </DataTrigger>
+                                      </Style.Triggers>
+                                  </Style>
+                              </TextBlock.Style>
+                          </TextBlock>
+                          <Button Content="{loc:T Mods.Mugshots.CancelLoad}"
                                   Command="{Binding CancelMugshotLoadCommand}"
                                   VerticalAlignment="Center" HorizontalAlignment="Right"
                                   Padding="5,2"
@@ -925,7 +935,7 @@
 
                                         <Grid HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0 0 0 10"
                                               Visibility="{Binding IsAmbiguousSource, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                              ToolTip="This NPC is defined in multiple source plugins. Right-click to select the correct source."
+                                              ToolTip="{loc:T Mods.Mugshots.AmbiguousSourceToolTip}"
                                               Width="{Binding RelativeSource={RelativeSource AncestorType=Grid}, Path=ActualWidth, Converter={StaticResource PercentageSizingConverter}, ConverterParameter='20'}"
                                               Height="{Binding RelativeSource={RelativeSource Self}, Path=Width}">
                                             <Viewbox Stretch="Uniform">
@@ -993,17 +1003,17 @@
                                     
                                     <Border.ContextMenu>
                                         <ContextMenu> 
-                                               <MenuItem  Header="Jump to NPC in List" Command="{Binding JumpToNpcCommand}"/> 
-                                               <MenuItem Header="View Full Screen (Ctrl+RClick)" Command="{Binding ToggleFullScreenCommand}"/>
-                                               <MenuItem Header="Show 3D Preview (Ctrl+Shift+RClick)" Command="{Binding Show3DPreviewCommand}"/>
+                                               <MenuItem  Header="{loc:T Mods.Mugshots.Menu.JumpToNpc}" Command="{Binding JumpToNpcCommand}"/> 
+                                               <MenuItem Header="{loc:T Mods.Mugshots.Menu.FullScreen}" Command="{Binding ToggleFullScreenCommand}"/>
+                                               <MenuItem Header="{loc:T Mods.Mugshots.Menu.Show3DPreview}" Command="{Binding Show3DPreviewCommand}"/>
                                                <MenuItem Command="{Binding ToggleLiveTileCommand}"
-                                                         ToolTip="Live Tile turns this mugshot into a miniature 3D viewport (left-drag to rotate, middle-drag to move, wheel to zoom), framed like the auto-generated mugshot. Make Mugshot turns it back into a static image.">
+                                                         ToolTip="{loc:T Mods.Mugshots.Menu.LiveTileToolTip}">
                                                    <MenuItem.Style>
                                                        <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
-                                                           <Setter Property="Header" Value="Make Live Tile"/>
+                                                           <Setter Property="Header" Value="{loc:T Mods.Mugshots.Menu.MakeLiveTile}"/>
                                                            <Style.Triggers>
                                                                <DataTrigger Binding="{Binding IsLiveTile}" Value="True">
-                                                                   <Setter Property="Header" Value="Make Mugshot"/>
+                                                                   <Setter Property="Header" Value="{loc:T Mods.Mugshots.Menu.MakeMugshot}"/>
                                                                </DataTrigger>
                                                            </Style.Triggers>
                                                        </Style>
@@ -1014,21 +1024,21 @@
                                                <MenuItem Header="{Binding PlacementTarget.(local:UC_LiveTileViewport.SyncGroup).TogglePivotHeader, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                                          Command="{Binding PlacementTarget.(local:UC_LiveTileViewport.SyncGroup).TogglePivotCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                                          Visibility="{Binding IsLiveTile, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                                         ToolTip="How Lock 3D View moves the other live tiles. Own center: each tile turns around the center of its own mugshot framing, so every face stays in frame. Shared pivot: all tiles use the moved tile's exact camera, showing true relative heights."/>
+                                                         ToolTip="{loc:T Mods.Mugshots.Menu.PivotToolTip}"/>
                                                <Separator />
                                                <MenuItem Command="{Binding AddToFavoritesCommand}"> 
                                                    <MenuItem.Style> 
                                                        <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}"> 
-                                                           <Setter Property="Header" Value="Add to Favorites"/> 
+                                                           <Setter Property="Header" Value="{loc:T Mods.Mugshots.Menu.AddToFavorites}"/> 
                                                            <Style.Triggers> 
                                                                <DataTrigger Binding="{Binding IsFavorite}" Value="True"> 
-                                                                   <Setter Property="Header" Value="Remove from Favorites"/> 
+                                                                   <Setter Property="Header" Value="{loc:T Mods.Mugshots.Menu.RemoveFromFavorites}"/> 
                                                                </DataTrigger> 
                                                            </Style.Triggers> 
                                                        </Style> 
                                                    </MenuItem.Style> 
                                                </MenuItem> 
-                                               <MenuItem Header="Select Source Plugin" 
+                                               <MenuItem Header="{loc:T Mods.Mugshots.Menu.SelectSourcePlugin}" 
                                                          Visibility="{Binding IsAmbiguousSource, Converter={StaticResource BooleanToVisibilityConverter}}" 
                                                          ItemsSource="{Binding AvailableSourcePlugins}"> 
                                                    <MenuItem.ItemContainerStyle> 
@@ -1050,12 +1060,12 @@
                                                        </Style> 
                                                    </MenuItem.ItemContainerStyle> 
                                                </MenuItem> 
-                                               <MenuItem Header="Select Same Source Plugin Where Possible" 
+                                               <MenuItem Header="{loc:T Mods.Mugshots.Menu.SelectSameSourcePlugin}" 
                                                          Visibility="{Binding IsAmbiguousSource, Converter={StaticResource BooleanToVisibilityConverter}}" 
                                                          Command="{Binding SelectSameSourcePluginWherePossibleCommand}" 
-                                                         ToolTip="For all other ambiguous NPCs in this mod, sets their source to this source plugin if it contains the NPC."/> 
+                                                         ToolTip="{loc:T Mods.Mugshots.Menu.SelectSameSourcePluginToolTip}"/> 
                                                <Separator/>
-                                               <MenuItem Header="Open Mod Folder" 
+                                               <MenuItem Header="{loc:T Mods.Mugshots.Menu.OpenModFolder}" 
                                                   ItemsSource="{Binding ParentVMModSetting.CorrespondingFolderPaths}"
                                                   Command="{Binding OpenFolderCommand}"
                                                   CommandParameter="{Binding ParentVMModSetting.CorrespondingFolderPaths[0]}"
@@ -1080,11 +1090,11 @@
                                                 </Style>
                                             </MenuItem.ItemContainerStyle>
                                         </MenuItem>
-                                        <MenuItem Header="Open Mugshot Folder" 
+                                        <MenuItem Header="{loc:T Mods.Mugshots.Menu.OpenMugshotFolder}" 
                                                   Command="{Binding OpenFolderCommand}"
                                                   CommandParameter="{Binding MugshotFolderPath}"
                                                   Visibility="{Binding CanOpenMugshotFolder, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                                               <MenuItem Header="Visit Mod Page"
+                                               <MenuItem Header="{loc:T Mods.Mugshots.Menu.VisitModPage}"
                                                          DisplayMemberPath="DisplayName"
                                                          Visibility="{Binding CanVisitModPage, Converter={StaticResource BooleanToVisibilityConverter}}">
                                                    <MenuItem.Style>
@@ -1123,7 +1133,7 @@
                               <Style.Triggers>
                                   <DataTrigger Binding="{Binding SelectedModForMugshots}" Value="{x:Null}">
                                        <Setter Property="Visibility" Value="Visible"/>
-                                       <Setter Property="Text" Value="Click a mod name link in the left panel to view its NPC mugshots."/>
+                                       <Setter Property="Text" Value="{loc:T Mods.Mugshots.NoModSelected}"/>
                                   </DataTrigger>
                                   <MultiDataTrigger>
                                       <MultiDataTrigger.Conditions>
@@ -1132,7 +1142,7 @@
                                           <Condition Binding="{Binding CurrentModNpcMugshots.Count}" Value="0"/>
                                       </MultiDataTrigger.Conditions>
                                       <Setter Property="Visibility" Value="Visible"/>
-                                      <Setter Property="Text" Value="No valid mugshot images found in the specified folder for the selected mod, or the folder path is invalid/inaccessible."/>
+                                      <Setter Property="Text" Value="{loc:T Mods.Mugshots.NoneFound}"/>
                                   </MultiDataTrigger>
                                   <DataTrigger Binding="{Binding IsLoadingMugshots}" Value="True">
                                       <Setter Property="Visibility" Value="Collapsed"/>
@@ -1148,99 +1158,99 @@
         <Border Grid.Row="1" BorderBrush="Gray" BorderThickness="0,1,0,0" Padding="5">
             <DockPanel LastChildFill="True">
 
-                <GroupBox Header="Zoom Controls" DockPanel.Dock="Right" Margin="10,2,0,2" Padding="5,2">
+                <GroupBox Header="{loc:T Mods.Zoom.Header}" DockPanel.Dock="Right" Margin="10,2,0,2" Padding="5,2">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <!-- Lock 3D View: shown only while 2+ tiles are live. Stretches to
                              the row's existing height (see Lock3DViewToggleStyle). -->
                         <ToggleButton Margin="2,0,8,0" Style="{StaticResource Lock3DViewToggleStyle}"
                                       IsChecked="{Binding LiveTileCameraSync.IsLocked, Mode=TwoWay}"
                                       Visibility="{Binding HasMultipleLiveTiles, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                        <Button x:Name="ZoomOutButtonMods" Content="-" Width="25" Height="25" Margin="2,0" ToolTip="Zoom Out (Ctrl+Scroll Wheel)"/>
+                        <Button x:Name="ZoomOutButtonMods" Content="-" Width="25" Height="25" Margin="2,0" ToolTip="{loc:T Mods.Zoom.OutToolTip}"/>
                         <TextBox x:Name="ZoomPercentageTextBoxMods" Width="60" Height="25" Margin="2,0" TextAlignment="Center" VerticalContentAlignment="Center"
                                  Text="{Binding ModsViewZoomLevel, StringFormat='F2', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  PreviewMouseWheel="ZoomPercentageTextBoxMods_PreviewMouseWheel"
-                                 ToolTip="Current Zoom Level. Editable. Ctrl+Scroll Wheel in image area or Scroll Wheel here to adjust."/>
+                                 ToolTip="{loc:T Mods.Zoom.LevelToolTip}"/>
                         <TextBlock Text="%" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                        <Button x:Name="ZoomInButtonMods" Content="+" Width="25" Height="25" Margin="2,0" ToolTip="Zoom In (Ctrl+Scroll Wheel)"/>
-                        <CheckBox x:Name="LockZoomCheckBoxMods" Content="Lock Zoom" Margin="10,0,5,0" VerticalAlignment="Center" ToolTip="Lock the current zoom level. If unchecked, zoom adjusts to fit images."/>
-                        <Button x:Name="ResetZoomModsButton" Content="Reset Zoom" Margin="5,0,0,0" Padding="5,2"
+                        <Button x:Name="ZoomInButtonMods" Content="+" Width="25" Height="25" Margin="2,0" ToolTip="{loc:T Mods.Zoom.InToolTip}"/>
+                        <CheckBox x:Name="LockZoomCheckBoxMods" Content="{loc:T Mods.Zoom.Lock}" Margin="10,0,5,0" VerticalAlignment="Center" ToolTip="{loc:T Mods.Zoom.LockToolTip}"/>
+                        <Button x:Name="ResetZoomModsButton" Content="{loc:T Mods.Zoom.Reset}" Margin="5,0,0,0" Padding="5,2"
                                 Command="{Binding ResetZoomModsCommand}"
-                                ToolTip="Reset zoom to automatically fit images."/>
+                                ToolTip="{loc:T Mods.Zoom.ResetToolTip}"/>
                     </StackPanel>
                 </GroupBox>
 
                 <WrapPanel VerticalAlignment="Center">
-                    <TextBlock Text="Batch Actions:" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,2,5,2"/>
+                    <TextBlock Text="{loc:T Mods.Batch.Label}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,2,5,2"/>
 
-                    <GroupBox Header="Refresh" Margin="5,2" Padding="5,2">
+                    <GroupBox Header="{loc:T Common.Refresh}" Margin="5,2" Padding="5,2">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Content="Refresh All" Command="{Binding RefreshAllModsCommand}" Padding="5,2" ToolTip="Completely re-scans all mod folders and rebuilds the mod list."/>
-                            <CheckBox Content="Rescan Non-Appearance Mods"
+                            <Button Content="{loc:T Mods.Batch.RefreshAll}" Command="{Binding RefreshAllModsCommand}" Padding="5,2" ToolTip="{loc:T Mods.Batch.RefreshAllToolTip}"/>
+                            <CheckBox Content="{loc:T Mods.Batch.RescanNonAppearance}"
                                       IsChecked="{Binding ShouldRescanNonAppearanceMods, Mode=TwoWay}"
                                       VerticalAlignment="Center"
                                       Margin="5,0,0,0"
-                                      ToolTip="If checked, the 'Refresh All' action will also clear the cache of non-appearance mods and attempt to re-import them."/>
+                                      ToolTip="{loc:T Mods.Batch.RescanNonAppearanceToolTip}"/>
                         </StackPanel>
                     </GroupBox>
 
-                    <GroupBox Header="Outfits" Margin="5,2" Padding="5,2">
+                    <GroupBox Header="{loc:T Mods.Batch.Outfits}" Margin="5,2" Padding="5,2">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Content="Include" Command="{Binding BatchIncludeOutfitsCommand}" Margin="0,0,5,0" Padding="5,2" ToolTip="Enable 'Include Outfits' for ALL mods."/>
-                            <Button Content="Exclude" Command="{Binding BatchExcludeOutfitsCommand}" Padding="5,2" ToolTip="Disable 'Include Outfits' for ALL mods."/>
+                            <Button Content="{loc:T Mods.Batch.Include}" Command="{Binding BatchIncludeOutfitsCommand}" Margin="0,0,5,0" Padding="5,2" ToolTip="{loc:T Mods.Batch.IncludeOutfitsToolTip}"/>
+                            <Button Content="{loc:T Mods.Batch.Exclude}" Command="{Binding BatchExcludeOutfitsCommand}" Padding="5,2" ToolTip="{loc:T Mods.Batch.ExcludeOutfitsToolTip}"/>
                         </StackPanel>
                     </GroupBox>
 
-                    <GroupBox Header="Injected Record Search" Margin="5,2" Padding="5,2">
+                    <GroupBox Header="{loc:T Mods.Batch.InjectedRecordSearch}" Margin="5,2" Padding="5,2">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Content="Enable" Command="{Binding BatchEnableInjectedRecordsCommand}" Margin="0,0,5,0" Padding="5,2" ToolTip="Enable 'Search for Injected Records' for ALL mods."/>
-                            <Button Content="Disable" Command="{Binding BatchDisableInjectedRecordsCommand}" Padding="5,2" ToolTip="Disable 'Search for Injected Records' for ALL mods."/>
+                            <Button Content="{loc:T Mods.Batch.Enable}" Command="{Binding BatchEnableInjectedRecordsCommand}" Margin="0,0,5,0" Padding="5,2" ToolTip="{loc:T Mods.Batch.EnableInjectedToolTip}"/>
+                            <Button Content="{loc:T Mods.Batch.Disable}" Command="{Binding BatchDisableInjectedRecordsCommand}" Padding="5,2" ToolTip="{loc:T Mods.Batch.DisableInjectedToolTip}"/>
                         </StackPanel>
                     </GroupBox>
 
-                    <GroupBox Header="Merge-in" Margin="5,2" Padding="5,2">
+                    <GroupBox Header="{loc:T Mods.Batch.MergeIn}" Margin="5,2" Padding="5,2">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Content="On" Command="{Binding BatchEnableMergeInCommand}" Margin="0,0,5,0" Padding="5,2" ToolTip="Enable 'Merge Dependencies' for all mods not flagged as non-appearance."/>
-                            <Button Content="Force" Command="{Binding BatchForceEnableMergeInCommand}" Margin="0,0,5,0" Padding="5,2" ToolTip="Enable 'Merge Dependencies' for ALL mods (use with caution)."/>
-                            <Button Content="Off" Command="{Binding BatchDisableMergeInCommand}" Padding="5,2" ToolTip="Disable 'Merge Dependencies' for ALL mods."/>
+                            <Button Content="{loc:T Mods.Batch.On}" Command="{Binding BatchEnableMergeInCommand}" Margin="0,0,5,0" Padding="5,2" ToolTip="{loc:T Mods.Batch.MergeInOnToolTip}"/>
+                            <Button Content="{loc:T Mods.Batch.Force}" Command="{Binding BatchForceEnableMergeInCommand}" Margin="0,0,5,0" Padding="5,2" ToolTip="{loc:T Mods.Batch.MergeInForceToolTip}"/>
+                            <Button Content="{loc:T Mods.Batch.Off}" Command="{Binding BatchDisableMergeInCommand}" Padding="5,2" ToolTip="{loc:T Mods.Batch.MergeInOffToolTip}"/>
                         </StackPanel>
                     </GroupBox>
 
-                    <GroupBox Header="Asset Copying" Margin="5,2" Padding="5,2">
+                    <GroupBox Header="{loc:T Mods.Batch.AssetCopying}" Margin="5,2" Padding="5,2">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Content="Enable" Command="{Binding BatchEnableCopyAssetsCommand}" Margin="0,0,5,0" Padding="5,2" ToolTip="Enable 'Copy Assets' for ALL mods."/>
-                            <Button Content="Disable" Command="{Binding BatchDisableCopyAssetsCommand}" Padding="5,2" ToolTip="Disable 'Copy Assets' for ALL mods."/>
+                            <Button Content="{loc:T Mods.Batch.Enable}" Command="{Binding BatchEnableCopyAssetsCommand}" Margin="0,0,5,0" Padding="5,2" ToolTip="{loc:T Mods.Batch.EnableCopyAssetsToolTip}"/>
+                            <Button Content="{loc:T Mods.Batch.Disable}" Command="{Binding BatchDisableCopyAssetsCommand}" Padding="5,2" ToolTip="{loc:T Mods.Batch.DisableCopyAssetsToolTip}"/>
                         </StackPanel>
                     </GroupBox>
                     
                     <GroupBox Header="CotR" Margin="5,2" Padding="5,2">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="Keyword:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <TextBlock Text="{loc:T Mods.Batch.Keyword}" VerticalAlignment="Center" Margin="0,0,5,0"/>
                             <TextBox Text="{Binding CotRKeyword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                      Width="80" VerticalAlignment="Center" Margin="0,0,5,0"
-                                     ToolTip="The keyword that will be applied to Charmers of the Reach mods and used to identify them for RSV exclusion."/>
-                            <Button Content="Auto-Apply CotR Keyword" 
+                                     ToolTip="{loc:T Mods.Batch.KeywordToolTip}"/>
+                            <Button Content="{loc:T Mods.Batch.AutoApplyCotR}" 
                                     Command="{Binding ApplyCotRKeywordCommand}" 
                                     Margin="0,0,5,0" Padding="5,2" 
-                                    ToolTip="Reads CotR_Plugins.txt from the application directory and applies the CotR keyword to all mod settings containing a matching plugin. The default list includes many popular CotR-based replacers but can be edited manually."/>
-                            <Button Content="Write RSV Exclusion" 
+                                    ToolTip="{loc:T Mods.Batch.AutoApplyCotRToolTip}"/>
+                            <Button Content="{loc:T Mods.Batch.WriteRsvExclusion}" 
                                     Command="{Binding WriteRsvExclusionCommand}" 
                                     Padding="5,2" 
-                                    ToolTip="Adds the 'RSVignore' keyword to all mod settings that have the CotR keyword, preventing RSV from overwriting their skin textures."/>
+                                    ToolTip="{loc:T Mods.Batch.WriteRsvExclusionToolTip}"/>
                         </StackPanel>
                     </GroupBox>
                     
                     <GroupBox Margin="5,2" Padding="5,2"
                               Visibility="{Binding ShowSourcePluginControls, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="Source Plugin for Ambiguous NPCs:" VerticalAlignment="Center" Margin="0,0,5,0"
-                                       ToolTip="Select a plugin to be the default source for NPCs found in multiple plugins within this mod setting."/>
+                            <TextBlock Text="{loc:T Mods.Batch.SourcePlugin}" VerticalAlignment="Center" Margin="0,0,5,0"
+                                       ToolTip="{loc:T Mods.Batch.SourcePluginToolTip}"/>
                             <ComboBox ItemsSource="{Binding AvailableSourcePluginsForSelectedMod}" 
                                       SelectedItem="{Binding SelectedSourcePluginForDisambiguation, Mode=TwoWay}"
                                       DisplayMemberPath="FileName"
                                       MinWidth="150" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                            <Button Content="Set as Source Plugin" Command="{Binding SetGlobalSourcePluginCommand}" 
+                            <Button Content="{loc:T Mods.Batch.SetSourcePlugin}" Command="{Binding SetGlobalSourcePluginCommand}" 
                                     Padding="5,2" VerticalAlignment="Center"
-                                    ToolTip="Set the selected plugin as the primary source for all NPCs in this mod setting that are found in multiple plugins."/>
+                                    ToolTip="{loc:T Mods.Batch.SetSourcePluginToolTip}"/>
                         </StackPanel>
                     </GroupBox>
                 </WrapPanel>

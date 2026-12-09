@@ -6,6 +6,7 @@
                                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                                 xmlns:vm="clr-namespace:NPC_Plugin_Chooser_2.View_Models"
                                 xmlns:reactiveui="http://reactiveui.net"
+                                xmlns:loc="clr-namespace:NPC_Plugin_Chooser_2.Localization"
                                 mc:Ignorable="d"
                                 x:TypeArguments="vm:VM_Validate"
                                 d:DataContext="{d:DesignInstance Type=vm:VM_Validate}"
@@ -14,18 +15,18 @@
     <Grid Margin="10">
         <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
             <Button x:Name="ValidateOutputButton"
-                    Content="Validate Output"
+                    Content="{loc:T Validate.Tab.ValidateOutput}"
                     Command="{Binding ValidateOutputCommand}"
                     MinWidth="150" Padding="10,5"
                     VerticalAlignment="Center"
-                    ToolTip="Checks that your generated output actually wins in-game for each NPC you've selected an appearance for: the conflict-winning record, the deployed FaceGen .nif, and any SkyPatcher overrides. Requires the output to be installed and active in your mod manager first. Findings are shown in a table you can copy to Excel."/>
+                    ToolTip="{loc:T Validate.Tab.ValidateOutput.ToolTip}"/>
 
             <Button x:Name="AnalyzeMastersButton"
-                    Content="Analyze Masters"
+                    Content="{loc:T Validate.Tab.AnalyzeMasters}"
                     Command="{Binding AnalyzeMastersCommand}"
                     Margin="15,0,0,0" Padding="10,5"
                     VerticalAlignment="Center"
-                    ToolTip="Analyze why specific masters are required by a plugin file. Findings are shown in a table you can copy to Excel."/>
+                    ToolTip="{loc:T Validate.Tab.AnalyzeMasters.ToolTip}"/>
         </StackPanel>
     </Grid>
 </reactiveui:ReactiveUserControl>

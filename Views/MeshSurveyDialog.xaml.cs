@@ -56,24 +56,24 @@ public partial class MeshSurveyDialog : Window
         }
         catch (Exception ex)
         {
-            StatusText.Text = "Survey failed: " + ex.Message;
-            CancelButton.Content = "Close";
+            StatusText.Text = L.F("Mugshots.MeshSurvey.Failed", ex.Message);
+            CancelButton.Content = L.T("Common.Close");
             _runFinished = true;
             return;
         }
 
         _runFinished = true;
-        CancelButton.Content = "Close";
+        CancelButton.Content = L.T("Common.Close");
         OpenFolderButton.IsEnabled = _outputPath != null;
         if (_outputPath != null)
         {
-            Title = _cts.IsCancellationRequested ? "Mesh Survey — Aborted" : "Mesh Survey — Done";
-            OutputPathText.Text = "Output: " + _outputPath;
+            Title = _cts.IsCancellationRequested ? L.T("Mugshots.MeshSurvey.TitleAborted") : L.T("Mugshots.MeshSurvey.TitleDone");
+            OutputPathText.Text = L.F("Mugshots.MeshSurvey.Output", _outputPath);
         }
         else
         {
-            Title = "Mesh Survey — No eligible mods";
-            StatusText.Text = "No mods with non-empty mod folders + at least one NPC.";
+            Title = L.T("Mugshots.MeshSurvey.TitleNoEligible");
+            StatusText.Text = L.T("Mugshots.MeshSurvey.NoEligible");
         }
     }
 
@@ -87,7 +87,7 @@ public partial class MeshSurveyDialog : Window
         // Mid-run: signal cancel; OnLoaded's await will resume and finalize
         // the dialog state. Disable the button so we don't double-cancel.
         CancelButton.IsEnabled = false;
-        StatusText.Text = "Aborting…";
+        StatusText.Text = L.T("Mugshots.MeshSurvey.Aborting");
         _cts.Cancel();
     }
 

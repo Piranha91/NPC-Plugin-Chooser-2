@@ -198,7 +198,7 @@ public sealed class VM_SetupWizard : ReactiveObject, IDisposable
     [Reactive] public bool CanGoBack { get; private set; }
     [Reactive] public bool IsLastStep { get; private set; }
     [Reactive] public string StepCounterText { get; private set; } = string.Empty;
-    [Reactive] public string NextButtonText { get; private set; } = "Next >";
+    [Reactive] public string NextButtonText { get; private set; } = L.T("Wizard.NextButton");
 
     public ReactiveCommand<Unit, Unit> NextCommand { get; }
     public ReactiveCommand<Unit, Unit> BackCommand { get; }
@@ -235,8 +235,8 @@ public sealed class VM_SetupWizard : ReactiveObject, IDisposable
         int index = steps.IndexOf(CurrentStep);
         CanGoBack = index > 0;
         IsLastStep = index == steps.Count - 1;
-        StepCounterText = $"Step {index + 1} of {steps.Count}";
-        NextButtonText = IsLastStep ? "Finish" : "Next >";
+        StepCounterText = L.F("Wizard.StepCounter", index + 1, steps.Count);
+        NextButtonText = IsLastStep ? L.T("Common.Finish") : L.T("Wizard.NextButton");
     }
 
     // ---------------------------------------------------------------- page actions
@@ -251,7 +251,7 @@ public sealed class VM_SetupWizard : ReactiveObject, IDisposable
         using var dialog = new CommonOpenFileDialog
         {
             IsFolderPicker = true,
-            Title = "Select Folder",
+            Title = L.T("Wizard.SelectFolderTitle"),
             InitialDirectory = !string.IsNullOrWhiteSpace(current) && Directory.Exists(current) ? current : null,
         };
         if (dialog.ShowDialog() == CommonFileDialogResult.Ok)
@@ -264,8 +264,8 @@ public sealed class VM_SetupWizard : ReactiveObject, IDisposable
     {
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "Select MO2 modlist.txt",
-            Filter = "Text files (modlist.txt)|modlist.txt|All files (*.*)|*.*",
+            Title = L.T("Wizard.SelectModlistTitle"),
+            Filter = L.T("Wizard.ModlistFileFilter"),
             FileName = "modlist.txt",
         };
         if (!string.IsNullOrWhiteSpace(MO2ModlistPath) && File.Exists(MO2ModlistPath))

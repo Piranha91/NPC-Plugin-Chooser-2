@@ -20,7 +20,7 @@ namespace NPC_Plugin_Chooser_2.Views
 
             if (resourceKeys.Contains(currentModKey))
             {
-                return $"(Resource Only) {fileName}";
+                return L.F("Converters.ResourceModKey.ResourceOnly", fileName);
             }
             
             return fileName;

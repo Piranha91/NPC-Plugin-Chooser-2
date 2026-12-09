@@ -8,6 +8,7 @@ using Mutagen.Bethesda.Plugins.Binary.Parameters;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using Mutagen.Bethesda.Strings;
+using NPC_Plugin_Chooser_2.Localization;
 using NPC_Plugin_Chooser_2.Models;
 
 namespace NPC_Plugin_Chooser_2.BackEnd;
@@ -75,7 +76,7 @@ public class MasterAnalyzer
 
         if (!masterSet.Any())
         {
-            result.ErrorMessage = "No masters selected for analysis.";
+            result.ErrorMessage = L.T("Dialogs.MasterAnalysis.Error.NoMasters");
             return result;
         }
 
@@ -86,7 +87,7 @@ public class MasterAnalyzer
         }
         catch (Exception ex)
         {
-            result.ErrorMessage = $"Failed to load target plugin: {ex.Message}";
+            result.ErrorMessage = L.F("Dialogs.MasterAnalysis.Error.LoadTarget", ex.Message);
             return result;
         }
 
@@ -105,7 +106,7 @@ public class MasterAnalyzer
         int totalRecords = recordsToSearch.Count;
         int processedRecords = 0;
 
-        progress?.Report((0, $"Analyzing {totalRecords} records..."));
+        progress?.Report((0, L.F("Dialogs.MasterAnalysis.Progress.Analyzing", totalRecords)));
 
         foreach (var record in recordsToSearch)
         {
@@ -135,7 +136,7 @@ public class MasterAnalyzer
             if (masterSet.Contains(record.FormKey.ModKey))
             {
                 referencesByMaster[record.FormKey.ModKey]
-                    .Add("Record Override (The record itself is defined in the master)");
+                    .Add(L.T("Dialogs.MasterAnalysis.RecordOverride"));
             }
 
             FindMasterReferences(
@@ -162,11 +163,11 @@ public class MasterAnalyzer
             if (processedRecords % 100 == 0 || processedRecords == totalRecords)
             {
                 double percent = (double)processedRecords / totalRecords * 100;
-                progress?.Report((percent, $"Processed {processedRecords}/{totalRecords} records..."));
+                progress?.Report((percent, L.F("Dialogs.MasterAnalysis.Progress.Processed", processedRecords, totalRecords)));
             }
         }
 
-        progress?.Report((100, "Analysis complete."));
+        progress?.Report((100, L.T("Dialogs.MasterAnalysis.Progress.Complete")));
         return result;
     }
 
@@ -326,7 +327,7 @@ public class MasterAnalyzer
                 sourceNpcString = GetLogString(sourceNpc, true);
             }
             
-            return $"{modName} (Shared from {sourceNpcString})";
+            return L.F("Dialogs.MasterAnalysis.SharedFrom", modName, sourceNpcString);
         }
 
         return modName;
@@ -341,11 +342,11 @@ public class MasterAnalyzer
 
         if (!string.IsNullOrEmpty(result.ErrorMessage))
         {
-            sb.AppendLine($"ERROR: {result.ErrorMessage}");
+            sb.AppendLine(L.F("Dialogs.MasterAnalysis.Report.Error", result.ErrorMessage));
             return sb.ToString();
         }
 
-        sb.AppendLine($"Master Analysis Report for: {result.TargetPlugin.FileName}");
+        sb.AppendLine(L.F("Dialogs.MasterAnalysis.Report.Header", result.TargetPlugin.FileName));
         sb.AppendLine(new string('=', 60));
         sb.AppendLine();
 
@@ -353,17 +354,17 @@ public class MasterAnalyzer
         {
             var references = result.ReferencesByMaster.GetValueOrDefault(masterKey, new List<MasterReference>());
             
-            sb.AppendLine($"Master: {masterKey.FileName}");
+            sb.AppendLine(L.F("Dialogs.MasterAnalysis.Report.Master", masterKey.FileName));
             sb.AppendLine(new string('-', 40));
 
             if (references.Count == 0)
             {
-                sb.AppendLine("  No references found to this master.");
-                sb.AppendLine("  This master may be unnecessary, or references may be in record types not analyzed.");
+                sb.AppendLine(L.T("Dialogs.MasterAnalysis.Report.NoReferences"));
+                sb.AppendLine(L.T("Dialogs.MasterAnalysis.Report.MaybeUnnecessary"));
             }
             else
             {
-                sb.AppendLine($"  Found {references.Count} reference(s):");
+                sb.AppendLine(L.F("Dialogs.MasterAnalysis.Report.Found", references.Count));
                 sb.AppendLine();
 
                 // Group references by source record for readability
@@ -374,7 +375,7 @@ public class MasterAnalyzer
                     var headerBuilder = new StringBuilder($"  [{group.Key.SourceRecord}");
                     if (!string.IsNullOrEmpty(group.Key.AppearanceModInfo))
                     {
-                        headerBuilder.Append($" | Appearance Mod: {group.Key.AppearanceModInfo}");
+                        headerBuilder.Append(L.F("Dialogs.MasterAnalysis.Report.AppearanceMod", group.Key.AppearanceModInfo));
                     }
                     headerBuilder.Append("]");
                     sb.AppendLine(headerBuilder.ToString());
@@ -391,7 +392,7 @@ public class MasterAnalyzer
         }
 
         sb.AppendLine(new string('=', 60));
-        sb.AppendLine($"Analysis completed at {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+        sb.AppendLine(L.F("Dialogs.MasterAnalysis.Report.Completed", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")));
 
         return sb.ToString();
     }

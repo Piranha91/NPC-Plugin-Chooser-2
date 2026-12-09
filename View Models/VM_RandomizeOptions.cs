@@ -7,6 +7,7 @@ using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Windows;
+using NPC_Plugin_Chooser_2.Localization;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 
@@ -84,9 +85,9 @@ public class VM_RandomizeOptions : ReactiveObject, IDisposable
 
     public IReadOnlyList<AppearanceSourceOption> AvailableAppearanceSources { get; } = new[]
     {
-        new AppearanceSourceOption("Favorite Faces", RandomizeAppearanceSource.FavoriteFaces),
-        new AppearanceSourceOption("Selected Mods", RandomizeAppearanceSource.SelectedMods),
-        new AppearanceSourceOption("Mods and Favorites", RandomizeAppearanceSource.ModsAndFavorites),
+        new AppearanceSourceOption(L.T("Dialogs.RandomizeOptions.Source.FavoriteFaces"), RandomizeAppearanceSource.FavoriteFaces),
+        new AppearanceSourceOption(L.T("Dialogs.RandomizeOptions.Source.SelectedMods"), RandomizeAppearanceSource.SelectedMods),
+        new AppearanceSourceOption(L.T("Dialogs.RandomizeOptions.Source.ModsAndFavorites"), RandomizeAppearanceSource.ModsAndFavorites),
     };
 
     // The mod checklist is only relevant when the source includes mods.

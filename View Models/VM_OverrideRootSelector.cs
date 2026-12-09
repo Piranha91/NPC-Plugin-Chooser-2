@@ -6,6 +6,7 @@ using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 using NPC_Plugin_Chooser_2.BackEnd;
+using NPC_Plugin_Chooser_2.Localization;
 using NPC_Plugin_Chooser_2.Models;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
@@ -87,9 +88,9 @@ public class VM_OverrideRootSelector : ReactiveObject, IDisposable
     {
         int selected = Fields.Count(f => f.IsSelected);
         SummaryText = selected == 0
-            ? "Nothing selected — no dependent overrides will be discovered for this mod."
-            : $"{selected} of {Fields.Count} fields selected" +
-              (IsAtDefaults ? " (the default appearance set)." : ".");
+            ? L.T("Dialogs.OverrideRoots.NothingSelected")
+            : L.F(IsAtDefaults ? "Dialogs.OverrideRoots.SelectedCountDefaults" : "Dialogs.OverrideRoots.SelectedCount",
+                selected, Fields.Count);
     }
 
     private void ExecuteOk()
@@ -117,11 +118,8 @@ public class VM_SelectableRootField : ReactiveObject
         IsAppearanceDefault = entry.OnByDefault;
         IsSelected = isSelected;
         ToolTip = entry.OnByDefault
-            ? "Part of the default appearance set. Turning it off means this mod's edits to records " +
-              "reachable only through this field are not carried into the output."
-            : "Off by default. Tick it only if this mod's appearance depends on records reachable " +
-              "through this field — rooting the search here can pull in unrelated records and copy " +
-              "them into the output.";
+            ? L.T("Dialogs.OverrideRoots.FieldToolTip.Default")
+            : L.T("Dialogs.OverrideRoots.FieldToolTip.Optional");
     }
 
     public NpcRootField Field { get; }

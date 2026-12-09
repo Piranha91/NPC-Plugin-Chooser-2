@@ -71,7 +71,7 @@ public sealed class NpcIssueReport
             HeadgearConflictProbe = _outfitResolver?.HeadgearConflictProbe
         };
 
-        Section("Environment", () =>
+        Section("Environment", L.T("Validate.IssueReport.Progress.Section.Environment"), () =>
         {
             log.AppendLine($"Environment status: {_environment.Status}");
             log.AppendLine($"Environment error: {_environment.EnvironmentBuilderError}");
@@ -95,7 +95,7 @@ public sealed class NpcIssueReport
             log.AppendLine(new RaceMenuDetector(_environment).State.Describe());
         });
 
-        Section("Appearance selection and output settings (current intent)", () =>
+        Section("Appearance selection and output settings (current intent)", L.T("Validate.IssueReport.Progress.Section.Appearance"), () =>
         {
             log.AppendLine($"Selected appearance mod: {(selected ? selection.ModName : "<no selection>")}");
             log.AppendLine($"Selected mod configured: {mod != null}");
@@ -121,7 +121,7 @@ public sealed class NpcIssueReport
             log.AppendLine($"Detected antler head parts: {string.Join(", ", mod.DetectedAntlerHeadParts)}");
         });
 
-        Section("NPC records in the patching environment (output trimmed)", () =>
+        Section("NPC records in the patching environment (output trimmed)", L.T("Validate.IssueReport.Progress.Section.NpcRecords"), () =>
         {
             var cache = _environment.LinkCache;
             if (cache == null) { log.AppendLine("No link cache available."); return; }
@@ -140,7 +140,7 @@ public sealed class NpcIssueReport
             log.AppendLine($"Written outfit field inert: {_settings.OutfitFieldIsInert(writtenRecord)}");
         });
 
-        Section("Outfit delivery prediction (current settings and visible runtime configs)", () =>
+        Section("Outfit delivery prediction (current settings and visible runtime configs)", L.T("Validate.IssueReport.Progress.Section.Outfit"), () =>
         {
             AppendOutfit(log, resolver.ResolveForDisplay(npcKey, donorKey, mod, true));
             foreach (var dormant in resolver.FindDormantDistributions(npcKey, mod))
@@ -152,7 +152,7 @@ public sealed class NpcIssueReport
                 log.AppendLine($"Runtime outfit wig risk: {risk.Describe()}");
         });
 
-        Section("Last deployed run (Data/NPC_Token.json)", () =>
+        Section("Last deployed run (Data/NPC_Token.json)", L.T("Validate.IssueReport.Progress.Section.LastRun"), () =>
         {
             var path = Path.Combine(_environment.DataFolderPath.Path, "NPC_Token.json");
             log.AppendLine($"Ledger path: {path}");
@@ -188,10 +188,11 @@ public sealed class NpcIssueReport
         return new NpcIssueReportResult(RedactUserPaths(log.ToString()),
             GetRecommendations(validation, outputWrittenThisSession).Select(x => RedactUserPaths(x)).ToArray());
 
-        void Section(string title, Action append)
+        // title is the report file's (English) heading; progressText is the progress window's line.
+        void Section(string title, string progressText, Action append)
         {
             ct.ThrowIfCancellationRequested();
-            progress?.Report((0, 0, $"Collecting {title.ToLowerInvariant()}..."));
+            progress?.Report((0, 0, progressText));
             log.AppendLine().AppendLine($"=== {title} ===");
             try { append(); }
             catch (OperationCanceledException) { throw; }

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using NPC_Plugin_Chooser_2.Localization;
 using NPC_Plugin_Chooser_2.View_Models;
 
 namespace NPC_Plugin_Chooser_2.Views;
@@ -55,7 +56,7 @@ public partial class RandomizeResultsWindow : Window
         {
             ResultsGrid.Columns.Add(new DataGridTextColumn
             {
-                Header = $"Candidate {i + 1}",
+                Header = L.F("Dialogs.RandomizeResults.Column.Candidate", i + 1),
                 Binding = new Binding($"CandidateFailures[{i}]"),
                 Width = new DataGridLength(300),
                 ElementStyle = wrap,

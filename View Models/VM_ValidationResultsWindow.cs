@@ -53,9 +53,8 @@ public sealed class VM_ValidationResultsWindow : ReactiveObject, IDisposable
         int errors = _allIssues.Count(i => i.Severity == ValidationSeverity.Error);
         int warnings = _allIssues.Count(i => i.Severity == ValidationSeverity.Warning);
         int infos = _allIssues.Count(i => i.Severity == ValidationSeverity.Info);
-        SummaryText =
-            $"Validated {result.NpcsChecked} NPC(s): {errors} error(s), {warnings} warning(s), {infos} info. " +
-            (_allIssues.Count == 0 ? "No issues found." : $"{_allIssues.Count} finding(s).");
+        SummaryText = L.F("Validate.Results.Summary", result.NpcsChecked, errors, warnings, infos,
+            _allIssues.Count == 0 ? L.T("Validate.Results.NoIssues") : L.F("Validate.Results.FindingCount", _allIssues.Count));
 
         NotesText = result.Notes.Count > 0 ? string.Join(Environment.NewLine, result.Notes) : string.Empty;
         HasNotes = result.Notes.Count > 0;
@@ -128,8 +127,8 @@ public sealed class VM_ValidationResultsWindow : ReactiveObject, IDisposable
     {
         var dlg = new SaveFileDialog
         {
-            Title = "Save Validation Report",
-            Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
+            Title = L.T("Validate.Results.SaveDialog.Title"),
+            Filter = L.T("Validate.Results.SaveDialog.Filter"),
             FileName = "ValidationReport.csv"
         };
         if (dlg.ShowDialog() != true) return;

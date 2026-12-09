@@ -289,28 +289,28 @@ namespace NPC_Plugin_Chooser_2.Views
                 ViewModel.AddCurrentNpcToGroupCommand
                     .Where(wasSuccessful => wasSuccessful) // Only trigger if the command returned true
                     .ObserveOn(RxApp.MainThreadScheduler)
-                    .Subscribe(_ => AnimateButtonConfirmation(AddCurrentNpcButton, "Add"))
+                    .Subscribe(_ => AnimateButtonConfirmation(AddCurrentNpcButton, L.T("Common.Add")))
                     .DisposeWith(d);
 
                 // Animate Remove button on successful execution
                 ViewModel.RemoveCurrentNpcFromGroupCommand
                     .Where(wasSuccessful => wasSuccessful) // Only trigger if the command returned true
                     .ObserveOn(RxApp.MainThreadScheduler)
-                    .Subscribe(_ => AnimateButtonConfirmation(RemoveCurrentNpcButton, "Remove"))
+                    .Subscribe(_ => AnimateButtonConfirmation(RemoveCurrentNpcButton, L.T("Common.Remove")))
                     .DisposeWith(d);
                 
                 // Animate Add button on successful execution
                 ViewModel.AddAllVisibleNpcsToGroupCommand
                     .Where(wasSuccessful => wasSuccessful) // Only trigger if the command returned true
                     .ObserveOn(RxApp.MainThreadScheduler)
-                    .Subscribe(_ => AnimateButtonConfirmation(AddVisibleNpcsButton, "Add"))
+                    .Subscribe(_ => AnimateButtonConfirmation(AddVisibleNpcsButton, L.T("Common.Add")))
                     .DisposeWith(d);
 
                 // Animate Remove button on successful execution
                 ViewModel.RemoveAllVisibleNpcsFromGroupCommand
                     .Where(wasSuccessful => wasSuccessful) // Only trigger if the command returned true
                     .ObserveOn(RxApp.MainThreadScheduler)
-                    .Subscribe(_ => AnimateButtonConfirmation(RemoveVisibleNpcsButton, "Remove"))
+                    .Subscribe(_ => AnimateButtonConfirmation(RemoveVisibleNpcsButton, L.T("Common.Remove")))
                     .DisposeWith(d);
 
                 // Remember the splitter position across sessions. ActualWidth is the
@@ -361,7 +361,7 @@ namespace NPC_Plugin_Chooser_2.Views
 
             // Set the "Done" state
             button.Background = System.Windows.Media.Brushes.LawnGreen;
-            button.Content = "Done";
+            button.Content = L.T("Common.Done");
 
             // Wait for 2 seconds
             await Task.Delay(TimeSpan.FromSeconds(2));

@@ -29,34 +29,28 @@ public static class SetupValidators
             IsUnderSpecialFolder(exeDirectory, Environment.SpecialFolder.ProgramFilesX86))
         {
             findings.Add(SetupFinding.Warning(
-                "N.P.C.2 is installed under Program Files, where Windows blocks programs from saving files next " +
-                "to themselves. Move the N.P.C.2 folder somewhere like C:\\Modding\\NPC2."));
+                L.T("Wizard.Validate.Install.ProgramFiles")));
         }
 
         if (IsUnderOneDrive(exeDirectory))
         {
             findings.Add(SetupFinding.Warning(
-                "N.P.C.2 is inside a OneDrive folder. OneDrive can lock or offload files while N.P.C.2 is using " +
-                "them, which can corrupt Settings.json. A local folder such as C:\\Modding\\NPC2 is safer."));
+                L.T("Wizard.Validate.Install.OneDrive")));
         }
 
         if (!CanWriteTo(exeDirectory))
         {
             findings.Add(SetupFinding.Error(
-                $"N.P.C.2 cannot write to its own folder ({exeDirectory}), so it cannot save your settings. " +
-                "Move it to a folder you own, or add an antivirus exclusion for it. Running as administrator " +
-                "is not recommended."));
+                L.F("Wizard.Validate.Install.NotWritable", exeDirectory)));
         }
 
         if (manager == SetupModManager.MO2 && !runningUnderMo2)
         {
             findings.Add(SetupFinding.Warning(
-                "N.P.C.2 does not appear to have been launched through Mod Organizer 2. Without MO2, N.P.C.2 sees " +
-                "only the base game's plugins and patches against the wrong records. Close N.P.C.2, add it to " +
-                "MO2's executables list, and launch it from there."));
+                L.T("Wizard.Validate.Install.NotUnderMo2")));
         }
 
-        if (findings.Count == 0) findings.Add(SetupFinding.Info("The install location looks good."));
+        if (findings.Count == 0) findings.Add(SetupFinding.Info(L.T("Wizard.Validate.Install.Good")));
         return findings;
     }
 
@@ -94,8 +88,7 @@ public static class SetupValidators
         if (string.IsNullOrWhiteSpace(gameFolder) || !Directory.Exists(gameFolder))
         {
             findings.Add(SetupFinding.Info(
-                "No install of this version was found in its default location. That is normal for Stock Game, " +
-                "Root Builder and modlist installs. You will point N.P.C.2 at the game's Data folder on the next page."));
+                L.T("Wizard.Validate.Game.NoDefaultInstall")));
             return findings;
         }
 
@@ -106,19 +99,19 @@ public static class SetupValidators
 
         if (hasVr && expected != "SkyrimVR.exe")
         {
-            findings.Add(SetupFinding.Error($"{gameFolder} is a Skyrim VR install, but {release} is selected. Choose SkyrimVR."));
+            findings.Add(SetupFinding.Error(L.F("Wizard.Validate.Game.IsVrInstall", gameFolder, release)));
         }
         else if (hasSe && expected == "SkyrimVR.exe")
         {
-            findings.Add(SetupFinding.Error($"{gameFolder} is a Skyrim SE/AE install, but SkyrimVR is selected."));
+            findings.Add(SetupFinding.Error(L.F("Wizard.Validate.Game.IsSeInstall", gameFolder)));
         }
         else if (!hasExpected)
         {
-            findings.Add(SetupFinding.Warning($"{expected} was not found in {gameFolder}. Check that the selected version matches your game."));
+            findings.Add(SetupFinding.Warning(L.F("Wizard.Validate.Game.ExeNotFound", expected, gameFolder)));
         }
         else
         {
-            findings.Add(SetupFinding.Info($"Found {expected} in {gameFolder}."));
+            findings.Add(SetupFinding.Info(L.F("Wizard.Validate.Game.ExeFound", expected, gameFolder)));
         }
         return findings;
     }
@@ -166,23 +159,23 @@ public static class SetupValidators
         var findings = new List<SetupFinding>();
         if (string.IsNullOrWhiteSpace(dataFolder))
         {
-            findings.Add(SetupFinding.Info("Left blank: N.P.C.2 will use the Data folder of the standard install for the selected version."));
+            findings.Add(SetupFinding.Info(L.T("Wizard.Validate.Data.LeftBlank")));
             return findings;
         }
         if (!Directory.Exists(dataFolder))
         {
-            findings.Add(SetupFinding.Error($"The folder {dataFolder} does not exist."));
+            findings.Add(SetupFinding.Error(L.F("Wizard.Validate.FolderDoesNotExist", dataFolder)));
             return findings;
         }
         if (File.Exists(Path.Combine(dataFolder, "Data", "Skyrim.esm")))
         {
             findings.Add(SetupFinding.Error(
-                $"This is the game folder, not its Data folder. Select {Path.Combine(dataFolder, "Data")} instead."));
+                L.F("Wizard.Validate.Data.IsGameFolder", Path.Combine(dataFolder, "Data"))));
             return findings;
         }
         if (!File.Exists(Path.Combine(dataFolder, "Skyrim.esm")))
         {
-            findings.Add(SetupFinding.Error("Skyrim.esm is not in this folder, so it is not a Skyrim Data folder."));
+            findings.Add(SetupFinding.Error(L.T("Wizard.Validate.Data.NoSkyrimEsm")));
         }
         return findings;
     }
@@ -194,12 +187,12 @@ public static class SetupValidators
         var findings = new List<SetupFinding>();
         if (string.IsNullOrWhiteSpace(modsFolder))
         {
-            findings.Add(SetupFinding.Error("Select the folder your appearance mods are installed in."));
+            findings.Add(SetupFinding.Error(L.T("Wizard.Validate.Mods.SelectFolder")));
             return findings;
         }
         if (!Directory.Exists(modsFolder))
         {
-            findings.Add(SetupFinding.Error($"The folder {modsFolder} does not exist."));
+            findings.Add(SetupFinding.Error(L.F("Wizard.Validate.FolderDoesNotExist", modsFolder)));
             return findings;
         }
 
@@ -207,21 +200,19 @@ public static class SetupValidators
             (PathsEqual(modsFolder, dataFolder) || InstallLocationCheck.IsInside(modsFolder, dataFolder)))
         {
             findings.Add(SetupFinding.Error(
-                "This is the game's Data folder. Select your mod manager's mods folder instead " +
-                "(MO2: the 'mods' folder of your instance; Vortex: the staging folder)."));
+                L.T("Wizard.Validate.Mods.IsDataFolder")));
             return findings;
         }
         if (File.Exists(Path.Combine(modsFolder, "Data", "Skyrim.esm")) || File.Exists(Path.Combine(modsFolder, "Skyrim.esm")))
         {
-            findings.Add(SetupFinding.Error("This is a game folder, not a mods folder."));
+            findings.Add(SetupFinding.Error(L.T("Wizard.Validate.Mods.IsGameFolder")));
             return findings;
         }
 
         if (LooksLikeSingleMod(modsFolder))
         {
             findings.Add(SetupFinding.Error(
-                "This looks like a single mod (it has plugins or a meshes/textures folder directly inside). " +
-                $"Select the folder that contains it instead: {Path.GetDirectoryName(modsFolder.TrimEnd('\\', '/'))}"));
+                L.F("Wizard.Validate.Mods.IsSingleMod", Path.GetDirectoryName(modsFolder.TrimEnd('\\', '/')))));
             return findings;
         }
 
@@ -229,12 +220,12 @@ public static class SetupValidators
         try { subfolders = Directory.EnumerateDirectories(modsFolder).ToList(); }
         catch (Exception ex)
         {
-            findings.Add(SetupFinding.Error($"The folder could not be read: {ex.Message}"));
+            findings.Add(SetupFinding.Error(L.F("Wizard.Validate.FolderUnreadable", ex.Message)));
             return findings;
         }
         if (subfolders.Count == 0)
         {
-            findings.Add(SetupFinding.Error("This folder has no subfolders, so it holds no mods."));
+            findings.Add(SetupFinding.Error(L.T("Wizard.Validate.Mods.NoSubfolders")));
             return findings;
         }
 
@@ -242,24 +233,24 @@ public static class SetupValidators
         if (modLike == 0)
         {
             findings.Add(SetupFinding.Warning(
-                $"None of the {subfolders.Count} subfolders contain plugins or meshes/textures folders. Is this the right folder?"));
+                L.F("Wizard.Validate.Mods.NoModLikeSubfolders", subfolders.Count)));
         }
         else
         {
-            findings.Add(SetupFinding.Info($"Found {subfolders.Count} mod folders; {modLike} contain plugins or meshes/textures."));
+            findings.Add(SetupFinding.Info(L.F("Wizard.Validate.Mods.Found", subfolders.Count, modLike)));
         }
 
         bool isMo2 = IsMo2ModsFolder(modsFolder);
         bool isVortex = IsVortexStagingFolder(modsFolder);
-        if (isMo2) findings.Add(SetupFinding.Info("Recognized as a Mod Organizer 2 mods folder."));
-        if (isVortex) findings.Add(SetupFinding.Info("Recognized as a Vortex staging folder."));
+        if (isMo2) findings.Add(SetupFinding.Info(L.T("Wizard.Validate.Mods.RecognizedMo2")));
+        if (isVortex) findings.Add(SetupFinding.Info(L.T("Wizard.Validate.Mods.RecognizedVortex")));
         if (manager == SetupModManager.Vortex && isMo2)
         {
-            findings.Add(SetupFinding.Info("You chose Vortex, but this is an MO2 mods folder. That's fine if your appearance mods live in a separate MO2 instance."));
+            findings.Add(SetupFinding.Info(L.T("Wizard.Validate.Mods.ChoseVortexButMo2")));
         }
         if (manager == SetupModManager.MO2 && isVortex)
         {
-            findings.Add(SetupFinding.Info("You chose MO2, but this is a Vortex staging folder. That's fine if your appearance mods live in a separate Vortex setup."));
+            findings.Add(SetupFinding.Info(L.T("Wizard.Validate.Mods.ChoseMo2ButVortex")));
         }
         return findings;
     }
@@ -318,7 +309,7 @@ public static class SetupValidators
         var findings = new List<SetupFinding>();
         if (string.IsNullOrWhiteSpace(modlistPath) || !File.Exists(modlistPath))
         {
-            findings.Add(SetupFinding.Error("Select a modlist.txt, or turn the filter off."));
+            findings.Add(SetupFinding.Error(L.T("Wizard.Validate.ModList.Select")));
             return findings;
         }
 
@@ -326,13 +317,13 @@ public static class SetupValidators
         try { enabled = View_Models.VM_Mods.ParseEnabledModNames(File.ReadLines(modlistPath)); }
         catch (Exception ex)
         {
-            findings.Add(SetupFinding.Error($"modlist.txt could not be read: {ex.Message}"));
+            findings.Add(SetupFinding.Error(L.F("Wizard.Validate.ModList.Unreadable", ex.Message)));
             return findings;
         }
 
         if (string.IsNullOrWhiteSpace(modsFolder) || !Directory.Exists(modsFolder))
         {
-            findings.Add(SetupFinding.Info($"{enabled.Count} mods are enabled in this profile."));
+            findings.Add(SetupFinding.Info(L.F("Wizard.Validate.ModList.EnabledCount", enabled.Count)));
             return findings;
         }
 
@@ -341,11 +332,11 @@ public static class SetupValidators
         if (enabled.Count > 0 && matched == 0)
         {
             findings.Add(SetupFinding.Error(
-                "None of the mods enabled in this modlist.txt are in your mods folder. It probably belongs to a different MO2 instance."));
+                L.T("Wizard.Validate.ModList.NoneMatched")));
         }
         else
         {
-            findings.Add(SetupFinding.Info($"{matched} of the {folderNames.Count} folders in your mods folder are enabled in this profile and will be scanned."));
+            findings.Add(SetupFinding.Info(L.F("Wizard.Validate.ModList.Matched", matched, folderNames.Count)));
         }
         return findings;
     }
@@ -357,12 +348,12 @@ public static class SetupValidators
         var findings = new List<SetupFinding>();
         if (string.IsNullOrWhiteSpace(mugshotsFolder))
         {
-            findings.Add(SetupFinding.Error("Select the folder you extracted your mugshot downloads into."));
+            findings.Add(SetupFinding.Error(L.T("Wizard.Validate.Mugshots.SelectFolder")));
             return findings;
         }
         if (!Directory.Exists(mugshotsFolder))
         {
-            findings.Add(SetupFinding.Error($"The folder {mugshotsFolder} does not exist."));
+            findings.Add(SetupFinding.Error(L.F("Wizard.Validate.FolderDoesNotExist", mugshotsFolder)));
             return findings;
         }
 
@@ -377,28 +368,26 @@ public static class SetupValidators
         }
         catch (Exception ex)
         {
-            findings.Add(SetupFinding.Error($"The folder could not be read: {ex.Message}"));
+            findings.Add(SetupFinding.Error(L.F("Wizard.Validate.FolderUnreadable", ex.Message)));
             return findings;
         }
 
         if (archives.Count > 0)
         {
             findings.Add(SetupFinding.Warning(
-                $"{archives.Count} archive(s) have not been extracted (for example {Path.GetFileName(archives[0])}). " +
-                "N.P.C.2 cannot read mugshots inside .zip/.7z/.rar files — extract them here first."));
+                L.F("Wizard.Validate.Mugshots.Archives", archives.Count, Path.GetFileName(archives[0]))));
         }
 
         // Expected layout: <Mugshots>\<ModName>\<Plugin.esp>\<FormID>.png
         if (topFolders.Any(IsPluginNamed))
         {
             findings.Add(SetupFinding.Error(
-                "This folder holds plugin-named folders (e.g. Something.esp), so it is a single mod's mugshot folder. " +
-                $"Select the folder above it: {Path.GetDirectoryName(mugshotsFolder.TrimEnd('\\', '/'))}"));
+                L.F("Wizard.Validate.Mugshots.IsSingleMod", Path.GetDirectoryName(mugshotsFolder.TrimEnd('\\', '/')))));
             return findings;
         }
         if (topFolders.Count == 0)
         {
-            if (archives.Count == 0) findings.Add(SetupFinding.Error("This folder is empty."));
+            if (archives.Count == 0) findings.Add(SetupFinding.Error(L.T("Wizard.Validate.Mugshots.Empty")));
             return findings;
         }
 
@@ -416,14 +405,12 @@ public static class SetupValidators
         if (nested.Count > 0)
         {
             findings.Add(SetupFinding.Warning(
-                $"{nested.Count} folder(s) have an extra folder level: {string.Join(", ", nested.Select(Path.GetFileName))}. " +
-                "Each mod's folder must directly contain the plugin-named folders (Mugshots\\ModName\\Plugin.esp\\...). " +
-                "Move the inner folder up one level."));
+                L.F("Wizard.Validate.Mugshots.ExtraLevel", nested.Count, string.Join(", ", nested.Select(Path.GetFileName)))));
         }
         if (empty.Count > 0)
         {
             findings.Add(SetupFinding.Info(
-                $"{empty.Count} folder(s) contain no plugin-named subfolders and will be ignored (for example {Path.GetFileName(empty[0])})."));
+                L.F("Wizard.Validate.Mugshots.NoPluginFolders", empty.Count, Path.GetFileName(empty[0]))));
         }
 
         var vanilla = good.Concat(nested).Select(Path.GetFileName)
@@ -431,8 +418,7 @@ public static class SetupValidators
         if (vanilla != null)
         {
             findings.Add(SetupFinding.Info(
-                $"If '{vanilla}' holds base-game mugshots, rename it to 'Base Game' so it matches N.P.C.2's Base Game entry " +
-                "(or link it later in the NPCs tab by dragging one of its mugshots onto a Base Game tile)."));
+                L.F("Wizard.Validate.Mugshots.VanillaRename", vanilla)));
         }
 
         if (good.Count > 0 && !string.IsNullOrWhiteSpace(modsFolder) && Directory.Exists(modsFolder))
@@ -442,22 +428,20 @@ public static class SetupValidators
             var unmatched = good.Select(Path.GetFileName).OfType<string>()
                 .Where(n => !modNames.Contains(n) && !string.Equals(n, "Base Game", StringComparison.OrdinalIgnoreCase))
                 .ToList();
-            findings.Add(SetupFinding.Info($"{good.Count - unmatched.Count} of {good.Count} mugshot folders match a mod folder by name."));
+            findings.Add(SetupFinding.Info(L.F("Wizard.Validate.Mugshots.MatchedByName", good.Count - unmatched.Count, good.Count)));
             if (unmatched.Count > 0)
             {
                 findings.Add(SetupFinding.Info(
-                    $"Not matched by name: {string.Join(", ", unmatched.Take(5))}{(unmatched.Count > 5 ? ", ..." : "")}. " +
-                    "N.P.C.2 still lists these; link one to the right mod in the NPCs tab by dragging its mugshot onto " +
-                    "that mod's tile."));
+                    L.F("Wizard.Validate.Mugshots.NotMatchedByName", string.Join(", ", unmatched.Take(5)), (unmatched.Count > 5 ? ", ..." : ""))));
             }
         }
         else if (good.Count > 0)
         {
-            findings.Add(SetupFinding.Info($"Found {good.Count} mod mugshot folders."));
+            findings.Add(SetupFinding.Info(L.F("Wizard.Validate.Mugshots.Found", good.Count)));
         }
         else if (nested.Count == 0)
         {
-            findings.Add(SetupFinding.Warning("No folders in the expected layout were found (Mugshots\\ModName\\Plugin.esp\\FormID.png)."));
+            findings.Add(SetupFinding.Warning(L.T("Wizard.Validate.Mugshots.NoExpectedLayout")));
         }
         return findings;
     }
@@ -472,16 +456,16 @@ public static class SetupValidators
         var findings = new List<SetupFinding>();
         if (string.IsNullOrWhiteSpace(folder))
         {
-            findings.Add(SetupFinding.Error($"Select a {what}."));
+            findings.Add(SetupFinding.Error(L.F("Wizard.Validate.Writable.Select", what)));
             return findings;
         }
         if (!CanWriteTo(NearestExistingAncestor(folder) ?? folder))
         {
-            findings.Add(SetupFinding.Error($"N.P.C.2 cannot write to {folder}. Pick a folder you own."));
+            findings.Add(SetupFinding.Error(L.F("Wizard.Validate.Writable.NotWritable", folder)));
         }
         if (folder.Any(c => c > 127))
         {
-            findings.Add(SetupFinding.Warning("This path contains non-English characters, which have broken mugshot rendering for some users."));
+            findings.Add(SetupFinding.Warning(L.T("Wizard.Validate.Writable.NonEnglishPath")));
         }
         return findings;
     }
@@ -502,7 +486,7 @@ public static class SetupValidators
         var findings = new List<SetupFinding>();
         if (string.IsNullOrWhiteSpace(outputDirectory))
         {
-            findings.Add(SetupFinding.Error("Enter a folder name or a full path for the output."));
+            findings.Add(SetupFinding.Error(L.T("Wizard.Validate.Output.Enter")));
             return findings;
         }
 
@@ -512,31 +496,31 @@ public static class SetupValidators
         var invalid = Path.GetInvalidFileNameChars().Except(new[] { '\\', '/' }).ToHashSet();
         if (withoutDrive.Any(invalid.Contains))
         {
-            findings.Add(SetupFinding.Error("The path contains characters Windows does not allow in folder names."));
+            findings.Add(SetupFinding.Error(L.T("Wizard.Validate.Output.InvalidChars")));
             return findings;
         }
         if (outputDirectory.IndexOfAny(new[] { '{', '}' }) >= 0)
         {
-            findings.Add(SetupFinding.Error("Curly braces { } in the output path have stopped output from being written. Remove them."));
+            findings.Add(SetupFinding.Error(L.T("Wizard.Validate.Output.CurlyBraces")));
             return findings;
         }
 
         string? resolved = ResolveOutputDirectory(outputDirectory, modsFolder);
         if (resolved == null)
         {
-            findings.Add(SetupFinding.Error("A bare folder name is created inside your mods folder, but no mods folder is set. Enter a full path instead."));
+            findings.Add(SetupFinding.Error(L.T("Wizard.Validate.Output.BareNameNoModsFolder")));
             return findings;
         }
 
         if (!string.IsNullOrWhiteSpace(dataFolder) &&
             (PathsEqual(resolved, dataFolder) || InstallLocationCheck.IsInside(resolved, dataFolder)))
         {
-            findings.Add(SetupFinding.Error("Output must not go into the game's Data folder. Write it to a mod folder your mod manager manages."));
+            findings.Add(SetupFinding.Error(L.T("Wizard.Validate.Output.InDataFolder")));
             return findings;
         }
         if (!string.IsNullOrWhiteSpace(modsFolder) && PathsEqual(resolved, modsFolder))
         {
-            findings.Add(SetupFinding.Error("This is the mods folder itself. Give the output its own folder inside it (e.g. 'NPC Output')."));
+            findings.Add(SetupFinding.Error(L.T("Wizard.Validate.Output.IsModsFolder")));
             return findings;
         }
         if (!string.IsNullOrWhiteSpace(modsFolder) && InstallLocationCheck.IsInside(resolved, modsFolder))
@@ -544,28 +528,28 @@ public static class SetupValidators
             string relative = Path.GetRelativePath(modsFolder, resolved);
             if (relative.Contains(Path.DirectorySeparatorChar) || relative.Contains(Path.AltDirectorySeparatorChar))
             {
-                findings.Add(SetupFinding.Warning("This folder is inside another mod's folder. The output is normally its own mod."));
+                findings.Add(SetupFinding.Warning(L.T("Wizard.Validate.Output.InsideAnotherMod")));
             }
         }
 
         if (!CanWriteTo(NearestExistingAncestor(resolved) ?? resolved))
         {
-            findings.Add(SetupFinding.Error($"N.P.C.2 cannot write to {resolved}."));
+            findings.Add(SetupFinding.Error(L.F("Wizard.Validate.Output.NotWritable", resolved)));
             return findings;
         }
 
-        findings.Add(SetupFinding.Info($"Output will be written to: {resolved}"));
+        findings.Add(SetupFinding.Info(L.F("Wizard.Validate.Output.WillBeWrittenTo", resolved)));
         if (manager == SetupModManager.Vortex)
         {
             if (!string.IsNullOrWhiteSpace(modsFolder) && !InstallLocationCheck.IsInside(resolved, modsFolder))
             {
-                findings.Add(SetupFinding.Warning("Vortex only deploys mods from its staging folder. Put the output inside your staging folder."));
+                findings.Add(SetupFinding.Warning(L.T("Wizard.Validate.Output.VortexStaging")));
             }
-            findings.Add(SetupFinding.Info("After each run, deploy in Vortex so the game sees the new output."));
+            findings.Add(SetupFinding.Info(L.T("Wizard.Validate.Output.VortexDeploy")));
         }
         else if (manager == SetupModManager.MO2)
         {
-            findings.Add(SetupFinding.Info("After each run, enable the output in MO2 and let it win all file conflicts."));
+            findings.Add(SetupFinding.Info(L.T("Wizard.Validate.Output.Mo2Enable")));
         }
         return findings;
     }
@@ -575,12 +559,12 @@ public static class SetupValidators
         var findings = new List<SetupFinding>();
         if (string.IsNullOrWhiteSpace(pluginName))
         {
-            findings.Add(SetupFinding.Error("Enter a plugin name."));
+            findings.Add(SetupFinding.Error(L.T("Wizard.Validate.Plugin.Enter")));
             return findings;
         }
         if (pluginName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
         {
-            findings.Add(SetupFinding.Error("The name contains characters Windows does not allow in file names."));
+            findings.Add(SetupFinding.Error(L.T("Wizard.Validate.Plugin.InvalidChars")));
             return findings;
         }
 
@@ -590,17 +574,16 @@ public static class SetupValidators
             : pluginName;
         if (string.IsNullOrWhiteSpace(stem))
         {
-            findings.Add(SetupFinding.Error("Enter a plugin name."));
+            findings.Add(SetupFinding.Error(L.T("Wizard.Validate.Plugin.Enter")));
             return findings;
         }
 
         string fileName = stem + ".esp";
-        findings.Add(SetupFinding.Info($"The output plugin will be {fileName}."));
+        findings.Add(SetupFinding.Info(L.F("Wizard.Validate.Plugin.WillBe", fileName)));
         if (loadOrderFileNames != null && loadOrderFileNames.Contains(fileName, StringComparer.OrdinalIgnoreCase))
         {
             findings.Add(SetupFinding.Warning(
-                $"{fileName} is already in your load order. That's fine if it is an earlier N.P.C.2 output; " +
-                "otherwise pick a different name so another mod's plugin isn't overwritten."));
+                L.F("Wizard.Validate.Plugin.AlreadyInLoadOrder", fileName)));
         }
         return findings;
     }

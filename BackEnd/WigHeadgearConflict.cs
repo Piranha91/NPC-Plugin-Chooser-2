@@ -47,10 +47,9 @@ public sealed record WigHeadgearConflict(
     /// <summary>One sentence naming the wig, the outfit, the headgear and the slot numbers, for the
     /// run log and for a list row.</summary>
     public string Describe() =>
-        $"wig '{Wig.Label}' ({WigHeadgearConflictDetector.FormatSlots(Wig.Slots)}) was added to outfit " +
-        $"'{OutfitLabel}', which holds '{Headgear.Label}' " +
-        $"({WigHeadgearConflictDetector.FormatSlots(Headgear.Slots)}); both use " +
-        $"{WigHeadgearConflictDetector.FormatSlots(SharedSlots)}";
+        L.F("Run.Records.HeadgearConflict.Describe", Wig.Label, WigHeadgearConflictDetector.FormatSlots(Wig.Slots), OutfitLabel,
+            Headgear.Label, WigHeadgearConflictDetector.FormatSlots(Headgear.Slots),
+            WigHeadgearConflictDetector.FormatSlots(SharedSlots));
 }
 
 /// <summary>
@@ -187,8 +186,8 @@ public static class WigHeadgearConflictDetector
     /// <summary>"slot 31", "slots 31 and 42", "slots 31, 41 and 42"; "no slot" for an empty list.</summary>
     public static string FormatSlots(IReadOnlyList<int> slots) => slots.Count switch
     {
-        0 => "no slot",
-        1 => "slot " + slots[0],
-        _ => "slots " + string.Join(", ", slots.Take(slots.Count - 1)) + " and " + slots[^1],
+        0 => L.T("Run.Records.HeadgearConflict.Slots.None"),
+        1 => L.F("Run.Records.HeadgearConflict.Slots.One", slots[0]),
+        _ => L.F("Run.Records.HeadgearConflict.Slots.Many", string.Join(", ", slots.Take(slots.Count - 1)), slots[^1]),
     };
 }

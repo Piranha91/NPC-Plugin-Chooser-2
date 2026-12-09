@@ -94,8 +94,7 @@ public sealed class EnvironmentProbe
             if (dataFolder.IsNullOrWhitespace())
             {
                 failed.Findings.Add(SetupFinding.Info(
-                    "The Data folder was left blank, so the standard install was used. If you play from a Stock Game or " +
-                    "Root Builder copy, select that copy's Data folder instead."));
+                    L.T("Wizard.Probe.DataFolderLeftBlank")));
             }
             return failed;
         }
@@ -124,51 +123,48 @@ public sealed class EnvironmentProbe
 
         if (!Directory.Exists(dataFolder))
         {
-            probe.Findings.Add(SetupFinding.Error($"The Data folder {dataFolder} does not exist."));
+            probe.Findings.Add(SetupFinding.Error(L.F("Wizard.Probe.DataFolderMissing", dataFolder)));
             return probe;
         }
         if (string.IsNullOrEmpty(loadOrderFile) || !File.Exists(loadOrderFile))
         {
             probe.Findings.Add(SetupFinding.Error(
-                $"Your load order file (plugins.txt) was not found{(string.IsNullOrEmpty(loadOrderFile) ? "" : $" at {loadOrderFile}")}. " +
-                "Launch the game once through its launcher (needed after a fresh install or a downgrade), then launch N.P.C.2 " +
-                "through your mod manager. Copying a plugins.txt into the Data folder does not help: the game and mod managers " +
-                "read it from your AppData folder."));
+                (string.IsNullOrEmpty(loadOrderFile)
+                    ? L.T("Wizard.Probe.NoLoadOrderFile")
+                    : L.F("Wizard.Probe.LoadOrderFileNotFoundAt", loadOrderFile)) + " " +
+                L.T("Wizard.Probe.LoadOrderFileFix")));
             return probe;
         }
         if (!probe.IsValid)
         {
-            probe.Findings.Add(SetupFinding.Error("The load order does not contain Skyrim.esm, so this is not a usable Skyrim environment."));
+            probe.Findings.Add(SetupFinding.Error(L.T("Wizard.Probe.NoSkyrimEsm")));
             return probe;
         }
 
-        probe.Findings.Add(SetupFinding.Info($"Valid. Data folder: {dataFolder}"));
-        probe.Findings.Add(SetupFinding.Info($"Load order: {loadOrderFile} — {active.Count} active of {listed.Count} plugins."));
+        probe.Findings.Add(SetupFinding.Info(L.F("Wizard.Probe.Valid", dataFolder)));
+        probe.Findings.Add(SetupFinding.Info(L.F("Wizard.Probe.LoadOrder", loadOrderFile, active.Count, listed.Count)));
 
         var baseGame = Implicits.Get(release.ToGameRelease()).BaseMasters.ToHashSet();
         var cc = ReadCreationClubPlugins(cccFile);
         if (EnvironmentStateProvider.IsVanillaOnlyLoadOrder(active, baseGame, cc, null))
         {
             probe.Findings.Add(SetupFinding.Warning(
-                "Only base-game and Creation Club plugins are active. This almost always means N.P.C.2 was not launched " +
-                "through your mod manager, so it is reading the game launcher's plugin list instead of your profile's. " +
-                "Relaunch N.P.C.2 from your mod manager. (A genuinely unmodded load order is fine to continue with.)"));
+                L.T("Wizard.Probe.OnlyBasePlugins")));
         }
 
         if (string.IsNullOrEmpty(cccFile) || !File.Exists(cccFile))
         {
-            probe.Findings.Add(SetupFinding.Info("Skyrim.ccc (the Creation Club list) was not found; Creation Club plugins will be treated as ordinary plugins."));
+            probe.Findings.Add(SetupFinding.Info(L.T("Wizard.Probe.NoCccFile")));
         }
         else
         {
-            probe.Findings.Add(SetupFinding.Info($"Creation Club list: {cccFile}"));
+            probe.Findings.Add(SetupFinding.Info(L.F("Wizard.Probe.CccFile", cccFile)));
             var activeSet = active.ToHashSet();
             var inactive = cc.Where(k => !activeSet.Contains(k) && File.Exists(Path.Combine(dataFolder, k.FileName))).ToList();
             if (inactive.Count > 0)
             {
                 probe.Findings.Add(SetupFinding.Warning(
-                    $"{inactive.Count} Creation Club plugin(s) are in the Data folder but not active (e.g. {inactive[0].FileName}). " +
-                    "Mods that require them will fail. Enable them in your mod manager, or verify game files if the game moved drives."));
+                    L.F("Wizard.Probe.InactiveCcPlugins", inactive.Count, inactive[0].FileName)));
             }
         }
 
@@ -223,20 +219,16 @@ public sealed class EnvironmentProbe
 
         if (text.Contains("itself as a master", StringComparison.OrdinalIgnoreCase))
         {
-            return $"{plugin ?? "A plugin"} lists itself as a master. This usually means a patch was renamed to the same file " +
-                   "name as the plugin it patches. Delete or rename that patch.\n\nError: " + firstLine;
+            return L.F("Wizard.Probe.BuildFailure.SelfMaster", plugin ?? L.T("Wizard.Probe.BuildFailure.APlugin"), firstLine);
         }
 
         string fix = chain.OfType<ModGroupsMalformedException>().Any()
-            ? "The file is not valid Skyrim SE data: usually a corrupt or incomplete file, or an LE (Oldrim) plugin that was " +
-              "never converted for SE. If it is a base-game or Creation Club plugin, verify your game files in Steam/GOG; " +
-              "otherwise disable or reinstall the mod it comes from."
-            : "It may be corrupt or unreadable: verify game files if it is a base-game or Creation Club plugin, otherwise " +
-              "disable or reinstall the mod it comes from.";
+            ? L.T("Wizard.Probe.BuildFailure.MalformedFix")
+            : L.T("Wizard.Probe.BuildFailure.UnreadableFix");
 
         return plugin != null
-            ? $"The environment could not be built because of {plugin}. {fix}\n\nError: {firstLine}"
-            : $"The environment could not be built: {firstLine}";
+            ? L.F("Wizard.Probe.BuildFailure.BecauseOf", plugin, fix, firstLine)
+            : L.F("Wizard.Probe.BuildFailure.Generic", firstLine);
     }
 
     private static IEnumerable<Exception> Flatten(Exception ex)

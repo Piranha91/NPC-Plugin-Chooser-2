@@ -35,14 +35,14 @@ public sealed record MultiSourceMasterWarning(
         {
             var only = items[0];
             var originalSources = string.Join(", ", only.CandidateSources);
-            return $"Found multiple sources for master '{only.MasterFileName}' needed by '{only.RequestingMod}': [{originalSources}]. Choosing the newest version from '{only.ChosenSource}'.";
+            return L.F("App.InitWarning.MultiSource.Single", only.MasterFileName, only.RequestingMod, originalSources, only.ChosenSource);
         }
 
         var sb = new StringBuilder();
-        sb.AppendLine($"Found multiple sources for master '{MasterFileName}'");
-        sb.AppendLine($"({items.Count} mods need it). Choosing the newest version from '{ChosenSource}'.");
-        sb.AppendLine($"  Available sources: [{sourcesStr}]");
-        sb.AppendLine("  Needed by:");
+        sb.AppendLine(L.F("App.InitWarning.MultiSource.Header", MasterFileName));
+        sb.AppendLine(L.F("App.InitWarning.MultiSource.Count", items.Count, ChosenSource));
+        sb.AppendLine(L.F("App.InitWarning.MultiSource.Available", sourcesStr));
+        sb.AppendLine(L.T("App.InitWarning.MultiSource.NeededBy"));
         foreach (var w in items
                      .OrderBy(w => w.RequestingMod, StringComparer.OrdinalIgnoreCase))
         {
@@ -76,20 +76,20 @@ public sealed record UnscannedInjectedRecordsWarning(
         if (items.Count == 1)
         {
             var only = items[0];
-            var mastersJoined = string.Join(" and ", only.MissingMasters);
-            return $"Warning: {only.PluginFileName} in {only.RequestingMod} could not be fully scanned for injected records because its master(s) {mastersJoined} are not in your load order. You can complete the scan by adding the master and clicking the Refresh button for {only.RequestingMod} in the Mods Menu.";
+            var mastersJoined = string.Join(L.T("App.InitWarning.AndSeparator"), only.MissingMasters);
+            return L.F("App.InitWarning.Unscanned.Single", only.PluginFileName, only.RequestingMod, mastersJoined);
         }
 
-        var mastersDisplay = string.Join(" and ", MissingMasters);
+        var mastersDisplay = string.Join(L.T("App.InitWarning.AndSeparator"), MissingMasters);
         var sb = new StringBuilder();
-        sb.AppendLine($"Warning: {items.Count} mods could not be fully scanned for injected records because their master(s) {mastersDisplay} are not in your load order.");
-        sb.AppendLine("Add the missing master(s) to your load order and click Refresh for each mod in the Mods Menu to complete the scan.");
-        sb.AppendLine("Affected mods:");
+        sb.AppendLine(L.F("App.InitWarning.Unscanned.Header", items.Count, mastersDisplay));
+        sb.AppendLine(L.T("App.InitWarning.Unscanned.Fix"));
+        sb.AppendLine(L.T("App.InitWarning.Unscanned.AffectedMods"));
         foreach (var w in items
                      .OrderBy(w => w.RequestingMod, StringComparer.OrdinalIgnoreCase)
                      .ThenBy(w => w.PluginFileName, StringComparer.OrdinalIgnoreCase))
         {
-            sb.AppendLine($"    - {w.PluginFileName} in {w.RequestingMod}");
+            sb.AppendLine(L.F("App.InitWarning.Unscanned.Item", w.PluginFileName, w.RequestingMod));
         }
         return sb.ToString().TrimEnd();
     }
@@ -118,13 +118,13 @@ public sealed record SkippedMissingMasterWarning(
         if (items.Count == 1)
         {
             var only = items[0];
-            return $"'{only.RequestingMod}' was skipped because the following masters are not installed in any mod folder: {string.Join(", ", only.UnresolvedMasters)}.";
+            return L.F("App.InitWarning.Skipped.Single", only.RequestingMod, string.Join(", ", only.UnresolvedMasters));
         }
 
         var mastersDisplay = string.Join(", ", UnresolvedMasters);
         var sb = new StringBuilder();
-        sb.AppendLine($"{items.Count} mods were skipped because the following masters are not installed in any mod folder: {mastersDisplay}.");
-        sb.AppendLine("Skipped mods:");
+        sb.AppendLine(L.F("App.InitWarning.Skipped.Header", items.Count, mastersDisplay));
+        sb.AppendLine(L.T("App.InitWarning.Skipped.SkippedMods"));
         foreach (var w in items
                      .OrderBy(w => w.RequestingMod, StringComparer.OrdinalIgnoreCase))
         {

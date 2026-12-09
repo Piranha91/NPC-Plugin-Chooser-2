@@ -77,7 +77,7 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
     // --- Left panel ---
     public ObservableCollection<VM_ModIssueEntry> FilteredModEntries { get; } = new();
     [Reactive] public VM_ModIssueEntry? SelectedEntry { get; set; }
-    [Reactive] public string StatusSummaryText { get; set; } = "No scan results yet — press Scan.";
+    [Reactive] public string StatusSummaryText { get; set; } = L.T("Issues.Status.NoResults");
 
     // --- Filters ---
     [Reactive] public string NameFilterText { get; set; } = string.Empty;
@@ -146,10 +146,10 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
     /// that NPC's individual rows.</summary>
     [Reactive] public bool GroupByFile { get; set; } = true;
 
-    [Reactive] public string ShowIssuesLabel { get; set; } = "Issues";
-    [Reactive] public string ShowWarningsLabel { get; set; } = "Warnings";
-    [Reactive] public string ShowNotesLabel { get; set; } = "Notes";
-    [Reactive] public string ShowIgnoredLabel { get; set; } = "Ignored";
+    [Reactive] public string ShowIssuesLabel { get; set; } = L.T("Issues.Show.Issues");
+    [Reactive] public string ShowWarningsLabel { get; set; } = L.T("Issues.Show.Warnings");
+    [Reactive] public string ShowNotesLabel { get; set; } = L.T("Issues.Show.Notes");
+    [Reactive] public string ShowIgnoredLabel { get; set; } = L.T("Issues.Show.Ignored");
 
     // --- Scan state ---
     [Reactive] public bool IsScanning { get; private set; }
@@ -274,7 +274,7 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
         _mugshotFactory = mugshotFactory;
         _environmentStateProvider = environmentStateProvider;
 
-        var filterOptions = new List<IssueTypeFilterOption> { new("All issue types", null) };
+        var filterOptions = new List<IssueTypeFilterOption> { new(L.T("Issues.TypeFilter.All"), null) };
         filterOptions.AddRange(Enum.GetValues<ModIssueType>()
             .Select(t => new IssueTypeFilterOption(VM_ModIssueEntry.GetIssueTypeDisplayName(t), t)));
         AvailableIssueTypeFilters = filterOptions;
@@ -635,8 +635,8 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
             // Announced in the status line BEFORE the dialog opens, so a declined
             // dialog still leaves a visible trace — and a dialog that fails to open
             // is distinguishable from "no candidates" without a debugger.
-            ScanStatusMessage =
-                $"Scan complete — {proposals.Count} NPC{(proposals.Count == 1 ? "" : "s")} could switch to a clean source plugin.";
+            ScanStatusMessage = L.F("Issues.Scan.SwitchCandidates",
+                Plural(proposals.Count, "Issues.Entry.NpcCount.One", "Issues.Entry.NpcCount.Many"));
 
             var dialogVm = new VM_PluginSwitchSuggestions(proposals);
             var window = new PluginSwitchSuggestionWindow { DataContext = dialogVm };
@@ -676,8 +676,8 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
             }
             if (switched > 0) _modsViewModel.SaveModSettingsToModel();
             ScanStatusMessage = failed == 0
-                ? $"Scan complete — switched {switched} NPC(s) to a clean source plugin."
-                : $"Scan complete — switched {switched} NPC(s); {failed} could not be switched (see debug log).";
+                ? L.F("Issues.Scan.Switched", switched)
+                : L.F("Issues.Scan.SwitchedWithFailures", switched, failed);
             return switched > 0 ? (switched, switchedNpcsByMod) : null;
         }
         catch (Exception ex)
@@ -686,8 +686,8 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
             // exact silence cost a diagnosis round on 2026-08-18).
             Debug.WriteLine($"VM_ModIssues.OfferPluginSwitches failed: {ExceptionLogger.GetExceptionStack(ex)}");
             ScrollableMessageBox.ShowWarning(
-                $"The post-scan plugin-switch dialog failed:\n{ExceptionLogger.GetExceptionStack(ex)}",
-                "Switch Suggestions Error");
+                L.F("Issues.SwitchDialogFailed.Message", ExceptionLogger.GetExceptionStack(ex)),
+                L.T("Issues.SwitchDialogFailed.Title"));
             return null;
         }
     }
@@ -700,7 +700,7 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
         var onlyMods = ResolveScanTarget(ScanTargetText, _scanTargetNames);
         if (onlyMods is { Count: 0 })
         {
-            ScanStatusMessage = $"No eligible mod matches '{ScanTargetText?.Trim()}' — nothing scanned.";
+            ScanStatusMessage = L.F("Issues.Scan.NoMatch", ScanTargetText?.Trim());
             return;
         }
         await ScanAsync(ignoreCache, onlyMods);
@@ -720,7 +720,7 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
         (int Switched, Dictionary<string, HashSet<FormKey>> ModNpcs)? appliedSwitches = null;
 
         IsScanning = true;
-        ScanStatusMessage = "Preparing scan…";
+        ScanStatusMessage = L.T("Issues.Scan.Preparing");
         ScanEtaText = string.Empty;
         ScanProgressValue = 0;
 
@@ -777,7 +777,7 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
                     lastCompleted = p.Completed;
                     itemStopwatch.Restart();
                     var estimate = eta.Estimate(p.Total - p.Completed);
-                    ScanEtaText = estimate.HasValue ? $"ETA: {estimate.Value:hh\\:mm\\:ss}" : string.Empty;
+                    ScanEtaText = estimate.HasValue ? L.F("Issues.Scan.Eta", estimate.Value) : string.Empty;
                 }
             });
 
@@ -790,7 +790,7 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
             // From the cache rather than `results` so a single-mod rescan keeps
             // every other mod's row.
             RebuildEntries(_cache.GetAllRaw());
-            ScanStatusMessage = "Scan complete.";
+            ScanStatusMessage = L.T("Issues.Scan.Complete");
 
             // Scoped to this run's mods (results includes cache hits, so unfixed
             // candidates resurface each scan until switched, ignored, or declined
@@ -801,14 +801,14 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
         {
             // Completed mods were persisted by the scanner; refresh from cache.
             RebuildEntries(_cache.GetAllRaw());
-            ScanStatusMessage = "Scan cancelled.";
+            ScanStatusMessage = L.T("Issues.Scan.Cancelled");
         }
         catch (Exception ex)
         {
-            ScanStatusMessage = "Scan failed — see debug log.";
+            ScanStatusMessage = L.T("Issues.Scan.Failed");
             Debug.WriteLine($"VM_ModIssues.ScanAsync failed: {ExceptionLogger.GetExceptionStack(ex)}");
             ScrollableMessageBox.ShowWarning(
-                $"The mod issue scan failed:\n{ExceptionLogger.GetExceptionStack(ex)}", "Scan Error");
+                L.F("Issues.ScanFailed.Message", ExceptionLogger.GetExceptionStack(ex)), L.T("Issues.ScanFailed.Title"));
         }
         finally
         {
@@ -828,9 +828,7 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
         {
             await ScanAsync(ignoreCache: true, onlyMods: applied.ModNpcs.Keys.ToList(),
                 offerSwitches: false, onlyNpcsByMod: applied.ModNpcs);
-            ScanStatusMessage =
-                $"Scan complete — switched {applied.Switched} NPC{(applied.Switched == 1 ? "" : "s")} " +
-                $"to a clean source plugin and re-scanned {(applied.Switched == 1 ? "it" : "them")}.";
+            ScanStatusMessage = Plural(applied.Switched, "Issues.Scan.SwitchedRescanned.One", "Issues.Scan.SwitchedRescanned.Many");
         }
     }
 
@@ -861,10 +859,10 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
         }
         _allEntries.Sort((a, b) => string.Compare(a.DisplayName, b.DisplayName, StringComparison.OrdinalIgnoreCase));
 
-        ShowIssuesLabel = totals.Issues > 0 || ShowIssues ? $"Issues ({totals.Issues})" : "Issues";
-        ShowWarningsLabel = totals.Warnings > 0 || ShowWarnings ? $"Warnings ({totals.Warnings})" : "Warnings";
-        ShowNotesLabel = totals.Notes > 0 || ShowNotes ? $"Notes ({totals.Notes})" : "Notes";
-        ShowIgnoredLabel = totals.Ignored > 0 || ShowIgnored ? $"Ignored ({totals.Ignored})" : "Ignored";
+        ShowIssuesLabel = totals.Issues > 0 || ShowIssues ? L.F("Issues.Show.IssuesCount", totals.Issues) : L.T("Issues.Show.Issues");
+        ShowWarningsLabel = totals.Warnings > 0 || ShowWarnings ? L.F("Issues.Show.WarningsCount", totals.Warnings) : L.T("Issues.Show.Warnings");
+        ShowNotesLabel = totals.Notes > 0 || ShowNotes ? L.F("Issues.Show.NotesCount", totals.Notes) : L.T("Issues.Show.Notes");
+        ShowIgnoredLabel = totals.Ignored > 0 || ShowIgnored ? L.F("Issues.Show.IgnoredCount", totals.Ignored) : L.T("Issues.Show.Ignored");
 
         // Eligible mods absent from the results: absence must not read as clean.
         UnscannedModNames.Clear();
@@ -877,15 +875,15 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
             UnscannedModNames.Add(name);
         }
 
-        LastScanText = newestScan.HasValue ? $"Last scan: {newestScan.Value.ToLocalTime():g}" : string.Empty;
+        LastScanText = newestScan.HasValue ? L.F("Issues.Status.LastScan", newestScan.Value.ToLocalTime()) : string.Empty;
         StatusSummaryText = scannedCount == 0
-            ? "No scan results yet — press Scan."
+            ? L.T("Issues.Status.NoResults")
             : _allEntries.Count == 0
-                ? $"Scan complete — no issues found in {scannedCount} scanned mod{(scannedCount == 1 ? "" : "s")}."
-                : $"{_allEntries.Count} of {scannedCount} scanned mods have issues.";
+                ? Plural(scannedCount, "Issues.Status.NoIssues.One", "Issues.Status.NoIssues.Many")
+                : L.F("Issues.Status.ModsWithIssues", _allEntries.Count, scannedCount);
         if (UnscannedModNames.Count > 0 && scannedCount > 0)
         {
-            StatusSummaryText += $" · {UnscannedModNames.Count} eligible mod{(UnscannedModNames.Count == 1 ? "" : "s")} not yet scanned (see below).";
+            StatusSummaryText += " · " + Plural(UnscannedModNames.Count, "Issues.Status.Unscanned.One", "Issues.Status.Unscanned.Many");
         }
 
         ApplyFilters();
@@ -1123,7 +1121,7 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
             SelectedEntry = newEntry;
         }
 
-        StatusSummaryText = $"{_allEntries.Count} mod{(_allEntries.Count == 1 ? "" : "s")} with issues so far…";
+        StatusSummaryText = Plural(_allEntries.Count, "Issues.Status.SoFar.One", "Issues.Status.SoFar.Many");
     }
 
     private bool EntryPassesFilters(VM_ModIssueEntry entry)
@@ -1464,14 +1462,14 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
         IssueRow MakeRow(ModIssue issue, IReadOnlyList<ModIssue> groupIssues, int npcCount)
         {
             string location = issue.ShapeName != null
-                ? $"{issue.ShapeName} in {Path.GetFileName(issue.NifPath ?? string.Empty)}"
+                ? L.F("Issues.Table.ShapeInNif", issue.ShapeName, Path.GetFileName(issue.NifPath ?? string.Empty))
                 : issue.NifPath ?? string.Empty;
             bool ignored = IsIgnored(entry.DisplayName, issue);
             string npcDisplay;
             string detail;
             if (npcCount > 1)
             {
-                npcDisplay = $"{npcCount} NPCs";
+                npcDisplay = L.F("Issues.Entry.NpcCount.Many", npcCount);
 
                 static string Sample(IEnumerable<ModIssue> source)
                 {
@@ -1481,7 +1479,7 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
                         .OrderBy(nm => nm, StringComparer.OrdinalIgnoreCase)
                         .ToList();
                     var sample = string.Join(", ", names.Take(8));
-                    if (names.Count > 8) sample += $", … +{names.Count - 8} more";
+                    if (names.Count > 8) sample += ", " + L.F("Issues.Table.SampleMore", names.Count - 8);
                     return sample;
                 }
 
@@ -1496,25 +1494,25 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
                 if (templateFk is { } templateKey && ownerIssue != null)
                 {
                     var users = groupIssues.Where(i => !i.NpcFormKey.Equals(templateKey)).ToList();
-                    detail = $"Affects {ownerIssue.NpcDisplayName ?? templateKey.ToString()} ({templateKey}) " +
-                             $"and the following {npcCount - 1} NPCs that use it as an appearance template: {Sample(users)}";
+                    detail = L.F("Issues.Table.AffectsTemplateOwner", ownerIssue.NpcDisplayName ?? templateKey.ToString(),
+                        templateKey, npcCount - 1, Sample(users));
                 }
                 else if (templateFk is { } sharedKey)
                 {
                     // The template itself is not among this mod's NPCs; the members all inherit
                     // from it.
-                    detail = $"Affects {npcCount} NPCs that share the appearance template {sharedKey}: {Sample(groupIssues)}";
+                    detail = L.F("Issues.Table.AffectsSharedTemplate", npcCount, sharedKey, Sample(groupIssues));
                 }
                 else
                 {
-                    detail = $"Affects {npcCount} NPCs: {Sample(groupIssues)}";
+                    detail = L.F("Issues.Table.AffectsNpcs", npcCount, Sample(groupIssues));
                 }
                 if (!string.IsNullOrEmpty(issue.Detail)) detail += "\n" + issue.Detail;
             }
             else
             {
                 npcDisplay = issue.NpcFormKey.IsNull
-                    ? "(mod-level)"
+                    ? L.T("Issues.Table.ModLevel")
                     : issue.NpcDisplayName ?? issue.NpcFormKey.ToString();
                 detail = issue.Detail ?? string.Empty;
             }
@@ -1556,12 +1554,12 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
             return new IssueRow(
                 npcDisplay,
                 npcCount > 1 || issue.NpcFormKey.IsNull ? string.Empty : issue.NpcFormKey.ToString(),
-                issue.IsOutfitIssue ? "Outfit" : "NPC",
+                issue.IsOutfitIssue ? L.T("Issues.Category.Outfit") : L.T("Issues.Category.Npc"),
                 VM_ModIssueEntry.GetIssueTypeDisplayName(issue.Type),
                 issue.RecordPluginName ?? string.Empty,
                 issue.AffectedPath,
                 npcCount > 1 && groupIssues.Select(i => i.NifPath).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1
-                    ? $"{groupIssues.Select(i => i.NifPath).Distinct(StringComparer.OrdinalIgnoreCase).Count()} locations"
+                    ? L.F("Issues.Table.Locations", groupIssues.Select(i => i.NifPath).Distinct(StringComparer.OrdinalIgnoreCase).Count())
                     : location,
                 issue.ReferencingRecord ?? string.Empty,
                 issue.SourceModName ?? string.Empty,
@@ -1613,15 +1611,19 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
         }
 
         OutfitHintText = issues.Any(i => i.IsOutfitIssue)
-            ? "Outfit issues usually come from the outfit/armor mod (see 'Provided by'), not from this appearance replacer."
+            ? L.T("Issues.Table.OutfitHint")
             : string.Empty;
 
         int issueCount = issues.Count;
         IssueTableHeaderText = TableNpcFilter != null
-            ? $"{issueCount} issue{(issueCount == 1 ? "" : "s")} for {filteredNpcName ?? "selected NPC"} — click the tile again to show the whole mod"
+            ? L.F("Issues.Table.Header.Npc", Plural(issueCount, "Issues.Entry.IssueCount.One", "Issues.Entry.IssueCount.Many"),
+                filteredNpcName ?? L.T("Issues.Table.SelectedNpc"))
             : grouped
-                ? $"{distinctProblems} distinct problem{(distinctProblems == 1 ? "" : "s")} ({issueCount} issue{(issueCount == 1 ? "" : "s")}) in {entry.DisplayName} — click a mugshot to filter to that NPC"
-                : $"{issueCount} issue{(issueCount == 1 ? "" : "s")} in {entry.DisplayName} — click a mugshot to filter to that NPC";
+                ? L.F("Issues.Table.Header.Grouped",
+                    Plural(distinctProblems, "Issues.Table.DistinctProblems.One", "Issues.Table.DistinctProblems.Many"),
+                    Plural(issueCount, "Issues.Entry.IssueCount.One", "Issues.Entry.IssueCount.Many"), entry.DisplayName)
+                : L.F("Issues.Table.Header.Flat", Plural(issueCount, "Issues.Entry.IssueCount.One", "Issues.Entry.IssueCount.Many"),
+                    entry.DisplayName);
     }
 
     /// <summary>Decodes the NPC FormKey a FaceGen asset path is keyed by
@@ -1650,7 +1652,7 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
     {
         var dialog = new Microsoft.Win32.SaveFileDialog
         {
-            Filter = "CSV files (*.csv)|*.csv",
+            Filter = L.T("Issues.Export.Filter"),
             FileName = $"ModIssues_{DateTime.Now:yyyyMMdd_HHmmss}.csv",
         };
         if (dialog.ShowDialog() != true) return;
@@ -1672,7 +1674,7 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
                     {
                         Csv(modName),
                         issue.IsOutfitIssue ? "Outfit" : "NPC",
-                        Csv(VM_ModIssueEntry.GetIssueTypeDisplayName(issue.Type)),
+                        Csv(VM_ModIssueEntry.GetIssueTypeCsvName(issue.Type)),
                         Csv(issue.NpcFormKey.IsNull ? "" : issue.NpcFormKey.ToString()),
                         Csv(issue.NpcDisplayName ?? ""),
                         Csv(issue.AffectedPath),
@@ -1693,9 +1695,13 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
         }
         catch (Exception ex)
         {
-            ScrollableMessageBox.ShowWarning($"Failed to export CSV:\n{ex.Message}", "Export Error");
+            ScrollableMessageBox.ShowWarning(L.F("Issues.Export.Failed.Message", ex.Message), L.T("Issues.Export.Failed.Title"));
         }
     }
+
+    /// <summary>Count text with the singular or plural key ("{0} issue" / "{0} issues").</summary>
+    private static string Plural(int count, string oneKey, string manyKey) =>
+        L.F(count == 1 ? oneKey : manyKey, count);
 
     private static string Csv(string s)
     {

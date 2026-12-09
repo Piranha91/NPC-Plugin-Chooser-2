@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using NPC_Plugin_Chooser_2.View_Models.Help;
@@ -35,7 +35,7 @@ public class HelpButton : Button
     private void UpdateToolTip()
     {
         var topic = TopicId == null ? null : HelpTopicCatalog.All.FirstOrDefault(t => t.Id == TopicId);
-        ToolTip = topic == null ? null : $"Help: {topic.Title}";
+        ToolTip = topic == null ? null : L.F("Help.ButtonToolTip", Localization.LocalizationCatalog.HelpTitle(topic));
     }
 
     protected override void OnClick()

@@ -527,17 +527,14 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
         var sb = new System.Text.StringBuilder();
         if (assetWarnings.Count > 0)
         {
-            sb.Append("Some attire/headgear preview meshes couldn't be rendered correctly ")
-              .Append("(mesh not found, missing skinning bones, or an incompatible/absent skeleton):")
+            sb.Append(L.T("Preview.MissingAssets.Meshes"))
               .Append(Environment.NewLine).Append(" - ")
               .Append(string.Join(Environment.NewLine + " - ", assetWarnings));
         }
         if (physicsNotices.Count > 0)
         {
             if (assetWarnings.Count > 0) sb.Append(Environment.NewLine).Append(Environment.NewLine);
-            sb.Append("An attire mesh references an SMP/HDT physics config that doesn't exist ")
-              .Append("(a stale link inside the mod). The preview is rendered correctly; ")
-              .Append("in game the piece's physics likely won't load:")
+            sb.Append(L.T("Preview.MissingAssets.Physics"))
               .Append(Environment.NewLine).Append(" - ")
               .Append(string.Join(Environment.NewLine + " - ", physicsNotices));
         }
@@ -661,7 +658,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
         var fk = _npcSelectionBar.Value?.SelectedNpc?.NpcFormKey ?? _settings.LastSelectedNpcFormKey;
         if (fk.IsNull)
         {
-            StatusText = "No NPC selected — pick one from the NPCs tab first.";
+            StatusText = L.T("Preview.Status.NoNpcSelected");
             return;
         }
         await LoadAsync(fk);
@@ -672,7 +669,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
         if (formKey.IsNull) return;
         if (_env.LinkCache == null)
         {
-            StatusText = "Environment not ready yet.";
+            StatusText = L.T("Preview.Status.EnvironmentNotReady");
             return;
         }
 
@@ -681,7 +678,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
         BeginRenderLogSession(formKey, modName: "ActiveSelection");
         try
         {
-            StatusText = $"Loading {formKey}…";
+            StatusText = L.F("Preview.Status.Loading", formKey);
             // Strict per-mod asset-resolution chain (vanilla + active mod's
             // CorrespondingFolderPaths/ModKeys). The VM snapshots this
             // property at LoadAsync entry and clears it after SceneCommitted
@@ -702,7 +699,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
             var paths = _resolver.ResolveForActiveSelection(formKey);
             if (paths == null)
             {
-                StatusText = $"Could not resolve mesh paths for {formKey}";
+                StatusText = L.F("Preview.Status.CouldNotResolve", formKey);
                 return;
             }
 
@@ -711,7 +708,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
 
             CurrentNpcFormKey = formKey;
             CurrentNpcDisplayLabel = formKey.ToString();
-            StatusText = $"Loaded {formKey}";
+            StatusText = L.F("Preview.Status.Loaded", formKey);
 
             // Attire / headgear (Include Default Outfit / Include headgear). Scoped
             // to the user's active appearance selection, matching the mesh load.
@@ -733,7 +730,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
         }
         catch (Exception ex)
         {
-            StatusText = $"Load failed: {ex.Message}";
+            StatusText = L.F("Preview.Status.LoadFailed", ex.Message);
             System.Diagnostics.Debug.WriteLine("VM_InternalMugshotPreview: " + ExceptionLogger.GetExceptionStack(ex));
             // A failed load may never reach SceneCommitted — close the session
             // here so the log gate isn't left forced-on indefinitely.
@@ -757,7 +754,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
         if (formKey.IsNull) return;
         if (_env.LinkCache == null)
         {
-            StatusText = "Environment not ready yet.";
+            StatusText = L.T("Preview.Status.EnvironmentNotReady");
             return;
         }
 
@@ -766,7 +763,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
         BeginRenderLogSession(formKey, modSetting?.DisplayName ?? "Unscoped");
         try
         {
-            StatusText = $"Loading {formKey}…";
+            StatusText = L.F("Preview.Status.Loading", formKey);
             // formKey (the appearance source) is what the mugshot tile passes, so
             // the popup gets the same origin scope its tile had. Without it this
             // path resolved against vanilla + the tile's mod only.
@@ -780,7 +777,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
             _lastResolvedPathsNpc = formKey;
             if (paths == null)
             {
-                StatusText = $"Could not resolve mesh paths for {formKey}";
+                StatusText = L.F("Preview.Status.CouldNotResolve", formKey);
                 return;
             }
 
@@ -789,7 +786,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
 
             CurrentNpcFormKey = formKey;
             CurrentNpcDisplayLabel = formKey.ToString();
-            StatusText = $"Loaded {formKey}";
+            StatusText = L.F("Preview.Status.Loaded", formKey);
 
             // Attire / headgear (Include Default Outfit / Include headgear),
             // resolved through this tile's explicit mod scope. targetNpcFormKey
@@ -811,7 +808,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
         }
         catch (Exception ex)
         {
-            StatusText = $"Load failed: {ex.Message}";
+            StatusText = L.F("Preview.Status.LoadFailed", ex.Message);
             System.Diagnostics.Debug.WriteLine("VM_InternalMugshotPreview: " + ExceptionLogger.GetExceptionStack(ex));
             // A failed load may never reach SceneCommitted — close the session
             // here so the log gate isn't left forced-on indefinitely.
@@ -903,7 +900,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
             var sb = new StringBuilder(outfitDisplay.WarningText);
             foreach (var approx in outfitDisplay.Approximations)
             {
-                sb.Append("\nNote: approximated — ").Append(approx);
+                sb.Append('\n').Append(L.F("Preview.OutfitNotice.Approximated", approx));
             }
             OutfitNoticeText = sb.ToString();
             HasOutfitNotice = true;
@@ -914,7 +911,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
             HasOutfitNotice = false;
             if (!string.IsNullOrEmpty(outfitDisplay.SourceDetail))
             {
-                StatusText += $" — outfit via {outfitDisplay.SourceDetail}";
+                StatusText += L.F("Preview.Status.OutfitVia", outfitDisplay.SourceDetail);
             }
         }
     }
@@ -926,8 +923,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
     {
         HasAntlerRemovalNotice = applies;
         AntlerRemovalNoticeText = applies
-            ? "Antlers are removed from this NPC in the patched output (this mod's Antler Handling Mode is "
-              + "Remove) and are hidden here to match."
+            ? L.T("Preview.AntlerRemoval.Notice")
             : string.Empty;
     }
 
@@ -984,7 +980,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
             {
                 if (!coordinator.RememberRuntimeOutfitAntler(_antlerRemedyTarget, choice))
                 {
-                    StatusText = "A patch run is in progress; try the remedy again when it ends.";
+                    StatusText = L.T("Preview.Status.RemedyBusy");
                     return;
                 }
             }
@@ -1006,7 +1002,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
         {
             if (!coordinator.ForgetRuntimeOutfitAntler(_antlerRemedyTarget))
             {
-                StatusText = "A patch run is in progress; undo the remedy when it ends.";
+                StatusText = L.T("Preview.Status.UndoRemedyBusy");
                 return;
             }
         }
@@ -1377,7 +1373,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
         defaults.UserLightingLayouts = current.UserLightingLayouts;
         defaults.UserLightingColorSchemes = current.UserLightingColorSchemes;
         _settings.InternalMugshot = defaults;
-        StatusText = "Reset to defaults.";
+        StatusText = L.T("Preview.Status.ResetToDefaults");
         // The VM_Settings flat properties drive the underlying model; we also
         // need to push these defaults back into them for the UI to reflect.
         // The host VM_Settings owns those properties, so it watches a reset signal.

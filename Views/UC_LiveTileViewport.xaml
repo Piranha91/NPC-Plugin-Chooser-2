@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:vm="clr-namespace:NPC_Plugin_Chooser_2.View_Models"
+             xmlns:loc="clr-namespace:NPC_Plugin_Chooser_2.Localization"
              xmlns:glWpf="clr-namespace:OpenTK.Wpf;assembly=GLWpfControl"
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300"
@@ -19,7 +20,7 @@
         <glWpf:GLWpfControl x:Name="GlControl" Render="GlControl_OnRender"/>
         <Border Background="#80000000"
                 Visibility="{Binding Viewer.IsLoading, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
-            <TextBlock Text="Loading…" Foreground="White" FontSize="13"
+            <TextBlock Text="{loc:T Preview.Loading}" Foreground="White" FontSize="13"
                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Border>
     </Grid>

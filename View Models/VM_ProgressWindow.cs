@@ -11,8 +11,8 @@ public class VM_ProgressWindow : ReactiveObject, IDisposable
 {
     private readonly CompositeDisposable _disposables = new();
 
-    [Reactive] public string Title { get; set; } = "Progress";
-    [Reactive] public string StatusMessage { get; set; } = "Processing...";
+    [Reactive] public string Title { get; set; } = L.T("Main.Progress.DefaultTitle");
+    [Reactive] public string StatusMessage { get; set; } = L.T("Main.Progress.Processing");
     [Reactive] public double ProgressValue { get; set; } = 0;
     [Reactive] public double ProgressMaximum { get; set; } = 100;
     [Reactive] public bool IsIndeterminate { get; set; } = false;
@@ -31,7 +31,7 @@ public class VM_ProgressWindow : ReactiveObject, IDisposable
 
     /// <summary>Bound to the action button's content. Defaults to "Cancel"
     /// to match prior callers; the batch flow sets this to "Abort".</summary>
-    [Reactive] public string CancelButtonText { get; set; } = "Cancel";
+    [Reactive] public string CancelButtonText { get; set; } = L.T("Common.Cancel");
 
     public ReactiveCommand<Unit, Unit> CancelCommand { get; }
 
@@ -41,7 +41,7 @@ public class VM_ProgressWindow : ReactiveObject, IDisposable
         {
             IsCancellationRequested = true;
             CanCancel = false; // Disable the button after cancellation
-            StatusMessage = "Cancelling...";
+            StatusMessage = L.T("Main.Progress.Cancelling");
         }, this.WhenAnyValue(x => x.CanCancel)).DisposeWith(_disposables);
     }
 
@@ -88,11 +88,11 @@ public class VM_ProgressWindow : ReactiveObject, IDisposable
         // Format adapts to magnitude — sub-minute jobs show seconds only,
         // sub-hour jobs show m+s, longer jobs show h+m.
         string formatted = v.TotalHours >= 1
-            ? $"{(int)v.TotalHours}h {v.Minutes:D2}m"
+            ? L.F("Main.Progress.Eta.HoursMinutes", (int)v.TotalHours, v.Minutes)
             : v.TotalMinutes >= 1
-                ? $"{v.Minutes}m {v.Seconds:D2}s"
-                : $"{v.Seconds}s";
-        EtaText = $"ETA: {formatted}";
+                ? L.F("Main.Progress.Eta.MinutesSeconds", v.Minutes, v.Seconds)
+                : L.F("Main.Progress.Eta.Seconds", v.Seconds);
+        EtaText = L.F("Main.Progress.Eta", formatted);
     }
 
     public void Dispose()

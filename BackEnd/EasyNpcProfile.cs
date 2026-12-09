@@ -3,6 +3,7 @@ using System.Globalization;
 using Mutagen.Bethesda.Plugins;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using NPC_Plugin_Chooser_2.Localization;
 
 namespace NPC_Plugin_Chooser_2.BackEnd;
 
@@ -43,16 +44,16 @@ internal static class EasyNpcProfile
         if (key.Length != 2 || fields.Length is < 2 or > 3 ||
             !TryParseNpcKey(key[0].Trim(), key.ElementAtOrDefault(1)?.Trim(), out var npc))
         {
-            error = "Expected BasePlugin#FormID=DefaultPlugin|FacePlugin|FaceMod.";
+            error = L.T("Dialogs.EasyNpcTransfer.Error.ExpectedLineFormat");
             return false;
         }
         try
         {
             var defaultPlugin = ModKey.FromFileName(fields[0].Trim());
             var facePlugin = ModKey.FromFileName(fields[1].Trim());
-            if (defaultPlugin.IsNull || facePlugin.IsNull) throw new FormatException("Plugin names cannot be empty.");
+            if (defaultPlugin.IsNull || facePlugin.IsNull) throw new FormatException(L.T("Dialogs.EasyNpcTransfer.Error.EmptyPluginNames"));
             var faceMod = fields.Length == 3 ? fields[2].Trim() : string.Empty;
-            if (!TryGetFaceModName(faceMod, out _)) throw new FormatException("Invalid FaceMod locator.");
+            if (!TryGetFaceModName(faceMod, out _)) throw new FormatException(L.T("Dialogs.EasyNpcTransfer.Error.InvalidFaceMod"));
             entry = new(npc, defaultPlugin, facePlugin, faceMod);
             return true;
         }
@@ -95,7 +96,7 @@ internal static class EasyNpcProfile
             if (!TryParseLine(line, out var entry, out var error))
                 errors.Add(new(error, lineNumber));
             else if (!entries.TryAdd(entry.NpcKey, entry))
-                errors.Add(new("Duplicate NPC; only the first entry is used.", lineNumber, entry.NpcKey));
+                errors.Add(new(L.T("Dialogs.EasyNpcTransfer.Error.DuplicateNpc"), lineNumber, entry.NpcKey));
         }
         return entries.Values.ToList();
     }
@@ -120,7 +121,7 @@ internal static class EasyNpcProfile
                     !TryParseNpcKey(master, id, out var npc) ||
                     field is not ("DefaultPlugin" or "FacePlugin" or "FaceMod") ||
                     json["newValue"] == null || json["newValue"]!.Type is not (JTokenType.String or JTokenType.Null))
-                    throw new FormatException("Invalid profile event (master, id, field or newValue).");
+                    throw new FormatException(L.T("Dialogs.EasyNpcTransfer.Error.InvalidAutosaveEvent"));
                 if (!states.TryGetValue(npc, out var state)) states[npc] = state = new();
                 state[field] = ReadString("newValue");
             }
@@ -136,7 +137,7 @@ internal static class EasyNpcProfile
             var line = $"{npc.ModKey.FileName}#{npc.IDString()}={state.GetValueOrDefault("DefaultPlugin")}|" +
                        $"{state.GetValueOrDefault("FacePlugin")}|{state.GetValueOrDefault("FaceMod")}";
             if (TryParseLine(line, out var entry, out var error)) entries.Add(entry);
-            else errors.Add(new($"Incomplete or invalid autosave selection. {error}", Npc: npc));
+            else errors.Add(new(L.F("Dialogs.EasyNpcTransfer.Error.IncompleteAutosave", error), Npc: npc));
         }
         return entries;
     }
@@ -167,14 +168,14 @@ internal static class EasyNpcProfile
             if (IsCommentOrBlank(original[i])) continue;
             if (!TryParseLine(original[i], out var entry, out var error))
             {
-                errors.Add(new($"Left unchanged: {error}", i + 1));
+                errors.Add(new(L.F("Dialogs.EasyNpcTransfer.Error.LeftUnchanged", error), i + 1));
                 continue;
             }
             seen.Add(entry.NpcKey);
             if (!replacements.TryGetValue(entry.NpcKey, out var replacement)) continue;
             if (duplicates.Contains(entry.NpcKey))
             {
-                errors.Add(new("Duplicate NPC; left unchanged. Remove duplicates before updating.", i + 1, entry.NpcKey));
+                errors.Add(new(L.T("Dialogs.EasyNpcTransfer.Error.DuplicateNpcUpdate"), i + 1, entry.NpcKey));
                 continue;
             }
             // The existing behavior source is intentionally preserved; appearance includes BOTH fields.
@@ -203,7 +204,7 @@ internal static class EasyNpcProfile
                 added++;
                 changes?.Add(new(EasyNpcLineChangeKind.Added, null, entry));
             }
-            else errors.Add(new("Absent from profile; Add Missing NPCs is disabled.", Npc: key));
+            else errors.Add(new(L.T("Dialogs.EasyNpcTransfer.Error.AbsentFromProfile"), Npc: key));
         }
         return result;
     }

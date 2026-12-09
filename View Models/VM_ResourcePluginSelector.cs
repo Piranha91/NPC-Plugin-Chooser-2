@@ -8,6 +8,7 @@ using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using Mutagen.Bethesda.Plugins;
 using NPC_Plugin_Chooser_2.BackEnd;
+using NPC_Plugin_Chooser_2.Localization;
 using NPC_Plugin_Chooser_2.Models;
 using NPC_Plugin_Chooser_2.Views;
 using ReactiveUI;
@@ -129,9 +130,7 @@ public class VM_ResourcePluginSelector : ReactiveObject, IDisposable
     {
         if (!isResourceOnly)
         {
-            return $"'{plugin.FileName}' provides NPCs, so it is expected to stay in your load order and its " +
-                   "records are referenced rather than copied. This follows the mod's own 'Merge Dependencies' " +
-                   "setting. Mark it resource-only to control merging separately.";
+            return L.F("Dialogs.ResourcePlugins.MergeToolTip.ProvidesNpcs", plugin.FileName);
         }
 
         if (_npcProvidingOwnersByPlugin != null &&
@@ -139,14 +138,10 @@ public class VM_ResourcePluginSelector : ReactiveObject, IDisposable
             npcProvidingOwner != null &&
             !MergeEligibility.IsSameModEntry(npcProvidingOwner, _owner))
         {
-            return $"Whether records from '{plugin.FileName}' are copied into the output patch. " +
-                   $"Defaults to the 'Merge Dependencies' setting of '{npcProvidingOwner.DisplayName}', the mod " +
-                   "entry that provides this plugin.";
+            return L.F("Dialogs.ResourcePlugins.MergeToolTip.OtherOwner", plugin.FileName, npcProvidingOwner.DisplayName);
         }
 
-        return $"Whether records from '{plugin.FileName}' are copied into the output patch. Defaults to on: no " +
-               "other mod entry vouches for this plugin being present, so records referencing it would otherwise " +
-               "point at a plugin that isn't in your load order.";
+        return L.F("Dialogs.ResourcePlugins.MergeToolTip.DefaultOn", plugin.FileName);
     }
 
     private void ApplyMergeStateFor(VM_SelectableMod row)

@@ -24,9 +24,9 @@ public static class WigHairTintPreviewRules
     /// badge's tooltip.</summary>
     public static string ShortLabel(WigHairTintMode mode) => mode switch
     {
-        WigHairTintMode.Always => "On",
-        WigHairTintMode.Never => "Off",
-        _ => "Auto",
+        WigHairTintMode.Always => L.T("Preview.WigTint.On"),
+        WigHairTintMode.Never => L.T("Preview.WigTint.Off"),
+        _ => L.T("Preview.WigTint.Auto"),
     };
 
     /// <summary>
@@ -42,15 +42,15 @@ public static class WigHairTintPreviewRules
     /// <summary>What Auto does for this NPC right now, and why, in a few words.</summary>
     public static string AutoCaption(RaceMenuHairTintState raceMenu, uint carrierArmorSlots, uint carrierAddonSlots)
     {
-        if (!raceMenu.Installed) return "Auto: not tinted, RaceMenu not found";
-        if (!raceMenu.TintEnabled) return "Auto: not tinted, RaceMenu's hair tint is off";
+        if (!raceMenu.Installed) return L.T("Preview.WigTint.CaptionNoRaceMenu");
+        if (!raceMenu.TintEnabled) return L.T("Preview.WigTint.CaptionTintOff");
         return raceMenu.TintsWornItem(carrierArmorSlots, carrierAddonSlots)
-            ? "Auto: tinted, RaceMenu found"
-            : "Auto: not tinted, the wig is outside RaceMenu's slots";
+            ? L.T("Preview.WigTint.CaptionTinted")
+            : L.T("Preview.WigTint.CaptionOutsideSlots");
     }
 
     public static string KeptTooltip(WigHairTintMode mode) =>
-        $"Wig hair color kept for this NPC: {ShortLabel(mode)}";
+        L.F("Preview.WigTint.KeptTooltip", ShortLabel(mode));
 }
 
 /// <summary>

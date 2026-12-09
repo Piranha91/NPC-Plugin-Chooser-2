@@ -19,19 +19,12 @@ public static class InstallLocationCheck
     public static string? GetWarning(string exeDirectory, string? dataFolder, string? modsFolder)
     {
         string? where =
-            IsInside(exeDirectory, dataFolder) ? $"the game's Data folder ({dataFolder})" :
-            IsInside(exeDirectory, modsFolder) ? $"your Mods folder ({modsFolder})" :
+            IsInside(exeDirectory, dataFolder) ? L.F("Settings.InstallLocation.InsideDataFolder", dataFolder, exeDirectory) :
+            IsInside(exeDirectory, modsFolder) ? L.F("Settings.InstallLocation.InsideModsFolder", modsFolder, exeDirectory) :
             null;
         if (where == null) return null;
 
-        return $"N.P.C.2 is running from inside {where}:\n{exeDirectory}\n\n" +
-               "N.P.C.2 saves Settings.json and its logs next to its .exe. Installed as a mod, those files land in " +
-               "the game's (virtual) Data folder, where other tools installed the same way use the same file " +
-               "names — Pandora's Settings.json, for example. The tools then overwrite each other's settings, and " +
-               "N.P.C.2's selections can be lost.\n\n" +
-               "Move the N.P.C.2 folder somewhere outside the game and the Mods folder (for example C:\\Modding\\NPC2), " +
-               "copy your Settings.json into the new folder, and point your mod manager's executable entry at the new " +
-               "location.";
+        return where + "\n\n" + L.T("Settings.InstallLocation.Explanation");
     }
 
     internal static bool IsInside(string path, string? folder)

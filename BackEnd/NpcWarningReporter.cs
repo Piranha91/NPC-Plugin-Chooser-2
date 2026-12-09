@@ -144,7 +144,7 @@ public static class NpcWarningReporter
         if (WriteDetailedLog(entries))
         {
             log(string.Empty, false, true);
-            log($"See the log at {DetailedLogPath} for a detailed breakdown of the above warnings.",
+            log(L.F("Issues.NpcWarning.DetailedLogPointer", DetailedLogPath),
                 false, true);
         }
     }
@@ -213,6 +213,28 @@ public static class NpcWarningReporter
             "a skin), or answer the wig and headgear question NPC2 asks before a run:",
 
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
+    };
+
+    /// <summary>The run-log copy of <see cref="Header"/>, in the interface language. The detailed
+    /// HTML log is diagnostic and keeps <see cref="Header"/>'s English; the en.json English of
+    /// these keys must stay identical to it.</summary>
+    private static string RunLogHeader(NpcWarningKind kind) => kind switch
+    {
+        NpcWarningKind.OriginMeshCompatibility => L.T("Issues.NpcWarning.OriginMeshCompatibility.Header"),
+        NpcWarningKind.ModMeshCompatibility => L.T("Issues.NpcWarning.ModMeshCompatibility.Header"),
+        NpcWarningKind.RaceDefaultsDrift => L.T("Issues.NpcWarning.RaceDefaultsDrift.Header"),
+        NpcWarningKind.MissingFaceTint => L.T("Issues.NpcWarning.MissingFaceTint.Header"),
+        NpcWarningKind.TexturelessShapes => L.T("Issues.NpcWarning.TexturelessShapes.Header"),
+        NpcWarningKind.TemplatedOutfitReplaced => L.T("Issues.NpcWarning.TemplatedOutfitReplaced.Header"),
+        NpcWarningKind.WigForwardedOntoHeadgear => L.T("Issues.NpcWarning.WigForwardedOntoHeadgear.Header"),
+        _ => Header(kind),
+    };
+
+    /// <summary>The run-log copy of <see cref="Footer"/>, in the interface language.</summary>
+    private static string? RunLogFooter(NpcWarningKind kind) => kind switch
+    {
+        NpcWarningKind.RaceDefaultsDrift => L.T("Issues.NpcWarning.RaceDefaultsDrift.Footer"),
+        _ => Footer(kind),
     };
 
     /// <summary>The consolidated remedy line printed once under a group's NPC list, for kinds
@@ -305,7 +327,7 @@ public static class NpcWarningReporter
             if (byNpc.Count == 0) continue;
 
             lines.Add(string.Empty);
-            lines.Add("WARNING: " + Header(kind));
+            lines.Add(L.F("Issues.NpcWarning.HeaderLine", RunLogHeader(kind)));
             foreach (var npc in byNpc)
             {
                 var details = Distinct(npc.Select(e => e.Detail));
@@ -313,7 +335,7 @@ public static class NpcWarningReporter
                           (details.Count > 0 ? ": " + string.Join("; ", details) : string.Empty));
             }
 
-            if (Footer(kind) is { } footer)
+            if (RunLogFooter(kind) is { } footer)
             {
                 lines.Add("  " + footer);
             }
@@ -337,10 +359,10 @@ public static class NpcWarningReporter
         if (forKind.Count == 0) return;
 
         lines.Add(string.Empty);
-        lines.Add("WARNING: " + Header(NpcWarningKind.TexturelessShapes));
+        lines.Add(L.F("Issues.NpcWarning.HeaderLine", RunLogHeader(NpcWarningKind.TexturelessShapes)));
 
         foreach (var modGroup in forKind
-                     .GroupBy(e => string.IsNullOrWhiteSpace(e.ModName) ? "(unknown mod)" : e.ModName!,
+                     .GroupBy(e => string.IsNullOrWhiteSpace(e.ModName) ? L.T("Issues.NpcWarning.UnknownMod") : e.ModName!,
                          StringComparer.OrdinalIgnoreCase)
                      .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase))
         {
@@ -379,7 +401,7 @@ public static class NpcWarningReporter
                              .OrderBy(t => t, StringComparer.OrdinalIgnoreCase))
                 {
                     lines.Add($"        {texture}");
-                    lines.Add($"          needed by {string.Join(", ", referencersByTexture[texture])}");
+                    lines.Add("          " + L.F("Issues.NpcWarning.NeededBy", string.Join(", ", referencersByTexture[texture])));
                 }
                 foreach (var extra in unstructured)
                 {

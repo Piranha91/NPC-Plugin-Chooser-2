@@ -118,13 +118,13 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
     [Reactive] public RecordOverrideHandlingMode? OverrideRecordOverrideHandlingMode { get; set; }
     [Reactive] public bool IsOverrideHandlingControlsVisible { get; set; }
     [Reactive] public ObservableCollection<string> Keywords { get; set; } = new();
-    private const string DefaultKeywordsToolTip = "Add Keyword records that will be applied to all NPCs receiving appearances from this mod.";
+    private static string DefaultKeywordsToolTip => L.T("Mods.ModList.KeywordsToolTipDefault");
     [ObservableAsProperty] public string KeywordsToolTip { get; }
 
     public IEnumerable<KeyValuePair<RecordOverrideHandlingMode?, string>> RecordOverrideHandlingModes { get; }
         = new[]
             {
-                new KeyValuePair<RecordOverrideHandlingMode?, string>(null, "Default")
+                new KeyValuePair<RecordOverrideHandlingMode?, string>(null, L.T("Mods.ModList.DefaultOption"))
             }
             .Concat(HandlingModeDisplay.RecordOverrideModesInDisplayOrder
                 .Select(e =>
@@ -211,7 +211,7 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
     public IEnumerable<KeyValuePair<WigHandlingMode?, string>> WigHandlingModes { get; }
         = new[]
             {
-                new KeyValuePair<WigHandlingMode?, string>(null, "Default")
+                new KeyValuePair<WigHandlingMode?, string>(null, L.T("Mods.ModList.DefaultOption"))
             }
             .Concat(HandlingModeDisplay.WigModesInDisplayOrder
                 .Select(e =>
@@ -221,7 +221,7 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
     public IEnumerable<KeyValuePair<WigHairTintMode?, string>> WigHairTintModes { get; }
         = new[]
             {
-                new KeyValuePair<WigHairTintMode?, string>(null, "Default")
+                new KeyValuePair<WigHairTintMode?, string>(null, L.T("Mods.ModList.DefaultOption"))
             }
             .Concat(HandlingModeDisplay.WigHairTintModesInDisplayOrder
                 .Select(e =>
@@ -231,7 +231,7 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
     public IEnumerable<KeyValuePair<AntlerHandlingMode?, string>> AntlerHandlingModes { get; }
         = new[]
             {
-                new KeyValuePair<AntlerHandlingMode?, string>(null, "Default")
+                new KeyValuePair<AntlerHandlingMode?, string>(null, L.T("Mods.ModList.DefaultOption"))
             }
             .Concat(HandlingModeDisplay.AntlerModesInDisplayOrder
                 .Select(e =>
@@ -241,7 +241,7 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
     public IEnumerable<KeyValuePair<TemplateHandlingMode?, string>> TemplateHandlingModes { get; }
         = new[]
             {
-                new KeyValuePair<TemplateHandlingMode?, string>(null, "Default")
+                new KeyValuePair<TemplateHandlingMode?, string>(null, L.T("Mods.ModList.DefaultOption"))
             }
             .Concat(HandlingModeDisplay.TemplateModesInDisplayOrder
                 .Select(e =>
@@ -540,7 +540,7 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
                 }
                 else
                 {
-                    return $"({keys.Count} Plugins)"; // Indicate multiple plugins
+                    return L.F("Mods.ModList.PluginCount", keys.Count); // Indicate multiple plugins
                 }
             })
             .ToProperty(this, x => x.ModKeyDisplaySuffix, scheduler: RxApp.MainThreadScheduler)
@@ -690,12 +690,9 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
             {
                 if (!_isLoadingFromModel && !IsPerformingBatchAction && !_parentVm.SuppressPopupWarnings)
                 {
-                    const string message =
-                        "Disabling asset copying means only FaceGen files (.nif/.dds) will be transferred.\n\n" +
-                        "It becomes your responsibility to ensure that all other required assets (meshes, textures for armor, hair, eyes, etc.) are still available, though you can disable or hide the source mod plugins.\n\n" +
-                        "Are you sure you want to disable asset copying for this mod?";
+                    string message = L.T("Mods.ModList.DisableCopyAssets.Message");
 
-                    if (!ScrollableMessageBox.Confirm(message, "Confirm Disable Asset Copying"))
+                    if (!ScrollableMessageBox.Confirm(message, L.T("Mods.ModList.DisableCopyAssets.Title")))
                     {
                         // Revert if user cancels
                         Observable.Timer(TimeSpan.FromMilliseconds(1), RxApp.MainThreadScheduler)
@@ -716,7 +713,7 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
                         h => keywords.CollectionChanged -= h)
                     .StartWith((EventPattern<NotifyCollectionChangedEventArgs>?)null)
                     .Select(_ => keywords.Count > 0 
-                        ? $"Keywords: {string.Join(", ", keywords)}" 
+                        ? L.F("Mods.ModList.KeywordsToolTip", string.Join(", ", keywords))
                         : DefaultKeywordsToolTip);
             })
             .Switch()
@@ -742,15 +739,15 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
         UnlinkMugshotDataCommand = ReactiveCommand
             .CreateFromTask(UnlinkMugshotDataAsync, this.WhenAnyValue(x => x.CanUnlinkMugshots)).DisposeWith(_disposables);
         UnlinkMugshotDataCommand.ThrownExceptions
-            .Subscribe(ex => ScrollableMessageBox.ShowError($"Error unlinking mugshot data: {ExceptionLogger.GetExceptionStack(ex)}"))
+            .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mods.ModList.Error.UnlinkMugshotData", ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(_disposables);
         SetResourcePluginsCommand = ReactiveCommand.Create(SetResourcePlugins).DisposeWith(_disposables);
         SetResourcePluginsCommand.ThrownExceptions
-            .Subscribe(ex => ScrollableMessageBox.ShowError($"Error refreshing mod '{DisplayName}': {ExceptionLogger.GetExceptionStack(ex)}"))
+            .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mods.ModList.Error.Refresh", DisplayName, ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(_disposables);
         SetOverrideTraversalRootsCommand = ReactiveCommand.Create(SetOverrideTraversalRoots).DisposeWith(_disposables);
         SetOverrideTraversalRootsCommand.ThrownExceptions
-            .Subscribe(ex => ScrollableMessageBox.ShowError($"Error setting override roots for mod '{DisplayName}': {ExceptionLogger.GetExceptionStack(ex)}"))
+            .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mods.ModList.Error.SetOverrideRoots", DisplayName, ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(_disposables);
 
         // Recomputed whenever the selection changes so the button caption never lags the dialog.
@@ -761,14 +758,14 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
 
         SetKeywordsCommand = ReactiveCommand.Create(SetKeywords).DisposeWith(_disposables);
         SetKeywordsCommand.ThrownExceptions
-            .Subscribe(ex => ScrollableMessageBox.ShowError($"Error setting keywords for mod '{DisplayName}': {ExceptionLogger.GetExceptionStack(ex)}"))
+            .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mods.ModList.Error.SetKeywords", DisplayName, ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(_disposables);
         DeleteCommand = ReactiveCommand.Create(Delete, this.WhenAnyValue(x => x.CanDelete)).DisposeWith(_disposables);
         DeleteCommand.ThrownExceptions.Subscribe(ex => Debug.WriteLine($"Error executing DeleteCommand: {ExceptionLogger.GetExceptionStack(ex)}"))
             .DisposeWith(_disposables);
         RefreshCommand = ReactiveCommand.CreateFromTask(RefreshAsync).DisposeWith(_disposables);
         RefreshCommand.ThrownExceptions
-            .Subscribe(ex => ScrollableMessageBox.ShowError($"Error refreshing mod '{DisplayName}': {ExceptionLogger.GetExceptionStack(ex)}"))
+            .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mods.ModList.Error.Refresh", DisplayName, ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(_disposables);
 
         this.WhenAnyValue(x => x.CorrespondingFolderPaths.Count)
@@ -790,13 +787,9 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
                     // Note: To implement the "Don't show me popup warnings" setting,
                     // a check against that global setting would be added here.
 
-                    const string message =
-                        "WARNING: Setting the override handling mode to anything other than 'Default' is generally not recommended.\n\n" +
-                        "It can significantly increase patching time and is only necessary in very specific, rare scenarios.\n\n" +
-                        "Only enable override handling for plugins if you see they need it via SSEedit, or if troubleshooting an NPC with bugged appearance.\n\n" +
-                        "Are you sure you want to change this setting for this specific mod?";
+                    string message = L.T("Mods.ModList.ConfirmOverrideHandling.Message");
 
-                    if (!ScrollableMessageBox.Confirm(message, "Confirm Override Handling Mode"))
+                    if (!ScrollableMessageBox.Confirm(message, L.T("Mods.ModList.ConfirmOverrideHandling.Title")))
                     {
                         // If user clicks "No", schedule a reversion to the default (null) value.
                         // This runs on the UI thread after a short delay to allow the ComboBox to process the initial selection.
@@ -818,10 +811,9 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
                     !IsPerformingBatchAction &&
                     !_parentVm.SuppressPopupWarnings)
                 {
-                    const string message =
-                        "Modifying NPC outfits on an existing save can lead to NPCs unequipping their outifts entirely. Are you sure you want to enable outfit modification?";
+                    string message = L.T("Mods.ModList.ConfirmIncludeOutfits.Message");
 
-                    if (!ScrollableMessageBox.Confirm(message, "Confirm Outfit Forwarding"))
+                    if (!ScrollableMessageBox.Confirm(message, L.T("Mods.ModList.ConfirmIncludeOutfits.Title")))
                     {
                         // If the user clicks "No", revert the checkbox state to false.
                         // The timer prevents UI contention with the checkbox's state.
@@ -842,10 +834,9 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
                     !IsPerformingBatchAction &&
                     !_parentVm.SuppressPopupWarnings)
                 {
-                    const string message =
-                        "Searching for injected records makes patching take longer, and most appearance mods don't need it. Are you sure you want to enable this?";
+                    string message = L.T("Mods.ModList.ConfirmInjectedSearch.Message");
 
-                    if (!ScrollableMessageBox.Confirm(message, "Confirm Injected Record Search"))
+                    if (!ScrollableMessageBox.Confirm(message, L.T("Mods.ModList.ConfirmInjectedSearch.Title")))
                     {
                         // If the user clicks "No", revert the checkbox state to false.
                         // The timer prevents UI contention with the checkbox's state.
@@ -961,16 +952,9 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
             {
                 if (!_isLoadingFromModel && !IsPerformingBatchAction && !_parentVm.SuppressPopupWarnings)
                 {
-                    const string message =
-                        "WARNING: The 'Include All' option will grab ALL override records from the selected plugins, " +
-                        "not just those linked to the NPCs being processed.\n\n" +
-                        "This method might include overrides that aren't relevant to the NPCs being selected.\n\n" +
-                        "This option should only be used if:\n" +
-                        "• You are selecting ALL NPCs in this mod, OR\n" +
-                        "• As a fallback if the search from the NPCs misses an override this mod needs.\n\n" +
-                        "Are you sure you want to enable this option?";
+                    string message = L.T("Mods.ModList.ConfirmIncludeAll.Message");
 
-                    if (!ScrollableMessageBox.Confirm(message, "Confirm Include All Overrides"))
+                    if (!ScrollableMessageBox.Confirm(message, L.T("Mods.ModList.ConfirmIncludeAll.Title")))
                     {
                         // Revert if user cancels
                         Observable.Timer(TimeSpan.FromMilliseconds(1), RxApp.MainThreadScheduler)
@@ -992,15 +976,7 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
 
     private static string BuildOverwriteBaseGameAssetsToolTip(int count)
     {
-        return $"This mod contains {count} asset file(s) at the same paths as base game assets (e.g. body/skin textures)." +
-               Environment.NewLine +
-               "If unchecked (default), those files are NOT copied to the output, so the versions from your other installed mods (e.g. skin replacers) stay in effect." +
-               Environment.NewLine +
-               "If checked, this mod's versions are copied into the output and will override them game-wide (not just for this mod's NPCs)." +
-               Environment.NewLine +
-               "Note: leaving this unchecked can make skin textures in game differ slightly from the mugshot." +
-               Environment.NewLine +
-               "FaceGen files are unaffected by this setting and are always copied.";
+        return L.F("Mods.ModList.OverwriteBaseGameAssetsToolTip", count).Replace("\n", Environment.NewLine);
     }
 
     /// <summary>
@@ -1170,7 +1146,7 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
     {
         using (var dialog = new FolderBrowserDialog())
         {
-            dialog.Description = $"Select a corresponding folder for {DisplayName}";
+            dialog.Description = L.F("Mods.ModList.Browse.AddModFolder", DisplayName);
             string initialPath = _parentVm.ModsFolderSetting;
             if (string.IsNullOrWhiteSpace(initialPath) || !Directory.Exists(initialPath))
             {
@@ -1213,7 +1189,7 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
 
         using (var dialog = new FolderBrowserDialog())
         {
-            dialog.Description = $"Change corresponding folder for {DisplayName}";
+            dialog.Description = L.F("Mods.ModList.Browse.ChangeModFolder", DisplayName);
             dialog.SelectedPath = Directory.Exists(existingPath) ? existingPath : _parentVm.ModsFolderSetting;
             if (string.IsNullOrWhiteSpace(dialog.SelectedPath) || !Directory.Exists(dialog.SelectedPath))
             {
@@ -1256,12 +1232,12 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
                 else if (index >= 0) // Path didn't change but new path already exists elsewhere
                 {
                     ScrollableMessageBox.ShowWarning(
-                        $"Cannot change path. The new path '{newPath}' already exists in the list.", "Browse Error");
+                        L.F("Mods.ModList.Browse.PathAlreadyListed", newPath), L.T("Mods.ModList.Browse.ErrorTitle"));
                 }
                 else // index < 0
                 {
                     ScrollableMessageBox.ShowWarning(
-                        $"Cannot change path. The original path '{existingPath}' was not found.", "Browse Error");
+                        L.F("Mods.ModList.Browse.OriginalPathNotFound", existingPath), L.T("Mods.ModList.Browse.ErrorTitle"));
                 }
             }
         }
@@ -1495,7 +1471,7 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
         string? selectedPath = null;
         using (var dialog = new FolderBrowserDialog())
         {
-            dialog.Description = $"Select the Mugshot Folder for {DisplayName}";
+            dialog.Description = L.F("Mods.ModList.Browse.MugshotFolder", DisplayName);
             var initialPath = _parentVm.MugshotsFolderSetting;
             if (existingPath != null)
             {
@@ -1519,13 +1495,13 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
                 }
                 else if (!Directory.Exists(newPath))
                 {
-                    ScrollableMessageBox.ShowWarning($"The selected folder does not exist: '{newPath}'",
-                        "Browse Error");
+                    ScrollableMessageBox.ShowWarning(L.F("Mods.ModList.Browse.FolderMissing", newPath),
+                        L.T("Mods.ModList.Browse.ErrorTitle"));
                 }
                 else if (MugShotFolderPaths.Contains(newPath, StringComparer.OrdinalIgnoreCase))
                 {
-                    ScrollableMessageBox.ShowWarning($"The selected folder is already listed for this Mod: '{newPath}'",
-                        "Browse Error");
+                    ScrollableMessageBox.ShowWarning(L.F("Mods.ModList.Browse.MugshotFolderAlreadyListed", newPath),
+                        L.T("Mods.ModList.Browse.ErrorTitle"));
                 }
             }
         }
@@ -2289,7 +2265,7 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
                 string logFilePath = Path.Combine(logDirectory, $"{safeDisplayName}.txt");
 
                 showMessageAction?.Invoke(
-                    $"An error occurred during mod scanning for {plugin.ModKey.FileName} in {this.DisplayName}. See {logDirectory} for details.");
+                    L.F("Mods.Analysis.ScanError", plugin.ModKey.FileName, this.DisplayName, logDirectory));
 
                 string errorMessage =
                     $"An error occurred during mod scanning for {plugin.ModKey.FileName}: {Environment.NewLine}{ExceptionLogger.GetExceptionStack(e)}";
@@ -2420,7 +2396,7 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
                 string logFilePath = Path.Combine(logDirectory, $"{safeDisplayName}_InjectionCheck.txt");
 
                 reportWarning?.Invoke(new GenericWarning(
-                    $"An error occurred during mod record injection scanning for {plugin.ModKey.FileName} in {this.DisplayName}. See {logDirectory} for details."));
+                    L.F("Mods.Analysis.InjectionScanError", plugin.ModKey.FileName, this.DisplayName, logDirectory)));
 
                 string errorMessage =
                     $"An error occurred during mod scanning for {plugin.ModKey.FileName}: {Environment.NewLine}{ExceptionLogger.GetExceptionStack(e)}";
@@ -2532,8 +2508,8 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
             Debug.WriteLine(
                 $"Error: Plugin {newSourcePlugin.FileName} is not a valid source choice within ModSetting '{DisplayName}' because it's not in CorrespondingModKeys.");
             ScrollableMessageBox.ShowError(
-                $"Cannot set {newSourcePlugin.FileName} as source for {NpcFormKeysToDisplayName.GetValueOrDefault(npcKey, npcKey.ToString())} because {newSourcePlugin.FileName} is not one of the plugins associated with the '{DisplayName}' mod entry.",
-                "Invalid Source Plugin");
+                L.F("Mods.SourcePlugin.Invalid.Message", newSourcePlugin.FileName, NpcFormKeysToDisplayName.GetValueOrDefault(npcKey, npcKey.ToString()), DisplayName),
+                L.T("Mods.SourcePlugin.Invalid.Title"));
             return false;
         }
 
@@ -2590,8 +2566,8 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
             if (showMessages)
             {
                 ScrollableMessageBox.ShowError(
-                    $"Plugin {newGlobalSourcePlugin.FileName} is not associated with the mod entry '{DisplayName}'.",
-                    "Invalid Global Source Plugin");
+                    L.F("Mods.SourcePlugin.GlobalInvalid.Message", newGlobalSourcePlugin.FileName, DisplayName),
+                    L.T("Mods.SourcePlugin.GlobalInvalid.Title"));
             }
 
             return changedNpcKeys;
@@ -2615,8 +2591,8 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
             if (showMessages)
             {
                 ScrollableMessageBox.ShowError(
-                    $"Could not locate the file for plugin {newGlobalSourcePlugin.FileName} within the specified mod folders for '{DisplayName}'.",
-                    "Plugin File Not Found");
+                    L.F("Mods.SourcePlugin.FileNotFound.Message", newGlobalSourcePlugin.FileName, DisplayName),
+                    L.T("Mods.SourcePlugin.FileNotFound.Title"));
             }
 
             return changedNpcKeys;
@@ -2638,8 +2614,8 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
             if (showMessages)
             {
                 ScrollableMessageBox.ShowError(
-                    $"Error reading NPC data from plugin {newGlobalSourcePlugin.FileName}:\n{e.Message}",
-                    "Plugin Read Error");
+                    L.F("Mods.SourcePlugin.ReadError.Message", newGlobalSourcePlugin.FileName, e.Message),
+                    L.T("Mods.SourcePlugin.ReadError.Title"));
             }
 
             return changedNpcKeys;
@@ -2674,14 +2650,14 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
             if (changedNpcKeys.Any())
             {
                 ScrollableMessageBox.Show(
-                    $"Set {newGlobalSourcePlugin.FileName} as the source for {changedNpcKeys.Count} applicable NPC(s) in '{DisplayName}'.",
-                    "Global Source Updated");
+                    L.F("Mods.SourcePlugin.GlobalUpdated.Message", newGlobalSourcePlugin.FileName, changedNpcKeys.Count, DisplayName),
+                    L.T("Mods.SourcePlugin.GlobalUpdated.Title"));
             }
             else
             {
                 ScrollableMessageBox.Show(
-                    $"No NPC source plugin assignments were changed for '{DisplayName}'. This may be because all relevant NPCs already used {newGlobalSourcePlugin.FileName} as their source, or no ambiguous NPCs are present in that plugin.",
-                    "No Changes Made");
+                    L.F("Mods.SourcePlugin.NoChanges.Message", DisplayName, newGlobalSourcePlugin.FileName),
+                    L.T("Mods.SourcePlugin.NoChanges.Title"));
             }
         }
 
@@ -2725,21 +2701,21 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
         if (mugshotDirNames.Count() == 1)
         {
             sb.AppendLine(
-                $"Are you sure you want to unlink the mugshot folder '{mugshotDirNames.First()}' from '{this.DisplayName}'?");
-            sb.AppendLine($"This will create a new, separate entry for '{mugshotDirNames.First()}' (mugshots only), ");
+                L.F("Mods.UnlinkMugshots.ConfirmOne", mugshotDirNames.First(), this.DisplayName));
+            sb.AppendLine(L.F("Mods.UnlinkMugshots.CreatesOne", mugshotDirNames.First()));
         }
         else
         {
             sb.AppendLine(
-                $"Are you sure you want to unlink the mugshot folders '{string.Join(", ", mugshotDirNames)}' from '{this.DisplayName}'?");
+                L.F("Mods.UnlinkMugshots.ConfirmMany", string.Join(", ", mugshotDirNames), this.DisplayName));
             sb.AppendLine(
-                $"This will create new, separate entries for '{string.Join(", ", mugshotDirNames)}' (mugshots only), ");
+                L.F("Mods.UnlinkMugshots.CreatesMany", string.Join(", ", mugshotDirNames)));
         }
 
-        sb.AppendLine($"and '{this.DisplayName}' will no longer have these mugshots associated.");
+        sb.AppendLine(L.F("Mods.UnlinkMugshots.NoLongerAssociated", this.DisplayName));
 
         // Confirm with user
-        if (!ScrollableMessageBox.Confirm(sb.ToString(), "Confirm Unlink Mugshot Data"))
+        if (!ScrollableMessageBox.Confirm(sb.ToString(), L.T("Mods.UnlinkMugshots.Title")))
         {
             return;
         }
@@ -2788,24 +2764,24 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
         // Confirm with user, spelling out the NPC state that goes with the entry.
         var (selectionCount, shareCount) = _parentVm.CountNpcStateForMod(DisplayName);
         var message = new StringBuilder();
-        message.AppendLine($"Are you sure you want to permanently delete the entry for '{DisplayName}'?");
+        message.AppendLine(L.F("Mods.DeleteEntry.Confirm", DisplayName));
         if (selectionCount > 0 || shareCount > 0)
         {
             message.AppendLine();
-            message.AppendLine("This will also:");
+            message.AppendLine(L.T("Mods.DeleteEntry.AlsoHeader"));
             if (selectionCount > 0)
             {
-                message.AppendLine($"  • Deselect {selectionCount} NPC(s) that currently use this mod's appearance");
+                message.AppendLine("  • " + L.F("Mods.DeleteEntry.Deselect", selectionCount));
             }
             if (shareCount > 0)
             {
-                message.AppendLine($"  • Unshare {shareCount} appearance(s) this mod supplied to other NPCs");
+                message.AppendLine("  • " + L.F("Mods.DeleteEntry.Unshare", shareCount));
             }
         }
         message.AppendLine();
-        message.Append("This action cannot be undone.");
+        message.Append(L.T("Mods.DeleteEntry.CannotUndo"));
 
-        if (!ScrollableMessageBox.Confirm(message.ToString(), "Confirm Deletion"))
+        if (!ScrollableMessageBox.Confirm(message.ToString(), L.T("Mods.DeleteEntry.Title")))
         {
             return;
         }
@@ -2945,14 +2921,13 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
             {
                 // If the refresh determined the mod is no longer valid, notify the user.
                 var message = new StringBuilder();
-                message.AppendLine($"The mod '{DisplayName}' no longer contains any plugins or FaceGen files.");
-                message.AppendLine($"Reason: {failureReason}");
+                message.AppendLine(L.F("Mods.Refresh.Removed.NoContent", DisplayName));
+                message.AppendLine(L.F("Mods.Refresh.Removed.Reason", failureReason));
                 message.AppendLine();
-                message.Append("It has been removed from the appearance mods list");
                 message.AppendLine(DescribeClearedNpcState(stateBefore) is { Length: > 0 } cost
-                    ? $", which also {cost}."
-                    : ".");
-                ScrollableMessageBox.Show(message.ToString(), "Mod Removed");
+                    ? L.F("Mods.Refresh.Removed.FromListWithCost", cost)
+                    : L.T("Mods.Refresh.Removed.FromList"));
+                ScrollableMessageBox.Show(message.ToString(), L.T("Mods.Refresh.Removed.Title"));
             }
             else
             {
@@ -2964,8 +2939,8 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
                 if (cost.Length > 0)
                 {
                     ScrollableMessageBox.Show(
-                        $"'{DisplayName}' no longer provides some of the NPCs it used to, which {cost}.",
-                        "Selections Updated");
+                        L.F("Mods.Refresh.SelectionsUpdated.Message", DisplayName, cost),
+                        L.T("Mods.Refresh.SelectionsUpdated.Title"));
                 }
 
                 _parentVm.OfferOverrideHandlingForNewFindings(this);
@@ -2985,9 +2960,9 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
     private static string DescribeClearedNpcState((int Selections, int Shares) cleared)
     {
         var parts = new List<string>();
-        if (cleared.Selections > 0) parts.Add($"deselected {cleared.Selections} NPC(s)");
-        if (cleared.Shares > 0) parts.Add($"unshared {cleared.Shares} appearance(s) it had supplied to other NPCs");
-        return string.Join(" and ", parts);
+        if (cleared.Selections > 0) parts.Add(L.F("Mods.Refresh.Cleared.Deselected", cleared.Selections));
+        if (cleared.Shares > 0) parts.Add(L.F("Mods.Refresh.Cleared.Unshared", cleared.Shares));
+        return parts.Count == 2 ? L.F("Mods.Refresh.Cleared.And", parts[0], parts[1]) : string.Join(string.Empty, parts);
     }
 
     public async Task<List<(FormKey TargetNpc, FormKey SourceNpc, string ModDisplayName, string SourceNpcDisplayName)>>
@@ -3206,7 +3181,7 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
         ?? NpcRootFieldCatalog.Defaults;
 
     private string BuildOverrideTraversalRootsSummary() =>
-        $"Override Roots ({ResolveEffectiveOverrideTraversalRoots().Count}/{NpcRootFieldCatalog.All.Count})";
+        L.F("Mods.ModList.OverrideRootsButton", ResolveEffectiveOverrideTraversalRoots().Count, NpcRootFieldCatalog.All.Count);
 
     /// <summary>
     /// Opens the per-mod Override Roots dialog. The selection is persisted as null while it matches

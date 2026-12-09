@@ -19,14 +19,14 @@ public partial class VM_Validate
     {
         if (IsGeneratingIssueReport || await ValidateOutputCommand.IsExecuting.FirstAsync() || _lazyRunVm.Value.IsRunning)
         {
-            ScrollableMessageBox.ShowWarning("Wait for the current patch run or validation to finish, then generate the issue report.", "Generate Issue Report");
+            ScrollableMessageBox.ShowWarning(L.T("Validate.IssueReport.Busy.Message"), L.T("Validate.IssueReport.Title"));
             return;
         }
 
         var save = new SaveFileDialog
         {
-            Title = "Save NPC Issue Report",
-            Filter = "Text report (*.txt)|*.txt",
+            Title = L.T("Validate.IssueReport.SaveDialog.Title"),
+            Filter = L.T("Validate.IssueReport.SaveDialog.Filter"),
             DefaultExt = ".txt",
             AddExtension = true,
             FileName = NpcIssueReport.SuggestFileName(displayName, npcKey)
@@ -41,8 +41,8 @@ public partial class VM_Validate
             using var cts = new CancellationTokenSource();
             using var progressVm = new VM_ProgressWindow
             {
-                Title = "Generating Issue Report",
-                StatusMessage = "Collecting NPC details...",
+                Title = L.T("Validate.IssueReport.Progress.Title"),
+                StatusMessage = L.T("Validate.IssueReport.Progress.Collecting"),
                 IsIndeterminate = true
             };
             var window = new ProgressWindow { ViewModel = progressVm };
@@ -67,7 +67,7 @@ public partial class VM_Validate
                 if (finished) return;
                 e.Cancel = true;
                 cts.Cancel();
-                progressVm.StatusMessage = "Cancelling...";
+                progressVm.StatusMessage = L.T("Validate.IssueReport.Progress.Cancelling");
                 progressVm.CanCancel = false;
             };
             window.Loaded += async (_, _) =>
@@ -86,15 +86,15 @@ public partial class VM_Validate
             if (report == null || cts.IsCancellationRequested) return;
 
             await File.WriteAllTextAsync(save.FileName, report.Text, new UTF8Encoding(false));
-            var message = $"Issue report saved to:\n{save.FileName}";
+            var message = L.F("Validate.IssueReport.Saved.Message", save.FileName);
             if (report.Recommendations.Count > 0)
-                message += "\n\nAutomatic fix recommendation\n\n" + string.Join("\n\n", report.Recommendations);
+                message += "\n\n" + L.T("Validate.IssueReport.Saved.RecommendationHeading") + "\n\n" + string.Join("\n\n", report.Recommendations);
             // Full results stay in the file; do not open the validator's findings table.
-            ScrollableMessageBox.Show(message, "NPC Issue Report");
+            ScrollableMessageBox.Show(message, L.T("Validate.IssueReport.Saved.Title"));
         }
         catch (Exception ex)
         {
-            ScrollableMessageBox.ShowError("The issue report could not be saved.\n" + ex.Message, "Generate Issue Report");
+            ScrollableMessageBox.ShowError(L.F("Validate.IssueReport.SaveFailed.Message", ex.Message), L.T("Validate.IssueReport.Title"));
         }
         finally { IsGeneratingIssueReport = false; }
     }

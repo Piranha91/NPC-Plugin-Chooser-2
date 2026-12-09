@@ -6,6 +6,7 @@
              xmlns:vm="clr-namespace:NPC_Plugin_Chooser_2.View_Models"
              xmlns:local="clr-namespace:NPC_Plugin_Chooser_2.Views"
              xmlns:help="clr-namespace:NPC_Plugin_Chooser_2.View_Models.Help"
+             xmlns:loc="clr-namespace:NPC_Plugin_Chooser_2.Localization"
              xmlns:glWpf="clr-namespace:OpenTK.Wpf;assembly=GLWpfControl"
              xmlns:cvrv="clr-namespace:SkyRender.Character.Views;assembly=SkyRender.Character"
              mc:Ignorable="d"
@@ -34,7 +35,7 @@
              fires a re-load via ReloadRequested. -->
         <Border x:Name="SettingsToolbar" Grid.Row="0" Padding="6" BorderBrush="Gray" BorderThickness="0,0,0,1">
             <StackPanel Orientation="Horizontal">
-                <Button Content="Load Selected NPC" Command="{Binding LoadSelectedNpcCommand}" Padding="6,2" Margin="0,0,12,0"/>
+                <Button Content="{loc:T Preview.LoadSelectedNpc}" Command="{Binding LoadSelectedNpcCommand}" Padding="6,2" Margin="0,0,12,0"/>
             </StackPanel>
         </Border>
 
@@ -72,7 +73,7 @@
             <!-- Loading dim -->
             <Border Background="#80000000"
                     Visibility="{Binding Viewer.IsLoading, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
-                <TextBlock Text="Loading…" Foreground="White" FontSize="20"
+                <TextBlock Text="{loc:T Preview.Loading}" Foreground="White" FontSize="20"
                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
 
@@ -85,13 +86,13 @@
                 <Border x:Name="AttireTogglePanel"
                         Background="#A0000000" CornerRadius="4" Padding="8,6">
                     <StackPanel Orientation="Vertical">
-                        <CheckBox Content="Include Default Outfit" Foreground="White"
+                        <CheckBox Content="{loc:T Preview.Attire.IncludeDefaultOutfit}" Foreground="White"
                                   IsChecked="{Binding IncludeDefaultOutfit}"
-                                  ToolTip="Render the NPC's default outfit. Body-covering armor hides the nude body."/>
-                        <CheckBox Content="Include headgear" Foreground="White" Margin="0,4,0,0"
+                                  ToolTip="{loc:T Preview.Attire.IncludeDefaultOutfitTooltip}"/>
+                        <CheckBox Content="{loc:T Preview.Attire.IncludeHeadgear}" Foreground="White" Margin="0,4,0,0"
                                   IsChecked="{Binding IncludeHeadgear}"
                                   Visibility="{Binding IncludeDefaultOutfit, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                  ToolTip="Render worn/outfit head gear (helmets/hoods/circlets). Hair is hidden under headgear."/>
+                                  ToolTip="{loc:T Preview.Attire.IncludeHeadgearTooltip}"/>
                     </StackPanel>
                 </Border>
 
@@ -107,7 +108,7 @@
                         Visibility="{Binding IsAvailable, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
                     <StackPanel Orientation="Vertical">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Converted wig hair color" Foreground="White" VerticalAlignment="Center"/>
+                            <TextBlock Text="{loc:T Preview.WigTint.Header}" Foreground="White" VerticalAlignment="Center"/>
                             <local:HelpButton TopicId="{x:Static help:HelpTopicIds.ConvertedWigHairColor}"
                                               Margin="6,0,0,0" Padding="5,0"/>
                         </StackPanel>
@@ -118,26 +119,26 @@
                                  the theme's text colour, which is black in a light theme. -->
                             <RadioButton GroupName="WigTintMode" VerticalContentAlignment="Center"
                                          IsChecked="{Binding IsAuto}"
-                                         ToolTip="Auto (follow RaceMenu): the wig gets the NPC's hair color only when RaceMenu is installed and its hair-slot tint is on, which is what the game shows for the worn wig.">
-                                <TextBlock Text="Auto" Foreground="White"/>
+                                         ToolTip="{loc:T Preview.WigTint.AutoTooltip}">
+                                <TextBlock Text="{loc:T Preview.WigTint.Auto}" Foreground="White"/>
                             </RadioButton>
                             <RadioButton GroupName="WigTintMode" VerticalContentAlignment="Center" Margin="10,0,0,0"
                                          IsChecked="{Binding IsOn}"
-                                         ToolTip="On: the converted wig always gets the NPC's hair color.">
-                                <TextBlock Text="On" Foreground="White"/>
+                                         ToolTip="{loc:T Preview.WigTint.OnTooltip}">
+                                <TextBlock Text="{loc:T Preview.WigTint.On}" Foreground="White"/>
                             </RadioButton>
                             <RadioButton GroupName="WigTintMode" VerticalContentAlignment="Center" Margin="10,0,0,0"
                                          IsChecked="{Binding IsOff}"
-                                         ToolTip="Off: the converted wig keeps the color its mesh came with.">
-                                <TextBlock Text="Off" Foreground="White"/>
+                                         ToolTip="{loc:T Preview.WigTint.OffTooltip}">
+                                <TextBlock Text="{loc:T Preview.WigTint.Off}" Foreground="White"/>
                             </RadioButton>
                         </StackPanel>
                         <TextBlock Text="{Binding AutoCaption}" Foreground="#CCCCCC" FontSize="11" Margin="0,4,0,0"
-                                   ToolTip="What Auto does for this NPC right now."/>
+                                   ToolTip="{loc:T Preview.WigTint.AutoCaptionTooltip}"/>
                         <CheckBox Margin="0,4,0,0"
                                   IsChecked="{Binding Keep}"
-                                  ToolTip="Checked: the toggle's position is kept as this NPC's own setting and used when you run the patcher, whatever the mod's setting says. Unchecked: the NPC follows its mod again. Flipping the toggle without this changes only the preview.">
-                            <TextBlock Text="Keep for this NPC" Foreground="White"/>
+                                  ToolTip="{loc:T Preview.WigTint.KeepTooltip}">
+                            <TextBlock Text="{loc:T Preview.WigTint.Keep}" Foreground="White"/>
                         </CheckBox>
                     </StackPanel>
                 </Border>
@@ -148,7 +149,7 @@
                      unchecking one vetoes a scan false positive. -->
                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0" HorizontalAlignment="Left"
                             Visibility="{Binding IsWigSelectorAvailable, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
-                    <Button Content="Set Wig Meshes" Padding="6,2"
+                    <Button Content="{loc:T Preview.WigSelector.Button}" Padding="6,2"
                             Command="{Binding ToggleWigSelectorCommand}"/>
                     <local:HelpButton TopicId="{x:Static help:HelpTopicIds.MarkingByHand}"/>
                 </StackPanel>
@@ -157,11 +158,11 @@
                         Background="#E0202020" CornerRadius="4" Padding="8"
                         Visibility="{Binding ShowWigSelector, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
                     <DockPanel>
-                        <TextBlock DockPanel.Dock="Top" Text="Skin-carried wig meshes" Foreground="White"
+                        <TextBlock DockPanel.Dock="Top" Text="{loc:T Preview.WigSelector.Header}" Foreground="White"
                                    FontWeight="Bold" Margin="0,0,0,4"/>
                         <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="#CCCCCC" FontSize="11"
                                    Margin="0,0,0,6"
-                                   Text="Hair meshes carried in this NPC's skin (worn armor). Hover a row to highlight it in the preview. Checked rows are treated as wigs — with this mod's Wig Handling Mode set to Convert To Headparts they become real hair on the patched NPC. Uncheck an auto-detected row if it is not actually a wig."/>
+                                   Text="{loc:T Preview.WigSelector.Intro}"/>
                         <ListBox ItemsSource="{Binding WigArmatureCandidates}" Background="Transparent"
                                  BorderThickness="0" MaxHeight="300"
                                  ScrollViewer.VerticalScrollBarVisibility="Auto">
@@ -180,12 +181,12 @@
                                         <StackPanel Orientation="Horizontal">
                                             <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}"
                                                       VerticalAlignment="Center"
-                                                      ToolTip="Checked = this skin-carried hair mesh is a wig (converted to head parts when the mod's Wig Handling Mode is Convert To Headparts)."/>
+                                                      ToolTip="{loc:T Preview.WigSelector.RowTooltip}"/>
                                             <TextBlock Text="{Binding DisplayName}" Foreground="White"
                                                        Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Text="(auto)" Foreground="#66CCFF" FontSize="10"
+                                            <TextBlock Text="{loc:T Preview.Selector.Auto}" Foreground="#66CCFF" FontSize="10"
                                                        Margin="6,0,0,0" VerticalAlignment="Center"
-                                                       ToolTip="Detected by the scan (hair biped slot in the worn armor). Uncheck to mark it as NOT a wig."
+                                                       ToolTip="{loc:T Preview.WigSelector.AutoTooltip}"
                                                        Visibility="{Binding IsAutoDetected, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}"/>
                                         </StackPanel>
                                     </Border>
@@ -199,16 +200,16 @@
                      isn't the one worn in game (runtime distributor, unforwarded outfit,
                      inventory template). Checked renders the mod's outfit and raises a
                      badge saying what overwrites it. Preview-only, not persisted. -->
-                <ToggleButton Content="Show This Mod's Outfit" Margin="0,6,0,0" HorizontalAlignment="Left" Padding="6,2"
+                <ToggleButton Content="{loc:T Preview.ShowModOutfit}" Margin="0,6,0,0" HorizontalAlignment="Left" Padding="6,2"
                               IsChecked="{Binding ShowModOutfit}"
                               Visibility="{Binding IsModOutfitToggleAvailable, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}"
-                              ToolTip="This appearance ships the NPC with a different outfit than the one worn in game. Check to show the mod's own outfit instead."/>
+                              ToolTip="{loc:T Preview.ShowModOutfitTooltip}"/>
 
                 <!-- "Set Antler Head Parts" selector (per-tile 3D popup only; hidden
                      when the NPC has no head parts or on the Settings-tab preview). -->
                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0" HorizontalAlignment="Left"
                             Visibility="{Binding IsAntlerSelectorAvailable, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
-                    <Button Content="Set Antler Head Parts" Padding="6,2"
+                    <Button Content="{loc:T Preview.AntlerSelector.Button}" Padding="6,2"
                             Command="{Binding ToggleAntlerSelectorCommand}"/>
                     <local:HelpButton TopicId="{x:Static help:HelpTopicIds.MarkingByHand}"/>
                 </StackPanel>
@@ -217,11 +218,11 @@
                         Background="#E0202020" CornerRadius="4" Padding="8"
                         Visibility="{Binding ShowAntlerSelector, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
                     <DockPanel>
-                        <TextBlock DockPanel.Dock="Top" Text="Antler head parts" Foreground="White"
+                        <TextBlock DockPanel.Dock="Top" Text="{loc:T Preview.AntlerSelector.Header}" Foreground="White"
                                    FontWeight="Bold" Margin="0,0,0,4"/>
                         <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="#CCCCCC" FontSize="11"
                                    Margin="0,0,0,6"
-                                   Text="Hover a head part or shape to highlight it in the preview. Check a shape to strip it from the output; check a whole head part to remove all of its shapes. This mod's Antler Handling Mode must be Remove for the removal to apply."/>
+                                   Text="{loc:T Preview.AntlerSelector.Intro}"/>
                         <ListBox ItemsSource="{Binding AntlerHeadPartCandidates}" Background="Transparent"
                                  BorderThickness="0" MaxHeight="300"
                                  ScrollViewer.VerticalScrollBarVisibility="Auto">
@@ -246,14 +247,14 @@
                                                 <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}"
                                                           IsThreeState="False"
                                                           IsEnabled="{Binding CanToggle}" VerticalAlignment="Center"
-                                                          ToolTip="Remove the entire head part (its record reference and all baked shapes)."/>
+                                                          ToolTip="{loc:T Preview.AntlerSelector.RowTooltip}"/>
                                                 <TextBlock Text="{Binding DisplayName}" Foreground="White"
                                                            Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                                 <TextBlock Text="{Binding TypeLabel}" Foreground="#999999" FontSize="10"
                                                            Margin="6,0,0,0" VerticalAlignment="Center"/>
-                                                <TextBlock Text="(auto)" Foreground="#66CCFF" FontSize="10"
+                                                <TextBlock Text="{loc:T Preview.Selector.Auto}" Foreground="#66CCFF" FontSize="10"
                                                            Margin="6,0,0,0" VerticalAlignment="Center"
-                                                           ToolTip="Keyword-detected antler — always removed when the mode is Remove."
+                                                           ToolTip="{loc:T Preview.AntlerSelector.AutoTooltip}"
                                                            Visibility="{Binding IsAutoDetected, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}"/>
                                             </StackPanel>
                                         </Border>
@@ -274,9 +275,9 @@
                                                                       VerticalAlignment="Center"/>
                                                             <TextBlock Text="{Binding DisplayName}" Foreground="#DDDDDD"
                                                                        Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                                            <TextBlock Text="(auto)" Foreground="#66CCFF" FontSize="10"
+                                                            <TextBlock Text="{loc:T Preview.Selector.Auto}" Foreground="#66CCFF" FontSize="10"
                                                                        Margin="6,0,0,0" VerticalAlignment="Center"
-                                                                       ToolTip="Keyword-detected antler — always removed when the mode is Remove."
+                                                                       ToolTip="{loc:T Preview.AntlerSelector.AutoTooltip}"
                                                                        Visibility="{Binding IsAutoDetected, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}"/>
                                                         </StackPanel>
                                                     </Border>
@@ -308,7 +309,7 @@
                     <StackPanel Orientation="Horizontal">
                         <Image Source="/NPC Plugin Chooser 2;component/Resources/Missing Outfit Assets.png"
                                Height="16" Margin="0,0,4,0"/>
-                        <TextBlock Text="Some outfit assets couldn't be found" Foreground="White"
+                        <TextBlock Text="{loc:T Preview.Badge.MissingOutfitAssets}" Foreground="White"
                                    FontWeight="SemiBold" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Border>
@@ -330,7 +331,7 @@
                         Background="#C0305870" CornerRadius="4" Padding="6,3"
                         ToolTip="{Binding AntlerRemovalNoticeText}"
                         Visibility="{Binding HasAntlerRemovalNotice, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
-                    <TextBlock Text="Antlers removed (hidden to match output)" Foreground="White"
+                    <TextBlock Text="{loc:T Preview.Badge.AntlersRemoved}" Foreground="White"
                                FontWeight="SemiBold"/>
                 </Border>
                 <!-- Antlers lost: Leave As Is keeps this mod's antlers in an outfit
@@ -342,30 +343,30 @@
                         ToolTip="{Binding AntlerLostNoticeText}"
                         Visibility="{Binding HasAntlerLostNotice, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
                     <StackPanel>
-                        <TextBlock Text="Antlers lost in game: a runtime outfit replaces the one carrying them"
+                        <TextBlock Text="{loc:T Preview.Badge.AntlersLost}"
                                    Foreground="White" FontWeight="SemiBold" TextWrapping="Wrap"/>
                         <!-- Remedy row. This NPC stores an answer for the patch target alone
                              (RuntimeOutfitAntlerChoice); Whole Mod sets the mod's Antler
                              Handling Mode. Disabled in plain Create output, which cannot run
                              antler handling (the banner's tooltip says what to switch). -->
                         <WrapPanel Margin="0,4,0,0" IsEnabled="{Binding CanApplyAntlerRemedy}">
-                            <TextBlock Text="Remedy:" Foreground="White" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <Button Content="Convert to Headparts" Padding="6,1" Margin="0,0,4,2"
+                            <TextBlock Text="{loc:T Preview.AntlerRemedy.Label}" Foreground="White" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <Button Content="{loc:T Preview.AntlerRemedy.Convert}" Padding="6,1" Margin="0,0,4,2"
                                     Command="{Binding ApplyAntlerRemedyCommand}" CommandParameter="Convert"
-                                    ToolTip="Bake the antlers into the NPC's face as head parts. No outfit can take them off."/>
-                            <Button Content="Forward to Skin" Padding="6,1" Margin="0,0,4,2"
+                                    ToolTip="{loc:T Preview.AntlerRemedy.ConvertTooltip}"/>
+                            <Button Content="{loc:T Preview.AntlerRemedy.Skin}" Padding="6,1" Margin="0,0,4,2"
                                     Command="{Binding ApplyAntlerRemedyCommand}" CommandParameter="Skin"
-                                    ToolTip="Move the antlers onto the NPC's skin, which no outfit replaces."/>
+                                    ToolTip="{loc:T Preview.AntlerRemedy.SkinTooltip}"/>
                         </WrapPanel>
                         <WrapPanel Margin="0,2,0,0" IsEnabled="{Binding CanApplyAntlerRemedy}">
-                            <RadioButton Content="This NPC" Foreground="White" Margin="0,0,10,0"
+                            <RadioButton Content="{loc:T Preview.AntlerRemedy.ThisNpc}" Foreground="White" Margin="0,0,10,0"
                                          GroupName="AntlerRemedyScope"
                                          IsChecked="{Binding AntlerRemedyThisNpc, Mode=TwoWay}"
-                                         ToolTip="Apply the remedy to this NPC only. Undo it from the banner that replaces this one."/>
-                            <RadioButton Content="Whole Mod" Foreground="White"
+                                         ToolTip="{loc:T Preview.AntlerRemedy.ThisNpcTooltip}"/>
+                            <RadioButton Content="{loc:T Preview.AntlerRemedy.WholeMod}" Foreground="White"
                                          GroupName="AntlerRemedyScope"
                                          IsChecked="{Binding AntlerRemedyWholeMod, Mode=TwoWay}"
-                                         ToolTip="Set this mod's Antler Handling Mode, for every NPC it gives antlers."/>
+                                         ToolTip="{loc:T Preview.AntlerRemedy.WholeModTooltip}"/>
                         </WrapPanel>
                     </StackPanel>
                 </Border>
@@ -376,9 +377,9 @@
                     <StackPanel>
                         <TextBlock Text="{Binding AntlerRemedyAppliedText}" Foreground="White"
                                    FontWeight="SemiBold" TextWrapping="Wrap"/>
-                        <Button Content="Undo" HorizontalAlignment="Left" Padding="6,1" Margin="0,4,0,0"
+                        <Button Content="{loc:T Preview.AntlerRemedy.Undo}" HorizontalAlignment="Left" Padding="6,1" Margin="0,4,0,0"
                                 Command="{Binding UndoAntlerRemedyCommand}"
-                                ToolTip="Forget the remedy stored for this NPC."/>
+                                ToolTip="{loc:T Preview.AntlerRemedy.UndoTooltip}"/>
                     </StackPanel>
                 </Border>
                 <!-- Wig not persisted: this NPC's Default-Outfit wig will not reach

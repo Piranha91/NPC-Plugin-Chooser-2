@@ -6,9 +6,10 @@
         xmlns:vm="clr-namespace:NPC_Plugin_Chooser_2.View_Models"
         xmlns:themes="clr-namespace:NPC_Plugin_Chooser_2.Themes"
         xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+        xmlns:loc="clr-namespace:NPC_Plugin_Chooser_2.Localization"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:VM_RandomizeResultsWindow}"
-        Title="Randomize Complete with Warnings"
+        Title="{loc:T Dialogs.RandomizeResults.Title}"
         Height="620" Width="1000"
         MinHeight="360" MinWidth="620"
         WindowStartupLocation="CenterOwner"
@@ -50,22 +51,22 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="0" Text="Filter:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBlock Grid.Column="0" Text="{loc:T Dialogs.RandomizeResults.Filter}" VerticalAlignment="Center" Margin="0,0,6,0"/>
             <TextBox Grid.Column="1"
                      Text="{Binding FilterText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                      VerticalContentAlignment="Center"
-                     ToolTip="Filter rows by any column"/>
+                     ToolTip="{loc:T Dialogs.RandomizeResults.Filter.ToolTip}"/>
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                <CheckBox Content="Show templated NPCs"
+                <CheckBox Content="{loc:T Dialogs.RandomizeResults.ShowTemplated}"
                           IsChecked="{Binding ShowTemplatedNpcs, Mode=TwoWay}"
                           VerticalAlignment="Center" Margin="12,0,0,0"
                           Visibility="{Binding HasTemplatedRows, Converter={StaticResource BooleanToVisibilityConverter}}"
-                          ToolTip="Templated NPCs copy their appearance from another NPC, so an unplaced one simply keeps its template's look. Untick to hide their rows and surface the NPCs with more fixable issues."/>
-                <CheckBox Content="Show unloaded NPCs"
+                          ToolTip="{loc:T Dialogs.RandomizeResults.ShowTemplated.ToolTip}"/>
+                <CheckBox Content="{loc:T Dialogs.RandomizeResults.ShowUnloaded}"
                           IsChecked="{Binding ShowUnloadedNpcs, Mode=TwoWay}"
                           VerticalAlignment="Center" Margin="12,0,0,0"
                           Visibility="{Binding HasUnloadedRows, Converter={StaticResource BooleanToVisibilityConverter}}"
-                          ToolTip="Unloaded NPCs ('Base NPC not found in load order') have their defining plugin missing or disabled, so the run skipped them. Untick to hide their rows."/>
+                          ToolTip="{loc:T Dialogs.RandomizeResults.ShowUnloaded.ToolTip}"/>
             </StackPanel>
         </Grid>
 
@@ -100,7 +101,7 @@
                   VerticalGridLinesBrush="{DynamicResource BorderBrush}">
             <DataGrid.ContextMenu>
                 <ContextMenu>
-                    <MenuItem Header="Copy selected cells"
+                    <MenuItem Header="{loc:T Dialogs.RandomizeResults.CopySelectedCells}"
                               Command="ApplicationCommands.Copy"
                               InputGestureText="Ctrl+C"/>
                 </ContextMenu>
@@ -135,16 +136,16 @@
                 </Style>
             </DataGrid.RowStyle>
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Issue" Binding="{Binding Issue}" Width="1.5*" MinWidth="170">
+                <DataGridTextColumn Header="{loc:T Dialogs.RandomizeResults.Column.Issue}" Binding="{Binding Issue}" Width="1.5*" MinWidth="170">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
                             <Setter Property="TextWrapping" Value="Wrap"/>
                         </Style>
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
-                <DataGridTextColumn Header="NPC" Binding="{Binding Npc}" Width="1.2*" MinWidth="140"/>
-                <DataGridTextColumn Header="FormKey" Binding="{Binding FormKey}" Width="160"/>
-                <DataGridTextColumn Header="Detail" Binding="{Binding Detail}" Width="2*" MinWidth="180">
+                <DataGridTextColumn Header="{loc:T Dialogs.RandomizeResults.Column.Npc}" Binding="{Binding Npc}" Width="1.2*" MinWidth="140"/>
+                <DataGridTextColumn Header="{loc:T Dialogs.RandomizeResults.Column.FormKey}" Binding="{Binding FormKey}" Width="160"/>
+                <DataGridTextColumn Header="{loc:T Dialogs.RandomizeResults.Column.Detail}" Binding="{Binding Detail}" Width="2*" MinWidth="180">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
                             <Setter Property="TextWrapping" Value="Wrap"/>
@@ -156,11 +157,11 @@
 
         <Grid Grid.Row="4" Margin="0,12,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                <Button Content="Copy Sheet" Command="{Binding CopySheetCommand}"
+                <Button Content="{loc:T Dialogs.RandomizeResults.CopySheet}" Command="{Binding CopySheetCommand}"
                         Height="30" Padding="12,0"
-                        ToolTip="Copy one tab-separated row per NPC (Issue, NPC, FormKey, Detail, then one column per rejected candidate); paste directly into Excel."/>
+                        ToolTip="{loc:T Dialogs.RandomizeResults.CopySheet.ToolTip}"/>
             </StackPanel>
-            <Button Content="Close" Click="CloseButton_Click" HorizontalAlignment="Right"
+            <Button Content="{loc:T Common.Close}" Click="CloseButton_Click" HorizontalAlignment="Right"
                     Height="30" Width="100" IsDefault="True" IsCancel="True"/>
         </Grid>
     </Grid>

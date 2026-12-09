@@ -123,7 +123,7 @@ public class OutputValidator
             return result;
         }
 
-        progress?.Report((0, 0, "Building untrimmed load order..."));
+        progress?.Report((0, 0, L.T("Validate.Progress.BuildingLoadOrder")));
         log.AppendLine("Building untrimmed environment...");
         using var env = _environmentStateProvider.TryBuildUntrimmedEnvironment(out var envError);
         if (env == null)
@@ -161,7 +161,7 @@ public class OutputValidator
         }
 
         // --- SkyPatcher index (parse all npc configs once) ---
-        progress?.Report((0, 0, "Scanning SkyPatcher configs..."));
+        progress?.Report((0, 0, L.T("Validate.Progress.ScanningSkyPatcher")));
         var skyIndex = BuildSkyPatcherIndex(skyPatcherNpcRoot, npc2IniPath, log);
         AppendPerfLine(log, $"[perf] SkyPatcher index built in {swPhase.ElapsedMilliseconds} ms.");
         swPhase.Restart();
@@ -177,7 +177,7 @@ public class OutputValidator
 
         // --- Recast index (parse all patch TOMLs once) ---
         // A third-party Recast face replaces this app's appearance at runtime whatever backend wrote it.
-        progress?.Report((0, 0, "Scanning Recast patches..."));
+        progress?.Report((0, 0, L.T("Validate.Progress.ScanningRecast")));
         // Failed unrelated files do not affect this NPC and can disclose other mods.
         var recastIndex = BuildRecastIndex(dataFolder, includeOutputWideChecks ? log : new StringBuilder());
         AppendPerfLine(log, $"[perf] Recast index built in {swPhase.ElapsedMilliseconds} ms.");
@@ -252,7 +252,7 @@ public class OutputValidator
 
                 if (i % 10 == 0 || i == total - 1)
                 {
-                    progress?.Report((i + 1, total, $"Validating {i + 1}/{total}..."));
+                    progress?.Report((i + 1, total, L.F("Validate.Progress.Validating", i + 1, total)));
                 }
 
                 try
@@ -286,7 +286,7 @@ public class OutputValidator
         StampFormIds(result.Issues, listings);
 
         result.NpcsChecked = total;
-        progress?.Report((total, total, "Validation complete."));
+        progress?.Report((total, total, L.T("Validate.Progress.Complete")));
         log.AppendLine($"Done. NPCs checked: {total}. Issues: {result.Issues.Count}.");
         AppendPerfLine(log, $"[perf] Per-NPC validation phase: {swPhase.ElapsedMilliseconds} ms for {total} NPC(s).");
         if (_settings.LogPerformance)

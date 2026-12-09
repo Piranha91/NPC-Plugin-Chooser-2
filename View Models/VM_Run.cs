@@ -66,7 +66,7 @@ public class VM_Run : ReactiveObject, IDisposable
     /// </summary>
     public ObservableCollection<RunLogEntry> LogLines { get; } = new();
     [Reactive] public bool IsRunning { get; private set; }
-    [Reactive] public string RunButtonText { get; private set; } = "Run Patch Generation";
+    [Reactive] public string RunButtonText { get; private set; } = L.T("Run.Button.Run");
     [Reactive] public double ProgressValue { get; private set; } = 0;
     [Reactive] public string ProgressText { get; private set; } = string.Empty;
     /// <summary>
@@ -167,7 +167,7 @@ public class VM_Run : ReactiveObject, IDisposable
         forwardedOutfitDistributor.ConnectToUILogger(AppendLog, UpdateProgress, ResetProgress, ResetLog);
 
         this.WhenAnyValue(x => x.IsRunning)
-            .Select(isRunning => isRunning ? "Cancel Patching" : "Run Patch Generation")
+            .Select(isRunning => isRunning ? L.T("Run.Button.Cancel") : L.T("Run.Button.Run"))
             .ObserveOn(RxApp.MainThreadScheduler)
             .BindTo(this, x => x.RunButtonText)
             .DisposeWith(_disposables);
@@ -189,7 +189,7 @@ public class VM_Run : ReactiveObject, IDisposable
         RunCommand.ThrownExceptions.Subscribe(ex =>
         {
             // This will now only catch rare errors within TogglePatcherExecution itself.
-            AppendLog($"FATAL UI ERROR: {ExceptionLogger.GetExceptionStack(ex)}", true);
+            AppendLog(L.F("Run.Log.FatalUiError", ExceptionLogger.GetExceptionStack(ex)), true);
         }).DisposeWith(_disposables);
 
         // --- Timestamp and Progress Text Composition Logic ---
@@ -224,19 +224,19 @@ public class VM_Run : ReactiveObject, IDisposable
 
                 if (FinalValidationTime.HasValue) // If validation time is frozen, display it
                 {
-                    sb.Append($"Validation: {FinalValidationTime.Value:hh\\:mm\\:ss}");
+                    sb.Append(L.F("Run.Progress.ValidationTime", FinalValidationTime.Value));
                 }
                 else if (ValidationStartTime.HasValue) // Otherwise, calculate running time
                 {
                     var validationTime = (DateTime.Now - ValidationStartTime.Value);
-                    sb.Append($"Validation: {validationTime:hh\\:mm\\:ss}");
+                    sb.Append(L.F("Run.Progress.ValidationTime", validationTime));
                 }
 
                 if (PatchingStartTime.HasValue) // Patching timer logic is separate and simple
                 {
                     if (sb.Length > 0) sb.Append(" | ");
                     var patchingTime = (DateTime.Now - PatchingStartTime.Value);
-                    sb.Append($"Execution: {patchingTime:hh\\:mm\\:ss}");
+                    sb.Append(L.F("Run.Progress.ExecutionTime", patchingTime));
                 }
 
                 if (sb.Length > 0) sb.Append(" | ");
@@ -260,14 +260,14 @@ public class VM_Run : ReactiveObject, IDisposable
 
         GenerateSpawnBatCommand.ThrownExceptions.Subscribe(ex =>
         {
-            AppendLog($"ERROR: Failed to generate spawn bat file: {ExceptionLogger.GetExceptionStack(ex)}", true);
+            AppendLog(L.F("Run.Log.SpawnBatFailed", ExceptionLogger.GetExceptionStack(ex)), true);
         }).DisposeWith(_disposables);
 
         ShowStatusCommand = ReactiveCommand.CreateFromTask(GenerateEnvironmentReportAsync).DisposeWith(_disposables);
 
         ShowStatusCommand.ThrownExceptions.Subscribe(ex =>
         {
-            AppendLog($"ERROR: Failed to get status report: {ExceptionLogger.GetExceptionStack(ex)}", true);
+            AppendLog(L.F("Run.Log.StatusReportFailed", ExceptionLogger.GetExceptionStack(ex)), true);
         }).DisposeWith(_disposables);
 
         _logMessageSubject
@@ -313,7 +313,7 @@ public class VM_Run : ReactiveObject, IDisposable
             .ObserveOn(RxApp.MainThreadScheduler) // Ensure update happens on UI thread
             .Subscribe(_ =>
             {
-                AppendLog("NPC Groups potentially changed. Refreshing dropdown..."); // Verbose only
+                AppendLog(L.T("Run.Log.GroupsChanged")); // Verbose only
                 UpdateAvailableGroups();
             })
             .DisposeWith(_disposables); // Add subscription to disposables
@@ -329,7 +329,7 @@ public class VM_Run : ReactiveObject, IDisposable
 
         AnalyzeMastersCommand.ThrownExceptions.Subscribe(ex =>
         {
-            AppendLog($"ERROR: Failed to analyze masters: {ExceptionLogger.GetExceptionStack(ex)}", true);
+            AppendLog(L.F("Run.Log.AnalyzeMastersFailed", ExceptionLogger.GetExceptionStack(ex)), true);
         }).DisposeWith(_disposables);
     }
 
@@ -338,7 +338,7 @@ public class VM_Run : ReactiveObject, IDisposable
         if (IsRunning)
         {
             // If it's running, cancel.
-            AppendLog("Cancellation requested by user.");
+            AppendLog(L.T("Run.Log.CancellationRequested"));
             _patchingCts?.Cancel();
         }
         else
@@ -381,7 +381,7 @@ public class VM_Run : ReactiveObject, IDisposable
             }
             catch (Exception ex)
             {
-                AppendLog($"CRITICAL ERROR: Failed to save Mod Settings: {ExceptionLogger.GetExceptionStack(ex)}",
+                AppendLog(L.F("Run.Log.SaveModSettingsFailed", ExceptionLogger.GetExceptionStack(ex)),
                     true);
                 return; // Abort
             }
@@ -389,7 +389,7 @@ public class VM_Run : ReactiveObject, IDisposable
             // --- *** End Save Mod Settings *** ---
             if (_settings.ModSettings == null || !_settings.ModSettings.Any())
             {
-                AppendLog("ERROR: No Mod Settings configured. Aborting.", true);
+                AppendLog(L.T("Run.Log.NoModSettings"), true);
                 return; // Abort
             }
 
@@ -412,16 +412,16 @@ public class VM_Run : ReactiveObject, IDisposable
 
                 if (outfitForwardingMods.Any())
                 {
-                    CurrentProgressMessage = "Waiting for user input...";
+                    CurrentProgressMessage = L.T("Run.Progress.WaitingForUser");
 
                     var warning = new StringBuilder(HandlingModeDisplay.SkyPatcherForwardToOutfitWarning);
                     warning.AppendLine().AppendLine();
-                    warning.AppendLine($"Wigs forward to outfits for {outfitForwardingMods.Count} mod(s):");
+                    warning.AppendLine(L.F("Run.SkyPatcherOutfitWarning.ModCount", outfitForwardingMods.Count));
                     foreach (var modName in outfitForwardingMods)
                     {
                         warning.AppendLine("    " + modName);
                     }
-                    warning.Append("\nContinue patching anyway?");
+                    warning.Append("\n" + L.T("Run.SkyPatcherOutfitWarning.ContinueQuestion"));
 
                     bool proceed = true;
                     Application.Current?.Dispatcher.Invoke(() =>
@@ -432,7 +432,7 @@ public class VM_Run : ReactiveObject, IDisposable
 
                     if (!proceed)
                     {
-                        AppendLog("Patching aborted: SkyPatcher mode with wigs forwarded to outfits.", true);
+                        AppendLog(L.T("Run.Log.AbortedSkyPatcherOutfit"), true);
                         return; // Abort
                     }
                 }
@@ -451,43 +451,42 @@ public class VM_Run : ReactiveObject, IDisposable
 
                 if (outfitMods.Any() || keywordMods.Any())
                 {
-                    CurrentProgressMessage = "Waiting for user input...";
+                    CurrentProgressMessage = L.T("Run.Progress.WaitingForUser");
 
-                    var message = new StringBuilder(
-                        "Recast-only output applies faces but cannot deliver race changes, outfits or keywords. " +
-                        "Cross-race selections that would not render correctly are skipped during screening.");
+                    var message = new StringBuilder(L.T("Run.RecastOnlyWarning.Intro"));
                     message.AppendLine().AppendLine();
                     if (outfitMods.Any())
                     {
-                        message.AppendLine($"Include Outfits is on for {outfitMods.Count} mod(s); their outfits will not be applied:");
+                        message.AppendLine(L.F("Run.RecastOnlyWarning.OutfitMods", outfitMods.Count));
                         foreach (var name in outfitMods) message.AppendLine("    " + name);
                         message.AppendLine();
                     }
                     if (keywordMods.Any())
                     {
-                        message.AppendLine($"{keywordMods.Count} mod(s) add keywords, which will not be applied:");
+                        message.AppendLine(L.F("Run.RecastOnlyWarning.KeywordMods", keywordMods.Count));
                         foreach (var name in keywordMods) message.AppendLine("    " + name);
                         message.AppendLine();
                     }
-                    message.Append("Hybrid keeps the Recast faces and delivers these through SkyPatcher.");
+                    message.Append(L.T("Run.RecastOnlyWarning.HybridNote"));
 
                     bool? switchToHybrid = null;
                     Application.Current?.Dispatcher.Invoke(() =>
                     {
                         switchToHybrid = ScrollableMessageBox.ChooseWithCancel(message.ToString(),
-                            "Recast-only output", "Switch to Hybrid", "Continue Recast-only", MessageBoxImage.Warning);
+                            L.T("Run.RecastOnlyWarning.Title"), L.T("Run.RecastOnlyWarning.SwitchButton"),
+                            L.T("Run.RecastOnlyWarning.ContinueButton"), MessageBoxImage.Warning);
                     });
 
                     if (switchToHybrid == null)
                     {
-                        AppendLog("Patching aborted at the Recast-only warning.", true);
+                        AppendLog(L.T("Run.Log.AbortedRecastOnly"), true);
                         return; // Abort
                     }
                     if (switchToHybrid == true)
                     {
                         Application.Current?.Dispatcher.Invoke(() => _vmSettings.SelectedRecastMode = RecastMode.Hybrid);
                         _settings.RecastMode = RecastMode.Hybrid;
-                        AppendLog("Recast mode switched to Hybrid for this and later runs.", false, true);
+                        AppendLog(L.T("Run.Log.SwitchedToHybrid"), false, true);
                     }
                 }
             }
@@ -512,7 +511,7 @@ public class VM_Run : ReactiveObject, IDisposable
             bool continuePatching = true;
             if (validationReport.InvalidSelections.Any())
             {
-                CurrentProgressMessage = "Waiting for user input...";
+                CurrentProgressMessage = L.T("Run.Progress.WaitingForUser");
 
                 // Presented as an issue -> mod -> NPC tree: a load order can reject hundreds of
                 // NPCs for one shared reason, and repeating that reason on every line makes the
@@ -523,7 +522,7 @@ public class VM_Run : ReactiveObject, IDisposable
                 if (!details.Any())
                 {
                     details = validationReport.InvalidSelections
-                        .Select(line => new Validator.InvalidSelection(line, "(unspecified)", "Invalid selection"))
+                        .Select(line => new Validator.InvalidSelection(line, L.T("Run.InvalidSelection.UnspecifiedMod"), L.T("Run.InvalidSelection.GenericReason")))
                         .ToList();
                 }
 
@@ -551,7 +550,7 @@ public class VM_Run : ReactiveObject, IDisposable
                 runOnlyWigHeadgearChoices = runOnlyChoices;
                 if (!continueAfterWigQuestion)
                 {
-                    AppendLog("Patching cancelled by user at the wig and headgear window.");
+                    AppendLog(L.T("Run.Log.CancelledAtWigHeadgear"));
                     ResetProgress();
                     return; // Abort
                 }
@@ -563,7 +562,7 @@ public class VM_Run : ReactiveObject, IDisposable
                 runOnlyRuntimeOutfitWigChoices = runOnlyOutfitChoices;
                 if (!continueAfterOutfitQuestion)
                 {
-                    AppendLog("Patching cancelled by user at the wig and outfit distributor window.");
+                    AppendLog(L.T("Run.Log.CancelledAtRuntimeOutfitWig"));
                     ResetProgress();
                     return; // Abort
                 }
@@ -578,26 +577,26 @@ public class VM_Run : ReactiveObject, IDisposable
                 {
                     var patchingDuration = DateTime.Now - PatchingStartTime.Value;
                     var totalDuration = FinalValidationTime.Value + patchingDuration;
-                    AppendLog($"\nPatch generation process completed in {totalDuration:hh\\:mm\\:ss}.", forceLog: true);
+                    AppendLog("\n" + L.F("Run.Log.CompletedIn", totalDuration), forceLog: true);
                 }
             }
             else
             {
-                AppendLog("Patching cancelled by user due to invalid selections.");
+                AppendLog(L.T("Run.Log.CancelledInvalidSelections"));
                 ResetProgress();
             }
         }
         catch (OperationCanceledException)
         {
-            AppendLog("Patching was cancelled.", false, true);
+            AppendLog(L.T("Run.Log.Cancelled"), false, true);
             ResetProgress();
         }
         catch (Exception ex)
         {
             // Centralized exception handling for the async process
-            AppendLog($"ERROR: {ex.GetType().Name} - {ExceptionLogger.GetExceptionStack(ex)}", true);
+            AppendLog(L.F("Run.Log.ErrorWithType", ex.GetType().Name, ExceptionLogger.GetExceptionStack(ex)), true);
             AppendLog(ExceptionLogger.GetExceptionStack(ex), true);
-            AppendLog("ERROR: Patching failed.", true);
+            AppendLog(L.T("Run.Log.PatchingFailed"), true);
             ResetProgress();
         }
         finally
@@ -629,7 +628,7 @@ public class VM_Run : ReactiveObject, IDisposable
                 try { _offscreenRenderer.Value.InvalidateCaches(); }
                 catch (Exception ex)
                 {
-                    AppendLog($"Note: could not invalidate renderer caches: {ex.Message}");
+                    AppendLog(L.F("Run.Log.InvalidateCachesFailed", ex.Message));
                 }
             }
 
@@ -653,7 +652,7 @@ public class VM_Run : ReactiveObject, IDisposable
     private async Task<(bool Continue, IDisposable? RunOnlyChoices)> AskAboutWigHeadgearConflictsAsync(
         List<KeyValuePair<FormKey, ScreeningResult>> validSelections, CancellationToken token)
     {
-        CurrentProgressMessage = "Checking wigs against headgear...";
+        CurrentProgressMessage = L.T("Run.Progress.CheckingWigHeadgear");
         var cases = await Task.Run(() => _wigForwarder.FindUnansweredHeadgearConflicts(validSelections, token), token);
         if (cases.Count == 0) return (true, null);
 
@@ -662,7 +661,7 @@ public class VM_Run : ReactiveObject, IDisposable
         var dispatcher = Application.Current?.Dispatcher;
         if (dispatcher == null) return (true, null);
 
-        CurrentProgressMessage = "Waiting for user input...";
+        CurrentProgressMessage = L.T("Run.Progress.WaitingForUser");
 
         var decision = WigHeadgearConflictDecision.CancelRun;
         dispatcher.Invoke(() => { decision = WigHeadgearConflictWindow.Ask(cases); });
@@ -674,12 +673,12 @@ public class VM_Run : ReactiveObject, IDisposable
 
         string what = choice switch
         {
-            WigHeadgearChoice.Omit => "the wig is omitted",
-            WigHeadgearChoice.ConvertToHeadParts => "the wig is converted to head parts",
-            _ => "the wig is forwarded",
+            WigHeadgearChoice.Omit => L.T("Run.WigChoice.Omitted"),
+            WigHeadgearChoice.ConvertToHeadParts => L.T("Run.WigChoice.Converted"),
+            _ => L.T("Run.WigChoice.Forwarded"),
         };
-        AppendLog($"Wig and headgear on the same slot: {what} for {npcs.Count} NPC(s) " +
-                  (decision.Remember ? "(choice remembered)." : "(this run only)."), forceLog: true);
+        AppendLog(L.F("Run.Log.WigHeadgearApplied", what, npcs.Count) + " " +
+                  (decision.Remember ? L.T("Run.WigChoice.Remembered") : L.T("Run.WigChoice.ThisRunOnly")), forceLog: true);
 
         return (true, decision.Remember ? null : handle);
     }
@@ -701,15 +700,13 @@ public class VM_Run : ReactiveObject, IDisposable
             int removed = _wigHeadgearChoices.ForgetStale(stale.Headgear, stale.RuntimeOutfit, stale.RuntimeOutfitAntlers);
             if (removed > 0)
             {
-                AppendLog($"Forgot {removed} remembered wig choice(s) whose case no longer exists " +
-                          "(the outfit no longer holds the headgear or is no longer replaced, the wig is no longer " +
-                          "in the outfit, or the NPC has no selection).", forceLog: true);
+                AppendLog(L.F("Run.Log.ForgotStaleWigChoices", removed), forceLog: true);
             }
         }
         catch (OperationCanceledException) { throw; }
         catch (Exception ex)
         {
-            AppendLog($"Note: could not check remembered wig choices: {ex.Message}");
+            AppendLog(L.F("Run.Log.StaleWigCheckFailed", ex.Message));
         }
     }
 
@@ -722,7 +719,7 @@ public class VM_Run : ReactiveObject, IDisposable
     private async Task<(bool Continue, IDisposable? RunOnlyChoices)> AskAboutRuntimeOutfitWigsAsync(
         List<KeyValuePair<FormKey, ScreeningResult>> validSelections, CancellationToken token)
     {
-        CurrentProgressMessage = "Checking wigs against outfit distributors...";
+        CurrentProgressMessage = L.T("Run.Progress.CheckingWigDistributors");
         var cases = await Task.Run(() => _wigForwarder.FindUnansweredRuntimeOutfitWigRisks(validSelections, token), token);
         if (cases.Count == 0) return (true, null);
 
@@ -733,12 +730,12 @@ public class VM_Run : ReactiveObject, IDisposable
         {
             foreach (var c in cases)
             {
-                AppendLog($"WARNING: {c.TargetNpcDisplay} ({c.AppearanceModName}): {c.Risk.Describe()}.", forceLog: true);
+                AppendLog(L.F("Run.Log.RuntimeOutfitWigRisk", c.TargetNpcDisplay, c.AppearanceModName, c.Risk.Describe()), forceLog: true);
             }
             return (true, null);
         }
 
-        CurrentProgressMessage = "Waiting for user input...";
+        CurrentProgressMessage = L.T("Run.Progress.WaitingForUser");
 
         var decision = RuntimeOutfitWigDecision.CancelRun;
         bool canConvert = _settings.WigHandlingActiveForOutputMode;
@@ -751,12 +748,12 @@ public class VM_Run : ReactiveObject, IDisposable
 
         string what = choice switch
         {
-            RuntimeOutfitWigChoice.ForwardToSkin => "the wig is forwarded to the skin",
-            RuntimeOutfitWigChoice.ConvertToHeadParts => "the wig is converted to head parts",
-            _ => "the wig stays in the outfit and may be lost",
+            RuntimeOutfitWigChoice.ForwardToSkin => L.T("Run.WigChoice.ForwardedToSkin"),
+            RuntimeOutfitWigChoice.ConvertToHeadParts => L.T("Run.WigChoice.Converted"),
+            _ => L.T("Run.WigChoice.StaysInOutfit"),
         };
-        AppendLog($"Wig in an outfit an outfit distributor replaces: {what} for {npcs.Count} NPC(s) " +
-                  (decision.Remember ? "(choice remembered)." : "(this run only)."), forceLog: true);
+        AppendLog(L.F("Run.Log.RuntimeOutfitWigApplied", what, npcs.Count) + " " +
+                  (decision.Remember ? L.T("Run.WigChoice.Remembered") : L.T("Run.WigChoice.ThisRunOnly")), forceLog: true);
 
         return (true, decision.Remember ? null : handle);
     }
@@ -823,18 +820,18 @@ public class VM_Run : ReactiveObject, IDisposable
             InitialDirectory = Auxilliary.GetSafeInitialDirectory(initialDirectory, _environmentStateProvider.DataFolderPath),
             FileName = $"{groupNameForFile}.txt",
             DefaultExt = ".txt",
-            Filter = "Text files (*.txt)|*.txt|All files (*.*)|*.*"
+            Filter = L.T("Run.SpawnBat.FileFilter")
         };
 
         if (saveFileDialog.ShowDialog() != true)
         {
-            AppendLog("Spawn bat file generation cancelled by user.");
+            AppendLog(L.T("Run.SpawnBat.Cancelled"));
             return;
         }
 
         try
         {
-            AppendLog($"Generating spawn bat file for group '{SelectedNpcGroup}'...");
+            AppendLog(L.F("Run.SpawnBat.Generating", SelectedNpcGroup));
 
             List<FormKey> npcsToProcess;
 
@@ -858,8 +855,8 @@ public class VM_Run : ReactiveObject, IDisposable
             {
                 // Provide a more specific warning message based on the user's selection.
                 string warningMessage = SelectedNpcGroup == ALL_NPCS_GROUP
-                    ? "Warning: No appearance selections have been made. File will be empty."
-                    : $"Warning: No NPCs found in group '{SelectedNpcGroup}'. File will be empty.";
+                    ? L.T("Run.SpawnBat.NoSelections")
+                    : L.F("Run.SpawnBat.EmptyGroup", SelectedNpcGroup);
 
                 AppendLog(warningMessage, isError: true);
                 await File.WriteAllTextAsync(saveFileDialog.FileName, string.Empty);
@@ -871,18 +868,18 @@ public class VM_Run : ReactiveObject, IDisposable
 
             foreach (var unresolvedFormKey in unresolvedFormKeys)
             {
-                AppendLog($"Warning: Could not resolve FormID for {unresolvedFormKey}. It will be skipped.",
+                AppendLog(L.F("Run.SpawnBat.UnresolvedFormId", unresolvedFormKey),
                     isError: true);
             }
 
             await File.WriteAllTextAsync(saveFileDialog.FileName, content);
-            AppendLog($"Successfully generated spawn bat file with {successCount} NPC(s) at: {saveFileDialog.FileName}",
+            AppendLog(L.F("Run.SpawnBat.Generated", successCount, saveFileDialog.FileName),
                 forceLog: true);
         }
         catch (Exception ex)
         {
             AppendLog(
-                $"FATAL: An unexpected error occurred during bat file generation: {ExceptionLogger.GetExceptionStack(ex)}",
+                L.F("Run.SpawnBat.Failed", ExceptionLogger.GetExceptionStack(ex)),
                 true);
         }
     }
@@ -931,20 +928,20 @@ public class VM_Run : ReactiveObject, IDisposable
         // Step 1: Prompt user to select an ESP/ESM/ESL file
         var openFileDialog = new OpenFileDialog
         {
-            Title = "Select Plugin to Analyze",
-            Filter = "Plugin files (*.esp;*.esm;*.esl)|*.esp;*.esm;*.esl|All files (*.*)|*.*",
+            Title = L.T("Run.MasterAnalysis.SelectPluginTitle"),
+            Filter = L.T("Run.MasterAnalysis.PluginFileFilter"),
             InitialDirectory = Auxilliary.GetSafeInitialDirectory(_environmentStateProvider.DataFolderPath),
             CheckFileExists = true
         };
 
         if (openFileDialog.ShowDialog() != true)
         {
-            AppendLog("Master analysis cancelled - no file selected.");
+            AppendLog(L.T("Run.MasterAnalysis.NoFileSelected"));
             return;
         }
 
         string targetPluginPath = openFileDialog.FileName;
-        AppendLog($"Selected plugin for analysis: {Path.GetFileName(targetPluginPath)}", forceLog: true);
+        AppendLog(L.F("Run.MasterAnalysis.SelectedPlugin", Path.GetFileName(targetPluginPath)), forceLog: true);
 
         // Step 2: Read masters from the selected plugin
         var masters = _masterAnalyzer.GetMastersFromPlugin(targetPluginPath);
@@ -954,13 +951,13 @@ public class VM_Run : ReactiveObject, IDisposable
             Application.Current?.Dispatcher.Invoke(() =>
             {
                 ScrollableMessageBox.ShowWarning(
-                    $"The selected plugin '{Path.GetFileName(targetPluginPath)}' has no master files listed in its header.",
-                    "No Masters Found");
+                    L.F("Run.MasterAnalysis.NoMasters.Message", Path.GetFileName(targetPluginPath)),
+                    L.T("Run.MasterAnalysis.NoMasters.Title"));
             });
             return;
         }
 
-        AppendLog($"Found {masters.Count} master(s) in plugin header.", forceLog: true);
+        AppendLog(L.F("Run.MasterAnalysis.MastersFound", masters.Count), forceLog: true);
 
         // Step 3: Show master selection dialog
         List<ModKey>? selectedMasters = null;
@@ -992,11 +989,11 @@ public class VM_Run : ReactiveObject, IDisposable
 
         if (selectedMasters == null || !selectedMasters.Any())
         {
-            AppendLog("Master analysis cancelled - no masters selected.");
+            AppendLog(L.T("Run.MasterAnalysis.NoMastersSelected"));
             return;
         }
 
-        AppendLog($"Analyzing {selectedMasters.Count} selected master(s)...", forceLog: true);
+        AppendLog(L.F("Run.MasterAnalysis.Analyzing", selectedMasters.Count), forceLog: true);
 
         // Step 4: Run the analysis
         MasterAnalysisResult? result = null;
@@ -1013,13 +1010,13 @@ public class VM_Run : ReactiveObject, IDisposable
         }
         catch (OperationCanceledException)
         {
-            AppendLog("Master analysis was cancelled.");
+            AppendLog(L.T("Run.MasterAnalysis.Cancelled"));
             ResetProgress();
             return;
         }
         catch (Exception ex)
         {
-            AppendLog($"ERROR during master analysis: {ex.Message}", true);
+            AppendLog(L.F("Run.MasterAnalysis.Error", ex.Message), true);
             ResetProgress();
             return;
         }
@@ -1028,23 +1025,23 @@ public class VM_Run : ReactiveObject, IDisposable
 
         if (result == null)
         {
-            AppendLog("ERROR: Analysis returned no results.", true);
+            AppendLog(L.T("Run.MasterAnalysis.NoResults"), true);
             return;
         }
 
         // Step 5: Display results
         if (!string.IsNullOrEmpty(result.ErrorMessage))
         {
-            AppendLog($"ERROR during master analysis: {result.ErrorMessage}", true);
+            AppendLog(L.F("Run.MasterAnalysis.Error", result.ErrorMessage), true);
             Application.Current?.Dispatcher.Invoke(() =>
-                ScrollableMessageBox.ShowWarning(result.ErrorMessage, "Master Analysis"));
+                ScrollableMessageBox.ShowWarning(result.ErrorMessage, L.T("Run.MasterAnalysis.Title")));
             return;
         }
 
         // Log summary to the Run view log
         int totalReferences = result.ReferencesByMaster.Values.Sum(list => list.Count);
         AppendLog(
-            $"Analysis complete. Found {totalReferences} total reference(s) across {selectedMasters.Count} master(s).",
+            L.F("Run.MasterAnalysis.Complete", totalReferences, selectedMasters.Count),
             forceLog: true);
 
         // Show detailed results in a sortable/filterable table (matching the Validate Output and

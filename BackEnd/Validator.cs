@@ -94,7 +94,9 @@ public class Validator : OptionalUIModule
         foreach (var reasonGroup in entries.GroupBy(e => e.Reason, StringComparer.Ordinal))
         {
             var count = reasonGroup.Count();
-            sb.AppendLine($"{reasonGroup.Key} ({count} selection{(count == 1 ? string.Empty : "s")}):");
+            sb.AppendLine(count == 1
+                ? L.F("Run.InvalidSelections.ReasonHeader.One", reasonGroup.Key, count)
+                : L.F("Run.InvalidSelections.ReasonHeader.Many", reasonGroup.Key, count));
             foreach (var modGroup in reasonGroup.GroupBy(e => e.ModName, StringComparer.OrdinalIgnoreCase))
             {
                 sb.AppendLine($"- {modGroup.Key}");
@@ -133,7 +135,7 @@ public class Validator : OptionalUIModule
         string selectedNpcGroup, CancellationToken ct)
     {
         ContextualPerformanceTracer.Reset();
-        AppendLog("\nStarting pre-run screening of NPC selections...", false, false);
+        AppendLog("\n" + L.T("Run.Screening.Starting"), false, false);
         _screeningCache = new Dictionary<FormKey, ScreeningResult>();
         var invalidSelections = new List<string>();
         var invalidEntries = new List<InvalidSelection>();
@@ -153,7 +155,7 @@ public class Validator : OptionalUIModule
 
         if (selections == null || !selections.Any())
         {
-            AppendLog("No selections to screen.");
+            AppendLog(L.T("Run.Screening.NoSelections"));
             // Return an empty report if there's nothing to do.
             return new ValidationReport(new List<string>(), new List<InvalidSelection>());
         }
@@ -161,7 +163,7 @@ public class Validator : OptionalUIModule
         IReadOnlyDictionary<FormKey, (string ModName, FormKey AppearanceNpcFormKey)> selectionsToScreen;
         if (selectedNpcGroup != "<All NPCs>")
         {
-            AppendLog($"Screening selections for group: '{selectedNpcGroup}'");
+            AppendLog(L.F("Run.Screening.Group", selectedNpcGroup));
             var npcsInGroup = _settings.NpcGroupAssignments
                 .Where(kvp => kvp.Value != null && kvp.Value.Contains(selectedNpcGroup, StringComparer.OrdinalIgnoreCase))
                 .Select(kvp => kvp.Key)
@@ -173,7 +175,7 @@ public class Validator : OptionalUIModule
         
             if (!selectionsToScreen.Any())
             {
-                AppendLog($"No selections found for the group '{selectedNpcGroup}'.");
+                AppendLog(L.F("Run.Screening.EmptyGroup", selectedNpcGroup));
                 return new ValidationReport(new List<string>(), new List<InvalidSelection>());
             }
         }
@@ -234,14 +236,14 @@ public class Validator : OptionalUIModule
                 if (!_environmentStateProvider.LinkCache.TryResolve<INpcGetter>(npcFormKey, out winningNpcOverride))
                 {
                     var errorMsg =
-                        $"Could not resolve winning NPC override for {npcFormKey}. The NPC may not exist in your current load order. This selection will be skipped.";
+                        L.F("Run.Screening.NpcNotResolved", npcFormKey);
                     // forceLog: a screening warning means the selection is being dropped, which
                     // the user has to see whether or not verbose logging is on.
-                    AppendLog($"  SCREENING WARNING: {errorMsg}", forceLog: true);
+                    AppendLog("  " + L.F("Run.Screening.WarningPrefix", errorMsg), forceLog: true);
                     Reject(npcFormKey, npcFormKey.ToString(), selectedModDisplayName, "Base NPC not found in load order");
                     if (shouldUpdateUI)
                     {
-                        UpdateProgress(i + 1, totalToScreen, $"Screening: {npcIdentifier}");
+                        UpdateProgress(i + 1, totalToScreen, L.F("Run.Progress.Screening", npcIdentifier));
                     }
 
                     await Task.Delay(1, ct);
@@ -269,15 +271,15 @@ public class Validator : OptionalUIModule
                     }
                     
                     var errorMsg =
-                        $"Can't swap {npcIdentifier} to use {appearanceNpcIdenentifier}'s appearance in {_settings.PatchingMode} mode. Skipping.";
+                        L.F("Run.Screening.CantSwap", npcIdentifier, appearanceNpcIdenentifier, _settings.PatchingMode);
                     // forceLog: a screening warning means the selection is being dropped, which
                     // the user has to see whether or not verbose logging is on.
-                    AppendLog($"  SCREENING WARNING: {errorMsg}", forceLog: true);
+                    AppendLog("  " + L.F("Run.Screening.WarningPrefix", errorMsg), forceLog: true);
                     Reject(npcFormKey, $"{npcIdentifier} (from {appearanceNpcIdenentifier})", selectedModDisplayName,
                         $"Can't appearance swap in {_settings.PatchingMode} mode");
                     if (shouldUpdateUI)
                     {
-                        UpdateProgress(i + 1, totalToScreen, $"Screening: {npcIdentifier}");
+                        UpdateProgress(i + 1, totalToScreen, L.F("Run.Progress.Screening", npcIdentifier));
                     }
 
                     await Task.Delay(1, ct);
@@ -287,7 +289,7 @@ public class Validator : OptionalUIModule
 
             if (shouldUpdateUI)
             {
-                UpdateProgress(i + 1, totalToScreen, $"Screening: {npcIdentifier}");
+                UpdateProgress(i + 1, totalToScreen, L.F("Run.Progress.Screening", npcIdentifier));
             }
             
             using (ContextualPerformanceTracer.Trace("Validator.GetModSetting"))
@@ -295,7 +297,7 @@ public class Validator : OptionalUIModule
                 if (!modSettingsMap.TryGetValue(selectedModDisplayName, out appearanceModSetting))
                 {
                     AppendLog(
-                        $"  SCREENING ERROR: Cannot find Mod '{selectedModDisplayName}' for NPC {npcIdentifier}. This selection is invalid or a placeholder.",
+                        "  " + L.F("Run.Screening.ModNotFound", selectedModDisplayName, npcIdentifier),
                         true);
                     Reject(npcFormKey, npcIdentifier, selectedModDisplayName, "Mod not installed or doesn't contain this NPC");
                     await Task.Delay(1, ct);
@@ -314,8 +316,7 @@ public class Validator : OptionalUIModule
                 appearanceModSetting.CorrespondingModKeys.Contains(npcFormKey.ModKey))
             {
                 AppendLog(
-                    $"  SCREENING WARNING: {npcIdentifier} is a SkyPatcher/Recast replacer carrier record of '{selectedModDisplayName}', " +
-                    "not an NPC to restyle; the mod's own rules already apply it to its targets. Skipping.",
+                    "  " + L.F("Run.Screening.ReplacerCarrier", npcIdentifier, selectedModDisplayName),
                     forceLog: true);
                 Reject(npcFormKey, npcIdentifier, selectedModDisplayName, "Replacer carrier record, not a real NPC");
                 await Task.Delay(1, ct);
@@ -330,7 +331,7 @@ public class Validator : OptionalUIModule
                         _assetHandler.IsModFolderPathCached(appearanceModSetting.DisplayName, path)))
                 {
                     AppendLog(
-                        $"  SCREENING ERROR: For NPC {npcIdentifier}, none of the specified folders for mod '{selectedModDisplayName}' exist on disk. This selection is invalid.",
+                        "  " + L.F("Run.Screening.ModFolderMissing", npcIdentifier, selectedModDisplayName),
                         true);
                     Reject(npcFormKey, npcIdentifier, selectedModDisplayName, "Mod folder not found");
                     continue;
@@ -355,8 +356,8 @@ public class Validator : OptionalUIModule
                             ResolveTarget.Origin))
                     {
                         var errorMsg =
-                            $"For NPC {npcIdentifier}, the selected mod '{selectedModDisplayName}' provides only FaceGen files for this NPC, and the record it would inherit ({appearanceNpcFormKey}) cannot be resolved from the load order (its defining plugin '{appearanceNpcFormKey.ModKey.FileName}' is missing). This selection is invalid.";
-                        AppendLog($"  SCREENING ERROR: {errorMsg}", true);
+                            L.F("Run.Screening.FaceGenOnlyUnresolvable", npcIdentifier, selectedModDisplayName, appearanceNpcFormKey, appearanceNpcFormKey.ModKey.FileName);
+                        AppendLog("  " + L.F("Run.Screening.ErrorPrefix", errorMsg), true);
                         Reject(npcFormKey, npcIdentifier, selectedModDisplayName,
                             $"FaceGen-only selection; NPC record unresolvable - missing '{appearanceNpcFormKey.ModKey.FileName}'");
                         continue;
@@ -417,8 +418,8 @@ public class Validator : OptionalUIModule
                             continue;
                         }
 
-                        var errorMsg = $"For NPC {npcIdentifier}, the selected plugin '{sourcePlugin.Value.FileName}' is missing a required master: '{master.FileName}'{rejectionDetail}. This selection is invalid.";
-                        AppendLog($"  SCREENING ERROR: {errorMsg}", true);
+                        var errorMsg = L.F("Run.Screening.MissingMaster", npcIdentifier, sourcePlugin.Value.FileName, master.FileName, rejectionDetail);
+                        AppendLog("  " + L.F("Run.Screening.ErrorPrefix", errorMsg), true);
                         Reject(npcFormKey, npcIdentifier, selectedModDisplayName, $"Missing required master: {master.FileName}");
                         mastersAreValid = false;
                         break; // A single missing master invalidates the selection.
@@ -438,21 +439,14 @@ public class Validator : OptionalUIModule
                     {
                         explainedSkyPatcherTemplateLimit = true;
                         AppendLog(
-                            $"  NOTE: {backendLabel} output cannot apply a chosen appearance to a TEMPLATED NPC while " +
-                            "Templated NPCs is set to \"Use the template's appearance\". Such an NPC has no face of " +
-                            "its own — the game resolves it through the Traits chain and draws the FaceGen belonging " +
-                            "to the record at the end of that chain, so the appearance selected here never reaches " +
-                            "it and the NPC dark-faces. The affected selections are listed below; either skip them, " +
-                            "or set Templated NPCs to \"Give each NPC its own copy\" (globally in Settings, or per " +
-                            "mod in Mods) so each NPC owns its face.",
+                            "  " + L.F("Run.Screening.TemplateNote", backendLabel),
                             false, true);
                     }
 
                     // forceLog: a screening warning means the selection is being dropped, which
                     // the user has to see whether or not verbose logging is on.
                     AppendLog(
-                        $"  SCREENING WARNING: {npcIdentifier} inherits its appearance ({terminusDetail}), and " +
-                        $"{backendLabel} output cannot redirect an inherited face. This selection will be skipped.",
+                        "  " + L.F("Run.Screening.InheritsAppearance", npcIdentifier, terminusDetail, backendLabel),
                         forceLog: true);
                     Reject(npcFormKey, npcIdentifier, selectedModDisplayName,
                         $"Templated NPC — {backendLabel} can't apply an appearance through a template chain; " +
@@ -470,15 +464,11 @@ public class Validator : OptionalUIModule
                     {
                         explainedRecastRaceLimit = true;
                         AppendLog(
-                            "  NOTE: Recast-only output cannot change an NPC's race. Recast copies the donor's face, " +
-                            "head parts, skin and sex but keeps the target's race, so a donor of another race is " +
-                            "drawn on the target race's body. That is only correct when the target would render the " +
-                            "same body the donor does; the selections below would not. Switch the Recast mode to " +
-                            "Hybrid, which delivers the race through SkyPatcher, or choose a donor of the target's race.",
+                            "  " + L.T("Run.Screening.RecastRaceNote"),
                             false, true);
                     }
 
-                    AppendLog($"  SCREENING WARNING: {npcIdentifier}: {raceFailure}. This selection will be skipped.",
+                    AppendLog("  " + L.F("Run.Screening.RecastRaceFailure", npcIdentifier, raceFailure),
                         forceLog: true);
                     Reject(npcFormKey, npcIdentifier, selectedModDisplayName,
                         "Race change needed — Recast-only output can't change race; use Recast Hybrid",
@@ -497,19 +487,11 @@ public class Validator : OptionalUIModule
                     {
                         explainedUnreferenceablePluginLimit = true;
                         AppendLog(
-                            "  NOTE: the appearances listed below come from records that reference something your " +
-                            "output cannot point at — either a plugin that is neither enabled nor set to merge in, " +
-                            "or a record that is missing from the version of a plugin you have installed (an " +
-                            "appearance mod built against a different version of the mod it patches). Patching them " +
-                            "anyway produces an output plugin that either refuses to save at the end of the run or " +
-                            "loads into the game with broken references, so they are skipped. Enabling or merging " +
-                            "the missing plugin, installing the version the appearance mod was built for, or " +
-                            "choosing a different appearance for these NPCs all resolve it.",
+                            "  " + L.T("Run.Screening.UnwritableLinkNote"),
                             false, true);
                     }
 
-                    AppendLog($"  SCREENING ERROR: For NPC {npcIdentifier}, the appearance chosen from " +
-                              $"'{selectedModDisplayName}' {linkFailure.Explanation} This selection is invalid.",
+                    AppendLog("  " + L.F("Run.Screening.UnwritableLink", npcIdentifier, selectedModDisplayName, linkFailure.Explanation),
                         true);
                     Reject(npcFormKey, npcIdentifier, selectedModDisplayName, linkFailure.RejectReason,
                         linkFailure.Detail);
@@ -542,8 +524,8 @@ public class Validator : OptionalUIModule
         _masterPluginCache.Clear();
         _absentPluginCache.Clear();
 
-        UpdateProgress(totalToScreen, totalToScreen, "Screening Complete.");
-        AppendLog($"Screening finished. Found {invalidSelections.Count} invalid selections.");
+        UpdateProgress(totalToScreen, totalToScreen, L.T("Run.Progress.ScreeningComplete"));
+        AppendLog(L.F("Run.Screening.Finished", invalidSelections.Count));
 
         ct.ThrowIfCancellationRequested();
         
@@ -858,8 +840,7 @@ public class Validator : OptionalUIModule
                     $"  Written-link check: {field} points at {key}, whose plugin is neither in the load " +
                     $"order nor merged in{detail}.");
                 return new UnwritableLink(
-                    $"writes {field}={key} pointing at plugin '{plugin}'{detail}. The output plugin " +
-                    "cannot reference it.",
+                    L.F("Run.Screening.Link.MissingPlugin", field, key, plugin, detail),
                     $"Appearance references missing plugin: {plugin}",
                     DescribeUnwritableLink(field, key, type, donor));
             }
@@ -902,10 +883,7 @@ public class Validator : OptionalUIModule
                     $"into '{missingFrom}', but Injected Record Handling is OFF for this mod so the record would " +
                     "not be carried into the output.");
                 return new UnwritableLink(
-                    $"writes {field}={key}. That record does not exist in '{missingFrom}' — " +
-                    $"'{injectedIn.Value.FileName}' injects it into that plugin's ID space — and Injected Record " +
-                    "Handling is turned off for this mod, so the output would not carry it and the reference " +
-                    "would dangle.",
+                    L.F("Run.Screening.Link.InjectedOff", field, key, missingFrom, injectedIn.Value.FileName),
                     "Injected record, but 'Handle Injected Records' is off for this mod (enable it in the Mods menu)",
                     DescribeUnwritableLink(field, key, type, donor));
             }
@@ -914,8 +892,7 @@ public class Validator : OptionalUIModule
                 "order and does not contain that record — the appearance mod was built against a " +
                 "different version of it.");
             return new UnwritableLink(
-                $"writes {field}={key}, but the '{missingFrom}' you have installed does not contain " +
-                "that record — the appearance mod was built against a different version of it.",
+                L.F("Run.Screening.Link.VersionDrift", field, key, missingFrom),
                 $"Appearance references a record missing from your '{missingFrom}'",
                 DescribeUnwritableLink(field, key, type, donor));
         }
@@ -1157,9 +1134,7 @@ public class Validator : OptionalUIModule
                 return true; // its records are copied into the output, so the master isn't needed
             }
 
-            rejectionDetail =
-                $" (it belongs to this mod entry but is not in your load order, and its records are not set to " +
-                $"merge in — enable 'Merge In' for '{master.FileName}' under Set Resource Plugins, or enable the plugin)";
+            rejectionDetail = " " + L.F("Run.Screening.MasterNotMerged", master.FileName);
             return false;
         }
 

@@ -112,20 +112,11 @@ public static class DiskSpaceGuard
     /// <summary>Builds the dialog text. Public for tests.</summary>
     public static string BuildWarningMessage(string driveRoot, long? freeBytes, bool legacyCacheExists)
     {
-        string freeText = freeBytes.HasValue ? $" ({FormatBytes(freeBytes.Value)} free)" : "";
-        var msg =
-            $"Drive {driveRoot} is out of space{freeText}.\n\n" +
-            "Mugshot rendering is paused: the renderer extracts files from BSA archives to\n" +
-            $"{RenderCacheFolder}\n" +
-            "and saves mugshots to disk. Without room for those files, renders come out with " +
-            "missing heads, eyes, hair or outfits, so NPC2 will not save them. Affected tiles " +
-            "keep their placeholder.\n\n" +
-            $"Free at least {FormatBytes(MinFreeBytes)} on {driveRoot}, then regenerate the affected mugshots.";
+        string freeText = freeBytes.HasValue ? L.F("Settings.DiskSpace.FreeSpace", FormatBytes(freeBytes.Value)) : "";
+        var msg = L.F("Settings.DiskSpace.Message", driveRoot, freeText, RenderCacheFolder, FormatBytes(MinFreeBytes));
         if (legacyCacheExists)
         {
-            msg += "\n\nThe old renderer cache folder\n" +
-                   $"{LegacyCacheFolder}\n" +
-                   "is no longer used and can be deleted to reclaim space.";
+            msg += "\n\n" + L.F("Settings.DiskSpace.LegacyCache", LegacyCacheFolder);
         }
         return msg;
     }
@@ -149,7 +140,7 @@ public static class DiskSpaceGuard
 
         var dispatcher = Application.Current?.Dispatcher;
         if (dispatcher == null) return; // tests / headless harness
-        dispatcher.BeginInvoke(() => ScrollableMessageBox.ShowWarning(message, "Out of Disk Space"));
+        dispatcher.BeginInvoke(() => ScrollableMessageBox.ShowWarning(message, L.T("Settings.DiskSpace.Title")));
     }
 
     private static string SafeRoot(string path)

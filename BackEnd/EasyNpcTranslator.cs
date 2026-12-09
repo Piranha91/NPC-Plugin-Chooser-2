@@ -3,6 +3,7 @@ using System.Text;
 using Microsoft.Win32;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using NPC_Plugin_Chooser_2.Localization;
 using NPC_Plugin_Chooser_2.Models;
 using NPC_Plugin_Chooser_2.View_Models;
 using NPC_Plugin_Chooser_2.Views;
@@ -19,11 +20,12 @@ public class EasyNpcTranslator
     private readonly Lazy<VM_Settings> _lazySettingsVM;
 
     // Table statuses, in the order rows are listed: problems first, unchanged last.
-    private const string StatusUnreadable = "Unreadable line";
-    private const string StatusSkipped = "Skipped";
-    private const string StatusWarning = "Imported with warning";
-    private const string StatusFirstMatch = "First match used";
-    private static readonly string[] StatusOrder =
+    // Shown in the table only (never written to a profile); SortRows compares them in the language in use.
+    private static string StatusUnreadable => L.T("Dialogs.EasyNpcTransfer.Status.Unreadable");
+    private static string StatusSkipped => L.T("Dialogs.EasyNpcTransfer.Status.Skipped");
+    private static string StatusWarning => L.T("Dialogs.EasyNpcTransfer.Status.Warning");
+    internal static string StatusFirstMatch => L.T("Dialogs.EasyNpcTransfer.Status.FirstMatch");
+    private static string[] StatusOrder =>
         [StatusUnreadable, StatusSkipped, StatusWarning, StatusFirstMatch];
 
     /// <summary>One NPC2 selection converted for export: <see cref="Entry"/> on success, else <see cref="Error"/>.</summary>
@@ -49,9 +51,9 @@ public class EasyNpcTranslator
     {
         var dialog = new OpenFileDialog
         {
-            Filter = autosave ? "EasyNPC Autosave (*.log)|*.log|All files (*.*)|*.*"
-                : "EasyNPC Profile (*.txt)|*.txt|All files (*.*)|*.*",
-            Title = autosave ? "Read EasyNPC / NEXT Autosave" : "Select EasyNPC / NEXT Profile",
+            Filter = autosave ? L.T("Dialogs.EasyNpcTransfer.FileFilter.Autosave")
+                : L.T("Dialogs.EasyNpcTransfer.FileFilter.ProfileOrAll"),
+            Title = autosave ? L.T("Dialogs.EasyNpcTransfer.OpenAutosave.Title") : L.T("Dialogs.EasyNpcTransfer.OpenProfile.Title"),
             CheckFileExists = true
         };
         if (autosave)
@@ -70,12 +72,13 @@ public class EasyNpcTranslator
         }
         catch (Exception ex)
         {
-            ScrollableMessageBox.ShowError($"Could not read '{dialog.FileName}':\n{ex.Message}", "File Read Error");
+            ScrollableMessageBox.ShowError(L.F("Dialogs.EasyNpcTransfer.ReadError.Message", dialog.FileName, ex.Message),
+                L.T("Dialogs.EasyNpcTransfer.ReadError.Title"));
             return;
         }
         if (entries.Count == 0 && issues.Count == 0)
         {
-            ScrollableMessageBox.Show("No NPC selections were found in this file. Current choices were kept.", "Import Empty");
+            ScrollableMessageBox.Show(L.T("Dialogs.EasyNpcTransfer.ImportEmpty.Message"), L.T("Dialogs.EasyNpcTransfer.ImportEmpty.Title"));
             return;
         }
 
@@ -100,12 +103,13 @@ public class EasyNpcTranslator
             var notes = new List<string>();
             if (match.Warning.Length > 0) notes.Add(match.Warning);
             if (match.IsAmbiguous)
-                notes.Add("Also provided by: " + string.Join(", ", match.Candidates.Skip(1).Select(m => m.DisplayName)) + ".");
+                notes.Add(L.F("Dialogs.EasyNpcTransfer.Note.AlsoProvidedBy",
+                    string.Join(", ", match.Candidates.Skip(1).Select(m => m.DisplayName))));
             bool unchanged = notes.Count == 0 &&
                              EasyNpcTransfer.IsUnchanged(match.Entry, mod, current, currentDefault);
             string status = match.IsAmbiguous ? StatusFirstMatch
                 : match.Warning.Length > 0 ? StatusWarning
-                : unchanged ? "Unchanged" : "Will change";
+                : unchanged ? L.T("Dialogs.EasyNpcTransfer.Status.Unchanged") : L.T("Dialogs.EasyNpcTransfer.Status.WillChange");
             rows.Add(new(status, NpcName(entry.NpcKey, names), entry.NpcKey.ToString(), currentText, mod.DisplayName,
                 match.Entry.FacePlugin.FileName, FaceGenName(match.Entry), match.Entry.DefaultPlugin.FileName,
                 string.Join(" ", notes))
@@ -115,12 +119,13 @@ public class EasyNpcTranslator
             pending.Add((match.Entry, mod, match.IsAmbiguous));
         }
 
-        var notesText = new List<string> { "NPCs absent from this file, and skipped rows, keep their current choices." };
+        var notesText = new List<string> { L.T("Dialogs.EasyNpcTransfer.Import.NoteKeepCurrent") };
         if (autosave)
-            notesText.Insert(0, "This reads EasyNPC's automatic history without changing it. NEXT exclusions are not part of this history.");
+            notesText.Insert(0, L.T("Dialogs.EasyNpcTransfer.Import.NoteAutosave"));
         var options = new EasyNpcTransferWindowOptions(
-            autosave ? "Import from EasyNPC Autosave" : "Import from EasyNPC Profile",
-            "Import", "will change", "Current NPC2 Mod", "Imported Mod", notesText);
+            autosave ? L.T("Dialogs.EasyNpcTransfer.Import.TitleAutosave") : L.T("Dialogs.EasyNpcTransfer.Import.TitleProfile"),
+            L.T("Dialogs.EasyNpcTransfer.Import.Confirm"), "Dialogs.EasyNpcTransfer.Summary.WillChange",
+            L.T("Dialogs.EasyNpcTransfer.Import.CurrentHeader"), L.T("Dialogs.EasyNpcTransfer.Import.NewHeader"), notesText);
         if (!EasyNpcTransferWindow.Confirm(options, SortRows(rows), out var useFirstMatch)) return;
 
         int applied = 0;
@@ -138,7 +143,8 @@ public class EasyNpcTranslator
         _lazySettingsVM.Value.RequestThrottledSave();
         _lazyNpcSelectionBar.Value.ApplyFilter(false);
         _lazyNpcSelectionBar.Value.RefreshCurrentNpcAppearanceSources();
-        ScrollableMessageBox.Show($"Imported {applied} NPC selections.", "Import Complete");
+        ScrollableMessageBox.Show(L.F("Dialogs.EasyNpcTransfer.ImportComplete.Message", applied),
+            L.T("Dialogs.EasyNpcTransfer.ImportComplete.Title"));
     }
 
     public void ExportEasyNpc()
@@ -152,22 +158,23 @@ public class EasyNpcTranslator
             var rows = results.Select(r => r.Entry == null
                 ? new EasyNpcTransferRow(StatusSkipped, NpcName(r.Npc, names), r.Npc.ToString(), "", r.ModName,
                     "", "", "", r.Error)
-                : EntryRow("Will export", r, names, "") with { IsApplicable = true }).ToList();
-            var options = new EasyNpcTransferWindowOptions("Export to EasyNPC Profile", "Save", "will be exported",
-                null, "NPC2 Mod", ["Skipped NPCs are left out of the exported profile."]);
+                : EntryRow(L.T("Dialogs.EasyNpcTransfer.Status.WillExport"), r, names, "") with { IsApplicable = true }).ToList();
+            var options = new EasyNpcTransferWindowOptions(L.T("Dialogs.EasyNpcTransfer.Export.Title"), L.T("Common.Save"),
+                "Dialogs.EasyNpcTransfer.Summary.WillBeExported",
+                null, L.T("Dialogs.EasyNpcTransfer.Export.NewHeader"), [L.T("Dialogs.EasyNpcTransfer.Export.NoteSkipped")]);
             if (!EasyNpcTransferWindow.Confirm(options, SortRows(rows), out _)) return;
         }
         if (entries.Count == 0) return;
         var dialog = new SaveFileDialog
         {
-            Filter = "EasyNPC Profile (*.txt)|*.txt",
+            Filter = L.T("Dialogs.EasyNpcTransfer.FileFilter.Profile"),
             DefaultExt = ".txt",
-            Title = "Save EasyNPC / NEXT Profile As...",
+            Title = L.T("Dialogs.EasyNpcTransfer.SaveExport.Title"),
             FileName = "EasyNPC_Profile_Export.txt"
         };
         if (dialog.ShowDialog() != true || !CanWriteProfile(dialog.FileName)) return;
         WriteProfile(dialog.FileName, entries.Select(r => r.Entry!.Serialize()),
-            $"Exported {entries.Count} NPC selections.");
+            L.F("Dialogs.EasyNpcTransfer.Exported.Summary", entries.Count));
     }
 
     public Task UpdateEasyNpcProfile(bool addMissingNPCs)
@@ -181,8 +188,8 @@ public class EasyNpcTranslator
         if (!HasSelections()) return;
         var open = new OpenFileDialog
         {
-            Filter = "EasyNPC Profile (*.txt)|*.txt|All files (*.*)|*.*",
-            Title = "Select EasyNPC / NEXT Profile to Update",
+            Filter = L.T("Dialogs.EasyNpcTransfer.FileFilter.ProfileOrAll"),
+            Title = L.T("Dialogs.EasyNpcTransfer.OpenProfileToUpdate.Title"),
             CheckFileExists = true
         };
         if (open.ShowDialog() != true || !CanWriteProfile(open.FileName)) return;
@@ -196,7 +203,8 @@ public class EasyNpcTranslator
         }
         catch (Exception ex)
         {
-            ScrollableMessageBox.ShowError($"Could not read '{open.FileName}':\n{ex.Message}", "File Read Error");
+            ScrollableMessageBox.ShowError(L.F("Dialogs.EasyNpcTransfer.ReadError.Message", open.FileName, ex.Message),
+                L.T("Dialogs.EasyNpcTransfer.ReadError.Title"));
             return;
         }
 
@@ -218,35 +226,38 @@ public class EasyNpcTranslator
             var result = byNpc[change.After.NpcKey] with { Entry = change.After };
             var status = change.Kind switch
             {
-                EasyNpcLineChangeKind.Added => "Will add",
-                EasyNpcLineChangeKind.Updated => "Will update",
-                _ => "Unchanged"
+                EasyNpcLineChangeKind.Added => L.T("Dialogs.EasyNpcTransfer.Status.WillAdd"),
+                EasyNpcLineChangeKind.Updated => L.T("Dialogs.EasyNpcTransfer.Status.WillUpdate"),
+                _ => L.T("Dialogs.EasyNpcTransfer.Status.Unchanged")
             };
-            rows.Add(EntryRow(status, result, names, change.Before == null ? "(not in profile)" : DescribeEntry(change.Before))
+            rows.Add(EntryRow(status, result, names,
+                    change.Before == null ? L.T("Dialogs.EasyNpcTransfer.NotInProfile") : DescribeEntry(change.Before))
                 with { IsApplicable = true, IsUnchanged = change.Kind == EasyNpcLineChangeKind.Unchanged });
         }
 
-        var options = new EasyNpcTransferWindowOptions("Update EasyNPC Profile", "Save", "will change",
-            "Profile Before", "NPC2 Mod",
-            ["Default Plugins already in the profile are kept. Profile lines not listed here are saved unchanged."]);
+        var options = new EasyNpcTransferWindowOptions(L.T("Dialogs.EasyNpcTransfer.Update.Title"), L.T("Common.Save"),
+            "Dialogs.EasyNpcTransfer.Summary.WillChange",
+            L.T("Dialogs.EasyNpcTransfer.Update.CurrentHeader"), L.T("Dialogs.EasyNpcTransfer.Export.NewHeader"),
+            [L.T("Dialogs.EasyNpcTransfer.Update.Note")]);
         if (!EasyNpcTransferWindow.Confirm(options, SortRows(rows), out _)) return;
 
         var save = new SaveFileDialog
         {
-            Filter = "EasyNPC Profile (*.txt)|*.txt",
+            Filter = L.T("Dialogs.EasyNpcTransfer.FileFilter.Profile"),
             DefaultExt = ".txt",
-            Title = "Save Updated EasyNPC / NEXT Profile As...",
+            Title = L.T("Dialogs.EasyNpcTransfer.SaveUpdated.Title"),
             FileName = Path.GetFileName(open.FileName),
             InitialDirectory = Auxilliary.GetSafeInitialDirectory(Path.GetDirectoryName(open.FileName))
         };
         if (save.ShowDialog() != true || !CanWriteProfile(save.FileName)) return;
-        WriteProfile(save.FileName, updated, $"Updated {updatedCount} NPC entries and added {addedCount}.");
+        WriteProfile(save.FileName, updated, L.F("Dialogs.EasyNpcTransfer.Updated.Summary", updatedCount, addedCount));
     }
 
     private bool HasSelections()
     {
         if (_settings.SelectedAppearanceMods.Count > 0) return true;
-        ScrollableMessageBox.Show("No NPC appearances have been selected.", "Nothing to Export");
+        ScrollableMessageBox.Show(L.T("Dialogs.EasyNpcTransfer.NothingToExport.Message"),
+            L.T("Dialogs.EasyNpcTransfer.NothingToExport.Title"));
         return false;
     }
 
@@ -262,12 +273,12 @@ public class EasyNpcTranslator
             ExportResult Fail(string error) => new(npc, choice.ModName, null, error);
             if (existing != null && !existing.ContainsKey(npc) && !addMissing)
             {
-                results.Add(Fail("Absent from profile; Add Missing NPCs is disabled."));
+                results.Add(Fail(L.T("Dialogs.EasyNpcTransfer.Error.AbsentFromProfile")));
                 continue;
             }
             if (!mods.TryGetValue(choice.ModName, out var mod))
             {
-                results.Add(Fail($"Selected mod '{choice.ModName}' was not found."));
+                results.Add(Fail(L.F("Dialogs.EasyNpcTransfer.Error.SelectedModNotFound", choice.ModName)));
                 continue;
             }
             ModKey defaultPlugin;
@@ -308,20 +319,22 @@ public class EasyNpcTranslator
     }
 
     private static string NpcName(FormKey npc, IReadOnlyDictionary<FormKey, string> names) =>
-        names.TryGetValue(npc, out var name) ? name : "(not in NPC list)";
+        names.TryGetValue(npc, out var name) ? name : L.T("Dialogs.EasyNpcTransfer.NotInNpcList");
 
     private static string DescribeSelection(string? modName, FormKey source, FormKey npc,
         IReadOnlyDictionary<FormKey, string> names)
     {
-        if (string.IsNullOrEmpty(modName)) return "(unassigned)";
-        return source == npc ? modName : $"{modName} (face of {NpcName(source, names)})";
+        if (string.IsNullOrEmpty(modName)) return L.T("Dialogs.EasyNpcTransfer.Unassigned");
+        return source == npc ? modName : L.F("Dialogs.EasyNpcTransfer.FaceOf", modName, NpcName(source, names));
     }
 
     private static string FaceGenName(EasyNpcProfileEntry entry) =>
         EasyNpcProfile.TryGetFaceModName(entry.FaceMod, out var name) ? name : entry.FaceMod;
 
     private static string DescribeEntry(EasyNpcProfileEntry entry) =>
-        entry.FacePlugin.FileName + (entry.FaceMod.Length > 0 ? $" + FaceGen: {FaceGenName(entry)}" : "");
+        entry.FaceMod.Length > 0
+            ? L.F("Dialogs.EasyNpcTransfer.WithFaceGen", entry.FacePlugin.FileName, FaceGenName(entry))
+            : entry.FacePlugin.FileName;
 
     private static EasyNpcTransferRow EntryRow(string status, ExportResult result,
         IReadOnlyDictionary<FormKey, string> names, string current) =>
@@ -331,8 +344,8 @@ public class EasyNpcTranslator
     private static EasyNpcTransferRow IssueRow(EasyNpcIssue issue, IReadOnlyDictionary<FormKey, string> names) =>
         issue.Npc is { } npc
             ? new(StatusSkipped, NpcName(npc, names), npc.ToString(), "", "", "", "", "",
-                issue.Line is { } line ? $"Line {line}: {issue.Message}" : issue.Message)
-            : new(StatusUnreadable, $"Line {issue.Line}", "", "", "", "", "", "", issue.Message);
+                issue.Line is { } line ? L.F("Dialogs.EasyNpcTransfer.IssueLineMessage", line, issue.Message) : issue.Message)
+            : new(StatusUnreadable, L.F("Dialogs.EasyNpcTransfer.IssueLine", issue.Line), "", "", "", "", "", "", issue.Message);
 
     private static List<EasyNpcTransferRow> SortRows(IEnumerable<EasyNpcTransferRow> rows) => rows
         .OrderBy(r => Array.IndexOf(StatusOrder, r.Status) is var i and >= 0 ? i : StatusOrder.Length)
@@ -343,8 +356,8 @@ public class EasyNpcTranslator
     private static bool CanWriteProfile(string path)
     {
         if (!string.Equals(Path.GetExtension(path), ".log", StringComparison.OrdinalIgnoreCase)) return true;
-        ScrollableMessageBox.Show("EasyNPC autosave logs are read-only here. Use Import from EasyNPC Autosave to read one, " +
-                                  "or save an exported text profile and load it in EasyNPC.", "Autosave Is Read-Only");
+        ScrollableMessageBox.Show(L.T("Dialogs.EasyNpcTransfer.AutosaveReadOnly.Message"),
+            L.T("Dialogs.EasyNpcTransfer.AutosaveReadOnly.Title"));
         return false;
     }
 
@@ -353,11 +366,13 @@ public class EasyNpcTranslator
         try
         {
             File.WriteAllLines(path, lines, new UTF8Encoding(false));
-            ScrollableMessageBox.Show($"{summary}\n{path}", "EasyNPC Profile Saved");
+            ScrollableMessageBox.Show(L.F("Dialogs.EasyNpcTransfer.Saved.Message", summary, path),
+                L.T("Dialogs.EasyNpcTransfer.Saved.Title"));
         }
         catch (Exception ex)
         {
-            ScrollableMessageBox.ShowError($"Could not save '{path}':\n{ex.Message}", "File Save Error");
+            ScrollableMessageBox.ShowError(L.F("Dialogs.EasyNpcTransfer.SaveError.Message", path, ex.Message),
+                L.T("Dialogs.EasyNpcTransfer.SaveError.Title"));
         }
     }
 
@@ -375,14 +390,14 @@ public class EasyNpcTranslator
         {
             if (_environmentStateProvider.LinkCache == null)
             {
-                errorMessage = $"NPC {formString}: Cannot determine default plugin because Link Cache is not available.";
+                errorMessage = L.F("Dialogs.EasyNpcTransfer.Error.NoLinkCache", formString);
                 return false;
             }
 
             var contexts = _environmentStateProvider.LinkCache.ResolveAllContexts<INpc, INpcGetter>(npcFormKey);
             if (!contexts.Any())
             {
-                errorMessage = $"NPC {formString}: Cannot determine default plugin because no context found in Link Cache.";
+                errorMessage = L.F("Dialogs.EasyNpcTransfer.Error.NoContext", formString);
                 return false;
             }
 
@@ -398,7 +413,7 @@ public class EasyNpcTranslator
 
         if (defaultPlugin.IsNull)
         {
-            errorMessage = $"NPC {formString}: Could not determine a non-excluded Default Plugin.";
+            errorMessage = L.F("Dialogs.EasyNpcTransfer.Error.NoDefaultPlugin", formString);
             return false;
         }
 

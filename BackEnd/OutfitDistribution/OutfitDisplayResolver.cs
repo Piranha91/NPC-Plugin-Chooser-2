@@ -123,9 +123,7 @@ public enum WigDropReason
 public sealed record DormantOutfitDistribution(string Patcher, string ConfigFile, int LineNumber, string MissingDll)
 {
     public string Describe() =>
-        $"'{ConfigFile}' (line {LineNumber}) distributes an outfit to this NPC, but {Patcher} is not " +
-        $"installed ({MissingDll} is missing), so the game never applies it. The preview shows the " +
-        $"outfit the NPC actually wears.";
+        L.F("Run.Records.OutfitDisplay.Dormant", ConfigFile, LineNumber, Patcher, MissingDll);
 }
 
 public sealed record ModOutfitComparison(FormKey ModOutfit, OutfitDisplayResult InGame, string InGameDescription);
@@ -160,12 +158,11 @@ public sealed record WigPersistenceResult(WigDropReason Reason, IReadOnlyList<Np
     /// of a tooltip. Callers add their own record detail — the mugshot tile already
     /// names each wig record in its badge tooltip.</summary>
     public string Headline => Reason == WigDropReason.RuntimeOutfitReplaced
-        ? (DroppedSources.Count > 1 ? "The wigs this mod gives this NPC are lost in game: "
-                                    : "The wig this mod gives this NPC is lost in game: ")
-          + $"{RuntimeSourceDetail} replaces the outfit carrying it."
+        ? L.F(DroppedSources.Count > 1 ? "Run.Records.OutfitDisplay.WigLost.Headline.Many" : "Run.Records.OutfitDisplay.WigLost.Headline.One",
+            RuntimeSourceDetail)
         : DroppedSources.Count > 1
-            ? "The wigs this mod gives this NPC will NOT be in your output."
-            : "The wig this mod gives this NPC will NOT be in your output.";
+            ? L.T("Run.Records.OutfitDisplay.WigNotInOutput.Headline.Many")
+            : L.T("Run.Records.OutfitDisplay.WigNotInOutput.Headline.One");
 
     /// <summary>What the user has to change to keep the wig, phrased with the
     /// UI's own labels. Differs by <see cref="WigDropReason"/>: in plain Create
@@ -173,23 +170,12 @@ public sealed record WigPersistenceResult(WigDropReason Reason, IReadOnlyList<Np
     public string FixAdvice => Reason switch
     {
         WigDropReason.ModeLeaveAsIs =>
-            "To keep it, set this mod's Wig Handling Mode (Mods tab — or Settings > Head Editing "
-            + "for the default) to something other than \"Leave As Is\". Enabling Include Outfits "
-            + "for the mod also keeps it, by carrying the whole outfit across.",
+            L.T("Run.Records.OutfitDisplay.FixAdvice.ModeLeaveAsIs"),
         WigDropReason.InertInCreateMode =>
-            "This NPC takes its whole inventory — outfit included — from an inventory template, so "
-            + "the outfit written to its record is never worn, and in plain Create output mode wig "
-            + "handling (which would convert the wig to head parts or move it to the skin) cannot "
-            + "run. To keep it, switch to Create and Patch or SkyPatcher output and pick a Wig "
-            + "Handling Mode.",
+            L.T("Run.Records.OutfitDisplay.FixAdvice.InertInCreateMode"),
         WigDropReason.RuntimeOutfitReplaced => HandlingModeAvailable
-            ? "Include Outfits can't help: the runtime outfit wins over the record. To keep it, set "
-              + "this mod's Wig Handling Mode to \"Forward To Outfit\" (adds the wig to the outfit the "
-              + "NPC actually wears) or \"Forward To Skin\"."
-            : "Include Outfits can't help: the runtime outfit wins over the record, and plain Create "
-              + "output mode can't run wig handling. To keep it, switch to Create and Patch or "
-              + "SkyPatcher output and set this mod's Wig Handling Mode to \"Forward To Outfit\" or "
-              + "\"Forward To Skin\".",
+            ? L.T("Run.Records.OutfitDisplay.FixAdvice.RuntimeReplaced")
+            : L.T("Run.Records.OutfitDisplay.FixAdvice.RuntimeReplacedCreateMode"),
         _ => string.Empty
     };
 }
@@ -566,24 +552,20 @@ public partial class OutfitDisplayResolver
             {
                 // Ordered first: this is a RECORD-level defeat, not a runtime one. The outfit never
                 // reaches the actor at all, so naming a contesting distributor would misattribute it.
-                warning = $"'Include Outfit' is set, but this NPC takes its inventory from template " +
-                          $"{DescribeNpc(inventoryTemplateSource!.Value, linkCache)} — the outfit written to " +
-                          $"its own record is never worn in game. {actual} is worn instead of {intended}.";
+                warning = L.F("Run.Records.OutfitDisplay.Warning.InventoryTemplate",
+                          DescribeNpc(inventoryTemplateSource!.Value, linkCache), actual, intended);
             }
             else if (_settings.SkyPatcherDirectivesAvailable && skyOutfit != null && !skyIsNpc2)
             {
-                warning = $"NPC2's SkyPatcher outfit entry is not conflict-winning: '{skySourceFile}' " +
-                          $"(line {skySourceLine}) loads later and sets {actual} instead of {intended}.";
+                warning = L.F("Run.Records.OutfitDisplay.Warning.SkyPatcherNotWinning", skySourceFile, skySourceLine, actual, intended);
             }
             else if (finalSource == OutfitDisplaySource.SkyPatcher)
             {
-                warning = $"'Include Outfit' is set, but SkyPatcher config '{skySourceFile}' (line {skySourceLine}) " +
-                          $"overrides the outfit at runtime: {actual} replaces {intended}.";
+                warning = L.F("Run.Records.OutfitDisplay.Warning.SkyPatcherOverrides", skySourceFile, skySourceLine, actual, intended);
             }
             else if (finalSource == OutfitDisplaySource.Spid)
             {
-                warning = $"'Include Outfit' is set, but SPID file '{spidSourceFile}' (line {spidSourceLine}) " +
-                          $"distributes {actual} over {intended} at runtime.";
+                warning = L.F("Run.Records.OutfitDisplay.Warning.SpidOverrides", spidSourceFile, spidSourceLine, actual, intended);
             }
         }
 
@@ -701,21 +683,19 @@ public partial class OutfitDisplayResolver
         if (inGame.OutfitFormKey != null && inGame.OutfitFormKey.Value.Equals(modOutfit.Value)) return null;
 
         string mod = DescribeOutfit(modOutfit.Value, linkCache);
-        string actual = inGame.OutfitFormKey != null ? DescribeOutfit(inGame.OutfitFormKey.Value, linkCache) : "no outfit";
+        string actual = inGame.OutfitFormKey != null ? DescribeOutfit(inGame.OutfitFormKey.Value, linkCache) : L.T("Run.Records.OutfitDisplay.NoOutfit");
         string why = inGame.Source switch
         {
             OutfitDisplaySource.Spid or OutfitDisplaySource.SkyPatcher =>
-                $"{inGame.SourceDetail} gives this NPC {actual} at runtime instead.",
+                L.F("Run.Records.OutfitDisplay.Why.Runtime", inGame.SourceDetail, actual),
             _ when inGame.RecordOutfitInert && inGame.InventoryTemplateSource != null =>
-                $"this NPC takes its inventory from template {DescribeNpc(inGame.InventoryTemplateSource.Value, linkCache)}, " +
-                $"so it wears {actual}.",
+                L.F("Run.Records.OutfitDisplay.Why.InventoryTemplate", DescribeNpc(inGame.InventoryTemplateSource.Value, linkCache), actual),
             OutfitDisplaySource.None =>
-                "the NPC wears no outfit in game.",
-            _ => $"NPC2 doesn't carry it into your output (Include Outfits is off for this mod/NPC), so the NPC " +
-                 $"keeps its conflict-winning record's outfit, {actual}.",
+                L.T("Run.Records.OutfitDisplay.Why.NoOutfit"),
+            _ => L.F("Run.Records.OutfitDisplay.Why.NotIncluded", actual),
         };
         return new ModOutfitComparison(modOutfit.Value, inGame,
-            $"Showing this mod's outfit ({mod}), which is overwritten in game: {why}");
+            L.F("Run.Records.OutfitDisplay.ShowingModOutfit", mod, why));
     }
 
     /// <summary>A display result that renders the appearance mod's own outfit, resolved

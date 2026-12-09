@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NPC_Plugin_Chooser_2.BackEnd.OutfitDistribution;
+using NPC_Plugin_Chooser_2.Localization;
 using NPC_Plugin_Chooser_2.Models;
 
 namespace NPC_Plugin_Chooser_2.View_Models;
@@ -13,7 +14,7 @@ namespace NPC_Plugin_Chooser_2.View_Models;
 /// </summary>
 public static class IncludeOutfitRuntimeCheck
 {
-    public const string Title = "Include Outfit: outfit distributed at runtime";
+    public static string Title => L.T("Dialogs.IncludeOutfitRuntime.Title");
 
     /// <summary>Whether the change is one that turns Include Outfit ON for the NPC: it is in
     /// effect after the change and was not before.</summary>
@@ -33,14 +34,12 @@ public static class IncludeOutfitRuntimeCheck
         if (!contest.Any) return null;
 
         var who = new List<string>();
-        if (contest.Spid) who.Add($"SPID ({contest.SpidDetail})");
-        if (contest.SkyPatcher) who.Add($"SkyPatcher ({contest.SkyPatcherDetail})");
+        if (contest.Spid) who.Add(L.F("Dialogs.IncludeOutfitRuntime.Spid", contest.SpidDetail));
+        if (contest.SkyPatcher) who.Add(L.F("Dialogs.IncludeOutfitRuntime.SkyPatcher", contest.SkyPatcherDetail));
+        string distributors = who.Count == 2
+            ? L.F("Dialogs.IncludeOutfitRuntime.BothDistributors", who[0], who[1])
+            : string.Join(string.Empty, who);
 
-        return $"{npcDisplay} gets its outfit at runtime from {string.Join(" and ", who)}. " +
-               "Such a file replaces the whole outfit in game, so the outfit 'Include Outfit' carries over, " +
-               "together with any wig or antlers in it, may never be worn.\n\n" +
-               "Before each run NPC2 lists the NPCs whose wig would be lost this way and offers to move it to " +
-               "the skin or convert it to head parts.\n\n" +
-               "Include the outfit for this NPC anyway?";
+        return L.F("Dialogs.IncludeOutfitRuntime.Question", npcDisplay, distributors);
     }
 }

@@ -28,7 +28,7 @@ namespace NPC_Plugin_Chooser_2.View_Models
         public VM_FaceFinderModItem(string name)
         {
             Name = name;
-            TooltipText = "This mod is not currently linked.";
+            TooltipText = L.T("Mods.FaceFinderLinker.NotLinked");
         }
     }
 
@@ -57,16 +57,16 @@ namespace NPC_Plugin_Chooser_2.View_Models
         {
             get
             {
-                if (!IsCurrentlyLinked) return "Not linked to any FaceFinder mods.";
+                if (!IsCurrentlyLinked) return L.T("Mods.FaceFinderLinker.LocalNotLinked");
                 
                 var manualLinks = Links.Where(l => l.State == LinkState.Manual).Select(l => $"'{l.FaceFinderName}'").ToList();
                 var autoLinks = Links.Where(l => l.State == LinkState.Automatic).Select(l => $"'{l.FaceFinderName}'").ToList();
 
                 var parts = new List<string>();
-                if (manualLinks.Any()) parts.Add("Manually linked to: " + string.Join(", ", manualLinks));
-                if (autoLinks.Any()) parts.Add("Automatically linked to: " + string.Join(", ", autoLinks));
+                if (manualLinks.Any()) parts.Add(L.F("Mods.FaceFinderLinker.ManuallyLinked", string.Join(", ", manualLinks)));
+                if (autoLinks.Any()) parts.Add(L.F("Mods.FaceFinderLinker.AutomaticallyLinked", string.Join(", ", autoLinks)));
                 
-                return string.Join(". ", parts) + ".";
+                return string.Join(" ", parts);
             }
         }
 
@@ -246,11 +246,11 @@ namespace NPC_Plugin_Chooser_2.View_Models
             {
                 if (ffMod.IsLinked && links.TryGetValue(ffMod.Name, out var linkedTo))
                 {
-                    ffMod.TooltipText = $"Linked to local mod(s): {linkedTo}";
+                    ffMod.TooltipText = L.F("Mods.FaceFinderLinker.LinkedToLocal", linkedTo);
                 }
                 else
                 {
-                    ffMod.TooltipText = "This mod is not currently linked.";
+                    ffMod.TooltipText = L.T("Mods.FaceFinderLinker.NotLinked");
                 }
             }
         }

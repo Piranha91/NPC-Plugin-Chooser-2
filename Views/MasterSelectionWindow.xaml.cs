@@ -4,6 +4,7 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using Mutagen.Bethesda.Plugins;
+using NPC_Plugin_Chooser_2.Localization;
 
 namespace NPC_Plugin_Chooser_2.Views;
 
@@ -90,7 +91,7 @@ public partial class MasterSelectionWindow : Window
     private void UpdateStatus()
     {
         int selectedCount = Masters.Count(m => m.IsSelected);
-        StatusTextBlock.Text = $"{selectedCount} of {Masters.Count} master(s) selected for analysis.";
+        StatusTextBlock.Text = L.F("Dialogs.MasterAnalysis.Select.Status", selectedCount, Masters.Count);
         AnalyzeButton.IsEnabled = selectedCount > 0;
     }
 
@@ -116,8 +117,8 @@ public partial class MasterSelectionWindow : Window
     {
         if (!SelectedMasters.Any())
         {
-            MessageBox.Show("Please select at least one master to analyze.", 
-                "No Masters Selected", 
+            MessageBox.Show(L.T("Dialogs.MasterAnalysis.Select.NoneSelected.Message"), 
+                L.T("Dialogs.MasterAnalysis.Select.NoneSelected.Title"), 
                 MessageBoxButton.OK, 
                 MessageBoxImage.Warning);
             return;

@@ -33,7 +33,7 @@ public partial class ScrollableMessageBox : Window
     private double _naturalAspect = double.NaN;
     
     public ScrollableMessageBox(string message,
-        string title = "Message",
+        string? title = null,
         MessageBoxImage messageBoxImage = MessageBoxImage.None,
         string displayImagePath = "",
         ImagePosition displayImagePos = ImagePosition.Left,
@@ -42,7 +42,7 @@ public partial class ScrollableMessageBox : Window
         bool isConfirmation = false)
     {
         InitializeComponent();
-        Title = title;
+        Title = title ?? L.T("Dialogs.MessageBox.DefaultTitle");
         MessageTextBox.Text = message;
         _isConfirmation = isConfirmation;
         
@@ -160,7 +160,7 @@ public partial class ScrollableMessageBox : Window
     }
 
     public static void Show(string message,
-        string title = "Message",
+        string? title = null,
         MessageBoxImage messageBoxImage = MessageBoxImage.None,
         string displayImagePath = "",
         ImagePosition displayImagePos = ImagePosition.Left,
@@ -172,34 +172,34 @@ public partial class ScrollableMessageBox : Window
     }
 
     public static void ShowWarning(string message,
-        string title = "Warning",
+        string? title = null,
         string displayImagePath = "",
         ImagePosition displayImagePos = ImagePosition.Left,
         double? displayImageWidthRatio = double.NaN,
         double? displayImageHeightRatio = double.NaN)
     {
-        Show(message, title, MessageBoxImage.Warning, displayImagePath, displayImagePos, displayImageWidthRatio, displayImageHeightRatio);
+        Show(message, title ?? L.T("Common.Warning"), MessageBoxImage.Warning, displayImagePath, displayImagePos, displayImageWidthRatio, displayImageHeightRatio);
     }
 
     public static void ShowError(string message,
-        string title = "Error",
+        string? title = null,
         string displayImagePath = "",
         ImagePosition displayImagePos = ImagePosition.Left,
         double? displayImageWidthRatio = double.NaN,
         double? displayImageHeightRatio = double.NaN)
     {
-        Show(message, title, MessageBoxImage.Error, displayImagePath, displayImagePos, displayImageWidthRatio: displayImageWidthRatio, displayImageHeightRatio);
+        Show(message, title ?? L.T("Common.Error"), MessageBoxImage.Error, displayImagePath, displayImagePos, displayImageWidthRatio: displayImageWidthRatio, displayImageHeightRatio);
     }
     
     public static bool Confirm(string message,
-        string title = "Confirm",
+        string? title = null,
         MessageBoxImage messageBoxImage = MessageBoxImage.Question,
         string displayImagePath = "",
         ImagePosition displayImagePos = ImagePosition.Left,
         double? displayImageWidthRatio = double.NaN,
         double? displayImageHeightRatio = double.NaN)
     {
-        var box = new ScrollableMessageBox(message, title, messageBoxImage, displayImagePath, displayImagePos, displayImageWidthRatio, displayImageHeightRatio, isConfirmation: true);
+        var box = new ScrollableMessageBox(message, title ?? L.T("Common.Confirm"), messageBoxImage, displayImagePath, displayImagePos, displayImageWidthRatio, displayImageHeightRatio, isConfirmation: true);
         box.ShowDialog();
         return box._dialogResult == true;
     }
@@ -222,7 +222,7 @@ public partial class ScrollableMessageBox : Window
         box.YesButton.IsDefault = true;
         var cancel = new Button
         {
-            Content = "Cancel", Width = 75, Height = 25,
+            Content = L.T("Common.Cancel"), Width = 75, Height = 25,
             Margin = new Thickness(10, 0, 0, 0), IsCancel = true
         };
         cancel.Click += (_, _) => box.Close();

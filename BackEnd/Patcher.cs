@@ -194,14 +194,14 @@ public class Patcher : OptionalUIModule
 
     public async Task PreInitializationLogicAsync()
     {
-        AppendLog("Pre-Indexing loose file paths...", false, true);
+        AppendLog(L.T("Run.Patcher.PreIndex.LooseStart"), false, true);
         await _assetHandler.PopulateExistingFilePathsAsync(_settings.ModSettings);
-        AppendLog("Finished Pre-Indexing loose file paths.", false, true);
+        AppendLog(L.T("Run.Patcher.PreIndex.LooseDone"), false, true);
 
-        AppendLog("Pre-Indexing BSA file paths...", false, true);
+        AppendLog(L.T("Run.Patcher.PreIndex.BsaStart"), false, true);
         await _bsaHandler.PopulateBsaContentPathsAsync(_settings.ModSettings,
             _environmentStateProvider.SkyrimVersion.ToGameRelease());
-        AppendLog("Finished Pre-Indexing BSA file paths.", false, true);
+        AppendLog(L.T("Run.Patcher.PreIndex.BsaDone"), false, true);
         
         _generatedKeywords.Clear();
         
@@ -269,7 +269,7 @@ public class Patcher : OptionalUIModule
                     catch (Exception ex)
                     {
                         AppendLog(
-                            $"        WARNING: Failed to remove orphaned record {recordFormKey} during rollback: {ex.Message}",
+                            "        " + L.F("Run.Patcher.Rollback.RemoveFailed", recordFormKey, ex.Message),
                             true, true);
                     }
                 }
@@ -318,27 +318,27 @@ public class Patcher : OptionalUIModule
         }
         foreach (var ws in outputMod.Worldspaces)
         {
-            if (ws.TopCell != null) AddLocation(ws.TopCell.FormKey, $"persistent cell (TopCell) of worldspace {ws.EditorID ?? ws.FormKey.ToString()}");
+            if (ws.TopCell != null) AddLocation(ws.TopCell.FormKey, L.F("Run.Patcher.DuplicateDiag.TopCell", ws.EditorID ?? ws.FormKey.ToString()));
             foreach (var block in ws.SubCells)
             foreach (var subBlock in block.Items)
             foreach (var cell in subBlock.Items)
-                AddLocation(cell.FormKey, $"worldspace {ws.EditorID ?? ws.FormKey.ToString()} block ({block.BlockNumberX},{block.BlockNumberY}) sub-block ({subBlock.BlockNumberX},{subBlock.BlockNumberY})");
+                AddLocation(cell.FormKey, L.F("Run.Patcher.DuplicateDiag.WorldspaceBlock", ws.EditorID ?? ws.FormKey.ToString(), block.BlockNumberX, block.BlockNumberY, subBlock.BlockNumberX, subBlock.BlockNumberY));
         }
         foreach (var block in outputMod.Cells)
         foreach (var subBlock in block.SubBlocks)
         foreach (var cell in subBlock.Cells)
-            AddLocation(cell.FormKey, $"interior cell block {block.BlockNumber} sub-block {subBlock.BlockNumber}");
+            AddLocation(cell.FormKey, L.F("Run.Patcher.DuplicateDiag.InteriorBlock", block.BlockNumber, subBlock.BlockNumber));
 
         var sb = new StringBuilder();
         sb.AppendLine();
-        sb.AppendLine("======= Diagnosing duplicate-record save failure =======");
-        sb.AppendLine($"{duplicates.Count} FormKey(s) occur more than once in the output plugin:");
+        sb.AppendLine(L.T("Run.Patcher.DuplicateDiag.Header"));
+        sb.AppendLine(L.F("Run.Patcher.DuplicateDiag.Count", duplicates.Count));
         foreach (var group in duplicates)
         {
             sb.AppendLine($"  • {group.Key}  ({string.Join(", ", group.Select(r => $"{r.Registration.Name} '{r.EditorID}'").Distinct())})");
             if (cellLocations.TryGetValue(group.Key, out var locations))
             {
-                foreach (var where in locations) sb.AppendLine($"      at: {where}");
+                foreach (var where in locations) sb.AppendLine("      " + L.F("Run.Patcher.DuplicateDiag.At", where));
             }
             if (_patchedRecordOwners.TryGetValue(group.Key, out var owners) && owners.Count > 0)
             {
@@ -346,13 +346,12 @@ public class Patcher : OptionalUIModule
                     _environmentStateProvider.LinkCache.TryResolve<INpcGetter>(o, out var npc)
                         ? $"{npc.EditorID ?? o.ToString()} ({o})"
                         : o.ToString());
-                sb.AppendLine($"      pulled in while patching: {string.Join(", ", names)}{(owners.Count > 10 ? $" and {owners.Count - 10} more" : "")}");
+                sb.AppendLine("      " + (owners.Count > 10
+                    ? L.F("Run.Patcher.DuplicateDiag.PulledInMore", string.Join(", ", names), owners.Count - 10)
+                    : L.F("Run.Patcher.DuplicateDiag.PulledIn", string.Join(", ", names))));
             }
         }
-        sb.AppendLine("Likely cause: two different appearance mods (or a mod and its patch) supply this record in " +
-                      "incompatible places, and each NPC's dependency merge copied its own version. Try changing the " +
-                      "selection for the NPC(s) listed, or set the mod that supplies the record to Record Override " +
-                      "Handling = Ignore. Please report this with the lines above so the merge can be fixed.");
+        sb.AppendLine(L.T("Run.Patcher.DuplicateDiag.LikelyCause"));
         return sb.ToString();
     }
 
@@ -391,18 +390,15 @@ public class Patcher : OptionalUIModule
 
         var sb = new StringBuilder();
         sb.AppendLine();
-        sb.AppendLine("======= Diagnosing missing-master save failure =======");
-        sb.AppendLine(
-            $"The output plugin references {allMissingMasters.Count} plugin(s) that are NOT in your active load order:");
+        sb.AppendLine(L.T("Run.Patcher.MissingMasterDiag.Header"));
+        sb.AppendLine(L.F("Run.Patcher.MissingMasterDiag.Count", allMissingMasters.Count));
         foreach (var missing in allMissingMasters.OrderBy(m => m.FileName.String))
         {
             sb.AppendLine($"    {missing.FileName}{DescribeMissingPluginInstallState(missing)}");
         }
 
         sb.AppendLine();
-        sb.AppendLine(
-            $"{offenders.Count} record(s) in the output plugin still point at the missing plugin(s). " +
-            "These were merged in as appearance dependencies but a reference was left dangling:");
+        sb.AppendLine(L.F("Run.Patcher.MissingMasterDiag.Offenders", offenders.Count));
         sb.AppendLine();
 
         foreach (var kvp in offenders)
@@ -415,26 +411,26 @@ public class Patcher : OptionalUIModule
             if (_recordHandler.TryGetMergedRecordOrigin(record.FormKey, out var origin))
             {
                 sb.AppendLine(
-                    $"      Merged in from source record: {origin.SourceFormKey}" +
+                    "      " + L.F("Run.Patcher.MissingMasterDiag.MergedFrom", origin.SourceFormKey) +
                     (string.IsNullOrEmpty(origin.SourceEditorId) ? string.Empty : $" (EditorID: {origin.SourceEditorId})"));
             }
             else if (_npcAppearanceSources.TryGetValue(record.FormKey, out var appearanceSource))
             {
                 // Not merged in: this IS a patched NPC record, so the dangling link was
                 // carried over by the appearance copy itself rather than by a dependency walk.
-                sb.AppendLine(
-                    $"      This is a patched NPC record. Its appearance was taken from mod " +
-                    $"'{appearanceSource.ModName}', plugin '{appearanceSource.SourcePlugin.FileName}' " +
-                    $"(Merge In Dependency Records = {(appearanceSource.MergeIn ? "ON" : "OFF")}).");
+                sb.AppendLine("      " + L.F(appearanceSource.MergeIn
+                        ? "Run.Patcher.MissingMasterDiag.PatchedNpcMergeOn"
+                        : "Run.Patcher.MissingMasterDiag.PatchedNpcMergeOff",
+                    appearanceSource.ModName, appearanceSource.SourcePlugin.FileName));
             }
             else
             {
-                sb.AppendLine("      (No merge-in provenance recorded — may be an originally-authored output record.)");
+                sb.AppendLine("      " + L.T("Run.Patcher.MissingMasterDiag.NoProvenance"));
             }
 
             if (_patchedRecordOwners.TryGetValue(record.FormKey, out var owners) && owners.Count > 0)
             {
-                sb.AppendLine("      Pulled in while patching NPC(s):");
+                sb.AppendLine("      " + L.T("Run.Patcher.MissingMasterDiag.PulledInNpcs"));
                 foreach (var ownerKey in owners)
                 {
                     sb.AppendLine($"         - {DescribeNpc(ownerKey)}");
@@ -444,23 +440,20 @@ public class Patcher : OptionalUIModule
             // The actionable part: WHICH field on this record points at the missing plugin,
             // and at what. Without it the user only learns that some plugin is missing, not
             // what in their setup depends on it.
-            sb.AppendLine("      Dangling reference(s):");
+            sb.AppendLine("      " + L.T("Run.Patcher.MissingMasterDiag.DanglingRefs"));
             var fieldNames = RecordFieldPathMapper.MapFieldNames(record, kvp.Value.DanglingTargets);
             foreach (var target in kvp.Value.DanglingTargets.OrderBy(t => t.ToString()))
             {
                 string field = fieldNames.TryGetValue(target, out var names) && names.Count > 0
                     ? string.Join(" / ", names.OrderBy(n => n))
-                    : "(field unknown)";
+                    : L.T("Run.Patcher.MissingMasterDiag.FieldUnknown");
                 sb.AppendLine($"         - {field} = {target}");
             }
 
             sb.AppendLine();
         }
 
-        sb.AppendLine(
-            "Likely cause: a record copied from one of your appearance mods depends on the plugin(s) above, " +
-            "which are not enabled in your load order. Enable the missing plugin(s), or change the appearance " +
-            "selection for the NPC(s) listed so they no longer pull in records that need a master you don't have.");
+        sb.AppendLine(L.T("Run.Patcher.MissingMasterDiag.LikelyCause"));
 
         return sb.ToString();
     }
@@ -483,18 +476,17 @@ public class Patcher : OptionalUIModule
 
             if (owningMods.Any())
             {
-                return $"  — installed as part of appearance mod(s) [{string.Join(", ", owningMods)}] " +
-                       "but NOT enabled in your load order";
+                return "  — " + L.F("Run.Patcher.MissingMasterDiag.InstalledInMods", string.Join(", ", owningMods));
             }
 
             var dataPath = _environmentStateProvider.DataFolderPath;
             if (!string.IsNullOrWhiteSpace(dataPath.Path) &&
                 File.Exists(Path.Combine(dataPath.Path, missing.FileName.String)))
             {
-                return "  — present in your game's Data folder but NOT enabled in your load order";
+                return "  — " + L.T("Run.Patcher.MissingMasterDiag.InDataFolder");
             }
 
-            return "  — not found in any configured mod folder or in the game's Data folder";
+            return "  — " + L.T("Run.Patcher.MissingMasterDiag.NotFound");
         }
         catch
         {
@@ -528,7 +520,7 @@ public class Patcher : OptionalUIModule
             .Where(ms => !string.IsNullOrWhiteSpace(ms.DisplayName))
             .GroupBy(ms => ms.DisplayName, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
-        AppendLog($"Built lookup map for {_modSettingsMap.Count} unique Mod Settings."); // Verbose only
+        AppendLog(L.F("Run.Patcher.ModSettingsMapBuilt", _modSettingsMap.Count)); // Verbose only
 
         BuildCrossModPluginIndexes();
         return _modSettingsMap;
@@ -637,22 +629,22 @@ public class Patcher : OptionalUIModule
         IReadOnlySet<FormKey>? selectionsOfWholeRun = null)
     {
         ResetLog();
-        UpdateProgress(0, 1, "Initializing...");
-        AppendLog("Starting patch generation...");
+        UpdateProgress(0, 1, L.T("Run.Progress.Initializing"));
+        AppendLog(L.T("Run.Patcher.Starting"));
 
         // Local dictionary for this batch's processed NPCs
         var processedNpcsTokenData = new Dictionary<FormKey, NpcAppearanceData>();
 
         if (_environmentStateProvider.Status != EnvironmentStateProvider.EnvironmentStatus.Valid || _environmentStateProvider.LoadOrder == null)
         {
-            AppendLog("ERROR: Environment is not valid. Aborting.", true);
+            AppendLog(L.T("Run.Patcher.EnvironmentInvalid"), true);
             ResetProgress();
             return;
         }
 
         if (string.IsNullOrWhiteSpace(_settings.OutputDirectory))
         {
-            AppendLog("ERROR: Output Directory is not set. Aborting.", true);
+            AppendLog(L.T("Run.Patcher.OutputDirectoryNotSet"), true);
             ResetProgress();
             return;
         }
@@ -702,7 +694,7 @@ public class Patcher : OptionalUIModule
                 bool wigsMayConvert = selectionsToProcess.Any(kv =>
                     _settings.GetEffectiveWigMode(kv.Value.AppearanceModSetting) is
                         WigHandlingMode.ConvertToHeadParts or WigHandlingMode.ForwardToOutfit);
-                AppendLog($"Converted wig hair color (Auto follows RaceMenu): {raceMenu.Describe()}",
+                AppendLog(L.F("Run.Patcher.WigHairColorRaceMenu", raceMenu.Describe()),
                     false, wigsMayConvert);
             }
 
@@ -739,16 +731,16 @@ public class Patcher : OptionalUIModule
                 _currentRunOutputAssetPath = $"{baseOutputDirectory} {timestamp}";
             }
 
-            AppendLog($"Using output asset directory: {_currentRunOutputAssetPath}", false, true);
+            AppendLog(L.F("Run.Patcher.OutputDir.Using", _currentRunOutputAssetPath), false, true);
             try
             {
                 Directory.CreateDirectory(_currentRunOutputAssetPath);
-                AppendLog("Ensured output asset directory exists.");
+                AppendLog(L.T("Run.Patcher.OutputDir.Ensured"));
             }
             catch (Exception ex)
             {
                 AppendLog(
-                    $"ERROR: Could not create output asset directory... Aborting. Error: {ExceptionLogger.GetExceptionStack(ex)}",
+                    L.F("Run.Patcher.OutputDir.CreateFailed", ExceptionLogger.GetExceptionStack(ex)),
                     true);
                 ResetProgress();
                 return;
@@ -771,7 +763,7 @@ public class Patcher : OptionalUIModule
 
             // IMPORTANT: The OutputMod is now created and set by VM_Run before this method is called.
             // We no longer create it here, we just use the one that's already set.
-            AppendLog($"Initialized output mod: {_environmentStateProvider.OutputMod.ModKey.FileName}");
+            AppendLog(L.F("Run.Patcher.OutputModInitialized", _environmentStateProvider.OutputMod.ModKey.FileName));
             _generatedOutputPlugins.Add(_environmentStateProvider.OutputMod.ModKey);
 
             // Snapshot what the output plugin may legally reference for this iteration
@@ -782,16 +774,16 @@ public class Patcher : OptionalUIModule
 
             if (_clearOutputDirectoryOnRun && isFirstIteration)
             {
-                AppendLog("Clearing output asset directory...");
+                AppendLog(L.T("Run.Patcher.OutputDir.Clearing"));
                 try
                 {
                     ClearDirectory(_currentRunOutputAssetPath);
-                    AppendLog("Output asset directory cleared.");
+                    AppendLog(L.T("Run.Patcher.OutputDir.Cleared"));
                 }
                 catch (Exception ex)
                 {
                     AppendLog(
-                        $"ERROR: Failed to clear output asset directory: {ExceptionLogger.GetExceptionStack(ex)}. Aborting.",
+                        L.F("Run.Patcher.OutputDir.ClearFailed", ExceptionLogger.GetExceptionStack(ex)),
                         true);
                     ResetProgress();
                     return;
@@ -809,19 +801,19 @@ public class Patcher : OptionalUIModule
             {
                 if (WriteTokenFileToDisk(out var bootstrapEx))
                 {
-                    AppendLog("Wrote bootstrap NPC_Token.json marker.");
+                    AppendLog(L.T("Run.Patcher.Token.BootstrapWritten"));
                 }
                 else
                 {
-                    AppendLog($"WARNING: Could not write bootstrap NPC_Token.json marker: {bootstrapEx}", true, true);
+                    AppendLog(L.F("Run.Patcher.Token.BootstrapFailed", bootstrapEx), true, true);
                 }
             }
 
-            AppendLog("\nProcessing Valid NPC Appearance Selections...");
+            AppendLog("\n" + L.T("Run.Patcher.ProcessingSelections"));
 
             if (!selectionsToProcess.Any())
             {
-                AppendLog("No valid NPC selections found or remaining after screening.");
+                AppendLog(L.T("Run.Patcher.NoValidSelections"));
             }
             else
             {
@@ -839,7 +831,7 @@ public class Patcher : OptionalUIModule
 
                     using var _ = ContextualPerformanceTracer.BeginContext(npcGroup.Key);
 
-                    AppendLog($"\n--- Loading resources for batch: {npcGroup.Key} ---", false, true);
+                    AppendLog("\n" + L.F("Run.Patcher.Batch.Loading", npcGroup.Key), false, true);
 
                     List<ModKey> modKeysForBatch = new();
                     HashSet<string> currentModFolderPaths = new();
@@ -875,7 +867,7 @@ public class Patcher : OptionalUIModule
                         else
                         {
                             AppendLog(
-                                $"Note: Batch '{npcGroup.Key}' has no associated mod setting. Processing with standard resources.",
+                                L.F("Run.Patcher.Batch.NoModSetting", npcGroup.Key),
                                 false, true);
                         }
                     });
@@ -905,7 +897,7 @@ public class Patcher : OptionalUIModule
                         if (shouldUpdateUI)
                         {
                             UpdateProgress(overallProgressCounter, totalToProcess,
-                                $"Processing: {winningNpcOverride.EditorID ?? npcIdentifier}");
+                                L.F("Run.Progress.Processing", winningNpcOverride.EditorID ?? npcIdentifier));
                             await Task.Yield();
                         }
 
@@ -926,7 +918,7 @@ public class Patcher : OptionalUIModule
                             // Safe as an ambient static because NPCs are processed sequentially.
                             RecordProvenanceDiag.SetCurrentNpc(npcFormKey, winningNpcOverride.EditorID);
 
-                            AppendLog($"- Processing: {npcIdentifier} -> Selected Mod: '{selectedModDisplayName}'");
+                            AppendLog("- " + L.F("Run.Patcher.Npc.Processing", npcIdentifier, selectedModDisplayName));
 
                             // Tracks records added to OutputMod on behalf of this NPC, used for rollback if patching fails partway.
                             var npcContributions = new HashSet<FormKey>();
@@ -947,7 +939,7 @@ public class Patcher : OptionalUIModule
                                 appearanceModKey = disambiguationKey;
                                 correspondingRecordFound = true;
                                 AppendLog(
-                                    $"    Source: Found specific plugin record override in {disambiguationKey.FileName} (disambiguated).");
+                                    "    " + L.F("Run.Patcher.Npc.SourceDisambiguated", disambiguationKey.FileName));
                             }
                             else
                             {
@@ -971,7 +963,7 @@ public class Patcher : OptionalUIModule
                                             appearanceModKey = candidateKey;
                                             correspondingRecordFound = true;
                                             AppendLog(
-                                                $"    Source: Found plugin record override in {candidateKey.FileName}.");
+                                                "    " + L.F("Run.Patcher.Npc.SourceFound", candidateKey.FileName));
                                             break;
                                         }
                                     }
@@ -992,7 +984,7 @@ public class Patcher : OptionalUIModule
                                         out var baseNpcGetter, ResolveTarget.Origin))
                                 {
                                     AppendLog(
-                                        $"    Source: No specific plugin record override found in '{selectedModDisplayName}'. Using the source plugin as the base for assets.");
+                                        "    " + L.F("Run.Patcher.Npc.SourceNoOverride", selectedModDisplayName));
                                     appearanceNpcRecord = baseNpcGetter;
                                     appearanceModKey = baseNpcGetter.FormKey.ModKey;
                                     isFaceGenOnly = true;
@@ -1000,7 +992,7 @@ public class Patcher : OptionalUIModule
                                 else
                                 {
                                     AppendLog(
-                                        $"      ERROR: Could not resolve the original source record for {npcIdentifier}. This NPC may be from a missing master file. SKIPPING.",
+                                        "      " + L.F("Run.Patcher.Npc.SourceUnresolved", npcIdentifier),
                                         isError: true,
                                         forceLog: true);
 
@@ -1121,17 +1113,17 @@ public class Patcher : OptionalUIModule
                                     _flattenedFallbackNpcs.Add((npcIdentifier, selectedModDisplayName,
                                         DescribeFormKey(faceGenDecision.Inputs.SubjectFormKey),
                                         faceGenDecision.NifChoice == FaceGenSourceChoice.Origin
-                                            ? "the mod that originally added it"
-                                            : "another mod already installed"));
+                                            ? L.T("Run.Patcher.FlattenedFallback.FromOrigin")
+                                            : L.T("Run.Patcher.FlattenedFallback.FromInstalled")));
                                 }
 
                                 if (isFaceGenOnly)
                                 {
-                                    AppendLog("    Source: Original Plugin (FaceGen-only Mod)");
+                                    AppendLog("    " + L.T("Run.Patcher.Npc.SourceOriginalPlugin"));
                                 }
                                 else
                                 {
-                                    AppendLog("    Source: Plugin Record Override");
+                                    AppendLog("    " + L.T("Run.Patcher.Npc.SourceRecordOverride"));
                                 }
 
                                 // Outfit inclusion is independent of the patching mode, so resolve it once
@@ -1164,9 +1156,7 @@ public class Patcher : OptionalUIModule
                                         ? winningNpcOverride
                                         : appearanceNpcRecord).Template.FormKey.ToString();
                                     _inertOutfitNpcs.Add((npcIdentifier, selectedModDisplayName, inertTemplate));
-                                    AppendLog($"      Include Outfit: {npcIdentifier} takes its inventory from " +
-                                              $"template {inertTemplate}, so the outfit written to its record is " +
-                                              "never worn in game.", false, true);
+                                    AppendLog("      " + L.F("Run.Patcher.Npc.IncludeOutfitInert", npcIdentifier, inertTemplate), false, true);
                                 }
 
                                 // Where override discovery may START. Computed from the ORIGINAL donor record,
@@ -1259,11 +1249,9 @@ public class Patcher : OptionalUIModule
                                                            effectiveAntlerMode != _settings.GetEffectiveAntlerMode(appearanceModSetting);
                                 if (antlerAnswerApplies)
                                 {
-                                    AppendLog($"      Antler handling: a SPID/SkyPatcher outfit replaces the outfit carrying " +
-                                              $"{npcIdentifier}'s antlers. Stored choice for this NPC: " +
-                                              (effectiveAntlerMode == AntlerHandlingMode.ForwardToSkin
-                                                  ? "forward the antlers to the skin."
-                                                  : "convert the antlers to head parts."), false, false);
+                                    AppendLog("      " + L.F(effectiveAntlerMode == AntlerHandlingMode.ForwardToSkin
+                                                  ? "Run.Patcher.Npc.AntlerAnswerForwardToSkin"
+                                                  : "Run.Patcher.Npc.AntlerAnswerConvert", npcIdentifier), false, false);
                                 }
 
                                 if (!isFaceGenOnly && appearanceModSetting != null &&
@@ -1314,20 +1302,13 @@ public class Patcher : OptionalUIModule
                                             // Under Recast it is the back end, whether or not a
                                             // template dresses the NPC: Hybrid never gets here, its
                                             // outfit travels by SkyPatcher directive.
-                                            AppendLog(_settings.UsesRecast
-                                                ? $"      Wig handling: Recast alone cannot deliver an outfit, so a wig " +
-                                                  $"forwarded to the outfit could never reach {npcIdentifier} — " +
-                                                  "converting the wig to head parts instead."
-                                                : $"      Wig handling: {npcIdentifier} inherits its inventory from " +
-                                                  "a template, so a forwarded outfit could never reach it — " +
-                                                  "converting the wig to head parts instead.", false, false);
+                                            AppendLog("      " + L.F(_settings.UsesRecast
+                                                ? "Run.Patcher.Npc.WigConvertRecastNoOutfit"
+                                                : "Run.Patcher.Npc.WigConvertInheritedInventory", npcIdentifier), false, false);
                                         }
                                         else if (convertByHeadgearChoice)
                                         {
-                                            AppendLog($"      Wig handling: the outfit {npcIdentifier} wears holds headgear " +
-                                                      "on the wig's body slot, and the stored choice for this NPC is to " +
-                                                      "convert — converting the wig to head parts instead of forwarding " +
-                                                      "it to the outfit.", false, false);
+                                            AppendLog("      " + L.F("Run.Patcher.Npc.WigConvertHeadgearChoice", npcIdentifier), false, false);
                                         }
 
                                         wigConvert = _headPartWigConverter.Apply(appearanceNpcRecord,
@@ -1426,7 +1407,7 @@ public class Patcher : OptionalUIModule
                                 {
                                     case PatchingMode.CreateAndPatch:
                                         AppendLog(
-                                            $"      Mode: Create and Patch. Patching winning override ({winningNpcOverride.FormKey.ModKey.FileName}) with appearance from {appearanceModKey?.FileName ?? "N/A"}.");
+                                            "      " + L.F("Run.Patcher.Npc.ModeCreateAndPatch", winningNpcOverride.FormKey.ModKey.FileName, appearanceModKey?.FileName.ToString() ?? "N/A"));
 
                                         if (_settings.UsesSurrogates)
                                         {
@@ -1455,7 +1436,7 @@ public class Patcher : OptionalUIModule
                                             catch (Exception ex)
                                             {
                                                 AppendLog(
-                                                    $"      ERROR: Failed to copy appearance record {appearanceNpcFormKey} from {appearanceModKey?.FileName ?? "N/A"} for {npcIdentifier}. Skipping this NPC. This usually means a malformed record in the appearance plugin; opening that plugin in xEdit and re-saving it normalizes its records. Details: {ex.Message}",
+                                                    "      " + L.F("Run.Patcher.Npc.CopyAppearanceFailed", appearanceNpcFormKey, appearanceModKey?.FileName.ToString() ?? "N/A", npcIdentifier, ex.Message),
                                                     isError: true,
                                                     forceLog: true);
                                                 return;
@@ -1472,7 +1453,7 @@ public class Patcher : OptionalUIModule
                                             catch (Exception ex)
                                             {
                                                 AppendLog(
-                                                    $"      ERROR: Failed to add {npcIdentifier} as override to the output mod. Skipping this NPC. Details: {ex.Message}",
+                                                    "      " + L.F("Run.Patcher.Npc.AddOverrideFailed", npcIdentifier, ex.Message),
                                                     isError: true,
                                                     forceLog: true);
                                                 return;
@@ -1527,9 +1508,9 @@ public class Patcher : OptionalUIModule
                                             RegisterRecordOwnerships(npcFormKey, mergedInRecords, npcContributions);
                                             if (mergeInExceptions.Any())
                                             {
-                                                AppendLog("Exceptions occurred during dependency merge-in of " +
+                                                AppendLog(L.F("Run.Patcher.MergeIn.Exceptions",
                                                           Auxilliary.GetLogString(patchNpc,
-                                                              _settings.LocalizationLanguage) + Environment.NewLine +
+                                                              _settings.LocalizationLanguage)) + Environment.NewLine +
                                                           string.Join(Environment.NewLine, mergeInExceptions));
                                             }
 
@@ -1549,7 +1530,7 @@ public class Patcher : OptionalUIModule
 
                                             case RecordOverrideHandlingMode.Include:
                                             {
-                                                AppendLog($"Searching for Overrides for {npcIdentifier}", false, true);
+                                                AppendLog(L.F("Run.Patcher.Overrides.Searching", npcIdentifier), false, true);
 
                                                 HashSet<IModContext<ISkyrimMod, ISkyrimModGetter, IMajorRecord,
                                                     IMajorRecordGetter>> dependencyContexts;
@@ -1557,7 +1538,7 @@ public class Patcher : OptionalUIModule
                                                 if (includeAllOverrides)
                                                 {
                                                     AppendLog(
-                                                        $"  Using 'Include All' mode - collecting all overrides from plugins",
+                                                        "  " + L.T("Run.Patcher.Overrides.IncludeAllMode"),
                                                         false, true);
                                                     dependencyContexts = await Task.Run(() =>
                                                         _recordHandler.GetAllOverriddenDependencyRecords(
@@ -1602,9 +1583,9 @@ public class Patcher : OptionalUIModule
                                                         // No original, no patching: without it there is no
                                                         // telling which of the mod's values are edits.
                                                         AppendLog(
-                                                            $"      ERROR: Cannot patch {Auxilliary.GetLogString(ctx.Record, _settings.LocalizationLanguage)} " +
-                                                            $"for {npcIdentifier}: its original is in {ctx.Record.FormKey.ModKey.FileName}, " +
-                                                            "which is not in the load order. This override is skipped.",
+                                                            "      " + L.F("Run.Patcher.Overrides.OriginalUnavailable",
+                                                                Auxilliary.GetLogString(ctx.Record, _settings.LocalizationLanguage),
+                                                                npcIdentifier, ctx.Record.FormKey.ModKey.FileName),
                                                             isError: true, forceLog: true);
                                                         continue;
                                                     }
@@ -1677,12 +1658,12 @@ public class Patcher : OptionalUIModule
                                                                 else
                                                                 {
                                                                     AppendLog(
-                                                                        Auxilliary.GetLogString(patchNpc,
-                                                                            _settings.LocalizationLanguage) +
-                                                                        ": Could not merge in winning override for " +
-                                                                        Auxilliary.GetLogString(winningGetter,
-                                                                            _settings.LocalizationLanguage) + ": " +
-                                                                        exceptionString, true, true);
+                                                                        L.F("Run.Patcher.Overrides.WinningMergeFailed",
+                                                                            Auxilliary.GetLogString(patchNpc,
+                                                                                _settings.LocalizationLanguage),
+                                                                            Auxilliary.GetLogString(winningGetter,
+                                                                                _settings.LocalizationLanguage),
+                                                                            exceptionString), true, true);
                                                                 }
                                                             }
                                                         }
@@ -1706,7 +1687,7 @@ public class Patcher : OptionalUIModule
                                                         catch (Exception ex)
                                                         {
                                                             AppendLog(
-                                                                $"      ERROR: Failed to apply dependency override {ctx.Record.FormKey} for {npcIdentifier}. Removing this NPC from the output mod and skipping. Details: {ex.Message}",
+                                                                "      " + L.F("Run.Patcher.Overrides.ApplyFailed", ctx.Record.FormKey, npcIdentifier, ex.Message),
                                                                 isError: true,
                                                                 forceLog: true);
                                                             if (!_settings.UsesSurrogates)
@@ -1717,7 +1698,7 @@ public class Patcher : OptionalUIModule
                                                             if (removed > 0)
                                                             {
                                                                 AppendLog(
-                                                                    $"        Removed {removed} orphaned dependency record(s) that were only referenced by this NPC.",
+                                                                    "        " + L.F("Run.Patcher.Overrides.RollbackRemoved", removed),
                                                                     false, true);
                                                             }
                                                             return;
@@ -1740,9 +1721,9 @@ public class Patcher : OptionalUIModule
                                                             ref mergeInExceptions);
                                                     if (mergeInExceptions.Any())
                                                     {
-                                                        AppendLog("Exceptions occurred during dependency merge-in of " +
+                                                        AppendLog(L.F("Run.Patcher.MergeIn.Exceptions",
                                                                   Auxilliary.GetLogString(patchNpc,
-                                                                      _settings.LocalizationLanguage) +
+                                                                      _settings.LocalizationLanguage)) +
                                                                   Environment.NewLine +
                                                                   string.Join(Environment.NewLine, mergeInExceptions));
                                                     }
@@ -1834,7 +1815,7 @@ public class Patcher : OptionalUIModule
                                                 if (includeAllOverrides)
                                                 {
                                                     AppendLog(
-                                                        $"  Using 'Include All' mode - duplicating all overrides from plugins as new records",
+                                                        "  " + L.T("Run.Patcher.Overrides.IncludeAllAsNewMode"),
                                                         false, true);
                                                     mergedInRecords = _recordHandler.DuplicateAllOverrideRecordsAsNew(
                                                         patchNpc,
@@ -1914,7 +1895,7 @@ public class Patcher : OptionalUIModule
 
                                     default:
                                         AppendLog(
-                                            $"      Mode: Create. Forwarding record from source plugin ({appearanceModKey?.FileName ?? "N/A"}).");
+                                            "      " + L.F("Run.Patcher.Npc.ModeCreate", appearanceModKey?.FileName.ToString() ?? "N/A"));
 
                                         if (_settings.UsesSurrogates)
                                         {
@@ -1930,7 +1911,7 @@ public class Patcher : OptionalUIModule
                                             catch (Exception ex)
                                             {
                                                 AppendLog(
-                                                    $"      ERROR: Failed to copy appearance record {appearanceNpcFormKey} from {appearanceModKey?.FileName ?? "N/A"} for {npcIdentifier}. Skipping this NPC. This usually means a malformed record in the appearance plugin; opening that plugin in xEdit and re-saving it normalizes its records. Details: {ex.Message}",
+                                                    "      " + L.F("Run.Patcher.Npc.CopyAppearanceFailed", appearanceNpcFormKey, appearanceModKey?.FileName.ToString() ?? "N/A", npcIdentifier, ex.Message),
                                                     isError: true,
                                                     forceLog: true);
                                                 return;
@@ -1947,7 +1928,7 @@ public class Patcher : OptionalUIModule
                                             catch (Exception ex)
                                             {
                                                 AppendLog(
-                                                    $"      ERROR: Failed to add {npcIdentifier} as override to the output mod. Skipping this NPC. Details: {ex.Message}",
+                                                    "      " + L.F("Run.Patcher.Npc.AddOverrideFailed", npcIdentifier, ex.Message),
                                                     isError: true,
                                                     forceLog: true);
                                                 return;
@@ -1965,8 +1946,7 @@ public class Patcher : OptionalUIModule
                                             {
                                                 Auxilliary.CopyInheritedAppearance(patchNpc, flattenTerminus);
                                                 patchNpc.Configuration.TemplateFlags &= ~NpcConfiguration.TemplateFlag.Traits;
-                                                AppendLog($"      {npcIdentifier} inherits its appearance from {flattenTerminus.FormKey}; " +
-                                                          $"copied that appearance onto its own record so its selection applies to it individually.");
+                                                AppendLog("      " + L.F("Run.Patcher.Npc.FlattenedInheritance", npcIdentifier, flattenTerminus.FormKey));
                                             }
                                         }
 
@@ -2010,9 +1990,9 @@ public class Patcher : OptionalUIModule
                                             RegisterRecordOwnerships(npcFormKey, mergedInRecords, npcContributions);
                                             if (mergeInExceptions.Any())
                                             {
-                                                AppendLog("Exceptions occurred during dependency merge-in of " +
+                                                AppendLog(L.F("Run.Patcher.MergeIn.Exceptions",
                                                           Auxilliary.GetLogString(patchNpc,
-                                                              _settings.LocalizationLanguage) + Environment.NewLine +
+                                                              _settings.LocalizationLanguage)) + Environment.NewLine +
                                                           string.Join(Environment.NewLine, mergeInExceptions));
                                             }
 
@@ -2032,7 +2012,7 @@ public class Patcher : OptionalUIModule
 
                                             case RecordOverrideHandlingMode.Include:
                                             {
-                                                AppendLog($"Searching for Overrides for {npcIdentifier}", false, true);
+                                                AppendLog(L.F("Run.Patcher.Overrides.Searching", npcIdentifier), false, true);
 
                                                 HashSet<IModContext<ISkyrimMod, ISkyrimModGetter, IMajorRecord,
                                                     IMajorRecordGetter>> dependencyContexts;
@@ -2040,7 +2020,7 @@ public class Patcher : OptionalUIModule
                                                 if (includeAllOverrides)
                                                 {
                                                     AppendLog(
-                                                        $"  Using 'Include All' mode - collecting all overrides from plugins",
+                                                        "  " + L.T("Run.Patcher.Overrides.IncludeAllMode"),
                                                         false, true);
                                                     dependencyContexts = await Task.Run(() =>
                                                         _recordHandler.GetAllOverriddenDependencyRecords(
@@ -2081,7 +2061,7 @@ public class Patcher : OptionalUIModule
                                                     catch (Exception ex)
                                                     {
                                                         AppendLog(
-                                                            $"      ERROR: Failed to apply dependency override {ctx.Record.FormKey} for {npcIdentifier}. Removing this NPC from the output mod and skipping. Details: {ex.Message}",
+                                                            "      " + L.F("Run.Patcher.Overrides.ApplyFailed", ctx.Record.FormKey, npcIdentifier, ex.Message),
                                                             isError: true,
                                                             forceLog: true);
                                                         if (!_settings.UsesSurrogates)
@@ -2092,7 +2072,7 @@ public class Patcher : OptionalUIModule
                                                         if (removed > 0)
                                                         {
                                                             AppendLog(
-                                                                $"        Removed {removed} orphaned dependency record(s) that were only referenced by this NPC.",
+                                                                "        " + L.F("Run.Patcher.Overrides.RollbackRemoved", removed),
                                                                 false, true);
                                                         }
                                                         return;
@@ -2117,9 +2097,9 @@ public class Patcher : OptionalUIModule
                                                             ref mergeInExceptions);
                                                     if (mergeInExceptions.Any())
                                                     {
-                                                        AppendLog("Exceptions occurred during dependency merge-in of " +
+                                                        AppendLog(L.F("Run.Patcher.MergeIn.Exceptions",
                                                                   Auxilliary.GetLogString(patchNpc,
-                                                                      _settings.LocalizationLanguage) +
+                                                                      _settings.LocalizationLanguage)) +
                                                                   Environment.NewLine +
                                                                   string.Join(Environment.NewLine, mergeInExceptions));
                                                     }
@@ -2210,7 +2190,7 @@ public class Patcher : OptionalUIModule
                                                 if (includeAllOverrides)
                                                 {
                                                     AppendLog(
-                                                        $"  Using 'Include All' mode - duplicating all overrides from plugins as new records",
+                                                        "  " + L.T("Run.Patcher.Overrides.IncludeAllAsNewMode"),
                                                         false, true);
                                                     mergedInRecords = _recordHandler.DuplicateAllOverrideRecordsAsNew(
                                                         patchNpc,
@@ -2295,7 +2275,7 @@ public class Patcher : OptionalUIModule
                             else
                             {
                                 AppendLog(
-                                    $"ERROR: UNEXPECTED: Selection for {npcIdentifier} was marked valid but has no plugin record. Skipping.",
+                                    L.F("Run.Patcher.Npc.ValidButNoRecord", npcIdentifier),
                                     true);
                             }
 
@@ -2400,7 +2380,7 @@ public class Patcher : OptionalUIModule
                                     {
                                         NpcWarningReporter.Record(NpcWarningKind.TemplatedOutfitReplaced,
                                             npcIdentifier,
-                                            detail: $"clothing template {winningNpcOverride.Template.FormKey}",
+                                            detail: L.F("Run.Patcher.Warning.ClothingTemplate", winningNpcOverride.Template.FormKey),
                                             technicalDetail:
                                             $"template {winningNpcOverride.Template.FormKey}; " +
                                             $"outfitDefault={patchNpc.DefaultOutfit.FormKey}",
@@ -2430,7 +2410,7 @@ public class Patcher : OptionalUIModule
                             else
                             {
                                 AppendLog(
-                                    $"ERROR: Could not proceed with asset copying due to missing patch record or mod setting for {npcIdentifier}.",
+                                    L.F("Run.Patcher.Npc.AssetCopyNoRecord", npcIdentifier),
                                     true);
                             }
 
@@ -2457,19 +2437,19 @@ public class Patcher : OptionalUIModule
 
                     if (loadedPluginPaths.Any())
                     {
-                        AppendLog($"--- Unloading resources for batch: {npcGroup.Key} ---", false, true);
+                        AppendLog(L.F("Run.Patcher.Batch.Unloading", npcGroup.Key), false, true);
                         _pluginProvider.UnloadPlugins(loadedPluginPaths);
                         _recordHandler.ClearLinkCachesFor(modKeysForBatch);
                     }
                 }
 
-                UpdateProgress(totalToProcess, totalToProcess, "Copying Files...");
+                UpdateProgress(totalToProcess, totalToProcess, L.T("Run.Progress.CopyingFiles"));
 
                 if (processedCount > 0)
                 {
-                    AppendLog($"\nProcessed {processedCount} NPC(s).", false, true);
+                    AppendLog("\n" + L.F("Run.Patcher.ProcessedCount", processedCount), false, true);
 
-                    AppendLog("Waiting for all background asset copying and extraction to finish...", false, true);
+                    AppendLog(L.T("Run.Patcher.WaitingForAssetTasks"), false, true);
 
                     await _assetHandler.MonitorAndWaitForAllTasks(logMessage =>
                         AppendLog("  " + logMessage, false, false));
@@ -2535,9 +2515,10 @@ public class Patcher : OptionalUIModule
                     if (wearableRaces > 0 || restoredArmatures > 0)
                     {
                         AppendLog(
-                            $"Include As New: {wearableRaces} private race cop{(wearableRaces == 1 ? "y" : "ies")} " +
-                            "given the armor race of the race it stands in for; " +
-                            $"{restoredArmatures} armature race list(s) put back to the original race.",
+                            L.F(wearableRaces == 1
+                                    ? "Run.Patcher.PrivateRaceCopies.One"
+                                    : "Run.Patcher.PrivateRaceCopies.Many",
+                                wearableRaces, restoredArmatures),
                             false, true);
                     }
 
@@ -2574,12 +2555,12 @@ public class Patcher : OptionalUIModule
                     // post-processing, so the flush must stay after the task drain above.
                     NpcWarningReporter.Flush((msg, isError, force) => AppendLog(msg, isError, force));
 
-                    AppendLog("All file operations finished.", false, true);
+                    AppendLog(L.T("Run.Patcher.FileOperationsFinished"), false, true);
 
                     string outputPluginPath = Path.Combine(_currentRunOutputAssetPath,
                         _environmentStateProvider.OutputMod.ModKey.FileName);
-                    UpdateProgress(totalToProcess, totalToProcess, "Saving output plugin...");
-                    AppendLog($"Attempting to save output mod to: {outputPluginPath}", false);
+                    UpdateProgress(totalToProcess, totalToProcess, L.T("Run.Progress.SavingPlugin"));
+                    AppendLog(L.F("Run.Patcher.Save.Attempting", outputPluginPath), false);
                     try
                     {
                         if (_settings.AutoEslIfy)
@@ -2623,7 +2604,7 @@ public class Patcher : OptionalUIModule
                         _environmentStateProvider.CurrentAllocator?.Commit();
                         _environmentStateProvider.CurrentAllocator?.Dispose();
                         
-                        AppendLog($"Saved plugin: {outputPluginPath}.", false, true);
+                        AppendLog(L.F("Run.Patcher.Save.Saved", outputPluginPath), false, true);
 
                         // Accumulate token data for this batch into the class-level dictionary
                         // instead of writing the JSON file here
@@ -2631,12 +2612,12 @@ public class Patcher : OptionalUIModule
                         {
                             _accumulatedTokenData[kvp.Key] = kvp.Value;
                         }
-                        AppendLog($"Accumulated {processedNpcsTokenData.Count} NPC token entries for unified output.", false, true);
+                        AppendLog(L.F("Run.Patcher.Token.Accumulated", processedNpcsTokenData.Count), false, true);
                     }
                     catch (Exception ex)
                     {
                         AppendLog(
-                            $"FATAL SAVE ERROR: Could not write output plugin: {ExceptionLogger.GetExceptionStack(ex)}",
+                            L.F("Run.Patcher.Save.Failed", ExceptionLogger.GetExceptionStack(ex)),
                             true);
 
                         // The most common save failure is a dangling master: a record was
@@ -2661,7 +2642,7 @@ public class Patcher : OptionalUIModule
                         }
                         catch (Exception diagEx)
                         {
-                            AppendLog($"(Could not build extended save-error diagnostics: {diagEx.Message})", false, true);
+                            AppendLog(L.F("Run.Patcher.Save.DiagnosticsFailed", diagEx.Message), false, true);
                         }
 
                         ResetProgress();
@@ -2675,9 +2656,8 @@ public class Patcher : OptionalUIModule
                     // SPID ini likewise only when a SPID entry contested one.
                     if (_recastOnlyDroppedKeywordMods.Count > 0)
                     {
-                        AppendLog("WARNING: Recast-only output cannot deliver mod keywords, so they were not applied for: " +
-                                  string.Join(", ", _recastOnlyDroppedKeywordMods.Order(StringComparer.OrdinalIgnoreCase)) +
-                                  ". Switch the Recast mode to Hybrid to deliver them through SkyPatcher.", false, true);
+                        AppendLog(L.F("Run.Patcher.RecastDroppedKeywords",
+                                  string.Join(", ", _recastOnlyDroppedKeywordMods.Order(StringComparer.OrdinalIgnoreCase))), false, true);
                     }
 
                     // Under Recast Hybrid the ini carries only race/outfit/keyword lines, so it is
@@ -2709,8 +2689,8 @@ public class Patcher : OptionalUIModule
                 }
                 else
                 {
-                    AppendLog("\nNo NPC appearances processed or dependencies duplicated.", false, true);
-                    AppendLog("Output mod not saved as no changes were made.", false, true);
+                    AppendLog("\n" + L.T("Run.Patcher.NothingProcessed"), false, true);
+                    AppendLog(L.T("Run.Patcher.NotSavedNoChanges"), false, true);
                 }
             }
         }
@@ -2721,15 +2701,15 @@ public class Patcher : OptionalUIModule
             _bsaHandler.ReleaseReaders(openedBsaPaths);
             _recordDeltaPatcher.FinalizeLog();
             NifHandler.ClearReadCache();
-            UpdateProgress(selectionsToProcess.Count, selectionsToProcess.Count, "Finished.");
+            UpdateProgress(selectionsToProcess.Count, selectionsToProcess.Count, L.T("Run.Progress.Finished"));
         }
 
         if (showFinalMessage)
         {
-            AppendLog("\nPatch generation process completed.", false, true);
+            AppendLog("\n" + L.T("Run.Patcher.Completed"), false, true);
         }
 
-        UpdateProgress(selectionsToProcess.Count, selectionsToProcess.Count, "Finished.");
+        UpdateProgress(selectionsToProcess.Count, selectionsToProcess.Count, L.T("Run.Progress.Finished"));
     }
 
     /// <summary>
@@ -2751,7 +2731,7 @@ public class Patcher : OptionalUIModule
         catch (Exception ex)
         {
             // GetSplitModFiles throws on an inconsistent on-disk state; fall back to no remap.
-            AppendLog($"Could not enumerate split output files for SkyPatcher remap: {ex.Message}", false, true);
+            AppendLog(L.F("Run.Patcher.SplitRemap.EnumerateFailed", ex.Message), false, true);
             return null;
         }
 
@@ -2784,13 +2764,13 @@ public class Patcher : OptionalUIModule
             }
             catch (Exception ex)
             {
-                AppendLog($"Could not read split output file '{filePath}' for SkyPatcher remap: {ex.Message}", false, true);
+                AppendLog(L.F("Run.Patcher.SplitRemap.ReadFailed", filePath, ex.Message), false, true);
             }
         }
 
         if (remap.Count > 0)
         {
-            AppendLog($"Auto-split relocated {remap.Count} output record(s); remapped SkyPatcher .ini references across {splitFiles.Count} files.", false, true);
+            AppendLog(L.F("Run.Patcher.SplitRemap.Done", remap.Count, splitFiles.Count), false, true);
             return remap;
         }
         return null;
@@ -2804,23 +2784,23 @@ public class Patcher : OptionalUIModule
     {
         if (string.IsNullOrWhiteSpace(_currentRunOutputAssetPath))
         {
-            AppendLog("ERROR: Output path not set. Cannot write unified token file.", true);
+            AppendLog(L.T("Run.Patcher.Token.OutputPathNotSet"), true);
             return;
         }
 
         // Always finalize the marker, even when no NPCs were processed: a bootstrap marker with an
         // empty payload was already written up front, and overwriting it keeps the on-disk token
         // consistent with the completed run. The self-output guard keys on existence, not contents.
-        AppendLog($"Writing unified NPC token file with {_accumulatedTokenData.Count} entries...", false, true);
+        AppendLog(L.F("Run.Patcher.Token.Writing", _accumulatedTokenData.Count), false, true);
 
         var tokenFilePath = Path.Combine(_currentRunOutputAssetPath, "NPC_Token.json");
         if (WriteTokenFileToDisk(out var exceptionStr))
         {
-            AppendLog($"Successfully wrote unified NPC_Token.json to {tokenFilePath}", false, true);
+            AppendLog(L.F("Run.Patcher.Token.Written", tokenFilePath), false, true);
         }
         else
         {
-            AppendLog($"NPC_Token.json not saved:" + Environment.NewLine + exceptionStr, true, true);
+            AppendLog(L.T("Run.Patcher.Token.NotSaved") + Environment.NewLine + exceptionStr, true, true);
         }
     }
 
@@ -2891,30 +2871,26 @@ public class Patcher : OptionalUIModule
 
         if (report.ArchiveMasters.Count > 0)
         {
-            AppendLog($"\nThe output plugin will be mastered to {report.ArchiveMasters.Count} additional plugin(s) " +
-                      "whose archives supply referenced assets that were not copied into the output — do NOT disable them:", false, true);
+            AppendLog("\n" + L.F("Run.Patcher.RuntimeDeps.ArchiveMasters", report.ArchiveMasters.Count), false, true);
             foreach (var kv in report.ArchiveMasters.OrderBy(kv => kv.Key.FileName.String, StringComparer.OrdinalIgnoreCase))
             {
                 var samples = kv.Value.Assets.OrderBy(a => a, StringComparer.OrdinalIgnoreCase).Take(3).ToList();
                 string sampleText = string.Join("; ", samples) + (kv.Value.Assets.Count > samples.Count ? "; ..." : string.Empty);
-                AppendLog($"  {kv.Key.FileName} — {kv.Value.Assets.Count} asset(s) from " +
-                          $"{string.Join(", ", kv.Value.ArchiveFileNames.OrderBy(n => n, StringComparer.OrdinalIgnoreCase))} " +
-                          $"(e.g. {sampleText})", false, true);
+                AppendLog("  " + L.F("Run.Patcher.RuntimeDeps.ArchiveMasterLine", kv.Key.FileName, kv.Value.Assets.Count,
+                          string.Join(", ", kv.Value.ArchiveFileNames.OrderBy(n => n, StringComparer.OrdinalIgnoreCase)),
+                          sampleText), false, true);
             }
         }
 
         if (report.LooseFiles.Count > 0)
         {
-            AppendLog($"Note: {report.LooseFiles.Count} referenced asset(s) were not copied and resolve from loose files " +
-                      "in your current setup. Keep the mods supplying them installed; \"Validate Output\" re-checks that " +
-                      "they still exist.", false, true);
+            AppendLog(L.F("Run.Patcher.RuntimeDeps.LooseFiles", report.LooseFiles.Count), false, true);
         }
 
         if (report.Unresolved.Count > 0)
         {
             var samples = report.Unresolved.OrderBy(a => a, StringComparer.OrdinalIgnoreCase).Take(3).ToList();
-            AppendLog($"Note: {report.Unresolved.Count} referenced asset(s) could not be found anywhere in your current " +
-                      $"setup (mod folders, loose data files, or enabled archives) — e.g. {string.Join("; ", samples)}" +
+            AppendLog(L.F("Run.Patcher.RuntimeDeps.Unresolved", report.Unresolved.Count, string.Join("; ", samples)) +
                       (report.Unresolved.Count > samples.Count ? "; ..." : string.Empty), false, true);
         }
     }
@@ -2944,7 +2920,7 @@ public class Patcher : OptionalUIModule
                 {
                     // If the file can't be read (e.g., permissions), err on the side of caution and preserve it.
                     AppendLog(
-                        $"  Could not read file '{file.Name}' to check for preservation: {ex.Message}. Skipping deletion.",
+                        "  " + L.F("Run.Patcher.ClearDir.ReadFailed", file.Name, ex.Message),
                         isError: true);
                     preserveFile = true;
                 }
@@ -2952,7 +2928,7 @@ public class Patcher : OptionalUIModule
 
             if (preserveFile)
             {
-                AppendLog($"  Preserving spawn command file: {file.Name}");
+                AppendLog("  " + L.F("Run.Patcher.ClearDir.PreservingSpawnFile", file.Name));
                 continue; // Skip to the next file without deleting.
             }
             // --- End of new logic ---
@@ -2970,7 +2946,7 @@ public class Patcher : OptionalUIModule
             }
             else
             {
-                AppendLog($"  Skipping deletion of non-asset directory: {dir.Name}");
+                AppendLog("  " + L.F("Run.Patcher.ClearDir.SkippingDirectory", dir.Name));
             }
         }
     }
@@ -2990,7 +2966,7 @@ public class Patcher : OptionalUIModule
     {
         if (_pendingWigNifEdits.IsEmpty) return;
 
-        AppendLog($"Stripping baked hair/antler shapes from {_pendingWigNifEdits.Count} FaceGen NIF(s) (wig/antler forwarding)...",
+        AppendLog(L.F("Run.Patcher.WigStrip.Start", _pendingWigNifEdits.Count),
             false, false);
         var pendingEdits = _pendingWigNifEdits.ToList();
         int stripTotal = pendingEdits.Count;
@@ -2999,12 +2975,12 @@ public class Patcher : OptionalUIModule
         void StripOne((string NifPath, HashSet<string> ShapeNames, string NpcIdentifier) item)
         {
             var (nifPath, shapeNames, npcIdentifier) = item;
-            UpdateProgress(Interlocked.Increment(ref stripDone), stripTotal, "Stripping baked hair/antler shapes...");
+            UpdateProgress(Interlocked.Increment(ref stripDone), stripTotal, L.T("Run.Progress.StrippingBakedShapes"));
             try
             {
                 if (!File.Exists(nifPath))
                 {
-                    AppendLog($"  WARNING: {npcIdentifier}: FaceGen NIF not found for baked-hair strip: {nifPath}",
+                    AppendLog("  " + L.F("Run.Patcher.WigStrip.NifNotFound", npcIdentifier, nifPath),
                         false, true);
                     return;
                 }
@@ -3014,19 +2990,19 @@ public class Patcher : OptionalUIModule
                 if (removed > 0)
                 {
                     NoteFaceGenEdited(nifPath);
-                    AppendLog($"  {npcIdentifier}: removed {removed} baked hair/antler shape(s) " +
-                              $"[{string.Join(", ", shapeNames)}] from {Path.GetFileName(nifPath)}.", false, false);
+                    AppendLog("  " + L.F("Run.Patcher.WigStrip.Removed", npcIdentifier, removed,
+                              string.Join(", ", shapeNames), Path.GetFileName(nifPath)), false, false);
                 }
                 else
                 {
-                    AppendLog($"  WARNING: {npcIdentifier}: no shape named [{string.Join(", ", shapeNames)}] " +
-                              $"found in {Path.GetFileName(nifPath)} — the baked hair/antler may still show in game.",
+                    AppendLog("  " + L.F("Run.Patcher.WigStrip.NoShape", npcIdentifier,
+                              string.Join(", ", shapeNames), Path.GetFileName(nifPath)),
                         false, true);
                 }
             }
             catch (Exception ex)
             {
-                AppendLog($"  ERROR stripping baked hair/antler for {npcIdentifier} ({nifPath}): {ex.Message}",
+                AppendLog("  " + L.F("Run.Patcher.WigStrip.Error", npcIdentifier, nifPath, ex.Message),
                     true, true);
             }
         }
@@ -3153,8 +3129,7 @@ public class Patcher : OptionalUIModule
     {
         if (_pendingHeadPartRenames.IsEmpty) return;
 
-        AppendLog($"Renaming FaceGen shapes to match duplicated head parts in " +
-                  $"{_pendingHeadPartRenames.Count} NIF(s)...", false, false);
+        AppendLog(L.F("Run.Patcher.ShapeRename.Start", _pendingHeadPartRenames.Count), false, false);
 
         var pending = new List<(string NifPath, Dictionary<string, string> Renames, string NpcIdentifier)>();
         while (_pendingHeadPartRenames.TryTake(out var item)) pending.Add(item);
@@ -3164,7 +3139,7 @@ public class Patcher : OptionalUIModule
 
         void RenameOne((string NifPath, Dictionary<string, string> Renames, string NpcIdentifier) item)
         {
-            UpdateProgress(Interlocked.Increment(ref done), total, "Renaming FaceGen shapes...");
+            UpdateProgress(Interlocked.Increment(ref done), total, L.T("Run.Progress.RenamingShapes"));
             var (nifPath, renames, npcIdentifier) = item;
             try
             {
@@ -3172,10 +3147,8 @@ public class Patcher : OptionalUIModule
                 {
                     // No FaceGen of our own for this NPC. The renamed head parts then apply to
                     // whatever mesh the load order supplies, which this run cannot edit.
-                    AppendLog($"  WARNING: {npcIdentifier}: FaceGen NIF not found ({nifPath}), so the " +
-                              $"duplicated head part(s) [{string.Join(", ", renames.Values)}] keep names no " +
-                              "shape in its mesh carries. This NPC may show the dark face bug — set the mod's " +
-                              "Record Override Handling Mode to Include instead of IncludeAsNew if it does.",
+                    AppendLog("  " + L.F("Run.Patcher.ShapeRename.NifNotFound", npcIdentifier, nifPath,
+                              string.Join(", ", renames.Values)),
                         true, true);
                     return;
                 }
@@ -3186,14 +3159,14 @@ public class Patcher : OptionalUIModule
                 if (renamed > 0)
                 {
                     NoteFaceGenEdited(nifPath);
-                    AppendLog($"  {npcIdentifier}: renamed {renamed} FaceGen shape(s) in " +
-                              $"{Path.GetFileName(nifPath)} to match duplicated head parts.", false, false);
+                    AppendLog("  " + L.F("Run.Patcher.ShapeRename.Renamed", npcIdentifier, renamed,
+                              Path.GetFileName(nifPath)), false, false);
                 }
             }
             catch (Exception ex)
             {
-                AppendLog($"  ERROR renaming FaceGen shapes for {npcIdentifier} ({nifPath}): " +
-                          ExceptionLogger.GetExceptionStack(ex), true, true);
+                AppendLog("  " + L.F("Run.Patcher.ShapeRename.Error", npcIdentifier, nifPath,
+                          ExceptionLogger.GetExceptionStack(ex)), true, true);
             }
         }
 
@@ -3222,7 +3195,7 @@ public class Patcher : OptionalUIModule
     {
         if (_pendingWigBakes.IsEmpty) return;
 
-        AppendLog($"Baking wig scenes into {_pendingWigBakes.Count} FaceGen NIF(s) (wig ConvertToHeadParts)...",
+        AppendLog(L.F("Run.Patcher.WigBake.Start", _pendingWigBakes.Count),
             false, false);
 
         // Drain destructively up front (see doc comment), then fan out below.
@@ -3234,16 +3207,14 @@ public class Patcher : OptionalUIModule
 
         void BakeOne((string NifPath, HeadPartWigConverter.Result Convert, string NpcIdentifier) item)
         {
-            UpdateProgress(Interlocked.Increment(ref bakeDone), bakeTotal, "Baking wig meshes into FaceGen...");
+            UpdateProgress(Interlocked.Increment(ref bakeDone), bakeTotal, L.T("Run.Progress.BakingWigs"));
             var (nifPath, convert, npcIdentifier) = item;
             try
             {
                 if (!File.Exists(nifPath))
                 {
-                    AppendLog($"  ERROR: {npcIdentifier}: FaceGen NIF not found for wig bake: {nifPath}. " +
-                              $"The minted head parts ('{convert.ParentEditorId}' + extras) expect baked shapes — " +
-                              "this NPC will dark-face in game. Ensure the appearance mod provides FaceGen for it, " +
-                              "or switch the mod's Wig Handling Mode to ForwardToSkin.", true, true);
+                    AppendLog("  " + L.F("Run.Patcher.WigBake.NifNotFound", npcIdentifier, nifPath,
+                              convert.ParentEditorId), true, true);
                     return;
                 }
 
@@ -3262,26 +3233,25 @@ public class Patcher : OptionalUIModule
                 if (baked > 0)
                 {
                     NoteFaceGenEdited(nifPath);
-                    AppendLog($"  {npcIdentifier}: baked {baked} {(convert.IsAntler ? "antler" : "wig")} shape(s) from " +
-                              $"{Path.GetFileName(convert.WigNifSourcePath)} into {Path.GetFileName(nifPath)} " +
-                              (convert.IsAntler
-                                  ? $"(partition {convert.SyntheticPartitionId})."
+                    string source = Path.GetFileName(convert.WigNifSourcePath);
+                    string target = Path.GetFileName(nifPath);
+                    AppendLog("  " + (convert.IsAntler
+                                  ? L.F("Run.Patcher.WigBake.BakedAntler", npcIdentifier, baked, source, target,
+                                      convert.SyntheticPartitionId)
                                   : convert.FaceGenShapeNamesToStrip.Count > 0
-                                  ? $"(donor hair [{string.Join(", ", convert.FaceGenShapeNamesToStrip)}] stripped)."
-                                  : "(bald donor — synthesized hair partition)."),
+                                  ? L.F("Run.Patcher.WigBake.BakedWigStripped", npcIdentifier, baked, source, target,
+                                      string.Join(", ", convert.FaceGenShapeNamesToStrip))
+                                  : L.F("Run.Patcher.WigBake.BakedWigBald", npcIdentifier, baked, source, target)),
                         false, false);
                 }
                 else
                 {
-                    AppendLog($"  ERROR: {npcIdentifier}: wig bake produced no shapes for {Path.GetFileName(nifPath)} " +
-                              "(file left untouched). The minted head parts expect baked shapes — this NPC will " +
-                              "dark-face in game. Re-run with the mod's Wig Handling Mode set to ForwardToSkin, " +
-                              "or report this wig so the converter can be taught to handle it.", true, true);
+                    AppendLog("  " + L.F("Run.Patcher.WigBake.NoShapes", npcIdentifier, Path.GetFileName(nifPath)), true, true);
                 }
             }
             catch (Exception ex)
             {
-                AppendLog($"  ERROR baking wig for {npcIdentifier} ({nifPath}): {ExceptionLogger.GetExceptionStack(ex)}",
+                AppendLog("  " + L.F("Run.Patcher.WigBake.Error", npcIdentifier, nifPath, ExceptionLogger.GetExceptionStack(ex)),
                     true, true);
             }
         }
@@ -3382,7 +3352,7 @@ public class Patcher : OptionalUIModule
                 if (skinExceptions.Any())
                 {
                     AppendLog(
-                        "Exceptions during skin assignment: " + Environment.NewLine +
+                        L.T("Run.Patcher.Assign.SkinExceptions") + " " + Environment.NewLine +
                         string.Join(Environment.NewLine, skinExceptions), true, true);
                 }
 
@@ -3395,7 +3365,7 @@ public class Patcher : OptionalUIModule
                 if (headExceptions.Any())
                 {
                     AppendLog(
-                        "Exceptions during head texture assignment: " + Environment.NewLine +
+                        L.T("Run.Patcher.Assign.HeadTextureExceptions") + " " + Environment.NewLine +
                         string.Join(Environment.NewLine, headExceptions), true, true);
                 }
 
@@ -3410,7 +3380,7 @@ public class Patcher : OptionalUIModule
                     if (raceExceptions.Any())
                     {
                         AppendLog(
-                            "Exceptions during race assignment: " + Environment.NewLine +
+                            L.T("Run.Patcher.Assign.RaceExceptions") + " " + Environment.NewLine +
                             string.Join(Environment.NewLine, raceExceptions), true, true);
                     }
 
@@ -3424,7 +3394,7 @@ public class Patcher : OptionalUIModule
                 if (colorExceptions.Any())
                 {
                     AppendLog(
-                        "Exceptions during hair color assignment: " + Environment.NewLine +
+                        L.T("Run.Patcher.Assign.HairColorExceptions") + " " + Environment.NewLine +
                         string.Join(Environment.NewLine, skinExceptions), true, true);
                 }
 
@@ -3445,7 +3415,7 @@ public class Patcher : OptionalUIModule
                 if (headPartExceptions.Any())
                 {
                     AppendLog(
-                        "Exceptions during head part assignment: " + Environment.NewLine +
+                        L.T("Run.Patcher.Assign.HeadPartExceptions") + " " + Environment.NewLine +
                         string.Join(Environment.NewLine, headPartExceptions), true, true);
                 }
 
@@ -3458,18 +3428,18 @@ public class Patcher : OptionalUIModule
                     if (outfitExceptions.Any())
                     {
                         AppendLog(
-                            "Exceptions during outfit assignment: " + Environment.NewLine +
+                            L.T("Run.Patcher.Assign.OutfitExceptions") + " " + Environment.NewLine +
                             string.Join(Environment.NewLine, outfitExceptions), true, true);
                     }
                     mergedInRecords.AddRange(outfitRecords);
                 }
 
-                AppendLog($"    Completed dependency processing for {npcIdentifier}.");
+                AppendLog("    " + L.F("Run.Patcher.Assign.Completed", npcIdentifier));
             }
             catch (Exception ex)
             {
                 AppendLog(
-                    $"  ERROR duplicating dependencies for {npcIdentifier}: {ExceptionLogger.GetExceptionStack(ex)}",
+                    "  " + L.F("Run.Patcher.Assign.Error", npcIdentifier, ExceptionLogger.GetExceptionStack(ex)),
                     true);
             }
         }
@@ -3491,11 +3461,11 @@ public class Patcher : OptionalUIModule
         }
 
         AppendLog(
-            $"      Copied appearance fields from {sourceNpc.FormKey.ModKey.FileName} to {targetNpc.FormKey} in patch.");
+            "      " + L.F("Run.Patcher.Npc.AppearanceCopied", sourceNpc.FormKey.ModKey.FileName, targetNpc.FormKey));
 
         if (Auxilliary.IsValidTemplatedNpc(targetNpc) && !Auxilliary.IsValidTemplatedNpc(sourceNpc))
         {
-            AppendLog($"      Removing template flag from {targetNpc.FormKey} in patch.");
+            AppendLog("      " + L.F("Run.Patcher.Npc.TemplateFlagRemoved", targetNpc.FormKey));
             targetNpc.Configuration.TemplateFlags &= ~NpcConfiguration.TemplateFlag.Traits;
         }
 
@@ -3509,8 +3479,7 @@ public class Patcher : OptionalUIModule
         {
             Auxilliary.CopyInheritedAppearance(targetNpc, flattenTerminus);
             targetNpc.Configuration.TemplateFlags &= ~NpcConfiguration.TemplateFlag.Traits;
-            AppendLog($"      {npcIdentifier} inherits its appearance from {flattenTerminus.FormKey}; " +
-                      $"copied that appearance onto its own record so its selection applies to it individually.");
+            AppendLog("      " + L.F("Run.Patcher.Npc.FlattenedInheritance", npcIdentifier, flattenTerminus.FormKey));
         }
 
         // NOTE: the dangling-link check deliberately does NOT run here. The flatten overlay above
@@ -3589,17 +3558,14 @@ public class Patcher : OptionalUIModule
             .ToList();
 
         string remedy = mergeInDependencyRecords
-            ? "Dependency merge-in is ON for this mod, so the record could not be copied into the output " +
-              "(it lives in a plugin this app cannot load) — see the merge-in trace above."
-            : "Dependency merge-in is OFF for this mod, so the link was copied verbatim. Enabling " +
-              "'Merge In Dependency Records' for this mod, enabling the missing plugin, or choosing a " +
-              "different appearance for this NPC all resolve it.";
+            ? L.T("Run.Patcher.DanglingLinks.RemedyMergeOn")
+            : L.T("Run.Patcher.DanglingLinks.RemedyMergeOff");
 
         AppendLog(
-            $"      CRITICAL WARNING: {npcIdentifier}'s patched record from '{appearanceModSetting?.DisplayName ?? "N/A"}' " +
-            $"(source record {sourceNpc.FormKey}) references plugin(s) that are NOT in your load order: " +
-            $"{string.Join(", ", missingPlugins)}. THE OUTPUT PLUGIN CANNOT BE SAVED while this reference exists. " +
-            $"Offending field(s): {string.Join("; ", danglingAppearanceLinks.Select(l => $"{l.Field}={l.Key}"))}. " +
+            "      " + L.F("Run.Patcher.DanglingLinks.Warning", npcIdentifier,
+                appearanceModSetting?.DisplayName ?? "N/A", sourceNpc.FormKey,
+                string.Join(", ", missingPlugins),
+                string.Join("; ", danglingAppearanceLinks.Select(l => $"{l.Field}={l.Key}"))) + " " +
             remedy,
             true, true);
     }
@@ -3803,15 +3769,14 @@ public class Patcher : OptionalUIModule
             // sex and voice count. They normally equal the template's (a double is a copy of it); say
             // so in the list where they do not, since the entry repeats only what the template's sets.
             var templateRecord = ResolveNpc(templateKey);
-            mirroredLines.Add($"  - {Identify(npc)} takes the appearance of {DescribeFormKey(templateKey)} ({templateKey})" +
+            mirroredLines.Add("  - " + L.F("Run.Patcher.Mirrored.Line", Identify(npc), DescribeFormKey(templateKey), templateKey) +
                               DescribeOwnTraitsInForce(npc, templateRecord));
         }
 
         if (mirroredLines.Count == 0) return;
 
-        AppendLog($"Templated NPCs: {mirroredLines.Count} NPC(s) that take their appearance from a patched NPC " +
-                  "(the Traits template flag) were given that NPC's appearance through " +
-                  $"{(throughSkyPatcher ? "SkyPatcher" : "Recast")}, which does not follow template links itself.",
+        AppendLog(L.F("Run.Patcher.Mirrored.Header", mirroredLines.Count,
+                  throughSkyPatcher ? "SkyPatcher" : "Recast"),
             false, true);
         foreach (var line in mirroredLines)
         {
@@ -3840,8 +3805,9 @@ public class Patcher : OptionalUIModule
         var mode = answer == RuntimeOutfitWigChoice.ForwardToSkin
             ? WigHandlingMode.ForwardToSkin
             : WigHandlingMode.ConvertToHeadParts;
-        AppendLog($"      Wig handling: {npcIdentifier}'s {risk.Describe()}. Stored choice for this NPC: " +
-                  (mode == WigHandlingMode.ForwardToSkin ? "forward the wig to the skin." : "convert the wig to head parts."),
+        AppendLog("      " + L.F(mode == WigHandlingMode.ForwardToSkin
+                      ? "Run.Patcher.Npc.WigAnswerForwardToSkin"
+                      : "Run.Patcher.Npc.WigAnswerConvert", npcIdentifier, risk.Describe()),
             false, false);
         return mode;
     }
@@ -3856,15 +3822,15 @@ public class Patcher : OptionalUIModule
     {
         if (templateRecord == null) return string.Empty;
         var differing = new List<string>(3);
-        if (!npc.Race.FormKey.Equals(templateRecord.Race.FormKey)) differing.Add("race");
-        if (Auxilliary.GetGender(npc) != Auxilliary.GetGender(templateRecord)) differing.Add("sex");
-        if (!npc.Voice.FormKey.Equals(templateRecord.Voice.FormKey)) differing.Add("voice");
+        if (!npc.Race.FormKey.Equals(templateRecord.Race.FormKey)) differing.Add(L.T("Run.Patcher.OwnTraits.Race"));
+        if (Auxilliary.GetGender(npc) != Auxilliary.GetGender(templateRecord)) differing.Add(L.T("Run.Patcher.OwnTraits.Sex"));
+        if (!npc.Voice.FormKey.Equals(templateRecord.Voice.FormKey)) differing.Add(L.T("Run.Patcher.OwnTraits.Voice"));
         if (differing.Count == 0) return string.Empty;
 
         string what = differing.Count == 1
             ? differing[0]
-            : string.Join(", ", differing.Take(differing.Count - 1)) + " and " + differing[^1];
-        return $" [uses its own {what}, which {(differing.Count == 1 ? "differs" : "differ")} from the template's]";
+            : L.F("Run.Patcher.OwnTraits.ListAnd", string.Join(", ", differing.Take(differing.Count - 1)), differing[^1]);
+        return " " + L.F(differing.Count == 1 ? "Run.Patcher.OwnTraits.One" : "Run.Patcher.OwnTraits.Many", what);
     }
 
     /// <summary>
@@ -3977,8 +3943,8 @@ public class Patcher : OptionalUIModule
         string DescribeOrphan(IMajorRecordGetter record)
         {
             string sourceNote = _recordHandler.TryGetMergedRecordOrigin(record.FormKey, out var origin)
-                ? $"copied from {origin.SourceEditorId ?? "(no EditorID)"} ({origin.SourceFormKey})"
-                : "authored by this run";
+                ? L.F("Run.Patcher.Orphans.CopiedFrom", origin.SourceEditorId ?? L.T("Run.Patcher.NoEditorId"), origin.SourceFormKey)
+                : L.T("Run.Patcher.Orphans.Authored");
 
             string ownerNote = string.Empty;
             if (_patchedRecordOwners.TryGetValue(record.FormKey, out var owners) && owners.Count > 0)
@@ -3988,11 +3954,12 @@ public class Patcher : OptionalUIModule
                     .Where(m => !string.IsNullOrEmpty(m))
                     .Distinct()
                     .ToList();
-                ownerNote = $"; minted for {owners.Count} NPC selection(s)" +
-                            (mods.Count > 0 ? $" from {string.Join(", ", mods)}" : string.Empty);
+                ownerNote = "; " + (mods.Count > 0
+                    ? L.F("Run.Patcher.Orphans.MintedForFrom", owners.Count, string.Join(", ", mods))
+                    : L.F("Run.Patcher.Orphans.MintedFor", owners.Count));
             }
 
-            return $"  - {record.EditorID ?? "(no EditorID)"} [{record.Registration.Name}] " +
+            return $"  - {record.EditorID ?? L.T("Run.Patcher.NoEditorId")} [{record.Registration.Name}] " +
                    $"{record.FormKey}: {sourceNote}{ownerNote}";
         }
 
@@ -4028,7 +3995,7 @@ public class Patcher : OptionalUIModule
                     // Not every record type can be removed by FormKey (Cells and placed references
                     // live inside groups). Leaving it in place is harmless — it was inert anyway.
                     removalFailures.Add(record.FormKey);
-                    prunedLines.Add($"  - (could not be removed) {record.FormKey}: {ex.Message}");
+                    prunedLines.Add("  - " + L.F("Run.Patcher.Orphans.CouldNotRemove", record.FormKey, ex.Message));
                 }
             }
         }
@@ -4040,13 +4007,8 @@ public class Patcher : OptionalUIModule
             // Verbose-only, summary included: removing dead weight is housekeeping, not something
             // the user needs told about on every run. Neutral phrasing on purpose besides — no
             // WARNING:/ERROR: marker, so RunLogClassifier leaves it uncolored.
-            AppendLog($"Note: removed {removedCount} private record cop" +
-                      $"{(removedCount == 1 ? "y" : "ies")} that nothing in the output referenced " +
-                      "(created by 'Include As New' / dependency merge-in, then superseded — most often " +
-                      "by wig handling rewriting the record that used to point at them). They were inert " +
-                      "in game; removing them keeps the plugin and its FormID space clean. If an NPC that " +
-                      "should have received a mod's non-NPC edits looks wrong, the list below is the " +
-                      "place to start.", false);
+            AppendLog(L.F(removedCount == 1 ? "Run.Patcher.Orphans.RemovedOne" : "Run.Patcher.Orphans.RemovedMany",
+                removedCount), false);
             foreach (var line in prunedLines)
             {
                 AppendLog(line, false);
@@ -4065,11 +4027,8 @@ public class Patcher : OptionalUIModule
             .ToList();
         if (orphanLines.Count == 0) return;
 
-        AppendLog($"Note: {orphanLines.Count} record{(orphanLines.Count == 1 ? "" : "s")} ended up " +
-                  "unreferenced by the output and were left in place — records this run authored may be " +
-                  "delivered by FormID rather than by a link. These are inert in game (unused records; no " +
-                  "visible effect). If an NPC that should have received a mod's non-NPC edits looks wrong, " +
-                  "this list (in the verbose log) is the place to start.", false, true);
+        AppendLog(L.F(orphanLines.Count == 1 ? "Run.Patcher.Orphans.LeftOne" : "Run.Patcher.Orphans.LeftMany",
+            orphanLines.Count), false, true);
         foreach (var line in orphanLines)
         {
             AppendLog(line, false);
@@ -4432,11 +4391,7 @@ public class Patcher : OptionalUIModule
                         // inputs, and SourceNifCompatible alone means only that the default
                         // pairing failed, which it deliberately warns about rather than treats
                         // as fatal.
-                        string reason =
-                            $"'{modDisplayName}' supplies a face mesh for this NPC but no plugin record, and the " +
-                            "mesh does not match any record for it in the mod that originally added the NPC. " +
-                            "Patching it would produce the dark-face bug, so it is being left unchanged. Pick a " +
-                            "different mod for this NPC, or install the overhaul this mod was built to sit on top of.";
+                        string reason = L.F("Run.Patcher.MeshOnly.NoMatchingRecord", modDisplayName);
 
                         decision = decision with
                         {
@@ -4536,8 +4491,7 @@ public class Patcher : OptionalUIModule
             if (compatible != true) continue;
 
             AppendLog(
-                $"      Re-paired mesh-only selection with '{ctx.ModKey.FileName}' — its record's head parts " +
-                $"match the mesh, the origin plugin's do not.", false, false);
+                "      " + L.F("Run.Patcher.MeshOnly.Repaired", ctx.ModKey.FileName), false, false);
             NpcDiagnosticLogger.Log(
                 $"  Mesh-only pairing repaired for {npcIdentifier}: origin record failed the head-part probe; " +
                 $"using '{ctx.ModKey.FileName}' instead.");
@@ -4564,12 +4518,11 @@ public class Patcher : OptionalUIModule
     {
         if (_faceGenSkippedNpcs.Count == 0) return;
 
-        AppendLog($"\nWARNING: {_faceGenSkippedNpcs.Count} NPC(s) were left unpatched because their face " +
-                  $"could not be assembled safely. They will look the way they did before this run:", false, true);
+        AppendLog("\n" + L.F("Run.Patcher.Report.FaceGenSkipped.Header", _faceGenSkippedNpcs.Count), false, true);
 
         foreach (var (npc, mod, reason) in _faceGenSkippedNpcs)
         {
-            AppendLog($"  - {npc} (you picked '{mod}'): {reason}", false, true);
+            AppendLog("  - " + L.F("Run.Patcher.Report.FaceGenSkipped.Line", npc, mod, reason), false, true);
         }
 
         _faceGenSkippedNpcs.Clear();
@@ -4586,13 +4539,11 @@ public class Patcher : OptionalUIModule
     {
         if (_inertOutfitNpcs.Count == 0) return;
 
-        AppendLog($"\n{_inertOutfitNpcs.Count} NPC(s) had 'Include Outfit' enabled but take their whole " +
-                  "inventory — the default outfit with it — from a template, so the outfit written to their " +
-                  "record is never worn in game. Their appearance was patched normally:", false, true);
+        AppendLog("\n" + L.F("Run.Patcher.Report.InertOutfit.Header", _inertOutfitNpcs.Count), false, true);
 
         foreach (var (npc, mod, template) in _inertOutfitNpcs)
         {
-            AppendLog($"  - {npc} (from '{mod}'): inventory template {template}", false, true);
+            AppendLog("  - " + L.F("Run.Patcher.Report.InertOutfit.Line", npc, mod, template), false, true);
         }
 
         _inertOutfitNpcs.Clear();
@@ -4621,20 +4572,14 @@ public class Patcher : OptionalUIModule
     {
         if (_inheritedFaceNpcs.Count == 0) return;
 
-        AppendLog($"\n{_inheritedFaceNpcs.Count} NPC(s) have no face of their own — they take it from " +
-                  "another NPC (the Traits template flag) — and 'Templated NPCs' is set to \"Use the " +
-                  "template's appearance\", so the mod picked for them could not be applied to them. Their " +
-                  "records were patched normally; only their faces still come from their templates. To give " +
-                  "them their own face instead, set 'Templated NPCs' to \"Give each NPC its own copy\" " +
-                  "(globally in Settings, or per mod in Mods):");
+        AppendLog("\n" + L.F("Run.Patcher.Report.InheritedFace.Header", _inheritedFaceNpcs.Count));
 
         foreach (var (npc, mod, template, templateSelection) in _inheritedFaceNpcs)
         {
             AppendLog(
-                $"  - {npc} (you picked '{mod}'): takes its face from {template}" +
-                (templateSelection == null
-                    ? ", which has no appearance selected, so this NPC will look unchanged."
-                    : $", which is set to '{templateSelection}' — so that is the face this NPC will show."));
+                "  - " + (templateSelection == null
+                    ? L.F("Run.Patcher.Report.InheritedFace.LineUnselected", npc, mod, template)
+                    : L.F("Run.Patcher.Report.InheritedFace.LineSelected", npc, mod, template, templateSelection)));
         }
 
         _inheritedFaceNpcs.Clear();
@@ -4653,17 +4598,11 @@ public class Patcher : OptionalUIModule
     {
         if (_flattenedFallbackNpcs.Count == 0) return;
 
-        AppendLog($"\n{_flattenedFallbackNpcs.Count} NPC(s) have no face of their own — they take it " +
-                  "from another NPC (the Traits template flag) — and although 'Templated NPCs' is set to " +
-                  "\"Give each NPC its own copy\", the mod picked for them supplies no face files for the " +
-                  "NPC they copy from, so there was nothing of that mod's to give them. They were patched " +
-                  "and will render, but with the face they would have had anyway. To change that, pick a " +
-                  "mod that covers the NPC named below, or select that NPC directly:", false, true);
+        AppendLog("\n" + L.F("Run.Patcher.Report.FlattenedFallback.Header", _flattenedFallbackNpcs.Count), false, true);
 
         foreach (var (npc, mod, template, source) in _flattenedFallbackNpcs)
         {
-            AppendLog($"  - {npc} (you picked '{mod}'): copies its face from {template}, which " +
-                      $"'{mod}' does not cover, so the face came from {source}.", false, true);
+            AppendLog("  - " + L.F("Run.Patcher.Report.FlattenedFallback.Line", npc, mod, template, source), false, true);
         }
 
         _flattenedFallbackNpcs.Clear();
@@ -4861,7 +4800,7 @@ public class Patcher : OptionalUIModule
         // FlushRaceDriftFindings) the mod + suggested mode the consolidated Fix footer points at.
         var raceWinner = linkCache.ResolveAllContexts<IRace, IRaceGetter>(raceFk).FirstOrDefault()?.ModKey
                          ?? raceFk.ModKey;
-        string detail = $"race '{raceName}' ({raceFk}), race record winner: {raceWinner.FileName}";
+        string detail = L.F("Run.Patcher.RaceDrift.Detail", raceName, raceFk, raceWinner.FileName);
         string technicalDetail =
             $"race defaults drift: race='{raceName}' ({raceFk}), sex={(female ? "female" : "male")}\n" +
             $"mod-context defaults: {FormatRaceDefaultSet(authorDefaults)}\n" +
@@ -4900,8 +4839,8 @@ public class Patcher : OptionalUIModule
             {
                 var disagreeing = ModsWithDifferentRaceVersion(byMod, finding.ModName);
                 advice = disagreeing.Count == 0
-                    ? $"set '{finding.ModName}' to Include"
-                    : $"set '{finding.ModName}' to IncludeAsNew";
+                    ? L.F("Run.Patcher.RaceDrift.AdviceInclude", finding.ModName)
+                    : L.F("Run.Patcher.RaceDrift.AdviceIncludeAsNew", finding.ModName);
                 rationale = disagreeing.Count == 0
                     ? "Include is safe: no other selected appearance mod uses a different version of this race, " +
                       "so carrying the race edit into the output breaks nothing."
@@ -4916,7 +4855,7 @@ public class Patcher : OptionalUIModule
             else
             {
                 // Defensive: no census entry (should not happen — the finding registered one).
-                advice = $"set '{finding.ModName}' to Include or IncludeAsNew";
+                advice = L.F("Run.Patcher.RaceDrift.AdviceEither", finding.ModName);
             }
 
             NpcWarningReporter.Record(NpcWarningKind.RaceDefaultsDrift, finding.NpcIdentifier,
@@ -5276,14 +5215,14 @@ public class Patcher : OptionalUIModule
         {
             // Donor is itself malformed (Traits with no template). Nothing to copy; say so rather
             // than silently leaving whatever link the recipient had.
-            AppendLog($"      WARNING: appearance source {sourceNpc.FormKey} has the Traits flag but no template record, so no template could be applied to {targetNpc.FormKey}.");
+            AppendLog("      " + L.F("Run.Patcher.Template.TraitsWithoutTemplate", sourceNpc.FormKey, targetNpc.FormKey));
             return;
         }
 
         if (targetNpc.Template.FormKey != sourceNpc.Template.FormKey)
         {
             targetNpc.Template.SetTo(sourceNpc.Template.FormKey);
-            AppendLog($"      Set template of {targetNpc.FormKey} to {sourceNpc.Template.FormKey} (its appearance is inherited from that NPC).");
+            AppendLog("      " + L.F("Run.Patcher.Template.Set", targetNpc.FormKey, sourceNpc.Template.FormKey));
         }
     }
 
@@ -5296,8 +5235,8 @@ public class Patcher : OptionalUIModule
     {
         var report = _recordHandler.LastOverrideSearch;
         if (!report.StoppedAtCeiling) return;
-        AppendLog($"      WARNING: The search for {npcIdentifier}'s overrides stopped at {report.RecordsOpened:N0} " +
-                  "records. Overrides further out were not looked for.", isError: false, forceLog: true);
+        AppendLog("      " + L.F("Run.Patcher.Overrides.SearchCeiling", npcIdentifier, report.RecordsOpened),
+            isError: false, forceLog: true);
     }
 
     private void SetTraitsFlag(Npc targetNpc, bool hasTraits)

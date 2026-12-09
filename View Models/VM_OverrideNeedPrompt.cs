@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using NPC_Plugin_Chooser_2.Localization;
 using NPC_Plugin_Chooser_2.Models;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
@@ -33,22 +34,26 @@ public sealed class VM_OverrideNeedRow : ReactiveObject
             ? OverrideNeedChoice.IncludeAsNew
             : OverrideNeedChoice.Include;
         Choices = new[] { OverrideNeedChoice.IncludeAsNew, OverrideNeedChoice.Include, OverrideNeedChoice.LeaveAsIs }
-            .Select(c => new ChoiceOption(c, ChoiceName(c) + (c == Recommended ? " (recommended)" : ""))).ToList();
+            .Select(c => new ChoiceOption(c,
+                c == Recommended ? L.F("Dialogs.OverrideNeed.Recommended", ChoiceName(c)) : ChoiceName(c))).ToList();
         SelectedOption = Choices.First(o => o.Value == Recommended);
 
         int npcCount = findings.Select(f => f.NpcFormKey).Distinct().Count();
-        Header = $"{modDisplayName}  ({npcCount} NPC{(npcCount == 1 ? "" : "s")})";
+        Header = npcCount == 1
+            ? L.F("Dialogs.OverrideNeed.HeaderOneNpc", modDisplayName)
+            : L.F("Dialogs.OverrideNeed.HeaderManyNpcs", modDisplayName, npcCount);
         Reasons = findings
             .GroupBy(f => (f.Kind, f.RecordLabel))
             .OrderBy(g => g.Key.Kind)
             .Select(g =>
             {
                 var npcs = g.Select(f => f.NpcLabel).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-                string who = string.Join(", ", npcs.Take(4)) + (npcs.Count > 4 ? $" and {npcs.Count - 4} more" : "");
-                return $"{Symptom(g.Key.Kind)} {Cause(g.Key.Kind, g.Key.RecordLabel)}: {who}";
+                string who = string.Join(", ", npcs.Take(4));
+                if (npcs.Count > 4) who = L.F("Dialogs.OverrideNeed.WhoAndMore", who, npcs.Count - 4);
+                return L.F("Dialogs.OverrideNeed.Reason", Symptom(g.Key.Kind), Cause(g.Key.Kind, g.Key.RecordLabel), who);
             })
             .ToList();
-        Detail = string.Join("\n", findings.Select(f => $"{f.NpcLabel}: {f.Detail}"));
+        Detail = string.Join("\n", findings.Select(f => L.F("Dialogs.OverrideNeed.DetailLine", f.NpcLabel, f.Detail)));
     }
 
     /// <summary>The mod the choice applies to; null only in previews and tests.</summary>
@@ -64,25 +69,25 @@ public sealed class VM_OverrideNeedRow : ReactiveObject
 
     public static string ChoiceName(OverrideNeedChoice c) => c switch
     {
-        OverrideNeedChoice.IncludeAsNew => "Include As New",
-        OverrideNeedChoice.Include => "Include",
-        _ => "Leave as Ignore (don't ask again)",
+        OverrideNeedChoice.IncludeAsNew => L.T("Dialogs.OverrideNeed.Choice.IncludeAsNew"),
+        OverrideNeedChoice.Include => L.T("Dialogs.OverrideNeed.Choice.Include"),
+        _ => L.T("Dialogs.OverrideNeed.Choice.LeaveAsIs"),
     };
 
     private static string Symptom(OverrideNeedKind kind) => kind switch
     {
         // "missing": the game rebuilds the head from each part's own mesh, and a mod whose parts ship no mesh
         // (only the baked face) loses them (Sa'chil - Chooey's Choice; missing-mesh probe, 2026-11-29).
-        OverrideNeedKind.RaceHeadDefaults => "Dark or missing face —",
-        OverrideNeedKind.RaceFaceGenHeadFlag => "Head not drawn —",
-        _ => "Missing body or clothing piece —",
+        OverrideNeedKind.RaceHeadDefaults => L.T("Dialogs.OverrideNeed.Symptom.DarkFace"),
+        OverrideNeedKind.RaceFaceGenHeadFlag => L.T("Dialogs.OverrideNeed.Symptom.NoHead"),
+        _ => L.T("Dialogs.OverrideNeed.Symptom.MissingPiece"),
     };
 
     private static string Cause(OverrideNeedKind kind, string record) => kind switch
     {
-        OverrideNeedKind.RaceHeadDefaults => $"the mod edits the default head parts of race {record}",
-        OverrideNeedKind.RaceFaceGenHeadFlag => $"the mod sets the FaceGen Head flag on race {record}",
-        _ => $"the mod edits {record} or its armatures so they fit these NPCs' race",
+        OverrideNeedKind.RaceHeadDefaults => L.F("Dialogs.OverrideNeed.Cause.RaceHeadDefaults", record),
+        OverrideNeedKind.RaceFaceGenHeadFlag => L.F("Dialogs.OverrideNeed.Cause.RaceFaceGenHeadFlag", record),
+        _ => L.F("Dialogs.OverrideNeed.Cause.Armature", record),
     };
 }
 
@@ -101,15 +106,9 @@ public sealed class VM_OverrideNeedPrompt
     {
         Rows = new ObservableCollection<VM_OverrideNeedRow>(rows
             .OrderBy(r => r.Header, StringComparer.OrdinalIgnoreCase));
-        SummaryText =
-            $"{Rows.Count} appearance mod{(Rows.Count == 1 ? " edits" : "s edit")} records besides the NPCs " +
-            "themselves (a race, a skin or an outfit piece), and some of their NPCs only look right in game " +
-            "with those edits. Their Record Override Handling is set to Ignore, which leaves those edits out " +
-            "of N.P.C.2's output, so the NPCs below can get the dark face bug, lose their head or lose a piece " +
-            "of clothing.\n\n" +
-            "Include carries the mod's edits into the output for everyone. Include As New gives only this " +
-            "mod's NPCs their own copy of each edited record, so NPCs from other mods are not affected. " +
-            "You can change either later in the mod's settings in the Mods menu.";
+        SummaryText = Rows.Count == 1
+            ? L.T("Dialogs.OverrideNeed.SummaryOne")
+            : L.F("Dialogs.OverrideNeed.SummaryMany", Rows.Count);
     }
 
     public ObservableCollection<VM_OverrideNeedRow> Rows { get; }

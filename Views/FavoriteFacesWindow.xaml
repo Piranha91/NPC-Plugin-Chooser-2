@@ -8,11 +8,12 @@
         xmlns:themes="clr-namespace:NPC_Plugin_Chooser_2.Themes"
         xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
         xmlns:reactiveui="http://reactiveui.net"
+        xmlns:loc="clr-namespace:NPC_Plugin_Chooser_2.Localization"
         xmlns:System="clr-namespace:System;assembly=mscorlib"
         mc:Ignorable="d"
         x:TypeArguments="vm:VM_FavoriteFaces"
         Style="{DynamicResource ThemedWindowStyle}"
-        Title="Favorite Faces" Height="600" Width="800" WindowStartupLocation="CenterOwner">
+        Title="{loc:T Favorites.Window.Title}" Height="600" Width="800" WindowStartupLocation="CenterOwner">
     
     <i:Interaction.Behaviors>
         <themes:TitleBarThemingBehavior />
@@ -59,33 +60,33 @@
                 <WrapPanel Orientation="Horizontal" Margin="0,0,0,5">
 
                     <!-- Favorite Groups management -->
-                    <GroupBox Header="Favorite Groups" Margin="0,0,5,0" Padding="2">
+                    <GroupBox Header="{loc:T Favorites.Groups.Header}" Margin="0,0,5,0" Padding="2">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,0,2">
-                            <TextBlock Text="Group:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <TextBlock Text="{loc:T Favorites.Groups.GroupLabel}" VerticalAlignment="Center" Margin="0,0,5,0"/>
                             <ComboBox MinWidth="120" MaxWidth="200" Margin="0,0,5,0" VerticalAlignment="Center"
                                       IsEditable="True"
                                       ItemsSource="{Binding AvailableFavoriteGroups}"
                                       Text="{Binding SelectedFavoriteGroupName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                      ToolTip="Select or type a favorite-group name"/>
+                                      ToolTip="{loc:T Favorites.Groups.GroupTooltip}"/>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="2,0">
-                                <Button Content="Add" Padding="3,1" Margin="0,0,1,0" Command="{Binding AddCurrentFavoriteToGroupCommand}" ToolTip="Add the selected favorite to the specified group"/>
-                                <Button Content="Remove" Padding="3,1" Margin="0,0,2,0" Command="{Binding RemoveCurrentFavoriteFromGroupCommand}" ToolTip="Remove the selected favorite from the specified group"/>
-                                <TextBlock Text="Current" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                <Button Content="{loc:T Common.Add}" Padding="3,1" Margin="0,0,1,0" Command="{Binding AddCurrentFavoriteToGroupCommand}" ToolTip="{loc:T Favorites.Groups.AddCurrentTooltip}"/>
+                                <Button Content="{loc:T Common.Remove}" Padding="3,1" Margin="0,0,2,0" Command="{Binding RemoveCurrentFavoriteFromGroupCommand}" ToolTip="{loc:T Favorites.Groups.RemoveCurrentTooltip}"/>
+                                <TextBlock Text="{loc:T Favorites.Groups.Current}" VerticalAlignment="Center" Margin="0,0,5,0"/>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="2,0">
-                                <Button Content="Add" Padding="3,1" Margin="0,0,1,0" Command="{Binding AddAllVisibleFavoritesToGroupCommand}" ToolTip="Add all favorites currently visible below to the specified group"/>
-                                <Button Content="Remove" Padding="3,1" Margin="0,0,2,0" Command="{Binding RemoveAllVisibleFavoritesFromGroupCommand}" ToolTip="Remove all favorites currently visible below from the specified group"/>
-                                <TextBlock Text="Visible" VerticalAlignment="Center"/>
+                                <Button Content="{loc:T Common.Add}" Padding="3,1" Margin="0,0,1,0" Command="{Binding AddAllVisibleFavoritesToGroupCommand}" ToolTip="{loc:T Favorites.Groups.AddVisibleTooltip}"/>
+                                <Button Content="{loc:T Common.Remove}" Padding="3,1" Margin="0,0,2,0" Command="{Binding RemoveAllVisibleFavoritesFromGroupCommand}" ToolTip="{loc:T Favorites.Groups.RemoveVisibleTooltip}"/>
+                                <TextBlock Text="{loc:T Favorites.Groups.Visible}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </StackPanel>
                     </GroupBox>
 
                     <!-- Batch Actions: favorite / un-favorite every appearance a mod provides -->
-                    <GroupBox Header="Batch Actions" Padding="2">
+                    <GroupBox Header="{loc:T Favorites.Batch.Header}" Padding="2">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,0,2">
-                            <Button Content="Add" Padding="3,1" Margin="0,0,1,0" Command="{Binding AddAllFavoritesFromModCommand}" ToolTip="Pick a mod and add every appearance it provides to your favorites"/>
-                            <Button Content="Remove" Padding="3,1" Margin="0,0,2,0" Command="{Binding RemoveAllFavoritesFromModCommand}" ToolTip="Pick a mod and remove all of its appearances from your favorites"/>
-                            <TextBlock Text="All From Mod" VerticalAlignment="Center"/>
+                            <Button Content="{loc:T Common.Add}" Padding="3,1" Margin="0,0,1,0" Command="{Binding AddAllFavoritesFromModCommand}" ToolTip="{loc:T Favorites.Batch.AddTooltip}"/>
+                            <Button Content="{loc:T Common.Remove}" Padding="3,1" Margin="0,0,2,0" Command="{Binding RemoveAllFavoritesFromModCommand}" ToolTip="{loc:T Favorites.Batch.RemoveTooltip}"/>
+                            <TextBlock Text="{loc:T Favorites.Batch.AllFromMod}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </GroupBox>
                 </WrapPanel>
@@ -93,12 +94,12 @@
                 <!-- Search Term 1 -->
                 <Grid Margin="0,0,0,5">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <CheckBox Grid.Column="0" Content="Not" Margin="0,0,5,0" VerticalAlignment="Center" IsChecked="{Binding SearchInversion1, Mode=TwoWay, Converter={StaticResource FilterInversionConverter}}" ToolTip="Unchecked: keep favorites matching this filter.&#x0a;Checked: keep favorites that do NOT match it."/>
-                    <ComboBox Grid.Column="1" MinWidth="90" Margin="0,0,5,0" VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource FavoriteFaceSearchTypeEnumValues}}" SelectedItem="{Binding SearchType1, Mode=TwoWay}" ToolTip="Select search field 1&#x0a;Ctrl+Shift+C clears all search filters">
+                    <CheckBox Grid.Column="0" Content="{loc:T Favorites.Search.Not}" Margin="0,0,5,0" VerticalAlignment="Center" IsChecked="{Binding SearchInversion1, Mode=TwoWay, Converter={StaticResource FilterInversionConverter}}" ToolTip="{loc:T Favorites.Search.NotTooltip}"/>
+                    <ComboBox Grid.Column="1" MinWidth="90" Margin="0,0,5,0" VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource FavoriteFaceSearchTypeEnumValues}}" SelectedItem="{Binding SearchType1, Mode=TwoWay}" ToolTip="{loc:T Favorites.Search.Field1Tooltip}">
                         <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumDescConverter}}"/></DataTemplate></ComboBox.ItemTemplate>
                     </ComboBox>
                     <Grid Grid.Column="2">
-                        <TextBox VerticalAlignment="Center" Text="{Binding SearchText1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="Enter search term 1">
+                        <TextBox VerticalAlignment="Center" Text="{Binding SearchText1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="{loc:T Favorites.Search.Term1Tooltip}">
                             <TextBox.Style>
                                 <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
                                     <Setter Property="Visibility" Value="Visible"/>
@@ -111,26 +112,26 @@
                                 </Style>
                             </TextBox.Style>
                         </TextBox>
-                        <ComboBox VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource GenderFilterTypeEnumValues}}" SelectedItem="{Binding SelectedGenderFilter1, Mode=TwoWay}" ToolTip="Filter by gender" Visibility="{Binding IsGenderSearch1, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <ComboBox VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource GenderFilterTypeEnumValues}}" SelectedItem="{Binding SelectedGenderFilter1, Mode=TwoWay}" ToolTip="{loc:T Favorites.Search.GenderTooltip}" Visibility="{Binding IsGenderSearch1, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}"/></DataTemplate></ComboBox.ItemTemplate>
                         </ComboBox>
-                        <ComboBox VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource UniquenessFilterTypeEnumValues}}" SelectedItem="{Binding SelectedUniquenessFilter1, Mode=TwoWay}" ToolTip="Filter by uniqueness" Visibility="{Binding IsUniquenessSearch1, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <ComboBox VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource UniquenessFilterTypeEnumValues}}" SelectedItem="{Binding SelectedUniquenessFilter1, Mode=TwoWay}" ToolTip="{loc:T Favorites.Search.UniquenessTooltip}" Visibility="{Binding IsUniquenessSearch1, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}"/></DataTemplate></ComboBox.ItemTemplate>
                         </ComboBox>
-                        <ComboBox VerticalAlignment="Center" ItemsSource="{Binding AvailableFavoriteGroups}" SelectedItem="{Binding SelectedGroupFilter1, Mode=TwoWay}" ToolTip="Select group to filter by" Visibility="{Binding IsGroupSearch1, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                        <ComboBox VerticalAlignment="Center" IsEditable="True" IsTextSearchEnabled="False" ItemsSource="{Binding AvailableRaces}" Text="{Binding SearchText1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="Filter by race Name or EditorID. Append ~ for an exact match (e.g. NordRace~)." Visibility="{Binding IsRaceSearch1, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                        <ComboBox VerticalAlignment="Center" ItemsSource="{Binding AvailableFavoriteGroups}" SelectedItem="{Binding SelectedGroupFilter1, Mode=TwoWay}" ToolTip="{loc:T Favorites.Search.GroupTooltip}" Visibility="{Binding IsGroupSearch1, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                        <ComboBox VerticalAlignment="Center" IsEditable="True" IsTextSearchEnabled="False" ItemsSource="{Binding AvailableRaces}" Text="{Binding SearchText1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="{loc:T Favorites.Search.RaceTooltip}" Visibility="{Binding IsRaceSearch1, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                     </Grid>
                 </Grid>
 
                 <!-- Search Term 2 -->
                 <Grid Margin="0,0,0,5">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <CheckBox Grid.Column="0" Content="Not" Margin="0,0,5,0" VerticalAlignment="Center" IsChecked="{Binding SearchInversion2, Mode=TwoWay, Converter={StaticResource FilterInversionConverter}}" ToolTip="Unchecked: keep favorites matching this filter.&#x0a;Checked: keep favorites that do NOT match it."/>
-                    <ComboBox Grid.Column="1" MinWidth="90" Margin="0,0,5,0" VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource FavoriteFaceSearchTypeEnumValues}}" SelectedItem="{Binding SearchType2, Mode=TwoWay}" ToolTip="Select search field 2&#x0a;Ctrl+Shift+C clears all search filters">
+                    <CheckBox Grid.Column="0" Content="{loc:T Favorites.Search.Not}" Margin="0,0,5,0" VerticalAlignment="Center" IsChecked="{Binding SearchInversion2, Mode=TwoWay, Converter={StaticResource FilterInversionConverter}}" ToolTip="{loc:T Favorites.Search.NotTooltip}"/>
+                    <ComboBox Grid.Column="1" MinWidth="90" Margin="0,0,5,0" VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource FavoriteFaceSearchTypeEnumValues}}" SelectedItem="{Binding SearchType2, Mode=TwoWay}" ToolTip="{loc:T Favorites.Search.Field2Tooltip}">
                         <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumDescConverter}}"/></DataTemplate></ComboBox.ItemTemplate>
                     </ComboBox>
                     <Grid Grid.Column="2">
-                        <TextBox VerticalAlignment="Center" Text="{Binding SearchText2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="Enter search term 2">
+                        <TextBox VerticalAlignment="Center" Text="{Binding SearchText2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="{loc:T Favorites.Search.Term2Tooltip}">
                             <TextBox.Style>
                                 <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
                                     <Setter Property="Visibility" Value="Visible"/>
@@ -143,26 +144,26 @@
                                 </Style>
                             </TextBox.Style>
                         </TextBox>
-                        <ComboBox VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource GenderFilterTypeEnumValues}}" SelectedItem="{Binding SelectedGenderFilter2, Mode=TwoWay}" ToolTip="Filter by gender" Visibility="{Binding IsGenderSearch2, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <ComboBox VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource GenderFilterTypeEnumValues}}" SelectedItem="{Binding SelectedGenderFilter2, Mode=TwoWay}" ToolTip="{loc:T Favorites.Search.GenderTooltip}" Visibility="{Binding IsGenderSearch2, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}"/></DataTemplate></ComboBox.ItemTemplate>
                         </ComboBox>
-                        <ComboBox VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource UniquenessFilterTypeEnumValues}}" SelectedItem="{Binding SelectedUniquenessFilter2, Mode=TwoWay}" ToolTip="Filter by uniqueness" Visibility="{Binding IsUniquenessSearch2, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <ComboBox VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource UniquenessFilterTypeEnumValues}}" SelectedItem="{Binding SelectedUniquenessFilter2, Mode=TwoWay}" ToolTip="{loc:T Favorites.Search.UniquenessTooltip}" Visibility="{Binding IsUniquenessSearch2, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}"/></DataTemplate></ComboBox.ItemTemplate>
                         </ComboBox>
-                        <ComboBox VerticalAlignment="Center" ItemsSource="{Binding AvailableFavoriteGroups}" SelectedItem="{Binding SelectedGroupFilter2, Mode=TwoWay}" ToolTip="Select group to filter by" Visibility="{Binding IsGroupSearch2, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                        <ComboBox VerticalAlignment="Center" IsEditable="True" IsTextSearchEnabled="False" ItemsSource="{Binding AvailableRaces}" Text="{Binding SearchText2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="Filter by race Name or EditorID. Append ~ for an exact match (e.g. NordRace~)." Visibility="{Binding IsRaceSearch2, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                        <ComboBox VerticalAlignment="Center" ItemsSource="{Binding AvailableFavoriteGroups}" SelectedItem="{Binding SelectedGroupFilter2, Mode=TwoWay}" ToolTip="{loc:T Favorites.Search.GroupTooltip}" Visibility="{Binding IsGroupSearch2, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                        <ComboBox VerticalAlignment="Center" IsEditable="True" IsTextSearchEnabled="False" ItemsSource="{Binding AvailableRaces}" Text="{Binding SearchText2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="{loc:T Favorites.Search.RaceTooltip}" Visibility="{Binding IsRaceSearch2, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                     </Grid>
                 </Grid>
 
                 <!-- Search Term 3 -->
                 <Grid Margin="0,0,0,5">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <CheckBox Grid.Column="0" Content="Not" Margin="0,0,5,0" VerticalAlignment="Center" IsChecked="{Binding SearchInversion3, Mode=TwoWay, Converter={StaticResource FilterInversionConverter}}" ToolTip="Unchecked: keep favorites matching this filter.&#x0a;Checked: keep favorites that do NOT match it."/>
-                    <ComboBox Grid.Column="1" MinWidth="90" Margin="0,0,5,0" VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource FavoriteFaceSearchTypeEnumValues}}" SelectedItem="{Binding SearchType3, Mode=TwoWay}" ToolTip="Select search field 3&#x0a;Ctrl+Shift+C clears all search filters">
+                    <CheckBox Grid.Column="0" Content="{loc:T Favorites.Search.Not}" Margin="0,0,5,0" VerticalAlignment="Center" IsChecked="{Binding SearchInversion3, Mode=TwoWay, Converter={StaticResource FilterInversionConverter}}" ToolTip="{loc:T Favorites.Search.NotTooltip}"/>
+                    <ComboBox Grid.Column="1" MinWidth="90" Margin="0,0,5,0" VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource FavoriteFaceSearchTypeEnumValues}}" SelectedItem="{Binding SearchType3, Mode=TwoWay}" ToolTip="{loc:T Favorites.Search.Field3Tooltip}">
                         <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumDescConverter}}"/></DataTemplate></ComboBox.ItemTemplate>
                     </ComboBox>
                     <Grid Grid.Column="2">
-                        <TextBox VerticalAlignment="Center" Text="{Binding SearchText3, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="Enter search term 3">
+                        <TextBox VerticalAlignment="Center" Text="{Binding SearchText3, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="{loc:T Favorites.Search.Term3Tooltip}">
                             <TextBox.Style>
                                 <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
                                     <Setter Property="Visibility" Value="Visible"/>
@@ -175,14 +176,14 @@
                                 </Style>
                             </TextBox.Style>
                         </TextBox>
-                        <ComboBox VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource GenderFilterTypeEnumValues}}" SelectedItem="{Binding SelectedGenderFilter3, Mode=TwoWay}" ToolTip="Filter by gender" Visibility="{Binding IsGenderSearch3, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <ComboBox VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource GenderFilterTypeEnumValues}}" SelectedItem="{Binding SelectedGenderFilter3, Mode=TwoWay}" ToolTip="{loc:T Favorites.Search.GenderTooltip}" Visibility="{Binding IsGenderSearch3, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}"/></DataTemplate></ComboBox.ItemTemplate>
                         </ComboBox>
-                        <ComboBox VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource UniquenessFilterTypeEnumValues}}" SelectedItem="{Binding SelectedUniquenessFilter3, Mode=TwoWay}" ToolTip="Filter by uniqueness" Visibility="{Binding IsUniquenessSearch3, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <ComboBox VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource UniquenessFilterTypeEnumValues}}" SelectedItem="{Binding SelectedUniquenessFilter3, Mode=TwoWay}" ToolTip="{loc:T Favorites.Search.UniquenessTooltip}" Visibility="{Binding IsUniquenessSearch3, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}"/></DataTemplate></ComboBox.ItemTemplate>
                         </ComboBox>
-                        <ComboBox VerticalAlignment="Center" ItemsSource="{Binding AvailableFavoriteGroups}" SelectedItem="{Binding SelectedGroupFilter3, Mode=TwoWay}" ToolTip="Select group to filter by" Visibility="{Binding IsGroupSearch3, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                        <ComboBox VerticalAlignment="Center" IsEditable="True" IsTextSearchEnabled="False" ItemsSource="{Binding AvailableRaces}" Text="{Binding SearchText3, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="Filter by race Name or EditorID. Append ~ for an exact match (e.g. NordRace~)." Visibility="{Binding IsRaceSearch3, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                        <ComboBox VerticalAlignment="Center" ItemsSource="{Binding AvailableFavoriteGroups}" SelectedItem="{Binding SelectedGroupFilter3, Mode=TwoWay}" ToolTip="{loc:T Favorites.Search.GroupTooltip}" Visibility="{Binding IsGroupSearch3, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                        <ComboBox VerticalAlignment="Center" IsEditable="True" IsTextSearchEnabled="False" ItemsSource="{Binding AvailableRaces}" Text="{Binding SearchText3, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="{loc:T Favorites.Search.RaceTooltip}" Visibility="{Binding IsRaceSearch3, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                     </Grid>
                 </Grid>
 
@@ -190,14 +191,14 @@
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <RadioButton Content="AND (Match All)" GroupName="FavSearchLogic" VerticalAlignment="Center" Margin="0,0,10,0"
-                                     ToolTip="Results must match all active search terms"
+                        <RadioButton Content="{loc:T Favorites.Search.MatchAll}" GroupName="FavSearchLogic" VerticalAlignment="Center" Margin="0,0,10,0"
+                                     ToolTip="{loc:T Favorites.Search.MatchAllTooltip}"
                                      IsChecked="{Binding CurrentSearchLogic, Mode=TwoWay, Converter={StaticResource EnumMatchToBooleanConverter}, ConverterParameter={x:Static vm:SearchLogic.AND}}"/>
-                        <RadioButton Content="OR (Match Any)" GroupName="FavSearchLogic" VerticalAlignment="Center"
-                                     ToolTip="Results must match at least one active search term"
+                        <RadioButton Content="{loc:T Favorites.Search.MatchAny}" GroupName="FavSearchLogic" VerticalAlignment="Center"
+                                     ToolTip="{loc:T Favorites.Search.MatchAnyTooltip}"
                                      IsChecked="{Binding CurrentSearchLogic, Mode=TwoWay, Converter={StaticResource EnumMatchToBooleanConverter}, ConverterParameter={x:Static vm:SearchLogic.OR}}"/>
                     </StackPanel>
-                    <Button Grid.Column="1" Content="Clear" Command="{Binding ClearFiltersCommand}" Padding="8,2" VerticalAlignment="Center" ToolTip="Clear all filter values"/>
+                    <Button Grid.Column="1" Content="{loc:T Common.Clear}" Command="{Binding ClearFiltersCommand}" Padding="8,2" VerticalAlignment="Center" ToolTip="{loc:T Favorites.Search.ClearTooltip}"/>
                 </Grid>
             </StackPanel>
         </Border>
@@ -235,8 +236,8 @@
                             
                             <Border.ContextMenu>
                                     <ContextMenu>
-                                        <MenuItem Header="Show Full Image" Command="{Binding ToggleFullScreenCommand}"/>
-                                        <MenuItem Header="Visit Mod Page"
+                                        <MenuItem Header="{loc:T Favorites.Menu.ShowFullImage}" Command="{Binding ToggleFullScreenCommand}"/>
+                                        <MenuItem Header="{loc:T Favorites.Menu.VisitModPage}"
                                                   DisplayMemberPath="DisplayName"
                                                   Visibility="{Binding CanVisitModPage, Converter={StaticResource BooleanToVisibilityConverter}}">
                                             <MenuItem.Style>
@@ -283,34 +284,34 @@
         <Border Grid.Row="2" BorderBrush="Gray" BorderThickness="0,1,0,0" Padding="5">
             <Grid>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
-                    <Button Command="{Binding ZoomOutCommand}" Content="-" Width="25" Height="25" Margin="2,0" ToolTip="Zoom Out (Ctrl+Scroll Wheel)"/>
+                    <Button Command="{Binding ZoomOutCommand}" Content="-" Width="25" Height="25" Margin="2,0" ToolTip="{loc:T Favorites.Zoom.OutTooltip}"/>
                     <TextBox Width="60" Height="25" Margin="2,0" TextAlignment="Center" VerticalContentAlignment="Center"
                              Text="{Binding ZoomLevel, StringFormat='F2', Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                              PreviewMouseWheel="ZoomPercentageTextBox_PreviewMouseWheel"
-                             ToolTip="Current Zoom Level. Editable."/>
+                             ToolTip="{loc:T Favorites.Zoom.LevelTooltip}"/>
                     <TextBlock Text="%" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                    <Button Command="{Binding ZoomInCommand}" Content="+" Width="25" Height="25" Margin="2,0" ToolTip="Zoom In (Ctrl+Scroll Wheel)"/>
-                    <CheckBox Content="Lock Zoom" IsChecked="{Binding IsZoomLocked, Mode=TwoWay}" Margin="10,0,5,0" VerticalAlignment="Center"/>
-                    <Button Content="Reset Zoom" Command="{Binding ResetZoomCommand}" Margin="5,0,0,0" Padding="5,2"/>
+                    <Button Command="{Binding ZoomInCommand}" Content="+" Width="25" Height="25" Margin="2,0" ToolTip="{loc:T Favorites.Zoom.InTooltip}"/>
+                    <CheckBox Content="{loc:T Favorites.Zoom.Lock}" IsChecked="{Binding IsZoomLocked, Mode=TwoWay}" Margin="10,0,5,0" VerticalAlignment="Center"/>
+                    <Button Content="{loc:T Favorites.Zoom.Reset}" Command="{Binding ResetZoomCommand}" Margin="5,0,0,0" Padding="5,2"/>
                 </StackPanel>
                 
-                <Button Content="Remove from Favorites" 
+                <Button Content="{loc:T Favorites.RemoveFromFavorites}" 
                         Command="{Binding RemoveFromFavoritesCommand}" 
                         HorizontalAlignment="Center" 
                         Foreground="Red" 
                         FontWeight="SemiBold"
-                        ToolTip="Remove the selected face from your favorites."/>
+                        ToolTip="{loc:T Favorites.RemoveFromFavoritesTooltip}"/>
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <StackPanel Orientation="Horizontal"> <Button Content="Apply" Command="{Binding ApplyCommand}" MinWidth="80" Margin="5,0"/>
-                        <Button Content="Make Available" Command="{Binding MakeAvailableCommand}" MinWidth="80" Margin="5,0" ToolTip="Makes this appearance available as a 'guest' for the target NPC without selecting it."/>
-                        <Button Content="Cancel" Command="{Binding CancelCommand}" MinWidth="80" Margin="5,0" IsCancel="True"
+                    <StackPanel Orientation="Horizontal"> <Button Content="{loc:T Common.Apply}" Command="{Binding ApplyCommand}" MinWidth="80" Margin="5,0"/>
+                        <Button Content="{loc:T Favorites.MakeAvailable}" Command="{Binding MakeAvailableCommand}" MinWidth="80" Margin="5,0" ToolTip="{loc:T Favorites.MakeAvailableTooltip}"/>
+                        <Button Content="{loc:T Common.Cancel}" Command="{Binding CancelCommand}" MinWidth="80" Margin="5,0" IsCancel="True"
                                 Visibility="{Binding IsApplyMode, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" Visibility="{Binding IsShareMode, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <Button Content="Share with NPC" Command="{Binding ShareWithNpcCommand}" MinWidth="100" Margin="5,0"/>
-                        <Button Content="Close" Command="{Binding CloseCommand}" MinWidth="80" Margin="5,0" IsCancel="True"/>
+                        <Button Content="{loc:T Favorites.ShareWithNpc}" Command="{Binding ShareWithNpcCommand}" MinWidth="100" Margin="5,0"/>
+                        <Button Content="{loc:T Common.Close}" Command="{Binding CloseCommand}" MinWidth="80" Margin="5,0" IsCancel="True"/>
                     </StackPanel>
                 </StackPanel>
             </Grid>

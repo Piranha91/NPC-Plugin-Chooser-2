@@ -215,6 +215,18 @@ Two guards say when:
 Help texts use US spelling and the option names exactly as the app shows them. Every picture
 caption names the appearance mod and its author.
 
+## Interface translations
+
+All user-visible text (windows, tooltips, message boxes, help, the Run log) is looked up by key:
+`L.T("Key")` / `L.F("Key", args)` in C#, `{loc:T Key}` in XAML (`BackEnd/Localization/`). English
+lives in `Languages/en.json`; each language is a loose `Languages/<code>.json` that native speakers
+may edit (see `Languages/README.md`). Help topics and enum `[Description]`s keep their English in
+code (`LocalizationCatalog`). When adding text, add the key to `en.json`; never translate anything
+saved, compared, parsed back or written to plugins/ini files, or the diagnostic logs.
+`LocalizationCatalogTests` guards keys and placeholders; set `NPC2_SYNC_TRANSLATIONS=1` and run it
+to bring every language file up to date. Interface language is `Settings.InterfaceLanguage`
+(null = Windows language), separate from `LocalizationLanguage` (game strings for NPC names).
+
 ## Diagnostics (use these first)
 The app emits several opt-in logs next to the exe — prefer reading them over
 speculating from code. The human-readable diagnostics are **self-contained HTML

@@ -30,22 +30,25 @@ namespace NPC_Plugin_Chooser_2.Views // Adjust namespace if needed
             throw new NotImplementedException();
         }
 
+        /// <summary>
+        /// The enum's [Description] in the interface language (key <c>Enum.&lt;Type&gt;.&lt;Member&gt;</c>,
+        /// see <c>LocalizationCatalog</c>), or its member name when it has no description.
+        /// </summary>
         public static string GetEnumDescription(Enum enumObj)
+        {
+            string english = GetEnglishEnumDescription(enumObj);
+            return english == enumObj.ToString()
+                ? english // no description: a code name, not translated
+                : L.Tr($"Enum.{enumObj.GetType().Name}.{enumObj}", english);
+        }
+
+        public static string GetEnglishEnumDescription(Enum enumObj)
         {
             FieldInfo? fieldInfo = enumObj.GetType().GetField(enumObj.ToString());
             if (fieldInfo == null) return enumObj.ToString(); // Fallback
 
-            object[] attribArray = fieldInfo.GetCustomAttributes(false);
-
-            if (attribArray.Length == 0)
-            {
-                return enumObj.ToString(); // Fallback if no description
-            }
-            else
-            {
-                DescriptionAttribute? attrib = attribArray.OfType<DescriptionAttribute>().FirstOrDefault();
-                return attrib?.Description ?? enumObj.ToString(); // Use description or fallback
-            }
+            DescriptionAttribute? attrib = fieldInfo.GetCustomAttributes(false).OfType<DescriptionAttribute>().FirstOrDefault();
+            return attrib?.Description ?? enumObj.ToString(); // Use description or fallback
         }
     }
 }

@@ -4,6 +4,7 @@ using System.Linq;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
+using NPC_Plugin_Chooser_2.Localization;
 using NPC_Plugin_Chooser_2.Models;
 
 namespace NPC_Plugin_Chooser_2.BackEnd;
@@ -39,8 +40,21 @@ public static class NpcRootFieldCatalog
         Func<INpcGetter, IEnumerable<IFormLinkGetter>> Extract)
     {
         /// <summary>xEdit's own rendering, e.g. "WNAM - Worn Armor". Signature-less fields
-        /// (xEdit shows them as a bare group) fall back to the label alone.</summary>
-        public string DisplayName => Signature == null ? Label : $"{Signature} - {Label}";
+        /// (xEdit shows them as a bare group) fall back to the label alone. The label is in the
+        /// interface language; the signature never is.</summary>
+        public string DisplayName => Signature == null ? DisplayLabel : $"{Signature} - {DisplayLabel}";
+
+        /// <summary><see cref="Label"/> in the interface language: key
+        /// <c>Dialogs.OverrideRoots.Field.&lt;Field&gt;</c> in en.json, the English label when absent.</summary>
+        public string DisplayLabel
+        {
+            get
+            {
+                var key = "Dialogs.OverrideRoots.Field." + Field;
+                var text = L.T(key);
+                return text == key ? Label : text;
+            }
+        }
     }
 
     private static IEnumerable<IFormLinkGetter> One(IFormLinkGetter? link) =>

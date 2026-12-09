@@ -10,6 +10,7 @@ using System.Text;
 using System.Windows;
 using Microsoft.Win32;
 using NPC_Plugin_Chooser_2.BackEnd;
+using NPC_Plugin_Chooser_2.Localization;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 
@@ -43,7 +44,11 @@ public sealed class VM_MasterAnalysisResultsWindow : ReactiveObject, IDisposable
     public ReactiveCommand<Unit, Unit> CopyTsvCommand { get; }
     public ReactiveCommand<Unit, Unit> SaveCsvCommand { get; }
 
-    private static readonly string[] Headers = { "Master", "Record", "Appearance Mod", "Reference" };
+    private static string[] Headers =>
+    [
+        L.T("Dialogs.MasterAnalysis.Column.Master"), L.T("Dialogs.MasterAnalysis.Column.Record"),
+        L.T("Dialogs.MasterAnalysis.Column.AppearanceMod"), L.T("Dialogs.MasterAnalysis.Column.Reference"),
+    ];
 
     public VM_MasterAnalysisResultsWindow(MasterAnalysisResult result, string textReport)
     {
@@ -58,7 +63,7 @@ public sealed class VM_MasterAnalysisResultsWindow : ReactiveObject, IDisposable
             {
                 mastersWithoutReferences++;
                 _allRows.Add(new MasterAnalysisRow(master.FileName, string.Empty, string.Empty,
-                    "(No references found. This master may be unnecessary, or references may be in record types not analyzed.)"));
+                    L.T("Dialogs.MasterAnalysis.NoReferencesRow")));
                 continue;
             }
 
@@ -73,10 +78,11 @@ public sealed class VM_MasterAnalysisResultsWindow : ReactiveObject, IDisposable
         }
 
         int totalReferences = _allRows.Count - mastersWithoutReferences;
-        SummaryText =
-            $"Analyzed {result.AnalyzedMasters.Count} master(s) in {result.TargetPlugin.FileName}: " +
-            $"{totalReferences} reference(s) found." +
-            (mastersWithoutReferences > 0 ? $" {mastersWithoutReferences} master(s) had no references." : string.Empty);
+        SummaryText = mastersWithoutReferences > 0
+            ? L.F("Dialogs.MasterAnalysis.SummaryWithUnreferenced", result.AnalyzedMasters.Count,
+                result.TargetPlugin.FileName, totalReferences, mastersWithoutReferences)
+            : L.F("Dialogs.MasterAnalysis.Summary", result.AnalyzedMasters.Count,
+                result.TargetPlugin.FileName, totalReferences);
 
         ApplyFilter();
 
@@ -125,8 +131,8 @@ public sealed class VM_MasterAnalysisResultsWindow : ReactiveObject, IDisposable
     {
         var dlg = new SaveFileDialog
         {
-            Title = "Save Master Analysis Report",
-            Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
+            Title = L.T("Dialogs.MasterAnalysis.SaveCsv.Title"),
+            Filter = L.T("Dialogs.MasterAnalysis.SaveCsv.Filter"),
             FileName = "MasterAnalysisReport.csv"
         };
         if (dlg.ShowDialog() != true) return;

@@ -116,10 +116,9 @@ public static class NpcSelectionIndicatorRules
         RuntimeOutfitWigChoice? storedChoice)
     {
         string next = storedChoice == RuntimeOutfitWigChoice.KeepInOutfit
-            ? "You chose to keep the wig in the outfit for this NPC. Clear the remembered wig choices in Settings " +
-              "to choose again."
-            : "NPC2 asks what to do before the next run.";
-        return "Outfit distributor: " + RuntimeOutfitWigGrouping.Describe(risk) + " " + next;
+            ? L.T("Npcs.Indicator.RuntimeOutfitWig.KeptInOutfit")
+            : L.T("Npcs.Indicator.RuntimeOutfitWig.AsksBeforeRun");
+        return L.F("Npcs.Indicator.RuntimeOutfitWig.Note", RuntimeOutfitWigGrouping.Describe(risk), next);
     }
 
     /// <summary>The selected mugshot's border while a runtime-outfit wig case is open: the
@@ -151,8 +150,9 @@ public static class NpcSelectionIndicatorRules
 
     public static string? OutfitNoteText(TemplatedOutfitNote note) => note switch
     {
-        TemplatedOutfitNote.ReplacesTemplateClothing => OutfitReplacesTemplateNote,
-        TemplatedOutfitNote.NeverWorn => OutfitNeverWornNote,
+        // The consts keep the English for tests ([InlineData]); the display text is looked up.
+        TemplatedOutfitNote.ReplacesTemplateClothing => L.T("Npcs.Indicator.OutfitReplacesTemplateNote"),
+        TemplatedOutfitNote.NeverWorn => L.T("Npcs.Indicator.OutfitNeverWornNote"),
         _ => null,
     };
 
@@ -165,16 +165,15 @@ public static class NpcSelectionIndicatorRules
         WigHeadgearChoice? storedChoice)
     {
         string what = string.Join("; ", conflicts.Select(c =>
-            $"wig {c.Wig.Label} ({WigHeadgearConflictDetector.FormatSlots(c.Wig.Slots)}) would be added to outfit " +
-            $"{c.OutfitLabel}, which holds {c.Headgear.Label} " +
-            $"({WigHeadgearConflictDetector.FormatSlots(c.Headgear.Slots)})"));
+            L.F("Npcs.Indicator.WigConflict.Item",
+                c.Wig.Label, WigHeadgearConflictDetector.FormatSlots(c.Wig.Slots),
+                c.OutfitLabel, c.Headgear.Label, WigHeadgearConflictDetector.FormatSlots(c.Headgear.Slots))));
 
         string next = storedChoice == WigHeadgearChoice.Forward
-            ? "You chose to forward the wig for this NPC. Clear the remembered wig and headgear choices in " +
-              "Settings to choose again, or change the mod's wig handling."
-            : "Start a run to choose, or change the mod's wig handling.";
+            ? L.T("Npcs.Indicator.WigConflict.ChoseForward")
+            : L.T("Npcs.Indicator.WigConflict.StartRunToChoose");
 
-        return $"Valid selection with a conflict: {what}. Skyrim shows only one. {next}";
+        return L.F("Npcs.Indicator.WigConflict.Note", what, next);
     }
 
     /// <summary>

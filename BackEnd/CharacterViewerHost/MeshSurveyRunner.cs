@@ -128,7 +128,7 @@ public sealed class MeshSurveyRunner
 
         progress.Report(new ProgressInfo(
             aborted ? 0 : mods.Count, mods.Count,
-            aborted ? "Aborted." : "Done."));
+            aborted ? L.T("Mugshots.MeshSurvey.Aborted") : L.T("Mugshots.MeshSurvey.Done")));
         return outputPath;
     }
 

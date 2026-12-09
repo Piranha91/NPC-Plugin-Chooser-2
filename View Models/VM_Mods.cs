@@ -95,7 +95,7 @@ public class VM_Mods : ReactiveObject, ISearchFilterHost
     public ObservableCollection<VM_ModsMenuMugshot> CurrentModNpcMugshots { get; } = new();
 
     [Reactive] public bool IsLoadingMugshots { get; private set; }
-    [Reactive] public string TotalModsLoadedText { get; private set; } = "0 mods loaded";
+    [Reactive] public string TotalModsLoadedText { get; private set; } = L.F("Mods.TotalLoaded.Many", 0);
 
     // This property will be set to true by the View (ModsView.xaml.cs) when the user
     // directly interacts with zoom (Ctrl+Scroll, +/- buttons).
@@ -262,7 +262,7 @@ public class VM_Mods : ReactiveObject, ISearchFilterHost
         _mugshotFactory = mugshotFactory;
 
         ModSettingsList.CollectionChanged += (_, _) =>
-            TotalModsLoadedText = $"{ModSettingsList.Count} mod{(ModSettingsList.Count == 1 ? "" : "s")} loaded";
+            TotalModsLoadedText = L.F(ModSettingsList.Count == 1 ? "Mods.TotalLoaded.One" : "Mods.TotalLoaded.Many", ModSettingsList.Count);
 
         RefreshAllModsCommand = ReactiveCommand.CreateFromTask(async () =>
         {
@@ -270,12 +270,12 @@ public class VM_Mods : ReactiveObject, ISearchFilterHost
             // After the per-mod settings are restored (inside the refresh), so modes read correctly.
             OfferOverrideHandlingForNewFindings();
         }).DisposeWith(_disposables);
-        RefreshAllModsCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError($"Error refreshing all mods: {ExceptionLogger.GetExceptionStack(ex)}")).DisposeWith(_disposables);
+        RefreshAllModsCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mods.Error.RefreshAll", ExceptionLogger.GetExceptionStack(ex)))).DisposeWith(_disposables);
 
         ShowMugshotsCommand = ReactiveCommand.CreateFromTask<VM_ModSetting>(ShowMugshotsAsync).DisposeWith(_disposables);
         ShowMugshotsCommand.ThrownExceptions.Subscribe(ex =>
         {
-            ScrollableMessageBox.ShowError($"Error loading mugshots: {ExceptionLogger.GetExceptionStack(ex)}");
+            ScrollableMessageBox.ShowError(L.F("Mods.Error.LoadMugshots", ExceptionLogger.GetExceptionStack(ex)));
             IsLoadingMugshots = false;
         }).DisposeWith(_disposables);
         
@@ -286,7 +286,7 @@ public class VM_Mods : ReactiveObject, ISearchFilterHost
         }).DisposeWith(_disposables);
         CancelMugshotLoadCommand.ThrownExceptions.Subscribe(ex =>
         {
-            ScrollableMessageBox.ShowError($"Error cancelling mugshot load: {ExceptionLogger.GetExceptionStack(ex)}");
+            ScrollableMessageBox.ShowError(L.F("Mods.Error.CancelMugshotLoad", ExceptionLogger.GetExceptionStack(ex)));
         }).DisposeWith(_disposables);
         
         CotRKeyword = _settings.CotRKeyword;
@@ -437,7 +437,7 @@ public class VM_Mods : ReactiveObject, ISearchFilterHost
 
         SetGlobalSourcePluginCommand.ThrownExceptions.Subscribe(ex =>
         {
-            ScrollableMessageBox.ShowError($"Error setting global source plugin: {ExceptionLogger.GetExceptionStack(ex)}");
+            ScrollableMessageBox.ShowError(L.F("Mods.Error.SetGlobalSourcePlugin", ExceptionLogger.GetExceptionStack(ex)));
         }).DisposeWith(_disposables);
         // --- END: Source Plugin Disambiguation Logic ---
 
@@ -573,9 +573,9 @@ public class VM_Mods : ReactiveObject, ISearchFilterHost
         // --- NEW: Initialize Batch Action Commands ---
         BatchIncludeOutfitsCommand = ReactiveCommand.Create(() =>
         {
-            const string message = "Modifying NPC outfits on an existing save can lead to NPCs unequipping their outifts entirely. Are you sure you want to enable outfit modification?";
+            string message = L.T("Mods.ModList.ConfirmIncludeOutfits.Message");
 
-            if (!_settings.SuppressPopupWarnings && !ScrollableMessageBox.Confirm(message, "Confirm Outfit Forwarding"))
+            if (!_settings.SuppressPopupWarnings && !ScrollableMessageBox.Confirm(message, L.T("Mods.ModList.ConfirmIncludeOutfits.Title")))
             {
                 return;
             }
@@ -600,9 +600,9 @@ public class VM_Mods : ReactiveObject, ISearchFilterHost
         
         BatchEnableInjectedRecordsCommand = ReactiveCommand.Create(() =>
         {
-            const string message = "Searching for injected records makes patching take longer, and most appearance mods don't need it. Are you sure you want to enable this for all mods?";
+            string message = L.T("Mods.Batch.ConfirmInjectedSearch.Message");
 
-            if (!_settings.SuppressPopupWarnings && !ScrollableMessageBox.Confirm(message, "Confirm Injected Record Search"))
+            if (!_settings.SuppressPopupWarnings && !ScrollableMessageBox.Confirm(message, L.T("Mods.ModList.ConfirmInjectedSearch.Title")))
             {
                 return;
             }
@@ -641,11 +641,9 @@ public class VM_Mods : ReactiveObject, ISearchFilterHost
 
         BatchForceEnableMergeInCommand = ReactiveCommand.Create(() =>
         {
-            const string message = "WARNING: Forcing 'Merge Dependencies' ON for all mods is not recommended.\n\n" +
-                                   "This feature is intended for mods you plan to disable after patching. Merging in large mods that remain in your load order can cause patcher freezes and is unnecessary.\n\n" +
-                                   "Are you sure you want to enable this for all mods, including those automatically flagged as non-appearance mods?";
+            string message = L.T("Mods.Batch.ConfirmForceMergeIn.Message");
 
-            if (ScrollableMessageBox.Confirm(message, "Confirm Force Enable Merge-in"))
+            if (ScrollableMessageBox.Confirm(message, L.T("Mods.Batch.ConfirmForceMergeIn.Title")))
             {
                 foreach (var modSetting in _allModSettingsInternal)
                 {
@@ -674,12 +672,9 @@ public class VM_Mods : ReactiveObject, ISearchFilterHost
         
         BatchDisableCopyAssetsCommand = ReactiveCommand.Create(() =>
         {
-            const string message =
-                "Disabling asset copying for ALL mods means only FaceGen files (.nif/.dds) will be transferred for every NPC.\n\n" +
-                "It becomes your responsibility to ensure that all other required assets (meshes, textures for armor, hair, eyes, etc.) are still available, though you can disable or hide the source mod plugins.\n\n" +
-                "Are you sure you want to disable asset copying for all mods?";
+            string message = L.T("Mods.Batch.ConfirmDisableCopyAssets.Message");
 
-            if (ScrollableMessageBox.Confirm(message, "Confirm Disable All Asset Copying"))
+            if (ScrollableMessageBox.Confirm(message, L.T("Mods.Batch.ConfirmDisableCopyAssets.Title")))
             {
                 foreach (var modSetting in _allModSettingsInternal)
                 {
@@ -690,23 +685,23 @@ public class VM_Mods : ReactiveObject, ISearchFilterHost
             }
         }).DisposeWith(_disposables);
         
-        BatchIncludeOutfitsCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError($"Error including outfits: {ExceptionLogger.GetExceptionStack(ex)}")).DisposeWith(_disposables);
-        BatchExcludeOutfitsCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError($"Error excluding outfits: {ExceptionLogger.GetExceptionStack(ex)}")).DisposeWith(_disposables);
-        BatchEnableInjectedRecordsCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError($"Error enabling injected record handling: {ExceptionLogger.GetExceptionStack(ex)}")).DisposeWith(_disposables);
-        BatchDisableInjectedRecordsCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError($"Error disabling injected record handling: {ExceptionLogger.GetExceptionStack(ex)}")).DisposeWith(_disposables);
-        BatchEnableMergeInCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError($"Error enabling merge-in: {ExceptionLogger.GetExceptionStack(ex)}")).DisposeWith(_disposables);
-        BatchForceEnableMergeInCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError($"Error force-enabling merge-in: {ExceptionLogger.GetExceptionStack(ex)}")).DisposeWith(_disposables);
-        BatchDisableMergeInCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError($"Error disabling merge-in: {ExceptionLogger.GetExceptionStack(ex)}")).DisposeWith(_disposables);
-        BatchEnableCopyAssetsCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError($"Error enabling asset copying: {ExceptionLogger.GetExceptionStack(ex)}")).DisposeWith(_disposables);
-        BatchDisableCopyAssetsCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError($"Error disabling asset copying: {ExceptionLogger.GetExceptionStack(ex)}")).DisposeWith(_disposables);
+        BatchIncludeOutfitsCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mods.Batch.Error.IncludeOutfits", ExceptionLogger.GetExceptionStack(ex)))).DisposeWith(_disposables);
+        BatchExcludeOutfitsCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mods.Batch.Error.ExcludeOutfits", ExceptionLogger.GetExceptionStack(ex)))).DisposeWith(_disposables);
+        BatchEnableInjectedRecordsCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mods.Batch.Error.EnableInjected", ExceptionLogger.GetExceptionStack(ex)))).DisposeWith(_disposables);
+        BatchDisableInjectedRecordsCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mods.Batch.Error.DisableInjected", ExceptionLogger.GetExceptionStack(ex)))).DisposeWith(_disposables);
+        BatchEnableMergeInCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mods.Batch.Error.EnableMergeIn", ExceptionLogger.GetExceptionStack(ex)))).DisposeWith(_disposables);
+        BatchForceEnableMergeInCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mods.Batch.Error.ForceEnableMergeIn", ExceptionLogger.GetExceptionStack(ex)))).DisposeWith(_disposables);
+        BatchDisableMergeInCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mods.Batch.Error.DisableMergeIn", ExceptionLogger.GetExceptionStack(ex)))).DisposeWith(_disposables);
+        BatchEnableCopyAssetsCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mods.Batch.Error.EnableCopyAssets", ExceptionLogger.GetExceptionStack(ex)))).DisposeWith(_disposables);
+        BatchDisableCopyAssetsCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mods.Batch.Error.DisableCopyAssets", ExceptionLogger.GetExceptionStack(ex)))).DisposeWith(_disposables);
         ApplyCotRKeywordCommand = ReactiveCommand.Create(ApplyCotRKeyword).DisposeWith(_disposables);
         ApplyCotRKeywordCommand.ThrownExceptions
-            .Subscribe(ex => ScrollableMessageBox.ShowError($"Error applying CotR keyword: {ExceptionLogger.GetExceptionStack(ex)}"))
+            .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mods.Batch.Error.ApplyCotR", ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(_disposables);
 
         WriteRsvExclusionCommand = ReactiveCommand.Create(WriteRsvExclusion).DisposeWith(_disposables);
         WriteRsvExclusionCommand.ThrownExceptions
-            .Subscribe(ex => ScrollableMessageBox.ShowError($"Error writing RSV exclusion: {ExceptionLogger.GetExceptionStack(ex)}"))
+            .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mods.Batch.Error.WriteRsv", ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(_disposables);
         
         ApplyFilters(); // Apply initial filter
@@ -1220,7 +1215,7 @@ private Task ShowMugshotsAsync(VM_ModSetting selectedModSetting)
             // clear the flag — clear it here so the Cancel button doesn't hang.
             await Application.Current.Dispatcher.InvokeAsync(() => {
                 IsLoadingMugshots = false;
-                ScrollableMessageBox.ShowWarning($"Failed to load mugshot data for {selectedModSetting.DisplayName}:\n{ExceptionLogger.GetExceptionStack(ex)}", "Mugshot Load Error");
+                ScrollableMessageBox.ShowWarning(L.F("Mods.Mugshots.LoadError.Message", selectedModSetting.DisplayName, ExceptionLogger.GetExceptionStack(ex)), L.T("Mods.Mugshots.LoadError.Title"));
             });
         }
         // NOTE: no finally clearing IsLoadingMugshots here. On the success path
@@ -1345,7 +1340,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
             else
             {
                 ScrollableMessageBox.ShowWarning(
-                    $"Could not find NPC with FormKey {npcFormKey} in the main NPC list.", "NPC Not Found");
+                    L.F("Mods.JumpToNpc.NotFound.Message", npcFormKey), L.T("Mods.JumpToNpc.NotFound.Title"));
                 // Ensure flag is reset even if NPC not found.
                 if (_npcSelectionBar != null) _npcSelectionBar.IsProgrammaticNavigationInProgress = false;
             }
@@ -1413,7 +1408,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
 
         // Phase 0: Cache FaceGen
         StartupLogger.LogPhase("Mod Population - Phase 0: FaceGen Caching");
-        splashReporter?.UpdateStep("Pre-caching asset file paths...");
+        splashReporter?.UpdateStep(L.T("Mods.Splash.PrecacheAssetPaths"));
         StartupLogger.Log("Starting FaceGen path caching");
         var faceGenCache = await CacheFaceGenPathsOnLoadAsync(null, splashReporter); // pass null to force full scan of mods folder
         StartupLogger.Log("FaceGen path caching complete");
@@ -1476,14 +1471,14 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                 StartupLogger.Log($"Mod population error: {ExceptionLogger.GetExceptionStack(ex)}", "ERROR");
                 Debug.WriteLine($"Async NPC list refresh error (outer): {ExceptionLogger.GetExceptionStack(ex)}");
                 Application.Current.Dispatcher.Invoke(() =>
-                    warnings.Add($"Async NPC list refresh error: {ExceptionLogger.GetExceptionStack(ex)}"));
+                    warnings.Add(L.F("Mods.Population.AsyncRefreshError", ExceptionLogger.GetExceptionStack(ex))));
             }
         }
         catch (Exception ex)
         {
             StartupLogger.Log($"Mod population error: {ExceptionLogger.GetExceptionStack(ex)}", "ERROR");
             Debug.WriteLine($"Error in PopulateModSettingsAsync after WhenAll: {ExceptionLogger.GetExceptionStack(ex)}");
-            Application.Current.Dispatcher.Invoke(() => warnings.Add($"Unexpected error: {ExceptionLogger.GetExceptionStack(ex)}"));
+            Application.Current.Dispatcher.Invoke(() => warnings.Add(L.F("Mods.Population.UnexpectedError", ExceptionLogger.GetExceptionStack(ex))));
         }
         finally
         {
@@ -1492,7 +1487,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
             // tab permanently stuck on "Loading NPC data..." with the error invisible.
             try
             {
-                splashReporter?.UpdateStep("Finalizing mod settings...");
+                splashReporter?.UpdateStep(L.T("Mods.Splash.FinalizingModSettings"));
                 await FinalizeAndApplySettingsOnUI(warnings);
             }
             catch (Exception ex)
@@ -1501,7 +1496,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                 Debug.WriteLine($"FinalizeAndApplySettingsOnUI failed: {ExceptionLogger.GetExceptionStack(ex)}");
             }
 
-            splashReporter?.UpdateStep("Mod settings populated.");
+            splashReporter?.UpdateStep(L.T("Mods.Splash.ModSettingsPopulated"));
         }
     }
     
@@ -1810,7 +1805,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         catch (Exception ex)
         {
             ScrollableMessageBox.ShowError(
-                $"Failed to refresh '{vmToRefresh.DisplayName}':\n{ExceptionLogger.GetExceptionStack(ex)}");
+                L.F("Mods.Refresh.Failed", vmToRefresh.DisplayName, ExceptionLogger.GetExceptionStack(ex)));
             return (true, string.Empty); // Treat as valid (don't delete) on exception
         }
         finally
@@ -1843,10 +1838,10 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         if (_environmentStateProvider.Status != EnvironmentStateProvider.EnvironmentStatus.Valid ||
             _environmentStateProvider.LoadOrder == null)
         {
-            splashReporter?.ShowMessagesOnClose("Mods Menu: InitializePopulation: Environment is not valid. Cannot accurately link plugins. You should only see this message if you launch this program and you don't have Skyrim SE/AE installed in your SteamApps directory. Go to your settings and point them at your correct Data folder and Game version.");
+            splashReporter?.ShowMessagesOnClose(L.T("Mods.Splash.EnvironmentInvalid"));
         }
 
-        splashReporter?.UpdateStep("Processing configured mod settings...");
+        splashReporter?.UpdateStep(L.T("Mods.Splash.ProcessingModSettings"));
 
         return (new List<VM_ModSetting>(),
             new HashSet<string>(StringComparer.OrdinalIgnoreCase),
@@ -1988,7 +1983,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                 catch (Exception ex)
                 {
                     warnings.Add(
-                        $"Error scanning Mugshots folder '{_settings.MugshotsFolder}': {Environment.NewLine}{ExceptionLogger.GetExceptionStack(ex)}");
+                        L.F("Mods.Population.MugshotsFolderScanError", _settings.MugshotsFolder, Environment.NewLine + ExceptionLogger.GetExceptionStack(ex)));
                 }
             }
         }
@@ -2130,7 +2125,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         var ignoredMods = _settings.IgnoredMods;
 
         StartupLogger.Log($"Scanning {modDirectories.Count} mod folders (parallel)");
-        splashReporter?.UpdateStep($"Scanning {modDirectories.Count} folders for new appearance mods",
+        splashReporter?.UpdateStep(L.F("Mods.Splash.ScanningFolders", modDirectories.Count),
             modDirectories.Count);
 
         // Create a collection of tasks, one for each mod directory.
@@ -2147,7 +2142,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                 cachedNonAppearanceDirs.Contains(modFolderPath) ||
                 ignoredMods.Contains(modFolderPath))
             {
-                splashReporter?.IncrementProgress($"Scanned: {modFolderName}");
+                splashReporter?.IncrementProgress(L.F("Mods.Splash.Scanned", modFolderName));
                 return; // Skip this directory.
             }
 
@@ -2189,7 +2184,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                 _pluginProvider.UnloadPlugins(modKeysInFolder, new HashSet<string> { modFolderPath });
             }
 
-            splashReporter?.IncrementProgress($"Scanned: {modFolderName}");
+            splashReporter?.IncrementProgress(L.F("Mods.Splash.Scanned", modFolderName));
         })).ToList();
 
         // Await all parallel tasks to complete.
@@ -2204,13 +2199,13 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
             foreach (var innerEx in flattenedExceptions.InnerExceptions)
             {
                 warnings.Add(
-                    $"An error occurred during parallel mod scanning: {Environment.NewLine}{ExceptionLogger.GetExceptionStack(innerEx)}");
+                    L.F("Mods.Population.ParallelScanError", Environment.NewLine + ExceptionLogger.GetExceptionStack(innerEx)));
             }
         }
         catch (Exception ex)
         {
             warnings.Add(
-                $"An error occurred during parallel mod scanning: {Environment.NewLine}{ExceptionLogger.GetExceptionStack(ex)}");
+                L.F("Mods.Population.ParallelScanError", Environment.NewLine + ExceptionLogger.GetExceptionStack(ex)));
         }
 
         // -- All parallel work is done. Now, process the results sequentially. --
@@ -2637,7 +2632,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
 
         var modSettingsToLogCount = _allModSettingsInternal.Count(x => x.IsNewlyCreated);
         var analyzedCount = 0;
-        splashReporter?.UpdateStep($"Preparing to analyze data for {modSettingsToLogCount} Mods...");
+        splashReporter?.UpdateStep(L.F("Mods.Splash.PreparingAnalysis", modSettingsToLogCount));
 
         // --- CACHING LOGIC ---
         using (ContextualPerformanceTracer.Trace("AnalyzeModSettings.CacheValidation"))
@@ -2764,7 +2759,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                         var progress = modSettingsToLogCount > 0
                             ? (double)currentAnalyzed / modSettingsToLogCount * 100.0
                             : 0;
-                        splashReporter?.UpdateProgress(progress, $"Analyzed: {vm.DisplayName}");
+                        splashReporter?.UpdateProgress(progress, L.F("Mods.Splash.Analyzed", vm.DisplayName));
                     }
                 });
             }
@@ -2779,7 +2774,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                 vm.LastKnownState = null;
                 StartupLogger.Log($"  [{vm.DisplayName}] ANALYSIS FAILED: {ExceptionLogger.GetExceptionStack(ex)}", "ERROR");
                 analysisFailures.Add((vm,
-                    $"Mod '{vm.DisplayName}' failed analysis and may be missing from the Mods menu or missing NPCs:\n{ExceptionLogger.GetExceptionStack(ex)}"));
+                    L.F("Mods.Population.AnalysisFailed", vm.DisplayName, ExceptionLogger.GetExceptionStack(ex))));
             }
             finally
             {
@@ -2913,14 +2908,14 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
     {
         if (string.IsNullOrWhiteSpace(modFolderPath) || !Directory.Exists(modFolderPath))
         {
-            return (false, "Path does not exist");
+            return (false, L.T("Mods.Rescan.PathMissing"));
         }
 
         string modFolderName = Path.GetFileName(modFolderPath);
         if (_allModSettingsInternal.Any(vm => vm.DisplayName.Equals(modFolderName, StringComparison.OrdinalIgnoreCase)))
         {
-            ScrollableMessageBox.ShowWarning($"An appearance mod named '{modFolderName}' already exists. Cannot re-import from cached list.", "Mod Already Exists");
-            return (false, "Mod already exists in the list");
+            ScrollableMessageBox.ShowWarning(L.F("Mods.Rescan.AlreadyExists.Message", modFolderName), L.T("Mods.Rescan.AlreadyExists.Title"));
+            return (false, L.T("Mods.Rescan.AlreadyExists.Reason"));
         }
 
         var modKeysInFolder = _aux.GetModKeysInDirectory(modFolderPath, new List<string>(), false);
@@ -2973,7 +2968,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
 
             if (warnings.Any())
             {
-                ScrollableMessageBox.ShowWarning(string.Join("\n", warnings), "Mod Settings Population Warning");
+                ScrollableMessageBox.ShowWarning(string.Join("\n", warnings), L.T("Mods.Population.WarningTitle"));
             }
         });
     }
@@ -3012,7 +3007,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         Debug.WriteLine($"Cached loose file paths for {allFaceGenLooseFiles.Count} mod folders.");
 
         // --- Part 2: archives each entry's plugins own, then FaceGen inside them ---
-        splashReporter?.UpdateStep("Pre-caching BSA file paths...");
+        splashReporter?.UpdateStep(L.T("Mods.Splash.PrecacheBsaPaths"));
         var gameRelease = _settings.SkyrimRelease.ToGameRelease();
         var (bsaPathsByEntry, allRelevantBsaPaths) = await Task.Run(() =>
         {
@@ -3037,7 +3032,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                 {
                     var progress = (double)processed / candidates.Count * 100.0;
                     Application.Current.Dispatcher.Invoke(() =>
-                        splashReporter.UpdateProgress(progress, $"Analyzing assets: {candidate.DisplayName}"));
+                        splashReporter.UpdateProgress(progress, L.F("Mods.Splash.AnalyzingAssets", candidate.DisplayName)));
                 }
             }
             return (byEntry, all);
@@ -3045,7 +3040,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         Debug.WriteLine($"Found {allRelevantBsaPaths.Count} unique BSAs to process.");
         DiscoveryMetrics.Add(DiscoveryMetrics.Counter.ArchivesConsidered, allRelevantBsaPaths.Count);
 
-        splashReporter?.UpdateStep("Caching asset contents...");
+        splashReporter?.UpdateStep(L.T("Mods.Splash.CachingAssetContents"));
         var bsaContentCache = new ConcurrentDictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
         using (DiscoveryMetrics.Time(DiscoveryMetrics.Phase.ArchiveFaceGenIndexing))
         {
@@ -3067,7 +3062,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
             })));
         }
         Debug.WriteLine("Finished caching content from all BSAs.");
-        splashReporter?.UpdateStep("Finalizing asset cache...");
+        splashReporter?.UpdateStep(L.T("Mods.Splash.FinalizingAssetCache"));
 
         // --- Part 3: per-entry union of its archives' FaceGen (same keys and contents as before) ---
         var allFaceGenBsaFiles = new Dictionary<string, HashSet<string>>();
@@ -3213,7 +3208,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         loosePhase.Dispose();
 
         // --- Part 2: Asynchronously cache BSA files with progress reporting ---
-        splashReporter?.UpdateStep("Pre-caching BSA file paths...");
+        splashReporter?.UpdateStep(L.T("Mods.Splash.PrecacheBsaPaths"));
         Debug.WriteLine("Pre-caching all relevant BSA paths...");
 
         var (vmBsaPathsCache, allRelevantBsaPaths) = await Task.Run(() =>
@@ -3293,7 +3288,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                 var progress = totalVmCount > 0 ? (double)processedVmCount / totalVmCount * 100.0 : 100.0;
                 Application.Current.Dispatcher.Invoke(() =>
                 {
-                    splashReporter?.UpdateProgress(progress, $"Analyzing assets: {vm.DisplayName}");
+                    splashReporter?.UpdateProgress(progress, L.F("Mods.Splash.AnalyzingAssets", vm.DisplayName));
                 });
             }
 
@@ -3302,7 +3297,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         Debug.WriteLine($"Found {allRelevantBsaPaths.Count} unique BSAs to process.");
         DiscoveryMetrics.Add(DiscoveryMetrics.Counter.ArchivesConsidered, allRelevantBsaPaths.Count);
 
-        splashReporter?.UpdateStep("Caching asset contents...");
+        splashReporter?.UpdateStep(L.T("Mods.Splash.CachingAssetContents"));
         var indexingPhase = DiscoveryMetrics.Time(DiscoveryMetrics.Phase.ArchiveFaceGenIndexing);
         var bsaContentCache = new ConcurrentDictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
         var processingTasks = allRelevantBsaPaths.Select(bsaPath => Task.Run(() =>
@@ -3344,7 +3339,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         indexingPhase.Dispose();
 
         Debug.WriteLine("Finished caching content from all BSAs.");
-        splashReporter?.UpdateStep("Finalizing asset cache...");
+        splashReporter?.UpdateStep(L.T("Mods.Splash.FinalizingAssetCache"));
 
         // --- Part 3: Assemble the final dictionary for each VM using the caches ---
         var allFaceGenBsaFiles = new Dictionary<string, HashSet<string>>();
@@ -3821,7 +3816,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
             return;
         }
 
-        splashReporter?.UpdateStep($"Pruning stale corresponding folders for {newlyCreated.Count} new mod(s)...");
+        splashReporter?.UpdateStep(L.F("Mods.Splash.PruningFolders", newlyCreated.Count));
 
         var warnings = new ConcurrentBag<InitializationWarning>();
 
@@ -3843,7 +3838,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
 
                 processed++;
                 splashReporter?.UpdateProgress((double)processed / newlyCreated.Count * 100,
-                    $"Cleaning {vm.DisplayName}...");
+                    L.F("Mods.Splash.Cleaning", vm.DisplayName));
             }
         });
 
@@ -4460,7 +4455,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
 
         try
         {
-            splashReporter.UpdateStep("Backing up current settings...");
+            splashReporter.UpdateStep(L.T("Mods.Splash.Refresh.BackingUp"));
             await Task.Delay(100); // give UI time to update
 
             // a) Backup selections from the consistency provider
@@ -4486,7 +4481,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
             
             if (ShouldRescanNonAppearanceMods)
             {
-                splashReporter.UpdateStep("Clearing non-appearance mod cache...");
+                splashReporter.UpdateStep(L.T("Mods.Splash.Refresh.ClearingNonAppearanceCache"));
                 await Task.Delay(100);
                 _settings.CachedNonAppearanceMods.Clear();
                 _settings.CachedMissingMasterMods.Clear(); // Keyed on the above; orphans have nothing to describe.
@@ -4497,7 +4492,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                 PruneMissingNonAppearanceMods();
             }
 
-            splashReporter.UpdateStep("Clearing existing mod data...");
+            splashReporter.UpdateStep(L.T("Mods.Splash.Refresh.ClearingModData"));
             await Task.Delay(100);
 
             // Wipe the analysis logs wholesale rather than per mod: this rebuild discards every VM
@@ -4529,7 +4524,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
             // d) Repopulate all mods from scratch
             await PopulateModSettingsAsync(splashReporter);
 
-            splashReporter.UpdateStep("Restoring user settings...");
+            splashReporter.UpdateStep(L.T("Mods.Splash.Refresh.RestoringSettings"));
             await Task.Delay(100);
 
             // Prepare to find and remove redundant mugshot-only entries
@@ -4607,26 +4602,26 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                 ApplyFilters(); // Refresh the UI list to reflect the removals
             }
 
-            splashReporter.UpdateStep("Restoring NPC selections...");
+            splashReporter.UpdateStep(L.T("Mods.Splash.Refresh.RestoringSelections"));
             await Task.Delay(100);
 
             // Restore the backed-up NPC appearance selections
             _consistencyProvider.RestoreSelections(selectionBackup);
 
             // Rebuild the main NPC list based on the newly refreshed mod data
-            splashReporter.UpdateStep("Rebuilding NPC list...");
+            splashReporter.UpdateStep(L.T("Mods.Splash.Refresh.RebuildingNpcList"));
             await _npcSelectionBar.InitializeAsync(splashReporter);
 
             // The logs were wiped and rewritten above, so anything the Settings panels already
             // parsed is describing mods and folders from before this refresh.
             NotifyAnalysisLogsRewritten();
 
-            splashReporter.UpdateStep("Refresh complete.");
+            splashReporter.UpdateStep(L.T("Mods.Splash.Refresh.Complete"));
             await Task.Delay(500); // let user see the final message
         }
         catch (Exception ex)
         {
-            ScrollableMessageBox.ShowError($"An unexpected error occurred during the refresh process:\n\n{ExceptionLogger.GetExceptionStack(ex)}");
+            ScrollableMessageBox.ShowError(L.F("Mods.RefreshAll.UnexpectedError", ExceptionLogger.GetExceptionStack(ex)));
         }
         finally
         {
@@ -4996,8 +4991,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
             _aux.TemplateChainTerminatesInLeveledNpc(earlyNpcGetter, plugins.Values))
         {
             ScrollableMessageBox.ShowWarning(
-                "This NPC appearance uses a template whose template chain ends with a Leveled NPC. " +
-                "Therefore, you cannot select a unique appearance for it.");
+                L.T("Mods.Template.LeveledChain"));
             return false;
         }
 
@@ -5021,7 +5015,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                     else
                     {
                         errorMessages.Add(
-                            $"Could not find plugin {availablePlugins.First()} for {npcFormKey} within {modSettingVM.DisplayName}.");
+                            L.F("Mods.Template.Error.PluginNotFound", availablePlugins.First(), npcFormKey, modSettingVM.DisplayName));
                         break;
                     }
                 }
@@ -5034,14 +5028,14 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                     else
                     {
                         errorMessages.Add(
-                            $"Could not find plugin {disambiguation} for {npcFormKey} within {modSettingVM.DisplayName}.");
+                            L.F("Mods.Template.Error.PluginNotFound", disambiguation, npcFormKey, modSettingVM.DisplayName));
                         break;
                     }
                 }
                 else
                 {
                     errorMessages.Add(
-                        $"Could not determine source plugin for {npcFormKey} within plugin {modSettingVM.DisplayName}: [{string.Join(", ", availablePlugins)}])");
+                        L.F("Mods.Template.Error.SourceUndetermined", npcFormKey, modSettingVM.DisplayName, string.Join(", ", availablePlugins)));
                     break;
                 }
             }
@@ -5051,8 +5045,8 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                 var newEntry = (leveledNpcGetter.FormKey, Auxilliary.GetLogString(leveledNpcGetter, _settings.LocalizationLanguage, true));
                 templateChain.Add(newEntry);
                 
-                ScrollableMessageBox.ShowWarning("This NPC appearance uses a template whose template chain ends with a Leveled NPC. Therefore, you cannot select a unique appearance for it." 
-                                                 + Environment.NewLine + $"Template Chain: {string.Join(" -> ", templateChain.Select(x => x.displayName))}");
+                ScrollableMessageBox.ShowWarning(L.T("Mods.Template.LeveledChain")
+                                                 + Environment.NewLine + L.F("Mods.Template.Chain", string.Join(" -> ", templateChain.Select(x => x.displayName))));
                 return false;
             }
             else if (_environmentStateProvider.LinkCache.TryResolve<INpcGetter>(npcFormKey, out currentNpcGetter) && currentNpcGetter != null)
@@ -5063,7 +5057,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
             else
             {
                  errorMessages.Add(
-                    $"Could not find any available plugins for {npcFormKey} within {modSettingVM.DisplayName}");
+                    L.F("Mods.Template.Error.NoPlugins", npcFormKey, modSettingVM.DisplayName));
                 break;
             }
 
@@ -5077,7 +5071,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                 if (currentNpcGetter is null)
                 {
                     errorMessages.Add(
-                        $"Could not find {npcFormKey} in {sourcePlugin.ModKey.FileName} even though analysis indicates it should be there");
+                        L.F("Mods.Template.Error.NpcMissingFromPlugin", npcFormKey, sourcePlugin.ModKey.FileName));
                     break;
                 }
 
@@ -5089,7 +5083,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                     if (currentNpcGetter.Template is null || currentNpcGetter.Template.IsNull)
                     {
                         errorMessages.Add(
-                            $"The appearance template for {Auxilliary.GetLogString(currentNpcGetter, _settings.LocalizationLanguage)} in {sourcePlugin.ModKey.FileName} is blank despite it having a Traits template flag");
+                            L.F("Mods.Template.Error.BlankTemplate", Auxilliary.GetLogString(currentNpcGetter, _settings.LocalizationLanguage), sourcePlugin.ModKey.FileName));
                         break;
                     }
                     else
@@ -5108,19 +5102,19 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         {
             StringBuilder message = new();
             message.AppendLine(
-                "This NPC inherits appearance from a template, which means that it needs to come from the same mod as the template.");
-            message.AppendLine($"Template Chain: {string.Join(" -> ", templateChain.Select(x => x.displayName))}");
+                L.T("Mods.Template.Inherits"));
+            message.AppendLine(L.F("Mods.Template.Chain", string.Join(" -> ", templateChain.Select(x => x.displayName))));
             message.AppendLine();
             if (errorMessages.Any())
             {
-                message.AppendLine("Note: the following error(s) occured when analyzing the template chain:");
+                message.AppendLine(L.T("Mods.Template.ChainErrors"));
                 message.AppendLine(string.Join(Environment.NewLine, errorMessages));
             }
 
             message.AppendLine();
-            message.AppendLine("Would you like to apply this mod selection for all NPCs in the chain?");
+            message.AppendLine(L.T("Mods.Template.ApplyToChain"));
 
-            if (ScrollableMessageBox.Confirm(message.ToString(), "Update template chain?"))
+            if (ScrollableMessageBox.Confirm(message.ToString(), L.T("Mods.Template.ApplyToChain.Title")))
             {
                 int index = 0;
                 foreach (var entry in templateChain)
@@ -5156,19 +5150,13 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
 
         if (!pluginListFiles.Any())
         {
-            ScrollableMessageBox.ShowError($"No CotR_Plugins*.txt files found in:\n{baseDirectory}");
+            ScrollableMessageBox.ShowError(L.F("Mods.CotR.NoPluginLists", baseDirectory));
             return;
         }
 
-        const string confirmMessage =
-            "This will apply the Charmers of the Reach keyword to all mods containing a plugin listed in CotR_Plugins.txt.\n\n" +
-            "NPC Plugin Chooser 2 ships with a default CotR_Plugins.txt file containing many of the popular CotR-based replacer mods (in the Resources folder). " +
-            "However, it may be out of date or missing some of the less popular ones.\n\n" +
-            "You can edit this file in NotePad or add the keyword manually to any Mods that aren't in the default list using the Set Keywords button.\n\n" +
-            "You can also create additional files (e.g., CotR_Plugins_Custom.txt) to add more plugins without modifying the original file, making your changes update-safe.\n\n" +
-            "Do you want to proceed?";
+        string confirmMessage = L.T("Mods.CotR.Confirm.Message");
 
-        if (!ScrollableMessageBox.Confirm(confirmMessage, "Apply CotR Keyword"))
+        if (!ScrollableMessageBox.Confirm(confirmMessage, L.T("Mods.CotR.Confirm.Title")))
         {
             return;
         }
@@ -5188,14 +5176,14 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
 
         if (!cotRPluginFileNames.Any())
         {
-            ScrollableMessageBox.ShowWarning("CotR_Plugins*.txt files are empty or contain no valid entries.");
+            ScrollableMessageBox.ShowWarning(L.T("Mods.CotR.PluginListsEmpty"));
             return;
         }
 
         var keyword = CotRKeyword?.Trim();
         if (string.IsNullOrEmpty(keyword))
         {
-            ScrollableMessageBox.ShowError("CotR Keyword cannot be empty.");
+            ScrollableMessageBox.ShowError(L.T("Mods.CotR.KeywordEmpty"));
             return;
         }
 
@@ -5217,15 +5205,15 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
 
         if (taggedModNames.Any())
         {
-            var message = $"Applied '{keyword}' keyword to {taggedModNames.Count} mod setting(s):\n\n" +
+            var message = L.F("Mods.CotR.Applied.Message", keyword, taggedModNames.Count) + "\n\n" +
                           string.Join("\n", taggedModNames.OrderBy(n => n));
-            ScrollableMessageBox.Show(message, "CotR Keyword Applied");
+            ScrollableMessageBox.Show(message, L.T("Mods.CotR.Applied.Title"));
         }
         else
         {
             ScrollableMessageBox.Show(
-                "No new mod settings were tagged. All matching mods may already have the keyword.",
-                "CotR Keyword Applied");
+                L.T("Mods.CotR.NoneTagged"),
+                L.T("Mods.CotR.Applied.Title"));
         }
     }
 
@@ -5234,7 +5222,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         var keyword = CotRKeyword?.Trim();
         if (string.IsNullOrEmpty(keyword))
         {
-            ScrollableMessageBox.ShowError("CotR Keyword cannot be empty.");
+            ScrollableMessageBox.ShowError(L.T("Mods.CotR.KeywordEmpty"));
             return;
         }
 
@@ -5253,26 +5241,26 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
             }
         }
 
-        ScrollableMessageBox.Show($"Added '{rsvIgnoreKeyword}' keyword to {matchCount} mod setting(s) that had the '{keyword}' keyword.");
+        ScrollableMessageBox.Show(L.F("Mods.Rsv.Added", rsvIgnoreKeyword, matchCount, keyword));
     }
 
     public string GetStatusReport()
     {
         StringBuilder sb = new();
-        sb.AppendLine("Installed Appearance Mods:");
+        sb.AppendLine(L.T("Mods.StatusReport.Header"));
         foreach (var mod in _allModSettingsInternal)
         {
             sb.AppendLine($"{mod.DisplayName}" + 
-                          (mod.IsFaceGenOnlyEntry ? " (FaceGen-Only)" : string.Empty) + 
-                          (mod.IsMugshotOnlyEntry ? " (Mugshots-Only)" : string.Empty));
+                          (mod.IsFaceGenOnlyEntry ? " " + L.T("Mods.StatusReport.FaceGenOnly") : string.Empty) +
+                          (mod.IsMugshotOnlyEntry ? " " + L.T("Mods.StatusReport.MugshotsOnly") : string.Empty));
             if (!mod.IsFaceGenOnlyEntry && !mod.IsMugshotOnlyEntry)
             {
-                sb.AppendLine($"\t{mod.NpcFormKeys.Count} NPCs in plugin(s).");
+                sb.AppendLine("\t" + L.F("Mods.StatusReport.NpcCount", mod.NpcFormKeys.Count));
             }
 
-            sb.AppendLine($"\tMerge-in: {mod.MergeInDependencyRecords}");
-            sb.AppendLine($"\tInjected Record Handling: {mod.HandleInjectedRecords}");
-            sb.AppendLine($"\tInclude Outfits: {mod.IncludeOutfits}");
+            sb.AppendLine("\t" + L.F("Mods.StatusReport.MergeIn", mod.MergeInDependencyRecords));
+            sb.AppendLine("\t" + L.F("Mods.StatusReport.InjectedRecords", mod.HandleInjectedRecords));
+            sb.AppendLine("\t" + L.F("Mods.StatusReport.IncludeOutfits", mod.IncludeOutfits));
         }
         
         return sb.ToString();

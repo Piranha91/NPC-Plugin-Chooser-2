@@ -10,9 +10,10 @@
         xmlns:vm="clr-namespace:NPC_Plugin_Chooser_2.View_Models"
         xmlns:themes="clr-namespace:NPC_Plugin_Chooser_2.Themes"
         xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+        xmlns:loc="clr-namespace:NPC_Plugin_Chooser_2.Localization"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:VM_InvalidSelectionsWindow}"
-        Title="Invalid Selections Found"
+        Title="{loc:T Issues.InvalidSelections.WindowTitle}"
         Height="620" Width="1060"
         MinHeight="360" MinWidth="640"
         WindowStartupLocation="CenterOwner"
@@ -41,11 +42,11 @@
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="0" Text="Filter:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBlock Grid.Column="0" Text="{loc:T Validate.Results.Filter}" VerticalAlignment="Center" Margin="0,0,6,0"/>
             <TextBox Grid.Column="1"
                      Text="{Binding FilterText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                      VerticalContentAlignment="Center"
-                     ToolTip="Filter rows by any column"/>
+                     ToolTip="{loc:T Validate.Results.Filter.ToolTip}"/>
         </Grid>
 
         <!-- One row per rejected NPC, sortable by any column. Cell selection + ExcludeHeader:
@@ -75,7 +76,7 @@
                   VerticalGridLinesBrush="{DynamicResource BorderBrush}">
             <DataGrid.ContextMenu>
                 <ContextMenu>
-                    <MenuItem Header="Copy selected cells"
+                    <MenuItem Header="{loc:T Validate.Results.CopySelectedCells}"
                               Command="ApplicationCommands.Copy"
                               InputGestureText="Ctrl+C"/>
                 </ContextMenu>
@@ -110,23 +111,23 @@
                 </Style>
             </DataGrid.RowStyle>
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Issue" Binding="{Binding Reason}" Width="2*">
+                <DataGridTextColumn Header="{loc:T Issues.InvalidSelections.Column.Issue}" Binding="{Binding Reason}" Width="2*">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
                             <Setter Property="TextWrapping" Value="Wrap"/>
                         </Style>
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
-                <DataGridTextColumn Header="Mod" Binding="{Binding ModName}" Width="1.5*">
+                <DataGridTextColumn Header="{loc:T Issues.InvalidSelections.Column.Mod}" Binding="{Binding ModName}" Width="1.5*">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
                             <Setter Property="TextWrapping" Value="Wrap"/>
                         </Style>
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
-                <DataGridTextColumn Header="NPC" Binding="{Binding NpcDescription}" Width="1.2*"/>
+                <DataGridTextColumn Header="{loc:T Issues.InvalidSelections.Column.Npc}" Binding="{Binding NpcDescription}" Width="1.2*"/>
                 <DataGridTextColumn Header="FormKey" Binding="{Binding NpcFormKey}" Width="160"/>
-                <DataGridTextColumn Header="Missing Record" Binding="{Binding Detail}" Width="1.5*">
+                <DataGridTextColumn Header="{loc:T Issues.InvalidSelections.Column.MissingRecord}" Binding="{Binding Detail}" Width="1.5*">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
                             <Setter Property="TextWrapping" Value="Wrap"/>
@@ -137,24 +138,24 @@
         </DataGrid>
 
         <TextBlock Grid.Row="3" Margin="0,10,0,0" TextWrapping="Wrap"
-                   Text="Skip them and continue with only the valid selections?"/>
+                   Text="{loc:T Issues.InvalidSelections.Question}"/>
 
         <Grid Grid.Row="4" Margin="0,12,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                <Button Content="Copy Text" Command="{Binding CopyTextCommand}"
+                <Button Content="{loc:T Issues.InvalidSelections.CopyText}" Command="{Binding CopyTextCommand}"
                         Height="30" Padding="12,0"
-                        ToolTip="Copy the whole list as indented text (issue, then mod, then NPC)."/>
-                <Button Content="Copy Sheet" Command="{Binding CopySheetCommand}"
+                        ToolTip="{loc:T Issues.InvalidSelections.CopyText.ToolTip}"/>
+                <Button Content="{loc:T Issues.InvalidSelections.CopySheet}" Command="{Binding CopySheetCommand}"
                         Height="30" Padding="12,0" Margin="10,0,0,0"
-                        ToolTip="Copy one tab-separated row per NPC (Issue, Mod, NPC, FormKey, Missing Record); paste directly into Excel."/>
+                        ToolTip="{loc:T Issues.InvalidSelections.CopySheet.ToolTip}"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="Skip and Continue" Click="ContinueButton_Click"
+                <Button Content="{loc:T Issues.InvalidSelections.SkipAndContinue}" Click="ContinueButton_Click"
                         Height="30" Padding="12,0" IsDefault="True"
-                        ToolTip="Patch the valid selections and skip the ones listed above."/>
-                <Button Content="Cancel Run" Click="CancelButton_Click"
+                        ToolTip="{loc:T Issues.InvalidSelections.SkipAndContinue.ToolTip}"/>
+                <Button Content="{loc:T Issues.InvalidSelections.CancelRun}" Click="CancelButton_Click"
                         Height="30" Padding="12,0" Margin="10,0,0,0" IsCancel="True"
-                        ToolTip="Abort without patching anything."/>
+                        ToolTip="{loc:T Issues.InvalidSelections.CancelRun.ToolTip}"/>
             </StackPanel>
         </Grid>
     </Grid>

@@ -93,7 +93,7 @@ public static class RejectedNpcLogParser
             }
             else
             {
-                current = new RejectedNpcRecord { Label = "(unrecognized entry)", Reason = line, RawText = line };
+                current = new RejectedNpcRecord { Label = L.T("Issues.Rejected.Label.Unrecognized"), Reason = line, RawText = line };
                 records.Add(current);
             }
         }
@@ -127,7 +127,7 @@ public static class RejectedNpcLogParser
             else
             {
                 head = body;
-                record.Reason = "(no reason recorded)";
+                record.Reason = L.T("Issues.Rejected.Label.NoReason");
             }
 
             var fromIndex = FindModSplitIndex(head, modNameHint);
@@ -154,21 +154,21 @@ public static class RejectedNpcLogParser
             }
             else
             {
-                record.Label = "(ambiguous source plugin)";
+                record.Label = L.T("Issues.Rejected.Label.AmbiguousSource");
                 record.Reason = NormalizeReason(line);
             }
         }
         else // LoadErrorPrefix
         {
             record.ModName = ExtractQuoted(line);
-            record.Label = "(error loading NPC data)";
+            record.Label = L.T("Issues.Rejected.Label.LoadError");
             record.NpcIdentifier = record.Label;
             record.Reason = NormalizeReason(line);
         }
 
         if (record.Label.Length == 0)
         {
-            record.Label = "(unnamed NPC)";
+            record.Label = L.T("Issues.Rejected.Label.UnnamedNpc");
         }
 
         return record;

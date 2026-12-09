@@ -53,7 +53,7 @@ public sealed class VM_ValidationScopeWindow : ReactiveObject, IDisposable
     public VM_ValidationScopeWindow(IEnumerable<VM_ValidationScopeItem> items)
     {
         _allItems = items.OrderBy(i => i.DisplayName, StringComparer.OrdinalIgnoreCase).ToList();
-        SummaryText = $"{_allItems.Count} NPC(s) have appearance selections.";
+        SummaryText = L.F("Validate.Scope.Summary", _allItems.Count);
 
         ApplyFilter();
 

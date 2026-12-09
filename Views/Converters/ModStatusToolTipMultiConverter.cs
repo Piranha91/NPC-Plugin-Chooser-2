@@ -15,18 +15,18 @@ namespace NPC_Plugin_Chooser_2.Views
                 !(values[1] is bool hasModPaths) ||
                 !(values[2] is bool isMugshotOnly))
             {
-                return "Status: Unknown"; // Default or error
+                return L.T("Converters.ModStatus.Unknown"); // Default or error
             }
 
             string baseStatus;
-            if (hasMugshotPath && hasModPaths) baseStatus = "Status: OK (Has Mugshot path and Mod Data path(s))";
-            else if (!hasMugshotPath && hasModPaths) baseStatus = "Status: Partial (Has Mod Data path(s), but no Mugshot path assigned)";
-            else if (hasMugshotPath && !hasModPaths) baseStatus = "Status: Partial (Has Mugshot path, but no Mod Data path(s) assigned)";
-            else baseStatus = "Status: Incomplete (Requires Mugshot Path and/or Mod Data Path assignment)";
+            if (hasMugshotPath && hasModPaths) baseStatus = L.T("Converters.ModStatus.Ok");
+            else if (!hasMugshotPath && hasModPaths) baseStatus = L.T("Converters.ModStatus.NoMugshotPath");
+            else if (hasMugshotPath && !hasModPaths) baseStatus = L.T("Converters.ModStatus.NoModPaths");
+            else baseStatus = L.T("Converters.ModStatus.Incomplete");
 
             if (isMugshotOnly)
             {
-                return baseStatus + "\n(Note: This entry was created from a Mugshot folder and will not be saved in settings)";
+                return baseStatus + "\n" + L.T("Converters.ModStatus.MugshotOnlyNote");
             }
             else
             {

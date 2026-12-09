@@ -163,14 +163,15 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
     public VM_CollapsibleGroup GroupSelectedMugshots { get; }
     public VM_CollapsibleGroup GroupSubmenus { get; }
 
-    private VM_CollapsibleGroup MakeCollapsibleGroup(string title) =>
+    private VM_CollapsibleGroup MakeCollapsibleGroup(string title, string displayTitle) =>
         new(title,
             isExpanded: !_settings.NpcsViewCollapsedGroups.Contains(title),
             onChanged: (key, expanded) =>
             {
                 if (expanded) _settings.NpcsViewCollapsedGroups.Remove(key);
                 else _settings.NpcsViewCollapsedGroups.Add(key);
-            });
+            },
+            displayTitle: displayTitle);
 
     // --- Search Properties ---
     [Reactive] public string SearchText1 { get; set; } = string.Empty;
@@ -483,11 +484,12 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         // Titles double as the persistence keys, so they must match the captions shown in
         // NpcsView. Changing one resets that group to expanded on the next launch.
         _settings.NpcsViewCollapsedGroups ??= new(StringComparer.OrdinalIgnoreCase);
-        GroupNpcGroups = MakeCollapsibleGroup("NPC Groups");
-        GroupShow = MakeCollapsibleGroup("Show");
-        GroupAppearanceSelections = MakeCollapsibleGroup("NPC Appearance Selections");
-        GroupSelectedMugshots = MakeCollapsibleGroup("Selected Mugshots");
-        GroupSubmenus = MakeCollapsibleGroup("Submenus");
+        // The English title is the persistence key in Settings.NpcsViewCollapsedGroups.
+        GroupNpcGroups = MakeCollapsibleGroup("NPC Groups", L.T("Npcs.Bar.GroupNpcGroups"));
+        GroupShow = MakeCollapsibleGroup("Show", L.T("Npcs.Bar.GroupShow"));
+        GroupAppearanceSelections = MakeCollapsibleGroup("NPC Appearance Selections", L.T("Npcs.Bar.GroupAppearanceSelections"));
+        GroupSelectedMugshots = MakeCollapsibleGroup("Selected Mugshots", L.T("Npcs.Bar.GroupSelectedMugshots"));
+        GroupSubmenus = MakeCollapsibleGroup("Submenus", L.T("Npcs.Bar.GroupSubmenus"));
 
         NpcsViewZoomLevel =
             Math.Max(_minZoomPercentage,
@@ -1143,16 +1145,16 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             ReactiveCommand.Create(RemoveAllVisibleNpcsFromGroup, canExecuteAllGroupAction);
 
         AddCurrentNpcToGroupCommand.ThrownExceptions
-            .Subscribe(ex => ScrollableMessageBox.ShowError($"Error adding NPC to group: {ExceptionLogger.GetExceptionStack(ex)}"))
+            .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Npcs.Error.AddNpcToGroup", ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(_disposables);
         RemoveCurrentNpcFromGroupCommand.ThrownExceptions
-            .Subscribe(ex => ScrollableMessageBox.ShowError($"Error removing NPC from group: {ExceptionLogger.GetExceptionStack(ex)}"))
+            .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Npcs.Error.RemoveNpcFromGroup", ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(_disposables);
         AddAllVisibleNpcsToGroupCommand.ThrownExceptions.Subscribe(ex =>
-                ScrollableMessageBox.ShowError($"Error adding all visible NPCs to group: {ExceptionLogger.GetExceptionStack(ex)}"))
+                ScrollableMessageBox.ShowError(L.F("Npcs.Error.AddVisibleNpcsToGroup", ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(_disposables);
         RemoveAllVisibleNpcsFromGroupCommand.ThrownExceptions.Subscribe(ex =>
-                ScrollableMessageBox.ShowError($"Error removing all visible NPCs from group: {ExceptionLogger.GetExceptionStack(ex)}"))
+                ScrollableMessageBox.ShowError(L.F("Npcs.Error.RemoveVisibleNpcsFromGroup", ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(_disposables);
 
         UpdateAvailableNpcGroups();
@@ -1244,7 +1246,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             .Select(count => count >= 2);
         CompareSelectedCommand = ReactiveCommand.Create(ExecuteCompareSelected, canCompareSelected);
         CompareSelectedCommand.ThrownExceptions
-            .Subscribe(ex => ScrollableMessageBox.ShowError($"Error comparing selected: {ExceptionLogger.GetExceptionStack(ex)}"))
+            .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Npcs.Error.CompareSelected", ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(_disposables);
 
         // Define the observable for enabling the Hide/Unhide menu button
@@ -1261,27 +1263,27 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
 
         HideAllButSelectedCommand = ReactiveCommand.Create(ExecuteHideAllButSelected, canExecuteHideUnhideActions).DisposeWith(_disposables);
         HideAllButSelectedCommand.ThrownExceptions
-            .Subscribe(ex => ScrollableMessageBox.ShowError($"Error hiding unselected: {ExceptionLogger.GetExceptionStack(ex)}"))
+            .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Npcs.Error.HideUnselected", ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(_disposables);
         HideAllSelectedCommand = ReactiveCommand.Create(ExecuteHideAllSelected, canExecuteHideUnhideActions).DisposeWith(_disposables);
         HideAllSelectedCommand.ThrownExceptions
-            .Subscribe(ex => ScrollableMessageBox.ShowError($"Error hiding selected: {ExceptionLogger.GetExceptionStack(ex)}"))
+            .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Npcs.Error.HideSelected", ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(_disposables);
         UnhideAllSelectedCommand = ReactiveCommand.Create(ExecuteUnhideAllSelected, canExecuteHideUnhideActions).DisposeWith(_disposables);
         UnhideAllSelectedCommand.ThrownExceptions
-            .Subscribe(ex => ScrollableMessageBox.ShowError($"Error unhiding selected: {ExceptionLogger.GetExceptionStack(ex)}"))
+            .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Npcs.Error.UnhideSelected", ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(_disposables);
         UnhideAllButSelectedCommand =
             ReactiveCommand.Create(ExecuteUnhideAllButSelected, canExecuteHideUnhideActions).DisposeWith(_disposables);
         UnhideAllButSelectedCommand.ThrownExceptions
-            .Subscribe(ex => ScrollableMessageBox.ShowError($"Error unhiding unselected: {ExceptionLogger.GetExceptionStack(ex)}"))
+            .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Npcs.Error.UnhideUnselected", ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(_disposables);
 
         var canDeselectAll = this.WhenAnyValue(x => x.CheckedMugshotCount)
             .Select(count => count >= 1);
         DeselectAllCommand = ReactiveCommand.Create(ExecuteDeselectAll, canDeselectAll).DisposeWith(_disposables);
         DeselectAllCommand.ThrownExceptions
-            .Subscribe(ex => ScrollableMessageBox.ShowError($"Error deselecting all: {ExceptionLogger.GetExceptionStack(ex)}"))
+            .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Npcs.Error.DeselectAll", ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(_disposables);
 
         // Bulk live-tile toggle over the checked tiles. The label tracks both
@@ -1304,7 +1306,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             })
             .Switch()
             .StartWith((Checked: 0, Live: 0))
-            .Select(t => t.Live > t.Checked - t.Live ? "2D" : "3D")
+            .Select(t => t.Live > t.Checked - t.Live ? L.T("Npcs.Mugshots.LiveTileLabel2D") : L.T("Npcs.Mugshots.LiveTileLabel3D"))
             .ObserveOn(RxApp.MainThreadScheduler)
             .ToPropertyEx(this, x => x.LiveTileToggleLabel)
             .DisposeWith(_disposables);
@@ -1332,7 +1334,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         ToggleLiveTilesForCheckedCommand = ReactiveCommand
             .Create(ExecuteToggleLiveTilesForChecked, canDeselectAll).DisposeWith(_disposables);
         ToggleLiveTilesForCheckedCommand.ThrownExceptions
-            .Subscribe(ex => ScrollableMessageBox.ShowError($"Error toggling live tiles: {ExceptionLogger.GetExceptionStack(ex)}"))
+            .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Npcs.Error.ToggleLiveTiles", ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(_disposables);
         // --- End NEW Setup ---
 
@@ -1345,32 +1347,32 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
 
         ImportChoicesFromLoadOrderCommand.ThrownExceptions
             .Subscribe(ex =>
-                ScrollableMessageBox.ShowError($"Error importing choices from load order: {ExceptionLogger.GetExceptionStack(ex)}",
-                    "Import Error"))
+                ScrollableMessageBox.ShowError(L.F("Npcs.Error.ImportFromLoadOrder", ExceptionLogger.GetExceptionStack(ex)),
+                    L.T("Npcs.Choices.ImportError")))
             .DisposeWith(_disposables);
         RandomizeChoicesCommand.ThrownExceptions
             .Subscribe(ex =>
-                ScrollableMessageBox.ShowError($"Error randomizing choices: {ExceptionLogger.GetExceptionStack(ex)}",
-                    "Randomize Error"))
+                ScrollableMessageBox.ShowError(L.F("Npcs.Error.Randomize", ExceptionLogger.GetExceptionStack(ex)),
+                    L.T("Npcs.Choices.RandomizeError")))
             .DisposeWith(_disposables);
         ExportChoicesCommand.ThrownExceptions
             .Subscribe(ex =>
-                ScrollableMessageBox.ShowError($"Error exporting choices: {ExceptionLogger.GetExceptionStack(ex)}", "Export Error"))
+                ScrollableMessageBox.ShowError(L.F("Npcs.Error.Export", ExceptionLogger.GetExceptionStack(ex)), L.T("Npcs.Choices.ExportError")))
             .DisposeWith(_disposables);
         ImportChoicesCommand.ThrownExceptions
             .Subscribe(ex =>
-                ScrollableMessageBox.ShowError($"Error importing choices: {ExceptionLogger.GetExceptionStack(ex)}", "Import Error"))
+                ScrollableMessageBox.ShowError(L.F("Npcs.Error.Import", ExceptionLogger.GetExceptionStack(ex)), L.T("Npcs.Choices.ImportError")))
             .DisposeWith(_disposables);
         ClearChoicesCommand.ThrownExceptions
-            .Subscribe(ex => ScrollableMessageBox.ShowError($"Error clearing choices: {ExceptionLogger.GetExceptionStack(ex)}", "Clear Error"))
+            .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Npcs.Error.Clear", ExceptionLogger.GetExceptionStack(ex)), L.T("Npcs.Choices.ClearError")))
             .DisposeWith(_disposables);
         // --- End Import/Export Setup ---
         
         ShowFavoritesCommand = ReactiveCommand.Create(ShowFavoritesWindowForSharing).DisposeWith(_disposables);
-        ShowFavoritesCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError($"Error opening favorites: {ExceptionLogger.GetExceptionStack(ex)}")).DisposeWith(_disposables);
+        ShowFavoritesCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Npcs.Error.OpenFavorites", ExceptionLogger.GetExceptionStack(ex)))).DisposeWith(_disposables);
 
         AddFavoriteFaceToNpcCommand = ReactiveCommand.Create<VM_NpcsMenuSelection>(ShowFavoritesWindowForApplying).DisposeWith(_disposables);
-        AddFavoriteFaceToNpcCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError($"Error opening favorites: {ExceptionLogger.GetExceptionStack(ex)}")).DisposeWith(_disposables);
+        AddFavoriteFaceToNpcCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Npcs.Error.OpenFavorites", ExceptionLogger.GetExceptionStack(ex)))).DisposeWith(_disposables);
 
 
         if (CurrentNpcAppearanceMods != null && CurrentNpcAppearanceMods.Any())
@@ -1428,8 +1430,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
 
         if (selectedMugshotVMs.Count < 2)
         {
-            ScrollableMessageBox.ShowWarning("Please select at least two valid mugshots to compare.",
-                "Compare Selected");
+            ScrollableMessageBox.ShowWarning(L.T("Npcs.Compare.NeedTwo.Message"),
+                L.T("Npcs.Compare.NeedTwo.Title"));
             return;
         }
 
@@ -1462,7 +1464,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         }
         catch (Exception ex)
         {
-            ScrollableMessageBox.ShowError($"Could not open comparison window: {ExceptionLogger.GetExceptionStack(ex)}", "Error Comparing");
+            ScrollableMessageBox.ShowError(L.F("Npcs.Error.OpenComparisonWindow", ExceptionLogger.GetExceptionStack(ex)), L.T("Npcs.Compare.ErrorTitle"));
             Debug.WriteLine($"Error in ExecuteCompareSelected: {ex}");
         }
         finally
@@ -1642,8 +1644,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
     {
         var dialog = new SaveFileDialog
         {
-            Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*",
-            Title = "Export NPC Choices",
+            Filter = L.T("Npcs.Choices.JsonFileFilter"),
+            Title = L.T("Npcs.Choices.ExportDialogTitle"),
             FileName = "MyNpcChoices.json",
             DefaultExt = "json",
             AddExtension = true
@@ -1676,7 +1678,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                 {
                     // Show the error message on the UI thread.
                     Application.Current.Dispatcher.Invoke(() =>
-                        ScrollableMessageBox.ShowError(exceptionString, "Error while exporting NPC Choices"));
+                        ScrollableMessageBox.ShowError(exceptionString, L.T("Npcs.Choices.ExportFailedTitle")));
                 }
 
                 return wasSuccessful;
@@ -1685,14 +1687,14 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             if (success)
             {
                 ScrollableMessageBox.Show(
-                    $"Successfully exported {selectionsToExport.Count} choices to {Path.GetFileName(dialog.FileName)}.",
-                    "Export Complete");
+                    L.F("Npcs.Choices.ExportComplete.Message", selectionsToExport.Count, Path.GetFileName(dialog.FileName)),
+                    L.T("Npcs.Choices.ExportComplete.Title"));
             }
         }
         catch (Exception ex)
         {
             // Catch any other unexpected exceptions from Task.Run or message boxes.
-            ScrollableMessageBox.ShowError($"Failed to export choices: {ExceptionLogger.GetExceptionStack(ex)}", "Export Error");
+            ScrollableMessageBox.ShowError(L.F("Npcs.Error.ExportFailed", ExceptionLogger.GetExceptionStack(ex)), L.T("Npcs.Choices.ExportError"));
         }
     }
 
@@ -1701,13 +1703,13 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         int currentCount = _settings.SelectedAppearanceMods.Count;
         if (currentCount == 0)
         {
-            ScrollableMessageBox.Show("There are no choices to clear.", "No Choices");
+            ScrollableMessageBox.Show(L.T("Npcs.Choices.NothingToClear.Message"), L.T("Npcs.Choices.NothingToClear.Title"));
             return;
         }
 
         if (!ScrollableMessageBox.Confirm(
-                $"Are you sure you want to clear all {currentCount} of your current NPC choices? This action cannot be undone.",
-                "Confirm Clear Choices", MessageBoxImage.Warning))
+                L.F("Npcs.Choices.ConfirmClear.Message", currentCount),
+                L.T("Npcs.Choices.ConfirmClear.Title"), MessageBoxImage.Warning))
         {
             return; // User cancelled
         }
@@ -1728,8 +1730,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
     private async Task ImportChoicesFromLoadOrderAsync()
     {
         if (!ScrollableMessageBox.Confirm(
-                "This will overwrite your current choices based on your load order. This action cannot be undone. Are you sure you want to continue?",
-                "Confirm Import Choices", MessageBoxImage.Warning))
+                L.T("Npcs.LoadOrderImport.Confirm.Message"),
+                L.T("Npcs.LoadOrderImport.Confirm.Title"), MessageBoxImage.Warning))
         {
             return; // User cancelled
         }
@@ -1787,19 +1789,19 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         // Display results on the UI thread after the work is done.
         if (missingNpcs.Any())
         {
-            string message = "The following NPCs could not be found in your load order and were skipped:" +
+            string message = L.T("Npcs.LoadOrderImport.Missing.Message") +
                              Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, missingNpcs);
-            ScrollableMessageBox.ShowWarning(message, "Missing NPCs");
+            ScrollableMessageBox.ShowWarning(message, L.T("Npcs.LoadOrderImport.Missing.Title"));
         }
 
         if (unMatchedNpcs.Any())
         {
-            string message = "A winning mod could not be identified for the following NPCs:" + Environment.NewLine +
+            string message = L.T("Npcs.LoadOrderImport.Unassigned.Message") + Environment.NewLine +
                              Environment.NewLine + string.Join(Environment.NewLine, unMatchedNpcs);
-            ScrollableMessageBox.ShowWarning(message, "Unassigned NPCs");
+            ScrollableMessageBox.ShowWarning(message, L.T("Npcs.LoadOrderImport.Unassigned.Title"));
         }
         
-        ScrollableMessageBox.Show("Import from load order complete.", "Import Complete");
+        ScrollableMessageBox.Show(L.T("Npcs.LoadOrderImport.Complete.Message"), L.T("Npcs.LoadOrderImport.Complete.Title"));
     }
 
     // One eligible appearance for an NPC during randomize. OwnModSetting is set only
@@ -2053,46 +2055,43 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         if (!applicableNpcs.Any())
         {
             var nothingMessage = new StringBuilder();
-            nothingMessage.Append(
-                "No NPCs in the selected set have an eligible appearance under these options. " +
-                "Make sure at least one source mod is checked (and, for borrowed faces, that 'Allow shared appearances' is enabled).");
+            nothingMessage.Append(L.T("Npcs.Randomize.Nothing.Message"));
             if (singleOptionSkipCount > 0)
             {
                 nothingMessage.AppendLine();
                 nothingMessage.AppendLine();
-                nothingMessage.Append($"{singleOptionSkipCount} NPC(s) have exactly one eligible appearance — " +
-                                      "check 'Allow single-option NPCs' to include them.");
+                nothingMessage.Append(L.F("Npcs.Randomize.Nothing.SingleOption", singleOptionSkipCount));
             }
 
-            ScrollableMessageBox.Show(nothingMessage.ToString(), "Nothing to Randomize");
+            ScrollableMessageBox.Show(nothingMessage.ToString(), L.T("Npcs.Randomize.Nothing.Title"));
             return;
         }
 
         int overwriteCount = applicableNpcs.Count(n => _consistencyProvider.DoesNpcHaveSelection(n.NpcFormKey));
 
         var confirmation = new StringBuilder();
-        confirmation.AppendLine($"This will pick a random appearance for {applicableNpcs.Count} NPC(s) from the {(scope == RandomizeScope.AllNpcs ? "full" : "current (filtered)")} list.");
+        confirmation.AppendLine(scope == RandomizeScope.AllNpcs
+            ? L.F("Npcs.Randomize.Confirm.IntroFull", applicableNpcs.Count)
+            : L.F("Npcs.Randomize.Confirm.IntroFiltered", applicableNpcs.Count));
         if (noEligibleCount > 0)
         {
             confirmation.AppendLine();
-            confirmation.AppendLine($"{noEligibleCount} NPC(s) in the set have no eligible appearance under these options and will be skipped.");
+            confirmation.AppendLine(L.F("Npcs.Randomize.Confirm.NoEligible", noEligibleCount));
         }
         if (singleOptionSkipCount > 0)
         {
             confirmation.AppendLine();
-            confirmation.AppendLine($"{singleOptionSkipCount} NPC(s) have only one eligible appearance and will be left alone " +
-                                    "('Allow single-option NPCs' is off).");
+            confirmation.AppendLine(L.F("Npcs.Randomize.Confirm.SingleOption", singleOptionSkipCount));
         }
         if (overwriteCount > 0)
         {
             confirmation.AppendLine();
-            confirmation.AppendLine($"{overwriteCount} NPC(s) already have a selection that will be replaced — or removed, " +
-                                    "for any NPC no appearance can be picked for. This action cannot be undone.");
+            confirmation.AppendLine(L.F("Npcs.Randomize.Confirm.Overwrite", overwriteCount));
         }
         confirmation.AppendLine();
-        confirmation.Append("Are you sure you want to proceed?");
+        confirmation.Append(L.T("Npcs.Common.ConfirmProceed"));
 
-        if (!ScrollableMessageBox.Confirm(confirmation.ToString(), "Confirm Randomize",
+        if (!ScrollableMessageBox.Confirm(confirmation.ToString(), L.T("Npcs.Randomize.Confirm.Title"),
                 overwriteCount > 0 ? MessageBoxImage.Warning : MessageBoxImage.Question))
         {
             return;
@@ -2152,7 +2151,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         if (applicableNpcs.Count > BulkSelectionSplashThreshold)
         {
             splash = VM_SplashScreen.InitializeAndShow(App.ProgramVersion, isModal: true);
-            splash.UpdateStep("Randomizing Selections", applicableNpcs.Count);
+            splash.UpdateStep(L.T("Npcs.Randomize.Progress"), applicableNpcs.Count);
             // Let the splash render its initial state before we hand the work off.
             await Task.Yield();
         }
@@ -2196,7 +2195,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                                 if (!allowDuplicateShares &&
                                     usedShares.Contains((candidate.ModName, candidate.SourceKey)))
                                 {
-                                    candidateFailures.Add($"{candidate.ModName}: borrowed face from {candidate.SourceKey} is already used by another NPC");
+                                    candidateFailures.Add(L.F("Npcs.Randomize.Failure.BorrowedFaceUsed", candidate.ModName, candidate.SourceKey));
                                     continue;
                                 }
 
@@ -2304,7 +2303,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                         }
                         catch (Exception ex)
                         {
-                            candidateFailures.Add($"{candidate.ModName}: threw while parsing its plugin ({ex.GetType().Name}: {ex.Message})");
+                            candidateFailures.Add(L.F("Npcs.Randomize.Failure.ParseThrew", candidate.ModName, ex.GetType().Name, ex.Message));
                             Debug.WriteLine($"Randomize: skipping {candidate.ModName} for {npcVM.NpcFormKeyString} -- {ex}");
                         }
                     }
@@ -2364,9 +2363,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                                                        templateName.Contains(templateFk.ToString(), StringComparison.OrdinalIgnoreCase)
                                     ? templateFk.ToString()
                                     : $"{templateName} ({templateFk})";
-                                exhaustedDetail =
-                                    $"Templated NPC: uses the appearance of its template, {templateLabel}, " +
-                                    "since no valid appearance could be selected from the options.";
+                                exhaustedDetail = L.F("Npcs.Randomize.Detail.TemplatedFallback", templateLabel);
                             }
                             fullyExhausted.Add((npcVM.DisplayName, npcVM.NpcFormKeyString, exhaustedDetail,
                                 candidateFailures, npcVM.WinningOverrideHasTemplate));
@@ -2397,9 +2394,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         }
 
         string summary = totalAffectedCount > successCount
-            ? $"Randomized appearances for {successCount} NPC(s) " +
-              $"(plus {totalAffectedCount - successCount} template(s))."
-            : $"Randomized appearances for {successCount} NPC(s).";
+            ? L.F("Npcs.Randomize.Summary.WithTemplates", successCount, totalAffectedCount - successCount)
+            : L.F("Npcs.Randomize.Summary", successCount);
 
         // Outcome notes — context that applies to a whole class of NPCs, kept out of the
         // per-NPC issue rows.
@@ -2415,7 +2411,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         var issueRows = new List<RandomizeIssueRow>();
         foreach (var (npc, formKey, detail, failures, isTemplated) in fullyExhausted)
         {
-            issueRows.Add(new RandomizeIssueRow("No candidate passed validation", npc, formKey, detail)
+            issueRows.Add(new RandomizeIssueRow(L.T("Npcs.Randomize.Issue.NoCandidatePassed"), npc, formKey, detail)
             {
                 CandidateFailures = failures,
                 IsTemplated = isTemplated,
@@ -2424,11 +2420,11 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         foreach (var skipped in skippedOutOfLoadOrder)
         {
             var (existingMod, _) = _consistencyProvider.GetSelectedMod(skipped.NpcFormKey);
-            issueRows.Add(new RandomizeIssueRow("Base NPC not found in load order",
+            issueRows.Add(new RandomizeIssueRow(L.T("Npcs.Randomize.Issue.BaseNpcNotInLoadOrder"),
                 skipped.DisplayName, skipped.NpcFormKeyString,
                 string.IsNullOrEmpty(existingMod)
                     ? string.Empty
-                    : $"keeps its existing selection '{existingMod}'")
+                    : L.F("Npcs.Randomize.Detail.KeepsExisting", existingMod))
             {
                 // Not also flagged IsTemplated: these NPCs were never in the run, and an
                 // unresolvable record can't be re-checked anyway — the unloaded toggle
@@ -2450,7 +2446,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                 resultMessage.AppendLine();
                 resultMessage.Append(note);
             }
-            ScrollableMessageBox.Show(resultMessage.ToString(), "Randomize Complete");
+            ScrollableMessageBox.Show(resultMessage.ToString(), L.T("Npcs.Randomize.Complete.Title"));
         }
     }
 
@@ -2558,8 +2554,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
     {
         var dialog = new OpenFileDialog
         {
-            Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*",
-            Title = "Import NPC Choices",
+            Filter = L.T("Npcs.Choices.JsonFileFilter"),
+            Title = L.T("Npcs.Choices.ImportDialogTitle"),
             CheckFileExists = true,
             CheckPathExists = true
         };
@@ -2576,14 +2572,14 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                         out var importedData, out var exceptionStr))
                 {
                     Application.Current.Dispatcher.Invoke(() => 
-                        ScrollableMessageBox.ShowError(exceptionStr, "Failed to Read Import File"));
+                        ScrollableMessageBox.ShowError(exceptionStr, L.T("Npcs.Import.ReadFailed.Title")));
                     return;
                 }
 
                 if (!importedData.Any())
                 {
                     Application.Current.Dispatcher.Invoke(() => 
-                        ScrollableMessageBox.ShowWarning("The selected file is empty or contains no valid data.", "Import Warning"));
+                        ScrollableMessageBox.ShowWarning(L.T("Npcs.Import.Empty.Message"), L.T("Npcs.Import.Warning.Title")));
                     return;
                 }
 
@@ -2599,42 +2595,39 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                     var reportMessage = new StringBuilder();
                     if (issues.Any())
                     {
-                        reportMessage.AppendLine($"The import file contains {issues.Count} issue(s) that will be skipped. Current choices for those NPCs will be kept.\n");
-                        if(report.MalformedEntries.Any()) reportMessage.AppendLine("--- Malformed Entries ---\n" + string.Join('\n', report.MalformedEntries) + "\n");
-                        if(report.UnresolvedNpcs.Any()) reportMessage.AppendLine("--- Unresolved NPCs ---\n" + string.Join('\n', report.UnresolvedNpcs) + "\n");
-                        if(report.UnrecognizedMods.Any()) reportMessage.AppendLine("--- Unrecognized Mods/Choices ---\n" + string.Join('\n', report.UnrecognizedMods) + "\n");
+                        reportMessage.AppendLine(L.F("Npcs.Import.IssuesSkipped", issues.Count) + "\n");
+                        if(report.MalformedEntries.Any()) reportMessage.AppendLine(L.T("Npcs.Import.Section.Malformed") + "\n" + string.Join('\n', report.MalformedEntries) + "\n");
+                        if(report.UnresolvedNpcs.Any()) reportMessage.AppendLine(L.T("Npcs.Import.Section.Unresolved") + "\n" + string.Join('\n', report.UnresolvedNpcs) + "\n");
+                        if(report.UnrecognizedMods.Any()) reportMessage.AppendLine(L.T("Npcs.Import.Section.Unrecognized") + "\n" + string.Join('\n', report.UnrecognizedMods) + "\n");
                     }
 
                     if (plan.InferredSourceCount > 0)
                     {
-                        reportMessage.AppendLine($"This patch token lacks shared-face donor information for {plan.InferredSourceCount} NPC(s). " +
-                            "Those entries use the target NPC's own face unless a shared-face choice already exists. " +
-                            "Shared faces from that run cannot be reconstructed from this token.\n");
+                        reportMessage.AppendLine(L.F("Npcs.Import.TokenLacksDonors", plan.InferredSourceCount) + "\n");
                         if (plan.ProtectedSharedNpcs.Count > 0)
-                            reportMessage.AppendLine($"Your existing shared-face choices for {plan.ProtectedSharedNpcs.Count} NPC(s) listed in the token will be kept.\n");
+                            reportMessage.AppendLine(L.F("Npcs.Import.SharedChoicesKept", plan.ProtectedSharedNpcs.Count) + "\n");
                     }
 
                     if (plan.Selections.Count == 0)
                     {
                         ScrollableMessageBox.ShowWarning(
-                            "There are no choices to apply. Your current choices have not changed.\n\n" + reportMessage,
-                            "Import Warning");
+                            L.T("Npcs.Import.NothingToApply") + "\n\n" + reportMessage,
+                            L.T("Npcs.Import.Warning.Title"));
                         return;
                     }
 
-                    reportMessage.AppendLine($"Import {plan.Selections.Count} choice(s), replacing any current choices for those NPCs?");
+                    reportMessage.AppendLine(L.F("Npcs.Import.ConfirmQuestion", plan.Selections.Count));
                     var icon = issues.Any() || plan.InferredSourceCount > 0 ? MessageBoxImage.Warning : MessageBoxImage.Question;
                     bool? keepMissing;
                     if (plan.MissingNpcs.Count > 0)
                     {
-                        reportMessage.AppendLine($"\nYou currently have choices for {plan.MissingNpcs.Count} NPC(s) not listed in this file. " +
-                            "Choose whether to keep or clear those choices. Cancel leaves all choices unchanged.");
-                        keepMissing = ScrollableMessageBox.ChooseWithCancel(reportMessage.ToString(), "Confirm Import",
-                            "Import & Keep Others", "Import & Clear Others", icon);
+                        reportMessage.AppendLine("\n" + L.F("Npcs.Import.MissingNpcsQuestion", plan.MissingNpcs.Count));
+                        keepMissing = ScrollableMessageBox.ChooseWithCancel(reportMessage.ToString(), L.T("Npcs.Import.Confirm.Title"),
+                            L.T("Npcs.Import.KeepOthers"), L.T("Npcs.Import.ClearOthers"), icon);
                     }
                     else
                     {
-                        keepMissing = ScrollableMessageBox.Confirm(reportMessage.ToString(), "Confirm Import", icon)
+                        keepMissing = ScrollableMessageBox.Confirm(reportMessage.ToString(), L.T("Npcs.Import.Confirm.Title"), icon)
                             ? true : null;
                     }
 
@@ -2661,19 +2654,21 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                             }
                         }
                         var missingSummary = plan.MissingNpcs.Count == 0 ? string.Empty :
-                            $" {plan.MissingNpcs.Count} choice(s) for NPCs not listed in the file were {(keepMissing == true ? "kept" : "cleared")}.";
-                        ScrollableMessageBox.Show($"Import complete. {plan.Selections.Count} choices have been applied.{missingSummary}", "Import Successful");
+                            " " + (keepMissing == true
+                                ? L.F("Npcs.Import.MissingKept", plan.MissingNpcs.Count)
+                                : L.F("Npcs.Import.MissingCleared", plan.MissingNpcs.Count));
+                        ScrollableMessageBox.Show(L.F("Npcs.Import.Complete.Message", plan.Selections.Count) + missingSummary, L.T("Npcs.Import.Complete.Title"));
                     }
                     else
                     {
-                        ScrollableMessageBox.Show("Import cancelled by user.", "Import Cancelled");
+                        ScrollableMessageBox.Show(L.T("Npcs.Import.Cancelled.Message"), L.T("Npcs.Import.Cancelled.Title"));
                     }
                 });
             });
         }
         catch (Exception ex)
         {
-            ScrollableMessageBox.ShowError($"An unexpected error occurred during import: {ExceptionLogger.GetExceptionStack(ex)}", "Import Error");
+            ScrollableMessageBox.ShowError(L.F("Npcs.Error.ImportUnexpected", ExceptionLogger.GetExceptionStack(ex)), L.T("Npcs.Choices.ImportError"));
         }
     }
 
@@ -2694,19 +2689,19 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             if (kvp.Value == null || string.IsNullOrWhiteSpace(kvp.Value.ModName) ||
                 string.IsNullOrWhiteSpace(kvp.Value.SourceNpcFormKey))
             {
-                malformed.Add($"- Missing or invalid appearance choice for {kvp.Key} (ModName and SourceNpcFormKey are required).");
+                malformed.Add(L.F("Npcs.Import.Issue.MissingChoice", kvp.Key));
                 continue;
             }
 
             // Validate and parse FormKeys
             if (!FormKey.TryFactory(kvp.Key, out var targetNpcKey))
             {
-                malformed.Add($"- Invalid target NPC FormKey string: {kvp.Key}");
+                malformed.Add(L.F("Npcs.Import.Issue.InvalidTargetFormKey", kvp.Key));
                 continue;
             }
             if (!FormKey.TryFactory(kvp.Value.SourceNpcFormKey, out var sourceNpcKey))
             {
-                malformed.Add($"- Invalid source NPC FormKey string for {targetNpcKey}: {kvp.Value.SourceNpcFormKey}");
+                malformed.Add(L.F("Npcs.Import.Issue.InvalidSourceFormKey", targetNpcKey, kvp.Value.SourceNpcFormKey));
                 continue;
             }
 
@@ -2715,9 +2710,9 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             bool sourceNpcExists = _environmentStateProvider.LinkCache.TryResolve<INpcGetter>(sourceNpcKey, out _);
             bool modExists = availableModNames.Contains(kvp.Value.ModName);
 
-            if (!targetNpcExists) unresolved.Add($"- Target NPC {targetNpcKey} not found in load order.");
-            if (!sourceNpcExists) unresolved.Add($"- Source NPC {sourceNpcKey} (for {targetNpcKey}) not found in load order.");
-            if (!modExists) unrecognized.Add($"- Appearance Mod '{kvp.Value.ModName}' (for {targetNpcKey}) not found or installed.");
+            if (!targetNpcExists) unresolved.Add(L.F("Npcs.Import.Issue.TargetNotFound", targetNpcKey));
+            if (!sourceNpcExists) unresolved.Add(L.F("Npcs.Import.Issue.SourceNotFound", sourceNpcKey, targetNpcKey));
+            if (!modExists) unrecognized.Add(L.F("Npcs.Import.Issue.ModNotFound", kvp.Value.ModName, targetNpcKey));
             
             if (targetNpcExists && sourceNpcExists && modExists)
             {
@@ -2751,7 +2746,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         var modsVm = _lazyModsVm.Value;
         if (modsVm == null)
         {
-            ScrollableMessageBox.ShowError("Mods view model is not available.");
+            ScrollableMessageBox.ShowError(L.T("Npcs.JumpToMod.ModsVmUnavailable"));
             return;
         }
 
@@ -2765,7 +2760,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             var mainWindowVm = _lazyMainWindowVm.Value;
             if (mainWindowVm == null)
             {
-                ScrollableMessageBox.ShowError("Main window view model is not available.");
+                ScrollableMessageBox.ShowError(L.T("Npcs.JumpToMod.MainVmUnavailable"));
                 return;
             }
 
@@ -2810,8 +2805,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         {
             Debug.WriteLine(
                 $"VM_NpcSelectionBar.JumpToMod: Could not find VM_ModSetting with DisplayName: {targetModName}");
-            ScrollableMessageBox.ShowWarning($"Could not find the mod '{targetModName}' in the Mods list.",
-                "Mod Not Found");
+            ScrollableMessageBox.ShowWarning(L.F("Npcs.JumpToMod.NotFound.Message", targetModName),
+                L.T("Npcs.JumpToMod.NotFound.Title"));
         }
     }
     
@@ -2931,7 +2926,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                     if (scannedFileCount % 200 == 0)
                     {
                         var progress = (double)scannedFileCount / fileCount * 100.0;
-                        splashReporter?.UpdateProgress(progress, $"Scanning mugshot files: {scannedFileCount} / {fileCount}");
+                        splashReporter?.UpdateProgress(progress, L.F("Npcs.Init.ScanningMugshotFiles", scannedFileCount, fileCount));
                     }
 
                     try
@@ -2978,7 +2973,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                 }
             }
 
-            splashReporter?.UpdateProgress(100, $"Finished scanning {fileCount.ToString()} Mugshots.");
+            splashReporter?.UpdateProgress(100, L.F("Npcs.Init.FinishedScanningMugshots", fileCount));
         }
         catch (Exception ex)
         {
@@ -3029,9 +3024,9 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
 
         if (_environmentStateProvider.Status != EnvironmentStateProvider.EnvironmentStatus.Valid)
         {
-            splashReporter?.UpdateStep("Environment not valid for NPC list.");
+            splashReporter?.UpdateStep(L.T("Npcs.Init.EnvironmentInvalid"));
             splashReporter?.ShowMessagesOnClose(
-                $"NPC Bar: InitializeAsync: Environment is not valid. You should only see this message if you launch this program and you don't have Skyrim SE/AE installed in your SteamApps directory. Go to your settings and point them at your correct Data folder and Game version.");
+                L.T("Npcs.Init.EnvironmentInvalidMessage"));
 
             _downloadedMugshotData.Clear();
             return;
@@ -3039,7 +3034,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
 
         // --- Scan Mugshots (largely unchanged) ---
         StartupLogger.LogPhase("NPC Initialization - Mugshot Scan");
-        splashReporter?.UpdateStep("Scanning mugshot directory...");
+        splashReporter?.UpdateStep(L.T("Npcs.Init.ScanningMugshotDirectory"));
         StartupLogger.Log("Scanning mugshot directory");
         using (ContextualPerformanceTracer.Trace("InitializeNpcs.ScanMugshots"))
         {
@@ -3048,7 +3043,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         StartupLogger.Log($"Mugshot scan complete, found {_downloadedMugshotData.Count} entries");
 
         await Application.Current.Dispatcher.InvokeAsync(UpdateAvailableNpcGroups);
-        splashReporter?.UpdateStep("Analyzing NPC data...");
+        splashReporter?.UpdateStep(L.T("Npcs.Init.AnalyzingNpcData"));
 
         // --- OPTIMIZATION: New batched approach ---
         Dictionary<FormKey, NpcDisplayData> npcDisplayDataCache = new();
@@ -3076,7 +3071,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
 
             // 3. BATCH PROCESS: Resolve all NPCs in a single pass.
             StartupLogger.Log($"Resolving {allRequiredNpcKeys.Count} unique NPC records");
-            splashReporter?.UpdateStep("Resolving NPC records", allRequiredNpcKeys.Count);
+            splashReporter?.UpdateStep(L.T("Npcs.Init.ResolvingNpcRecords"), allRequiredNpcKeys.Count);
             foreach (var npcFormKey in allRequiredNpcKeys)
             {
                 if (_environmentStateProvider.LinkCache.TryResolve<INpcGetter>(npcFormKey, out var npcGetter))
@@ -3097,7 +3092,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             }
 
             // 4. POPULATE: Create all ViewModel objects from the cached data.
-            splashReporter?.UpdateStep("Creating NPC list", npcDisplayDataCache.Count);
+            splashReporter?.UpdateStep(L.T("Npcs.Init.CreatingNpcList"), npcDisplayDataCache.Count);
 
             // Create VMs for NPCs that were successfully resolved
             foreach (var kvp in npcDisplayDataCache)
@@ -3109,7 +3104,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             }
 
             // Create placeholder VMs for mugshot-only NPCs that couldn't be resolved in the load order
-            splashReporter?.UpdateStep("Adding Loose Mugshots", _downloadedMugshotData.Count);
+            splashReporter?.UpdateStep(L.T("Npcs.Init.AddingLooseMugshots"), _downloadedMugshotData.Count);
             foreach (var mugshotKey in _downloadedMugshotData.Keys)
             {
                 if (!npcViewModelMap.ContainsKey(mugshotKey))
@@ -3138,7 +3133,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
 
             // --- Build template caches ---
             StartupLogger.Log($"NPC list created with {npcViewModelMap.Count} entries, building template index");
-            splashReporter?.UpdateStep("Building template index...");
+            splashReporter?.UpdateStep(L.T("Npcs.Init.BuildingTemplateIndex"));
             
             var newBaseIsTemplate = new HashSet<FormKey>();
             var newOverrideIsTemplate = new HashSet<FormKey>();
@@ -3271,7 +3266,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                         return userFk.ToString();
                     });
                     vm.WinningOverrideTemplateUsersTooltip =
-                        "Winning override template source for:\n" + string.Join("\n", lines);
+                        L.T("Npcs.Template.WinningOverrideSourceFor") + "\n" + string.Join("\n", lines);
                 }
 
                 // Store raw app-mod references with display names baked in
@@ -3297,8 +3292,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                     foreach (var userFk in winJumpUsers)
                     {
                         string label = npcViewModelMap.TryGetValue(userFk, out var userVm)
-                            ? $"{userVm.DisplayName}  (winning override)"
-                            : $"{userFk}  (winning override)";
+                            ? L.F("Npcs.Template.JumpEntryWinningOverride", userVm.DisplayName)
+                            : L.F("Npcs.Template.JumpEntryWinningOverride", userFk);
                         jumpEntries.Add(new TemplateReferenceEntry(label, userFk));
                     }
                 }
@@ -3311,8 +3306,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                         if (jumpEntries.Any(e => e.NpcFormKey.Equals(npcFk)))
                             continue;
                         string label = npcViewModelMap.TryGetValue(npcFk, out var userVm)
-                            ? $"{userVm.DisplayName}  (in [{modName}])"
-                            : $"{npcFk}  (in [{modName}])";
+                            ? L.F("Npcs.Template.JumpEntryInMod", userVm.DisplayName, modName)
+                            : L.F("Npcs.Template.JumpEntryInMod", npcFk, modName);
                         jumpEntries.Add(new TemplateReferenceEntry(label, npcFk));
                     }
                 }
@@ -3326,7 +3321,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         });
 
         // 5. Finalize on UI thread
-        splashReporter?.UpdateStep("Finalizing NPC List...");
+        splashReporter?.UpdateStep(L.T("Npcs.Init.FinalizingNpcList"));
         using (ContextualPerformanceTracer.Trace("InitializeNpcs.FinalCleanup"))
         {
             // Add all created VMs to the final list
@@ -3398,7 +3393,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             _requestScrollToNpcSubject.OnNext(SelectedNpc);
         }
 
-        splashReporter?.UpdateStep("NPC list initialized.");
+        splashReporter?.UpdateStep(L.T("Npcs.Init.NpcListInitialized"));
     }
 
 
@@ -4009,16 +4004,16 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                         var assignment = _consistencyProvider.GetSelectedMod(notif.ReferencedFormKey.Value);
                         if (assignment.ModName != null)
                         {
-                            appearanceVM.IssueNotificationText += "\n" + $"The template NPC is currently set to: {assignment.ModName}";
+                            appearanceVM.IssueNotificationText += "\n" + L.F("Npcs.Template.TemplateNpcSetTo", assignment.ModName);
                             if (!assignment.SourceNpcFormKey.Equals(notif.ReferencedFormKey))
                             {
                                 appearanceVM.IssueNotificationText +=
-                                    $" (using appearance from {assignment.SourceNpcFormKey.ToString()})";
+                                    " " + L.F("Npcs.Template.UsingAppearanceFrom", assignment.SourceNpcFormKey.ToString());
                             }
                         }
                         else
                         {
-                            appearanceVM.IssueNotificationText += "\n" + $"The template NPC does not yet have an appearance mod assigned";
+                            appearanceVM.IssueNotificationText += "\n" + L.T("Npcs.Template.TemplateNpcUnassigned");
                         }
                     }
                 }
@@ -4240,10 +4235,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
     /// is meaningless to most users and worse than saying nothing here.
     /// </summary>
     internal static string BuildPerNpcTemplateTooltip(string modName) =>
-        "This NPC has no face of its own — it normally copies one from another NPC. " +
-        $"Because \"Templated NPCs\" is set to \"{HandlingModeDisplay.ToDisplayString(TemplateHandlingMode.GiveEachNpcOwnCopy)}\", " +
-        $"N.P.C.2 will give it a private copy of that face from '{modName}', so the mod you pick here " +
-        "applies to this NPC normally.";
+        L.F("Npcs.Template.PerNpcCopyTooltip",
+            HandlingModeDisplay.ToDisplayString(TemplateHandlingMode.GiveEachNpcOwnCopy), modName);
 
     /// <summary>
     /// Randomize's note for NPCs it deliberately left alone because they inherit their face through
@@ -4256,9 +4249,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
     /// anyway.</para>
     /// </summary>
     internal static string BuildInheritedTemplateRandomizeNote(int count) =>
-        $"{count} NPC(s) were left without a selection because they copy their appearance from " +
-        "another NPC. They have no face of their own to randomize, and will keep looking like " +
-        "whatever NPC they copy from.";
+        L.F("Npcs.Randomize.Note.InheritedTemplate", count);
 
     /// <summary>
     /// Randomize's note for the selections it removed. Every NPC in the run was offered up for
@@ -4269,9 +4260,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
     /// listed: the confirmation counts the selections that will be overwritten, not these.
     /// </summary>
     internal static string BuildClearedSelectionsRandomizeNote(int count) =>
-        $"{count} NPC(s) had their previous selection removed. Randomize replaces the appearance of " +
-        "every NPC it is given, so any it could not place is left unselected rather than keeping an " +
-        "older pick that the rest of the run has moved past.";
+        L.F("Npcs.Randomize.Note.ClearedSelections", count);
 
     /// <summary>
     /// Randomize's warning for NPCs it excluded because their base NPC record does not resolve in
@@ -4283,10 +4272,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
     /// of letting them fail silently later.
     /// </summary>
     internal static string BuildNotInLoadOrderRandomizeNote(int count) =>
-        $"{count} NPC(s) were skipped because their base NPC record is not in your current load " +
-        "order (its defining plugin is missing or disabled), so the patcher would have nothing to " +
-        "apply an appearance to. Any selection they already have was left unchanged and will fail " +
-        "validation when you run the patcher — enable the defining plugin, or clear the selection.";
+        L.F("Npcs.Randomize.Note.NotInLoadOrder", count);
 
     // You will also need this helper method if you don't have it already.
     private ModKey? GetPluginKeyForNpc(VM_ModSetting? modSetting, FormKey npcFormKey)
@@ -5029,20 +5015,20 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
 
         if (toDeselect.Count == 0 && !hasRandomizedOptions)
         {
-            ScrollableMessageBox.Show("There are no randomized appearances to clear.", "Nothing to Clear");
+            ScrollableMessageBox.Show(L.T("Npcs.ClearRandomized.Nothing.Message"), L.T("Npcs.ClearRandomized.Nothing.Title"));
             return;
         }
 
         var confirm = new StringBuilder();
-        confirm.AppendLine("This will:");
-        confirm.AppendLine($"• Deselect {toDeselect.Count} NPC(s) whose appearance was set by randomization");
-        confirm.AppendLine("• Remove the shared appearance options that randomization added");
+        confirm.AppendLine(L.T("Npcs.ClearRandomized.Confirm.Intro"));
+        confirm.AppendLine(L.F("Npcs.ClearRandomized.Confirm.Deselect", toDeselect.Count));
+        confirm.AppendLine(L.T("Npcs.ClearRandomized.Confirm.RemoveShared"));
         confirm.AppendLine();
-        confirm.AppendLine("Your manually-chosen selections and manually-shared faces are not affected.");
+        confirm.AppendLine(L.T("Npcs.ClearRandomized.Confirm.ManualUnaffected"));
         confirm.AppendLine();
-        confirm.Append("Continue?");
+        confirm.Append(L.T("Npcs.ClearRandomized.Confirm.Continue"));
 
-        if (!ScrollableMessageBox.Confirm(confirm.ToString(), "Clear Randomized NPCs", MessageBoxImage.Warning))
+        if (!ScrollableMessageBox.Confirm(confirm.ToString(), L.T("Npcs.ClearRandomized.Confirm.Title"), MessageBoxImage.Warning))
         {
             return;
         }
@@ -5062,7 +5048,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
 
         _lazyVmSettings.Value?.RequestThrottledSave();
 
-        ScrollableMessageBox.Show($"Cleared randomized appearances for {toDeselect.Count} NPC(s).", "Clear Complete");
+        ScrollableMessageBox.Show(L.F("Npcs.ClearRandomized.Complete.Message", toDeselect.Count), L.T("Npcs.ClearRandomized.Complete.Title"));
     }
 
     public void RefreshCurrentNpcAppearanceSources()
@@ -5182,8 +5168,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                     if (!plugins.TryGetValue(availablePlugins.First(), out sourcePlugin))
                     {
                         var chainStr = string.Join(" -> ", templateChain.Select(x => $"{x.displayName} ({x.formKey})"));
-                        return (false, $"{targetNpcName}: Could not find plugin {availablePlugins.First()}" +
-                                      (templateChain.Any() ? $"\n  Template chain: {chainStr} -> {currentFormKey}" : ""), true,
+                        return (false, L.F("Npcs.Validation.PluginNotFound", targetNpcName, availablePlugins.First()) +
+                                      (templateChain.Any() ? "\n  " + L.F("Npcs.Validation.TemplateChainTo", chainStr, currentFormKey) : ""), true,
                                       templateChain, fromLinkCacheOnly);
                     }
                 }
@@ -5192,16 +5178,16 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                     if (!plugins.TryGetValue(disambiguation, out sourcePlugin))
                     {
                         var chainStr = string.Join(" -> ", templateChain.Select(x => $"{x.displayName} ({x.formKey})"));
-                        return (false, $"{targetNpcName}: Could not find disambiguated plugin {disambiguation}" +
-                                      (templateChain.Any() ? $"\n  Template chain: {chainStr} -> {currentFormKey}" : ""), true,
+                        return (false, L.F("Npcs.Validation.DisambiguatedPluginNotFound", targetNpcName, disambiguation) +
+                                      (templateChain.Any() ? "\n  " + L.F("Npcs.Validation.TemplateChainTo", chainStr, currentFormKey) : ""), true,
                                       templateChain, fromLinkCacheOnly);
                     }
                 }
                 else
                 {
                     var chainStr = string.Join(" -> ", templateChain.Select(x => $"{x.displayName} ({x.formKey})"));
-                    return (false, $"{targetNpcName}: Could not determine source plugin (multiple options)" +
-                                  (templateChain.Any() ? $"\n  Template chain: {chainStr} -> {currentFormKey}" : ""), true,
+                    return (false, L.F("Npcs.Validation.SourcePluginAmbiguous", targetNpcName) +
+                                  (templateChain.Any() ? "\n  " + L.F("Npcs.Validation.TemplateChainTo", chainStr, currentFormKey) : ""), true,
                                   templateChain, fromLinkCacheOnly);
                 }
             }
@@ -5215,14 +5201,14 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             {
                 templateChain.Add((leveledNpcGetter.FormKey, Auxilliary.GetLogString(leveledNpcGetter, _settings.LocalizationLanguage, true)));
                 var chainStr = string.Join(" -> ", templateChain.Select(x => $"{x.displayName} ({x.formKey})"));
-                return (false, $"{targetNpcName}: Template chain ends with Leveled NPC\n  Template chain: {chainStr}", true,
+                return (false, L.F("Npcs.Validation.ChainEndsWithLeveledNpc", targetNpcName) + "\n  " + L.F("Npcs.Validation.TemplateChain", chainStr), true,
                         templateChain, fromLinkCacheOnly);
             }
             else
             {
                 var chainStr = string.Join(" -> ", templateChain.Select(x => $"{x.displayName} ({x.formKey})"));
-                return (false, $"{targetNpcName}: Template {currentFormKey} not found in load order" +
-                              (templateChain.Any() ? $"\n  Template chain: {chainStr} -> {currentFormKey}" : ""), true,
+                return (false, L.F("Npcs.Validation.TemplateNotInLoadOrder", targetNpcName, currentFormKey) +
+                              (templateChain.Any() ? "\n  " + L.F("Npcs.Validation.TemplateChainTo", chainStr, currentFormKey) : ""), true,
                               templateChain, fromLinkCacheOnly);
             }
 
@@ -5235,8 +5221,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                     if (currentNpcGetter == null)
                     {
                         var chainStr = string.Join(" -> ", templateChain.Select(x => $"{x.displayName} ({x.formKey})"));
-                        return (false, $"{targetNpcName}: Template {currentFormKey} not found in plugin {sourcePlugin.ModKey.FileName}" +
-                                      (templateChain.Any() ? $"\n  Template chain: {chainStr} -> {currentFormKey}" : ""), true,
+                        return (false, L.F("Npcs.Validation.TemplateNotInPlugin", targetNpcName, currentFormKey, sourcePlugin.ModKey.FileName) +
+                                      (templateChain.Any() ? "\n  " + L.F("Npcs.Validation.TemplateChainTo", chainStr, currentFormKey) : ""), true,
                                       templateChain, fromLinkCacheOnly);
                     }
                 }
@@ -5252,10 +5238,10 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                         // usually dies on the STARTING record, and a one-entry breadcrumb reads
                         // as a chain that does not exist. When the defect sits deeper, the broken
                         // record is named directly instead of dumping the whole walk.
-                        string where = templateChain.Count > 1
-                            ? $" (on template {templateChain[^1].displayName})"
-                            : string.Empty;
-                        return (false, $"{targetNpcName}: Template flag set but no template specified{where}", true,
+                        string message = templateChain.Count > 1
+                            ? L.F("Npcs.Validation.TemplateFlagNoTemplateOn", targetNpcName, templateChain[^1].displayName)
+                            : L.F("Npcs.Validation.TemplateFlagNoTemplate", targetNpcName);
+                        return (false, message, true,
                                 templateChain, fromLinkCacheOnly);
                     }
                     else
@@ -5269,8 +5255,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                             !_environmentStateProvider.LinkCache.TryResolve<ILeveledNpcGetter>(currentFormKey, out _))
                         {
                             var chainStr = string.Join(" -> ", templateChain.Select(x => $"{x.displayName} ({x.formKey})"));
-                            return (false, $"{targetNpcName}: Template {currentFormKey} is not in the game load order (NPC2 cannot add new NPCs to the world)" +
-                                          $"\n  Template chain: {chainStr} -> {currentFormKey}", true,
+                            return (false, L.F("Npcs.Validation.TemplateNotInGameLoadOrder", targetNpcName, currentFormKey) +
+                                          "\n  " + L.F("Npcs.Validation.TemplateChainTo", chainStr, currentFormKey), true,
                                     templateChain, fromLinkCacheOnly);
                         }
                     }
@@ -5287,7 +5273,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         if (cycleCount >= maxCycleCount)
         {
             var chainStr = string.Join(" -> ", templateChain.Select(x => $"{x.displayName} ({x.formKey})"));
-            return (false, $"{targetNpcName}: Template chain exceeded maximum depth of {maxCycleCount}\n  Template chain: {chainStr}", 
+            return (false, L.F("Npcs.Validation.ChainTooDeep", targetNpcName, maxCycleCount) + "\n  " + L.F("Npcs.Validation.TemplateChain", chainStr), 
                     true, templateChain, fromLinkCacheOnly);
         }
 
@@ -5304,7 +5290,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
     
         if (isValid && !wasValidated)
         {
-            return (true, "Selection allowed (mugshot-only mod, validation skipped)");
+            return (true, L.T("Npcs.Validation.MugshotOnlySkipped"));
         }
     
         return (isValid, reason);
@@ -5363,21 +5349,20 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                         // the NPC is inherited from a template, so the pick could only ever show
                         // the template's selected look, and the template is already spoken for.
                         return (false,
-                            $"this mod's appearance for the NPC is templated — the NPC would just look like " +
-                            $"its template, {refName}, which already has '{selectedModName}' selected",
+                            L.F("Npcs.Validation.TemplateAlreadySpokenFor", refName, selectedModName),
                             wasValidated, affectedNpcs);
                     }
                 }
                 else if (decidedNpcs != null && decidedNpcs.Contains(refKey))
                 {
                     return (false,
-                        $"template reference {refName} was left unassigned by this run",
+                        L.F("Npcs.Validation.TemplateLeftUnassigned", refName),
                         wasValidated, affectedNpcs);
                 }
                 else if (fromLinkCacheOnly.Contains(refKey))
                 {
                     return (false,
-                        $"'{modSetting.DisplayName}' does not provide an appearance for template reference {refName}, so the templated look cannot be pinned to this mod",
+                        L.F("Npcs.Validation.ModLacksTemplateAppearance", modSetting.DisplayName, refName),
                         wasValidated, affectedNpcs);
                 }
             }
@@ -5479,14 +5464,11 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                     continue;
                 }
 
-                failureReason =
-                    $"plugin '{sourcePlugin.Value.FileName}' requires master '{master.FileName}', which belongs " +
-                    "to this mod entry but is neither in the load order nor set to merge in (enable 'Merge In' " +
-                    "for it under Set Resource Plugins, or enable the plugin)";
+                failureReason = L.F("Npcs.Validation.OwnMasterNotLoaded", sourcePlugin.Value.FileName, master.FileName);
                 return false;
             }
 
-            failureReason = $"plugin '{sourcePlugin.Value.FileName}' is missing required master '{master.FileName}'";
+            failureReason = L.F("Npcs.Validation.MissingMaster", sourcePlugin.Value.FileName, master.FileName);
             return false;
         }
 
@@ -5530,7 +5512,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                 !faceGenLinkCache.TryResolve<INpcGetter>(donorNpcFormKey, out _, ResolveTarget.Origin))
             {
                 failureReason =
-                    $"FaceGen-only appearance: the NPC record {donorNpcFormKey} cannot be resolved from the load order (its defining plugin is missing), so there is no plugin record to pair with the FaceGen files";
+                    L.F("Npcs.Validation.FaceGenOnlyUnresolvable", donorNpcFormKey);
                 return false;
             }
             return true;
@@ -5549,7 +5531,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                 RecordHandler.RecordLookupFallBack.None, out var donorRecord) || donorRecord == null)
         {
             failureReason =
-                $"could not load NPC record {donorNpcFormKey} from '{candidate.DisplayName}'s plugins to validate its dependencies";
+                L.F("Npcs.Validation.DonorRecordUnloadable", donorNpcFormKey, candidate.DisplayName);
             return false;
         }
 
@@ -5589,10 +5571,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                     continue;
                 }
 
-                failureReason =
-                    $"its record from '{candidate.DisplayName}' references {link.FormKey} ({link.Type.Name}), " +
-                    "which resolves neither in the game load order nor in the mod's own plugins — " +
-                    "patching would produce a plugin with a missing master";
+                failureReason = L.F("Npcs.Validation.UnresolvableReference", candidate.DisplayName, link.FormKey, link.Type.Name);
                 return false;
             }
         }
@@ -5623,22 +5602,22 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
 
         if (!applicableNpcs.Any())
         {
-            ScrollableMessageBox.Show($"The mod '{targetModName}' is not a direct appearance source for any known NPCs.", "No Applicable NPCs");
+            ScrollableMessageBox.Show(L.F("Npcs.Bulk.NoApplicable.AllMessage", targetModName), L.T("Npcs.Bulk.NoApplicable.Title"));
             return;
         }
 
         // Add a confirmation dialog for this potentially large-scale change.
         var confirmationMessage =
-            $"This will set the appearance for {applicableNpcs.Count} NPC(s) to '{targetModName}'.\n\n";
+            L.F("Npcs.Bulk.Confirm.Intro", applicableNpcs.Count, targetModName) + "\n\n";
 
         if (referenceMod.AssociatedModSetting == null ||
             !referenceMod.AssociatedModSetting.CorrespondingFolderPaths.Any())
         {
-            confirmationMessage += $"Since only mugshots for '{referenceMod.ModName}' are installed, without the actual mod, validation can't be performed. If the mod contains templated NPCs, their appearances may get bugged without validation. It is safer to install the mod and then batch-apply it so that validation can be performed. Continue anyway?" + "\n\n";
+            confirmationMessage += L.F("Npcs.Bulk.Confirm.MugshotOnlyWarning", referenceMod.ModName) + "\n\n";
         }
-        confirmationMessage += "Are you sure you want to proceed?";
+        confirmationMessage += L.T("Npcs.Common.ConfirmProceed");
 
-        if (!ScrollableMessageBox.Confirm(confirmationMessage, "Confirm Bulk Selection"))
+        if (!ScrollableMessageBox.Confirm(confirmationMessage, L.T("Npcs.Bulk.Confirm.Title")))
         {
             return;
         }
@@ -5652,7 +5631,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         if (applicableNpcs.Count > BulkSelectionSplashThreshold)
         {
             splash = VM_SplashScreen.InitializeAndShow(App.ProgramVersion, isModal: true);
-            splash.UpdateStep("Analyzing Selections", applicableNpcs.Count);
+            splash.UpdateStep(L.T("Npcs.Bulk.Progress"), applicableNpcs.Count);
             // Give the splash window a chance to render before we start the synchronous work.
             await Task.Yield();
         }
@@ -5709,25 +5688,24 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         var resultMessage = new StringBuilder();
         if (totalAffectedCount > successCount)
         {
-            resultMessage.AppendLine($"Successfully set '{targetModName}' for {successCount} NPC(s) " +
-                                    $"(plus {totalAffectedCount - successCount} template(s)).");
+            resultMessage.AppendLine(L.F("Npcs.Bulk.Result.SetWithTemplates", targetModName, successCount, totalAffectedCount - successCount));
         }
         else
         {
-            resultMessage.AppendLine($"Successfully set '{targetModName}' for {successCount} NPC(s).");
+            resultMessage.AppendLine(L.F("Npcs.Bulk.Result.Set", targetModName, successCount));
         }
         
         if (validationFailures.Any())
         {
             resultMessage.AppendLine();
-            resultMessage.AppendLine($"{validationFailures.Count} NPC(s) were skipped due to validation issues:");
+            resultMessage.AppendLine(L.F("Npcs.Bulk.Result.Skipped", validationFailures.Count));
             resultMessage.AppendLine();
             foreach (var failure in validationFailures)
             {
                 resultMessage.AppendLine($"• {failure}");
             }
             
-            ScrollableMessageBox.ShowWarning(resultMessage.ToString(), "Bulk Selection Complete with Warnings");
+            ScrollableMessageBox.ShowWarning(resultMessage.ToString(), L.T("Npcs.Bulk.Result.WarningsTitle"));
         }
         else
         {
@@ -5751,24 +5729,24 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         if (!applicableNpcs.Any())
         {
             string message = onlyAvailable
-                ? $"The mod '{targetModName}' is not an available appearance source for any of the currently visible NPCs."
-                : $"The mod '{targetModName}' is not a valid appearance source for any of the currently visible NPCs.";
-            ScrollableMessageBox.Show(message, "No Applicable NPCs");
+                ? L.F("Npcs.Bulk.NoApplicable.VisibleAvailableMessage", targetModName)
+                : L.F("Npcs.Bulk.NoApplicable.VisibleMessage", targetModName);
+            ScrollableMessageBox.Show(message, L.T("Npcs.Bulk.NoApplicable.Title"));
             return;
         }
 
         // The confirmation message is customized based on the action
         var confirmationMessage =
-            $"This will set the appearance for {applicableNpcs.Count} NPC(s) to '{targetModName}'.\n\n";
+            L.F("Npcs.Bulk.Confirm.Intro", applicableNpcs.Count, targetModName) + "\n\n";
 
         if (referenceMod.AssociatedModSetting == null ||
             !referenceMod.AssociatedModSetting.CorrespondingFolderPaths.Any())
         {
-            confirmationMessage += $"Since only mugshots for '{referenceMod.ModName}' are installed, without the actual mod, validation can't be performed. If the mod contains templated NPCs, their appearances may get bugged without validation. It is safer to install the mod and then batch-apply it so that validation can be performed. Continue anyway?" + "\n\n";
+            confirmationMessage += L.F("Npcs.Bulk.Confirm.MugshotOnlyWarning", referenceMod.ModName) + "\n\n";
         }
-        confirmationMessage += "Are you sure you want to proceed?";
+        confirmationMessage += L.T("Npcs.Common.ConfirmProceed");
 
-        if (!ScrollableMessageBox.Confirm(confirmationMessage, "Confirm Bulk Selection"))
+        if (!ScrollableMessageBox.Confirm(confirmationMessage, L.T("Npcs.Bulk.Confirm.Title")))
         {
             return;
         }
@@ -5782,7 +5760,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         if (applicableNpcs.Count > BulkSelectionSplashThreshold)
         {
             splash = VM_SplashScreen.InitializeAndShow(App.ProgramVersion, isModal: true);
-            splash.UpdateStep("Analyzing Selections", applicableNpcs.Count);
+            splash.UpdateStep(L.T("Npcs.Bulk.Progress"), applicableNpcs.Count);
             await Task.Yield();
         }
 
@@ -5836,25 +5814,24 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         var resultMessage = new StringBuilder();
         if (totalAffectedCount > successCount)
         {
-            resultMessage.AppendLine($"Successfully set '{targetModName}' for {successCount} visible NPC(s) " +
-                                    $"(plus {totalAffectedCount - successCount} template(s)).");
+            resultMessage.AppendLine(L.F("Npcs.Bulk.Result.SetVisibleWithTemplates", targetModName, successCount, totalAffectedCount - successCount));
         }
         else
         {
-            resultMessage.AppendLine($"Successfully set '{targetModName}' for {successCount} visible NPC(s).");
+            resultMessage.AppendLine(L.F("Npcs.Bulk.Result.SetVisible", targetModName, successCount));
         }
         
         if (validationFailures.Any())
         {
             resultMessage.AppendLine();
-            resultMessage.AppendLine($"{validationFailures.Count} NPC(s) were skipped due to validation issues:");
+            resultMessage.AppendLine(L.F("Npcs.Bulk.Result.Skipped", validationFailures.Count));
             resultMessage.AppendLine();
             foreach (var failure in validationFailures)
             {
                 resultMessage.AppendLine($"• {failure}");
             }
             
-            ScrollableMessageBox.ShowWarning(resultMessage.ToString(), "Bulk Selection Complete with Warnings");
+            ScrollableMessageBox.ShowWarning(resultMessage.ToString(), L.T("Npcs.Bulk.Result.WarningsTitle"));
         }
         else
         {
@@ -5880,13 +5857,13 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
 
         if (!npcsToUnselect.Any())
         {
-            ScrollableMessageBox.Show($"No NPCs currently have '{targetModName}' selected.", "No Action Taken");
+            ScrollableMessageBox.Show(L.F("Npcs.Unselect.NoneSelected", targetModName), L.T("Npcs.Unselect.NoActionTitle"));
             return;
         }
 
         // Display the confirmation dialog with the required warning message.
-        string confirmationMessage = $"{npcsToUnselect.Count} NPC selections will be cleared, and will no longer have an appearance selected. Are you sure you want to proceed?";
-        if (!ScrollableMessageBox.Confirm(confirmationMessage, "Confirm Bulk Unselection", MessageBoxImage.Warning))
+        string confirmationMessage = L.F("Npcs.Unselect.Confirm.Message", npcsToUnselect.Count);
+        if (!ScrollableMessageBox.Confirm(confirmationMessage, L.T("Npcs.Unselect.Confirm.Title"), MessageBoxImage.Warning))
         {
             return;
         }
@@ -5921,13 +5898,13 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
 
         if (!npcsToUnselect.Any())
         {
-            ScrollableMessageBox.Show($"No currently visible NPCs have '{targetModName}' selected.", "No Action Taken");
+            ScrollableMessageBox.Show(L.F("Npcs.Unselect.NoneVisibleSelected", targetModName), L.T("Npcs.Unselect.NoActionTitle"));
             return;
         }
 
         // Display the confirmation dialog for visible NPCs.
-        string confirmationMessage = $"{npcsToUnselect.Count} visible NPC selections will be cleared, and will no longer have an appearance selected. Are you sure you want to proceed?";
-        if (!ScrollableMessageBox.Confirm(confirmationMessage, "Confirm Visible Unselection", MessageBoxImage.Warning))
+        string confirmationMessage = L.F("Npcs.Unselect.ConfirmVisible.Message", npcsToUnselect.Count);
+        if (!ScrollableMessageBox.Confirm(confirmationMessage, L.T("Npcs.Unselect.ConfirmVisible.Title"), MessageBoxImage.Warning))
         {
             return;
         }
@@ -5976,7 +5953,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             if (carriers.Count > 1)
             {
                 return (default, true,
-                    $"{npc.DisplayName}: '{referenceMod.ModName}' supplies {carriers.Count} different appearances for this NPC; pick one manually");
+                    L.F("Npcs.Validation.MultipleCarriers", npc.DisplayName, referenceMod.ModName, carriers.Count));
             }
         }
 
@@ -6230,16 +6207,16 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         if (count == 0)
         {
             ScrollableMessageBox.Show(
-                $"All {FilteredNpcs.Count} currently visible NPCs are already in the group '{groupName}'.",
-                "Nothing to Add");
+                L.F("Npcs.Groups.NothingToAdd.Message", FilteredNpcs.Count, groupName),
+                L.T("Npcs.Groups.NothingToAdd.Title"));
             return false;
         }
-        string alreadyNote = alreadyInGroup > 0 ? $" ({alreadyInGroup} visible NPCs are already in it.)" : string.Empty;
+        string alreadyNote = alreadyInGroup > 0 ? " " + L.F("Npcs.Groups.AlreadyInGroupNote", alreadyInGroup) : string.Empty;
         if (!AreAnyFiltersActive())
         {
             if (!ScrollableMessageBox.Confirm(
-                    $"No filters are currently applied. Are you sure you want to add ALL {count} NPCs in your game that aren't in the group '{groupName}' to it?{alreadyNote}",
-                    "Confirm Add All NPCs"))
+                    L.F("Npcs.Groups.ConfirmAddAll.Message", count, groupName) + alreadyNote,
+                    L.T("Npcs.Groups.ConfirmAddAll.Title")))
             {
                 Debug.WriteLine("Add All Visible NPCs to Group cancelled by user (no filters active).");
                 return false;
@@ -6247,8 +6224,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         }
         else
         {
-            if (!ScrollableMessageBox.Confirm($"Add {count} currently visible NPCs to the group '{groupName}'?{alreadyNote}",
-                    "Confirm Add Visible NPCs"))
+            if (!ScrollableMessageBox.Confirm(L.F("Npcs.Groups.ConfirmAddVisible.Message", count, groupName) + alreadyNote,
+                    L.T("Npcs.Groups.ConfirmAddVisible.Title")))
             {
                 Debug.WriteLine("Add All Visible NPCs to Group cancelled by user.");
                 return false;
@@ -6291,15 +6268,15 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         if (count == 0)
         {
             ScrollableMessageBox.Show(
-                $"None of the {FilteredNpcs.Count} currently visible NPCs are in the group '{groupName}'.",
-                "Nothing to Remove");
+                L.F("Npcs.Groups.NothingToRemove.Message", FilteredNpcs.Count, groupName),
+                L.T("Npcs.Groups.NothingToRemove.Title"));
             return false;
         }
         if (!AreAnyFiltersActive())
         {
             if (!ScrollableMessageBox.Confirm(
-                    $"No filters are currently applied. Are you sure you want to remove ALL {count} members of the group '{groupName}' from it?",
-                    "Confirm Remove All NPCs", MessageBoxImage.Warning))
+                    L.F("Npcs.Groups.ConfirmRemoveAll.Message", count, groupName),
+                    L.T("Npcs.Groups.ConfirmRemoveAll.Title"), MessageBoxImage.Warning))
             {
                 Debug.WriteLine("Remove All Visible NPCs from Group cancelled by user (no filters active).");
                 return false;
@@ -6308,8 +6285,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         else
         {
             if (!ScrollableMessageBox.Confirm(
-                    $"Remove {count} currently visible NPCs from the group '{groupName}'?",
-                    "Confirm Remove Visible NPCs"))
+                    L.F("Npcs.Groups.ConfirmRemoveVisible.Message", count, groupName),
+                    L.T("Npcs.Groups.ConfirmRemoveVisible.Title")))
             {
                 Debug.WriteLine("Remove All Visible NPCs from Group cancelled by user.");
                 return false;
@@ -6415,9 +6392,9 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
 
         if (!npcsToUpdate.Any()) return;
 
-        var confirmationMessage = $"This will change the selected appearance for {npcsToUpdate.Count} NPC(s) from '{fromModName} ({fromNpcKey})' to '{toModName} ({toNpcKey})'. Proceed?";
+        var confirmationMessage = L.F("Npcs.MassUpdate.Confirm.Message", npcsToUpdate.Count, fromModName, fromNpcKey, toModName, toNpcKey);
         string imagePath = @"Resources\Replace Selected Mod.png";
-        if (ScrollableMessageBox.Confirm(confirmationMessage, "Confirm Mass Update", displayImagePath: imagePath))
+        if (ScrollableMessageBox.Confirm(confirmationMessage, L.T("Npcs.MassUpdate.Confirm.Title"), displayImagePath: imagePath))
         {
             foreach (var npc in npcsToUpdate)
             {
@@ -6536,16 +6513,16 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         var sb = new StringBuilder();
         if (selectedRefs.Any())
         {
-            sb.Append("Currently selected as template source for:");
+            sb.Append(L.T("Npcs.Template.SelectedAsSourceFor"));
             foreach (var r in selectedRefs)
-                sb.Append($"\n  {r.NpcDisplayName} ({r.NpcFormKey}) in [{r.ModName}]");
+                sb.Append("\n  " + L.F("Npcs.Template.RefInMod", r.NpcDisplayName, r.NpcFormKey, r.ModName));
         }
         if (unselectedRefs.Any())
         {
             if (sb.Length > 0) sb.Append("\n\n");
-            sb.Append("Referenced as template source by (not currently selected):");
+            sb.Append(L.T("Npcs.Template.ReferencedAsSourceBy"));
             foreach (var r in unselectedRefs)
-                sb.Append($"\n  {r.NpcDisplayName} ({r.NpcFormKey}) in [{r.ModName}]");
+                sb.Append("\n  " + L.F("Npcs.Template.RefInMod", r.NpcDisplayName, r.NpcFormKey, r.ModName));
         }
         vm.AppModTemplateTooltip = sb.ToString();
 
@@ -6614,14 +6591,11 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         IEnumerable<(string ModName, FormKey NpcFormKey, string NpcDisplayName)> conflicting)
     {
         var sb = new StringBuilder();
-        sb.Append($"This NPC has [{thisModName}] selected, but these NPCs copy their face from it " +
-                  "and have a different mod selected:");
+        sb.Append(L.F("Npcs.Template.Conflict.Intro", thisModName));
         foreach (var c in conflicting)
-            sb.Append($"\n  {c.NpcDisplayName} ({c.NpcFormKey}) → [{c.ModName}]");
-        sb.Append($"\n\nIn game they will wear this NPC's face from [{thisModName}], not the face picked for them. " +
-                  "To change that, select the same mod for both, or set \"Templated NPCs\" to " +
-                  $"\"{HandlingModeDisplay.ToDisplayString(TemplateHandlingMode.GiveEachNpcOwnCopy)}\" " +
-                  "(in Settings, or per mod in the Mods tab) so each NPC gets its own face.");
+            sb.Append("\n  " + L.F("Npcs.Template.Conflict.Entry", c.NpcDisplayName, c.NpcFormKey, c.ModName));
+        sb.Append("\n\n" + L.F("Npcs.Template.Conflict.Outcome", thisModName,
+            HandlingModeDisplay.ToDisplayString(TemplateHandlingMode.GiveEachNpcOwnCopy)));
         return sb.ToString();
     }
 

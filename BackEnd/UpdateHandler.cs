@@ -141,7 +141,7 @@ public class UpdateHandler
             return;
         }
 
-        splashReporter?.UpdateStep($"Updating settings from version {settingsVersion} to {currentVersion}");
+        splashReporter?.UpdateStep(L.F("App.Update.Step.FromVersion", settingsVersion, currentVersion));
         Debug.WriteLine($"Updating settings from version {settingsVersion} to {currentVersion}");
 
         // --- Update Logic ---
@@ -234,7 +234,7 @@ public class UpdateHandler
     private async Task UpdateTo2_1_6_Final(VM_Mods modsVm, PluginProvider pluginProvider,
         EnvironmentStateProvider environmentStateProvider, VM_SplashScreen? splashReporter)
     {
-        splashReporter?.UpdateStep("Updating to 2.1.6: cleaning up resource-only plugins and stale folders...");
+        splashReporter?.UpdateStep(L.T("App.Update.Step.V216Cleanup"));
 
         var warnings = new System.Collections.Concurrent.ConcurrentBag<NPC_Plugin_Chooser_2.View_Models.InitializationWarning>();
 
@@ -267,7 +267,7 @@ public class UpdateHandler
                 }
                 processed++;
                 splashReporter?.UpdateProgress((double)processed / modsToProcess.Count * 100,
-                    $"Updating mod entry: {modVm.DisplayName}...");
+                    L.F("App.Update.Progress.UpdatingModEntry", modVm.DisplayName));
             }
         });
 
@@ -328,7 +328,7 @@ public class UpdateHandler
     /// </summary>
     private async Task UpdateTo2_2_2_Final(VM_Mods modsVm, VM_SplashScreen? splashReporter)
     {
-        splashReporter?.UpdateStep("Updating to 2.2.2: scanning mods for base game asset overlaps...");
+        splashReporter?.UpdateStep(L.T("App.Update.Step.V222Overlaps"));
 
         var modsToProcess = modsVm.AllModSettings.ToList();
         if (modsToProcess.Count > 0)
@@ -352,7 +352,7 @@ public class UpdateHandler
                 {
                     int current = Interlocked.Increment(ref processed);
                     splashReporter?.UpdateProgress((double)current / modsToProcess.Count * 100,
-                        $"Scanned: {modVm.DisplayName}");
+                        L.F("App.Update.Progress.Scanned", modVm.DisplayName));
                     semaphore.Release();
                 }
             }).ToList();
@@ -384,7 +384,7 @@ public class UpdateHandler
             .ToList();
         if (modsToProcess.Count == 0) return;
 
-        splashReporter?.UpdateStep("Checking mods for edits their NPCs depend on...");
+        splashReporter?.UpdateStep(L.T("App.Update.Step.OverrideNeeds"));
         {
             // Same parallelism shape as UpdateTo2_2_2_Final; the scan itself is about a second per mod.
             var semaphore = new SemaphoreSlim(Environment.ProcessorCount);
@@ -416,7 +416,7 @@ public class UpdateHandler
                 {
                     int current = Interlocked.Increment(ref processed);
                     splashReporter?.UpdateProgress((double)current / modsToProcess.Count * 100,
-                        $"Checked: {modVm.DisplayName}");
+                        L.F("App.Update.Progress.Checked", modVm.DisplayName));
                     semaphore.Release();
                 }
             }).ToList();
@@ -430,7 +430,7 @@ public class UpdateHandler
 
     private async Task RepairResourceOnlyCorruption_2_1_7(VM_Mods modsVm, VM_SplashScreen? splashReporter)
     {
-        splashReporter?.UpdateStep("Checking for mods left in a corrupted resource-only state...");
+        splashReporter?.UpdateStep(L.T("App.Update.Step.V217Corruption"));
 
         var corrupted = modsVm.AllModSettings.Where(IsCorruptedAllResourceOnly).ToList();
         if (corrupted.Count == 0)
@@ -454,7 +454,7 @@ public class UpdateHandler
                 // it can no longer re-corrupt on a second IO blip.
                 vm.ResourceOnlyModKeys.Clear();
 
-                splashReporter?.UpdateStep($"Re-analyzing '{vm.DisplayName}'...");
+                splashReporter?.UpdateStep(L.F("App.Update.Step.Reanalyzing", vm.DisplayName));
                 var (ok, reason) = await modsVm.RefreshSingleModSettingAsync(vm);
                 if (!ok)
                 {
@@ -474,7 +474,7 @@ public class UpdateHandler
 
             processed++;
             splashReporter?.UpdateProgress((double)processed / corrupted.Count * 100,
-                $"Recovered: {vm.DisplayName}");
+                L.F("App.Update.Progress.Recovered", vm.DisplayName));
         }
 
         Debug.WriteLine("2.1.7 recovery complete.");
@@ -606,26 +606,16 @@ public class UpdateHandler
             return;
         }
 
-        var message =
-            """
-            Starting in 2.1.7, FaceFinder downloads and auto-generated mugshots live in their own dedicated folders instead of sharing the curated Mugshots Folder you set up. This lets you switch between curated, FaceFinder, and auto-generated images per NPC without those sources overwriting each other.
+        var message = L.T("App.Update.MugshotSplit.Message");
 
-            Defaults:
-              • FaceFinder cache → <install dir>\FaceFinder Cache
-              • Auto-generated   → <install dir>\AutoGen Mugshots
-              • Curated mugshots stay where you set them.
-
-            Would you like NPC2 to move your existing FaceFinder and auto-generated mugshots out of the curated folder into these new locations now? (Recommended)
-            """;
-
-        if (!ScrollableMessageBox.Confirm(message, "2.1.7 Update: Mugshot Folder Split",
+        if (!ScrollableMessageBox.Confirm(message, L.T("App.Update.MugshotSplit.Title"),
                 MessageBoxImage.Information))
         {
             Debug.WriteLine("2.1.7 mugshot-split: user declined the file migration.");
             return;
         }
 
-        splashReporter?.UpdateStep("Moving legacy FaceFinder and auto-generated mugshots to their new folders...");
+        splashReporter?.UpdateStep(L.T("App.Update.MugshotSplit.Step"));
 
         var oldRoot = Auxilliary.NormalizeFolderForCompare(_settings.MugshotsFolder);
         var ffRoot = Settings.GetEffectiveFaceFinderMugshotsFolder(_settings);
@@ -705,26 +695,24 @@ public class UpdateHandler
         string? failureLogPath)
     {
         var sb = new StringBuilder();
-        sb.AppendLine($"FaceFinder cache:  moved {ffMoved}, skipped {ffSkipped}, failed {ffFailed}");
-        sb.AppendLine($"Auto-generated:    moved {agMoved}, skipped {agSkipped}, failed {agFailed}");
+        sb.AppendLine(L.F("App.Update.MugshotMigration.FaceFinderLine", ffMoved, ffSkipped, ffFailed));
+        sb.AppendLine(L.F("App.Update.MugshotMigration.AutoGenLine", agMoved, agSkipped, agFailed));
 
         if (ffFailed > 0 || agFailed > 0)
         {
             sb.AppendLine();
-            sb.AppendLine(
-                "Some files could not be moved (in use, locked, or destination already " +
-                "occupied). They remain in the curated Mugshots Folder.");
+            sb.AppendLine(L.T("App.Update.MugshotMigration.SomeFailed"));
             if (!string.IsNullOrEmpty(failureLogPath))
             {
                 sb.AppendLine();
-                sb.AppendLine($"Failure details written to:");
+                sb.AppendLine(L.T("App.Update.MugshotMigration.FailureLog"));
                 sb.AppendLine(failureLogPath);
             }
-            ScrollableMessageBox.ShowWarning(sb.ToString(), "2.1.7 Mugshot Migration Complete");
+            ScrollableMessageBox.ShowWarning(sb.ToString(), L.T("App.Update.MugshotMigration.Title"));
         }
         else
         {
-            ScrollableMessageBox.Show(sb.ToString(), "2.1.7 Mugshot Migration Complete",
+            ScrollableMessageBox.Show(sb.ToString(), L.T("App.Update.MugshotMigration.Title"),
                 MessageBoxImage.Information);
         }
     }
@@ -980,7 +968,7 @@ public class UpdateHandler
     private async Task OfferInMemoryArchiveAssets_Initial(VM_SplashScreen? splashReporter)
     {
         await OfferInMemoryArchiveAssets(_settings, _archiveCacheFolders,
-            message => ScrollableMessageBox.Confirm(message, "2.2.6 Update: Mugshot Renderer"),
+            message => ScrollableMessageBox.Confirm(message, L.T("App.Update.ArchiveAssets.Title")),
             splashReporter);
     }
 
@@ -1010,16 +998,14 @@ public class UpdateHandler
         int totalFiles = present.Sum(p => p.Files);
         long totalBytes = present.Sum(p => p.Bytes);
         var message = new StringBuilder();
-        message.AppendLine("In NPC2 2.2.6, the internal mugshot renderer and the 3D preview read assets from BSA archives " +
-                           "directly into memory instead of extracting them to a cache folder first. The images look the same either way.");
+        message.AppendLine(L.T("App.Update.ArchiveAssets.Intro"));
         message.AppendLine();
-        message.AppendLine($"You currently have {totalFiles:N0} extracted files using {FormatSize(totalBytes)} of disk space in:");
+        message.AppendLine(L.F("App.Update.ArchiveAssets.Current", totalFiles, FormatSize(totalBytes)));
         foreach (var p in present) message.AppendLine($"  {p.Folder}");
         message.AppendLine();
-        message.AppendLine("Would you like to delete these files and switch to the new default? " +
-                           "If you choose No, NPC2 keeps extracting files as before.");
+        message.AppendLine(L.T("App.Update.ArchiveAssets.Question"));
         message.AppendLine();
-        message.Append("You can switch back later under Mugshot Settings > \"Read archive files in memory\".");
+        message.Append(L.T("App.Update.ArchiveAssets.SwitchBack"));
 
         if (!confirm(message.ToString()))
         {
@@ -1028,7 +1014,7 @@ public class UpdateHandler
             return ArchiveAssetOfferOutcome.Declined;
         }
 
-        splashReporter?.UpdateStep("Updating to 2.2.6: deleting extracted renderer files...");
+        splashReporter?.UpdateStep(L.T("App.Update.ArchiveAssets.Step"));
         var failures = await Task.Run(() =>
         {
             var failed = new List<string>();
@@ -1043,8 +1029,8 @@ public class UpdateHandler
         {
             // In-memory mode stays on; leftover files are only wasted space.
             ScrollableMessageBox.ShowWarning(
-                "Some extracted renderer files could not be deleted; you can delete them yourself:\n\n" +
-                string.Join("\n", failures), "2.2.6 Update: Mugshot Renderer");
+                L.T("App.Update.ArchiveAssets.DeleteFailed") + "\n\n" +
+                string.Join("\n", failures), L.T("App.Update.ArchiveAssets.Title"));
         }
         Debug.WriteLine($"2.2.6 Update: deleted {totalFiles} extracted renderer files ({totalBytes} bytes).");
         return ArchiveAssetOfferOutcome.Accepted;
@@ -1075,16 +1061,8 @@ public class UpdateHandler
 
     private void UpdateTo2_0_4_Initial()
     {
-        var message =
-            """
-            In previous versions, the "Include Outfits" option was erroneously defaulted to "Enabled". 
-            Changing outfits on an existing save can be problematic because it causes NPCs with 
-            modified outfits to unequip their clothes. 
-
-            If you would like to disable this option, there is now a batch option in the Mods Menu 
-            to enable/disable outfits for all mods.
-            """;
-        ScrollableMessageBox.Show(message, "Updating to 2.0.4");
+        var message = L.T("App.Update.V204.Message");
+        ScrollableMessageBox.Show(message, L.T("App.Update.V204.Title"));
     }
 
     private void UpdateTo2_0_7_Initial()
@@ -1093,15 +1071,9 @@ public class UpdateHandler
 
         if (_settings.UsePortraitCreatorFallback)
         {
-            var message =
-                """
-                The Portrait Creator has received significant updates in the 2.0.7 release. 
-                It is strongly recommended to reset Portrait Creator settings to default. 
+            var message = L.T("App.Update.V207PortraitCreator.Message");
 
-                Would you like to do so?
-                """;
-
-            shouldReset = ScrollableMessageBox.Confirm(message, "Portrait Creator Settings Update");
+            shouldReset = ScrollableMessageBox.Confirm(message, L.T("App.Update.V207PortraitCreator.Title"));
         }
 
         if (shouldReset)
@@ -1447,7 +1419,7 @@ public class UpdateHandler
             modVm.DisplayName != VM_Mods.CreationClubModsettingName &&
             !modVm.IsFaceGenOnlyEntry).ToList();
 
-        splashReporter?.UpdateStep($"Updating to 2.0.4: Scanning mods for injected records...", modsToScan.Count);
+        splashReporter?.UpdateStep(L.T("App.Update.V204.Step"), modsToScan.Count);
 
         var modsWithInjectedRecords = new ConcurrentBag<VM_ModSetting>();
 
@@ -1484,13 +1456,13 @@ public class UpdateHandler
         VM_SplashScreen? splashReporter)
     {
         string messageStr =
-            "Previous versions of NPC Plugin Chooser allowed you to select appearances for NPCs with invalid templates using the Select All From Mod batch action. This could result in bugged appearances in-game for those NPCs. Would you like to scan and automatically de-select these NPCs?";
-        if (!ScrollableMessageBox.Confirm(messageStr, "2.0.7 Update"))
+            L.T("App.Update.V207Selections.Message");
+        if (!ScrollableMessageBox.Confirm(messageStr, L.T("App.Update.V207Selections.Title")))
         {
             return;
         }
 
-        splashReporter?.UpdateStep("Validating existing NPC selections...");
+        splashReporter?.UpdateStep(L.T("App.Update.V207Selections.Step"));
 
         var invalidSelections = new List<(FormKey npcKey, string modName, string reason)>();
 
@@ -1522,14 +1494,13 @@ public class UpdateHandler
         if (invalidSelections.Any())
         {
             var message = new StringBuilder();
-            message.AppendLine($"Found {invalidSelections.Count} invalid NPC selection(s) from previous versions.");
+            message.AppendLine(L.F("App.Update.InvalidSelections.Found", invalidSelections.Count));
             message.AppendLine();
-            message.AppendLine(
-                "These selections have template chain issues that will likely cause incorrect appearances in-game.");
+            message.AppendLine(L.T("App.Update.InvalidSelections.Explanation"));
             message.AppendLine();
-            message.AppendLine("Would you like to deselect these NPCs? (Recommended)");
+            message.AppendLine(L.T("App.Update.InvalidSelections.Question"));
             message.AppendLine();
-            message.AppendLine("Details:");
+            message.AppendLine(L.T("App.Update.InvalidSelections.Details"));
             message.AppendLine();
 
             foreach (var (npcKey, modName, reason) in invalidSelections)
@@ -1537,7 +1508,7 @@ public class UpdateHandler
                 message.AppendLine($"• {reason}");
             }
 
-            if (ScrollableMessageBox.Confirm(message.ToString(), "Invalid NPC Selections Found",
+            if (ScrollableMessageBox.Confirm(message.ToString(), L.T("App.Update.InvalidSelections.Title"),
                     MessageBoxImage.Warning))
             {
                 // User confirmed - deselect all problematic NPCs
@@ -1547,14 +1518,14 @@ public class UpdateHandler
                     Debug.WriteLine($"Deselected invalid selection: {npcKey} -> {modName}");
                 }
 
-                ScrollableMessageBox.Show($"Deselected {invalidSelections.Count} invalid NPC selection(s).",
-                    "Selections Cleared");
+                ScrollableMessageBox.Show(L.F("App.Update.InvalidSelections.Cleared.Message", invalidSelections.Count),
+                    L.T("App.Update.InvalidSelections.Cleared.Title"));
             }
             else
             {
                 ScrollableMessageBox.ShowWarning(
-                    "Invalid selections were kept. These NPCs may have incorrect appearances in-game until you manually correct them.",
-                    "Selections Kept");
+                    L.T("App.Update.InvalidSelections.Kept.Message"),
+                    L.T("App.Update.InvalidSelections.Kept.Title"));
             }
         }
         else
@@ -1565,7 +1536,7 @@ public class UpdateHandler
 
     private async Task UpdateTo2_1_1_Final(VM_Mods modsVm, VM_SplashScreen? splashReporter)
     {
-        splashReporter?.UpdateStep("Caching SkyPatcher Templates...");
+        splashReporter?.UpdateStep(L.T("App.Update.V211.Step"));
 
         // We need empty maps because GetReplacerImportsAsync requires them for resolving editor IDs,
         // though for this specific update we are mostly interested in FormKey matches which don't need the map.
@@ -1601,7 +1572,7 @@ public class UpdateHandler
                 }
 
                 count++;
-                splashReporter?.UpdateProgress((double)count / allMods.Count * 100, $"Scanning {mod.DisplayName}...");
+                splashReporter?.UpdateProgress((double)count / allMods.Count * 100, L.F("App.Update.Progress.Scanning", mod.DisplayName));
             }
         });
 
@@ -1623,7 +1594,7 @@ public class UpdateHandler
         PluginProvider pluginProvider, Auxilliary aux, EnvironmentStateProvider environmentStateProvider, 
         VM_SplashScreen? splashReporter)
     {
-        splashReporter?.UpdateStep("Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains...");
+        splashReporter?.UpdateStep(L.T("App.Update.V213.Step"));
 
         var modsToCheck = modsVm.AllModSettings.ToList();
 
@@ -1648,7 +1619,7 @@ public class UpdateHandler
             {
                 modIndex++;
                 splashReporter?.UpdateProgress((double)modIndex / modsToCheck.Count * 50,
-                    $"Scanning {vm.DisplayName}...");
+                    L.F("App.Update.Progress.Scanning", vm.DisplayName));
 
                 var modFolderPaths = vm.CorrespondingFolderPaths.ToHashSet(StringComparer.OrdinalIgnoreCase);
                 var plugins = pluginProvider.LoadPlugins(vm.CorrespondingModKeys, modFolderPaths, out var loadedPaths);
@@ -1784,12 +1755,7 @@ public class UpdateHandler
         if (flaggedWithAssignments.Any())
         {
             var backupMessage = new StringBuilder();
-            backupMessage.AppendLine(
-                "2.1.3 has updated its NPC loader to exclude non-humanoid template NPCs and NPCs whose " +
-                "template chain terminates in a Leveled NPC, which previously had been erroneously included " +
-                "in the NPC list. You have made a selection for the following " +
-                "NPCs which are slated for removal. Would you like to make a backup of your selections now " +
-                "so that if any of the removals are erroneous, you can restore them by re-importing your list?");
+            backupMessage.AppendLine(L.T("App.Update.V213Backup.Message"));
             backupMessage.AppendLine();
 
             foreach (var fk in flaggedWithAssignments)
@@ -1802,7 +1768,7 @@ public class UpdateHandler
                 backupMessage.AppendLine($"  • {logStr}  →  [{modName}]");
             }
 
-            if (ScrollableMessageBox.Confirm(backupMessage.ToString(), "Backup Selections Before 2.1.3 Update",
+            if (ScrollableMessageBox.Confirm(backupMessage.ToString(), L.T("App.Update.V213Backup.Title"),
                     MessageBoxImage.Warning))
             {
                 // Execute the same export that the Export button uses
@@ -1819,7 +1785,7 @@ public class UpdateHandler
         }
 
         // --- Phase 3: Perform the removal and rebuild NpcNames/NpcEditorIDs on a background thread ---
-        splashReporter?.UpdateStep("Updating to 2.1.3: Removing invalid NPCs...");
+        splashReporter?.UpdateStep(L.T("App.Update.V213.RemovingStep"));
 
         await Task.Run(() =>
         {
@@ -2019,7 +1985,7 @@ public class UpdateHandler
             return;
         }
 
-        splashReporter?.UpdateStep("Updating to 2.2.3: reconciling selections with the new NPC filter...");
+        splashReporter?.UpdateStep(L.T("App.Update.V223.Step"));
 
         // The post-population mod lists ARE the new verdict.
         var offeredByAnyMod = new HashSet<FormKey>();
@@ -2063,20 +2029,11 @@ public class UpdateHandler
         orphaned.Sort((a, b) => string.Compare(a.Label, b.Label, StringComparison.OrdinalIgnoreCase));
 
         var message = new StringBuilder();
-        message.AppendLine(
-            "2.2.3 changed how N.P.C.2 decides which NPCs have a customizable face. It now reads the " +
-            "Race record's \"FaceGen Head\" flag (the game's own signal for whether an actor gets a " +
-            "face) instead of the ActorTypeNPC keyword, and it reads it from the end of an NPC's " +
-            "template chain rather than from the NPC's own record.");
+        message.AppendLine(L.T("App.Update.V223.Intro"));
         message.AppendLine();
-        message.AppendLine(
-            "This adds NPCs that were previously excluded by mistake (Miraak, for example). It also " +
-            "removes NPCs that turned out to have no face at all - typically automatons, skeletons " +
-            "and other monsters whose mod authors tagged them as people so they would behave " +
-            "correctly in combat and dialogue.");
+        message.AppendLine(L.T("App.Update.V223.Effect"));
         message.AppendLine();
-        message.AppendLine(
-            $"You have already chosen an appearance for {orphaned.Count} NPC(s) that are no longer offered:");
+        message.AppendLine(L.F("App.Update.V223.Orphaned", orphaned.Count));
         message.AppendLine();
 
         foreach (var (_, modName, label) in orphaned)
@@ -2085,16 +2042,13 @@ public class UpdateHandler
         }
 
         message.AppendLine();
-        message.AppendLine("Would you like to KEEP these selections?");
+        message.AppendLine(L.T("App.Update.V223.Question"));
         message.AppendLine();
-        message.AppendLine(
-            "  Yes - keep them. They stay in your selection list and will still be patched. If these " +
-            "NPCs really have no face, that risks writing invalid appearance data.");
-        message.AppendLine(
-            "  No  - remove them. The selections are discarded; everything else is left untouched.");
+        message.AppendLine(L.T("App.Update.V223.YesOption"));
+        message.AppendLine(L.T("App.Update.V223.NoOption"));
 
         bool keepSelections = ScrollableMessageBox.Confirm(message.ToString(),
-            "NPC Filter Updated in 2.2.3", MessageBoxImage.Warning);
+            L.T("App.Update.V223.Title"), MessageBoxImage.Warning);
 
         if (keepSelections)
         {

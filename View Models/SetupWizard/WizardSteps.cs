@@ -50,7 +50,7 @@ public abstract class WizardStep : ReactiveObject
         }
         catch (Exception ex)
         {
-            findings = new() { SetupFinding.Error($"This page could not be checked: {ex.Message}") };
+            findings = new() { SetupFinding.Error(L.F("Wizard.Page.ValidationFailed", ex.Message)) };
         }
         if (version != _validationVersion) return; // a newer edit superseded this run
 
@@ -74,15 +74,15 @@ public abstract class WizardStep : ReactiveObject
 public sealed class ModManagerStep : WizardStep
 {
     public ModManagerStep(VM_SetupWizard wizard) : base(wizard) { }
-    public override string Title => "Mod Manager";
+    public override string Title => L.T("Wizard.ModManager.Title");
     public override string Explanation =>
-        "Which mod manager do you launch N.P.C.2 from? This tailors the advice on the following pages; it is not saved.";
+        L.T("Wizard.ModManager.Explanation");
 
     protected override Task<List<SetupFinding>> ValidateAsync() => Done(Wizard.ModManager switch
     {
-        SetupModManager.MO2 => new() { SetupFinding.Info("Add NPC Plugin Chooser 2.exe to MO2's executables list and always launch it from there.") },
-        SetupModManager.Vortex => new() { SetupFinding.Info("Add NPC Plugin Chooser 2.exe as a Vortex tool and launch it from the Dashboard. N.P.C.2 has been tested mostly with MO2.") },
-        _ => new() { SetupFinding.Warning("N.P.C.2 reads your load order the way MO2 and Vortex present it. Without one, make sure your plugins.txt lists the plugins you play with.") },
+        SetupModManager.MO2 => new() { SetupFinding.Info(L.T("Wizard.ModManager.Mo2Hint")) },
+        SetupModManager.Vortex => new() { SetupFinding.Info(L.T("Wizard.ModManager.VortexHint")) },
+        _ => new() { SetupFinding.Warning(L.T("Wizard.ModManager.OtherWarning")) },
     });
 }
 
@@ -91,10 +91,9 @@ public sealed class InstallLocationStep : WizardStep
     private readonly bool _runningUnderMo2 = SetupValidators.IsRunningUnderMo2();
 
     public InstallLocationStep(VM_SetupWizard wizard) : base(wizard) { }
-    public override string Title => "Install Location";
+    public override string Title => L.T("Wizard.InstallLocation.Title");
     public override string Explanation =>
-        $"N.P.C.2 is running from:\n{AppContext.BaseDirectory}\n\nIt saves Settings.json, caches and logs next to its exe, " +
-        "so it needs its own folder outside the game, the Mods folder and protected locations.";
+        L.F("Wizard.InstallLocation.Explanation", AppContext.BaseDirectory);
 
     protected override Task<List<SetupFinding>> ValidateAsync() => Done(SetupValidators.InstallLocation(
         AppContext.BaseDirectory, Wizard.EffectiveDataFolder, Wizard.ModsFolder, Wizard.ModManager, _runningUnderMo2));
@@ -105,11 +104,11 @@ public sealed class GameVersionStep : WizardStep
     private Dictionary<SkyrimRelease, string?>? _detected;
 
     public GameVersionStep(VM_SetupWizard wizard) : base(wizard) { }
-    public override string Title => "Skyrim Version";
+    public override string Title => L.T("Wizard.GameVersion.Title");
     public override string Explanation =>
-        "Choose the edition you are modding. SkyrimSE covers both SE and AE; GOG and VR have their own entries.";
+        L.T("Wizard.GameVersion.Explanation");
 
-    [Reactive] public string DetectedInstallsText { get; private set; } = "Looking for installed games...";
+    [Reactive] public string DetectedInstallsText { get; private set; } = L.T("Wizard.GameVersion.LookingForInstalls");
 
     protected override async Task<List<SetupFinding>> ValidateAsync()
     {
@@ -117,8 +116,8 @@ public sealed class GameVersionStep : WizardStep
             Wizard.SkyrimReleases.ToDictionary(r => r, EnvironmentProbe.FindDefaultGameFolder));
         var found = _detected.Where(kv => kv.Value != null).ToList();
         DetectedInstallsText = found.Count == 0
-            ? "No installs were found in their default locations (normal for Stock Game, Root Builder and modlists)."
-            : "Installs found:\n" + string.Join("\n", found.Select(kv => $"  {kv.Key}: {kv.Value}"));
+            ? L.T("Wizard.GameVersion.NoInstallsFound")
+            : L.T("Wizard.GameVersion.InstallsFound") + "\n" + string.Join("\n", found.Select(kv => $"  {kv.Key}: {kv.Value}"));
 
         // A custom Data path already chosen says more about the real install than the default location.
         string? gameFolder = !string.IsNullOrWhiteSpace(Wizard.SkyrimGamePath)
@@ -140,10 +139,9 @@ public sealed class GameDataStep : WizardStep
 
     public ReactiveCommand<string, Unit> UseFolderCommand { get; }
 
-    public override string Title => "Game Data Folder";
+    public override string Title => L.T("Wizard.GameData.Title");
     public override string Explanation =>
-        "Leave blank for a standard Steam or GOG install. If you play from a Stock Game or Root Builder copy (most " +
-        "modlists do), select that copy's Data folder. N.P.C.2 checks the result by loading your load order.";
+        L.T("Wizard.GameData.Explanation");
 
     public IReadOnlyList<string> PortableGameDataFolders { get; }
     public bool HasPortableGameDataFolders => PortableGameDataFolders.Count > 0;
@@ -171,8 +169,7 @@ public sealed class GameDataStep : WizardStep
         if (string.IsNullOrWhiteSpace(Wizard.SkyrimGamePath) && PortableGameDataFolders.Count > 0)
         {
             findings.Add(SetupFinding.Warning(
-                "A portable game copy was found near N.P.C.2 (listed above). If you play from it, select its Data folder; " +
-                "otherwise N.P.C.2 will patch against the standard install."));
+                L.T("Wizard.GameData.PortableCopyFound")));
         }
         return findings;
     }
@@ -181,10 +178,9 @@ public sealed class GameDataStep : WizardStep
 public sealed class ModsFolderStep : WizardStep
 {
     public ModsFolderStep(VM_SetupWizard wizard) : base(wizard) { }
-    public override string Title => "Mods Folder";
+    public override string Title => L.T("Wizard.ModsFolder.Title");
     public override string Explanation =>
-        "Select the folder your appearance mods are installed in — MO2: the instance's 'mods' folder; Vortex: the staging " +
-        "folder. It does not have to belong to the mod manager you launch N.P.C.2 from. The first scan of a new folder can take a while.";
+        L.T("Wizard.ModsFolder.Explanation");
 
     protected override Task<List<SetupFinding>> ValidateAsync() =>
         Done(SetupValidators.ModsFolder(Wizard.ModsFolder, Wizard.EffectiveDataFolder, Wizard.ModManager));
@@ -203,10 +199,9 @@ public sealed class ModlistFilterStep : WizardStep
 
     public ReactiveCommand<string, Unit> UseModlistCommand { get; }
     public override bool IsApplicable => Wizard.ModManager != SetupModManager.Other;
-    public override string Title => "Active Mods Filter";
+    public override string Title => L.T("Wizard.ModlistFilter.Title");
     public override string Explanation =>
-        "Optionally list only the mods that are enabled in a mod manager profile, using its modlist.txt. You can turn this " +
-        "on or change it later in Settings. Vortex has no modlist.txt; you can write one yourself (one +FolderName line per mod).";
+        L.T("Wizard.ModlistFilter.Explanation");
 
     [Reactive] public IReadOnlyList<string> ProfileModlists { get; private set; } = Array.Empty<string>();
     [Reactive] public bool HasProfileModlists { get; private set; }
@@ -217,7 +212,7 @@ public sealed class ModlistFilterStep : WizardStep
         HasProfileModlists = ProfileModlists.Count > 0;
         if (!Wizard.FilterByActiveModsMO2)
         {
-            return Done(new() { SetupFinding.Info("Every mod in your mods folder will be scanned, whether or not it is enabled.") });
+            return Done(new() { SetupFinding.Info(L.T("Wizard.ModlistFilter.Off")) });
         }
         return Done(SetupValidators.ModlistFilter(Wizard.MO2ModlistPath, Wizard.ModsFolder));
     }
@@ -228,15 +223,14 @@ public sealed record MugshotLink(string Name, string Url, string Note);
 public sealed class MugshotSourcesStep : WizardStep
 {
     public MugshotSourcesStep(VM_SetupWizard wizard) : base(wizard) { }
-    public override string Title => "Mugshots";
+    public override string Title => L.T("Wizard.MugshotSources.Title");
     public override string Explanation =>
-        "Mugshots are the face previews you choose between. Pick any combination; where several have an image for the " +
-        "same NPC, the order below decides which one is shown (you can reorder later in Settings).";
+        L.T("Wizard.MugshotSources.Explanation");
 
     /// <summary>The curated packs the README FAQ and the Nexus description recommend.</summary>
     public IReadOnlyList<MugshotLink> CuratedSources { get; } = new[]
     {
-        new MugshotLink("Natural Lighting Mugshots", "https://www.nexusmods.com/skyrimspecialedition/mods/97595", "the author's favorite"),
+        new MugshotLink("Natural Lighting Mugshots", "https://www.nexusmods.com/skyrimspecialedition/mods/97595", L.T("Wizard.MugshotSources.AuthorsFavorite")),
         new MugshotLink("EasyNPC Mugshot Collection", "https://www.nexusmods.com/skyrimspecialedition/mods/99546", ""),
         new MugshotLink("Modpocalypse mugshots", "https://www.nexusmods.com/skyrimspecialedition/mods/103837", ""),
     };
@@ -245,21 +239,20 @@ public sealed class MugshotSourcesStep : WizardStep
     {
         if (!Wizard.UseCuratedMugshots && !Wizard.UseFaceFinder && !Wizard.UseAutoGeneration && !Wizard.UseLiveTiles)
         {
-            return Done(new() { SetupFinding.Error("Choose at least one mugshot source, or every NPC will show a placeholder.") });
+            return Done(new() { SetupFinding.Error(L.T("Wizard.MugshotSources.NoneChosen")) });
         }
         var findings = new List<SetupFinding>();
         if (Wizard.UseCuratedMugshots)
         {
-            findings.Add(SetupFinding.Info("Download the packs you want and EXTRACT them into one folder; you will select it on the next page."));
+            findings.Add(SetupFinding.Info(L.T("Wizard.MugshotSources.CuratedHint")));
         }
         if (Wizard.UseFaceFinder)
         {
-            findings.Add(SetupFinding.Info("FaceFinder downloads previews from npcfacefinder.com, so it needs an internet connection."));
+            findings.Add(SetupFinding.Info(L.T("Wizard.MugshotSources.FaceFinderHint")));
         }
         if (Wizard.UseAutoGeneration || Wizard.UseLiveTiles)
         {
-            findings.Add(SetupFinding.Info("Auto-generation renders mugshots on your PC from the mods' own files. It needs a working graphics driver; " +
-                                           "N.P.C.2 falls back to a slower software renderer if OpenGL is unavailable."));
+            findings.Add(SetupFinding.Info(L.T("Wizard.MugshotSources.AutoGenHint")));
         }
         return Done(findings);
     }
@@ -269,11 +262,9 @@ public sealed class MugshotsFolderStep : WizardStep
 {
     public MugshotsFolderStep(VM_SetupWizard wizard) : base(wizard) { }
     public override bool IsApplicable => Wizard.UseCuratedMugshots;
-    public override string Title => "Mugshots Folder";
+    public override string Title => L.T("Wizard.MugshotsFolder.Title");
     public override string Explanation =>
-        "Select the folder you extracted your mugshot packs into. Expected layout:\n" +
-        "  <Mugshots folder>\\<Mod name>\\<Plugin.esp>\\<FormID>.png\n" +
-        "Each mod's folder should be named like that mod's folder in your mods folder.";
+        L.T("Wizard.MugshotsFolder.Explanation");
 
     protected override Task<List<SetupFinding>> ValidateAsync() =>
         Done(SetupValidators.MugshotsFolder(Wizard.MugshotsFolder, Wizard.ModsFolder));
@@ -285,20 +276,19 @@ public sealed class FaceFinderStep : WizardStep
     public override bool IsApplicable => Wizard.UseFaceFinder;
     public override string Title => "FaceFinder";
     public override string Explanation =>
-        "Where downloaded FaceFinder images are cached. Leave blank for the default folder next to N.P.C.2. " +
-        "Use Test Connection to check that N.P.C.2 can reach FaceFinder (a VPN can block it).";
+        L.T("Wizard.FaceFinder.Explanation");
 
     protected override Task<List<SetupFinding>> ValidateAsync()
     {
         string folder = string.IsNullOrWhiteSpace(Wizard.FaceFinderMugshotsFolder)
             ? Settings.GetDefaultFaceFinderMugshotsFolder()
             : Wizard.FaceFinderMugshotsFolder;
-        var findings = SetupValidators.WritableFolder(folder, "FaceFinder cache folder");
+        var findings = SetupValidators.WritableFolder(folder, L.T("Wizard.FaceFinder.CacheFolderNoun"));
         findings.Add(Wizard.FaceFinderTestResult switch
         {
-            null => SetupFinding.Info("Connection not tested yet."),
-            > 0 => SetupFinding.Info($"Connected: FaceFinder knows {Wizard.FaceFinderTestResult} mods."),
-            _ => SetupFinding.Warning("N.P.C.2 could not reach FaceFinder. Check your internet connection, VPN or firewall. You can continue and test again later."),
+            null => SetupFinding.Info(L.T("Wizard.FaceFinder.NotTested")),
+            > 0 => SetupFinding.Info(L.F("Wizard.FaceFinder.Connected", Wizard.FaceFinderTestResult)),
+            _ => SetupFinding.Warning(L.T("Wizard.FaceFinder.Unreachable")),
         });
         return Done(findings);
     }
@@ -308,25 +298,24 @@ public sealed class AutoGenerationStep : WizardStep
 {
     public AutoGenerationStep(VM_SetupWizard wizard) : base(wizard) { }
     public override bool IsApplicable => Wizard.UseAutoGeneration || Wizard.UseLiveTiles;
-    public override string Title => "Auto-Generated Mugshots";
+    public override string Title => L.T("Wizard.AutoGen.Title");
     public override string Explanation =>
-        "Where rendered mugshots are saved (blank = the default folder next to N.P.C.2), and which renderer draws them. " +
-        "Internal is the current renderer; Legacy is the older NPC Portrait Creator, kept for its look and no longer developed.";
+        L.T("Wizard.AutoGen.Explanation");
 
     protected override Task<List<SetupFinding>> ValidateAsync()
     {
         string folder = string.IsNullOrWhiteSpace(Wizard.AutogenMugshotsFolder)
             ? Settings.GetDefaultAutogenMugshotsFolder()
             : Wizard.AutogenMugshotsFolder;
-        var findings = SetupValidators.WritableFolder(folder, "mugshot folder");
+        var findings = SetupValidators.WritableFolder(folder, L.T("Wizard.AutoGen.MugshotFolderNoun"));
         if (Wizard.ModsFolder?.Any(c => c > 127) == true)
         {
-            findings.Add(SetupFinding.Warning("Your mods folder path contains non-English characters, which have broken mugshot rendering for some users."));
+            findings.Add(SetupFinding.Warning(L.T("Wizard.AutoGen.NonEnglishModsPath")));
         }
         if (Wizard.Renderer == MugshotRenderer.LegacyPortraitCreator &&
             !File.Exists(Path.Combine(AppContext.BaseDirectory, "NPC Portrait Creator", "NPCPortraitCreator.exe")))
         {
-            findings.Add(SetupFinding.Error("The Legacy renderer's NPCPortraitCreator.exe is missing from the N.P.C.2 folder. Use Internal, or reinstall N.P.C.2."));
+            findings.Add(SetupFinding.Error(L.T("Wizard.AutoGen.LegacyMissing")));
         }
         return Done(findings);
     }
@@ -335,10 +324,9 @@ public sealed class AutoGenerationStep : WizardStep
 public sealed class OutputDirectoryStep : WizardStep
 {
     public OutputDirectoryStep(VM_SetupWizard wizard) : base(wizard) { }
-    public override string Title => "Output Folder";
+    public override string Title => L.T("Wizard.OutputDirectory.Title");
     public override string Explanation =>
-        "Where N.P.C.2 writes the generated plugin and files. A plain name (e.g. 'NPC Output') becomes a folder inside " +
-        "your mods folder; a full path puts it anywhere.";
+        L.T("Wizard.OutputDirectory.Explanation");
 
     protected override Task<List<SetupFinding>> ValidateAsync() => Done(SetupValidators.OutputDirectory(
         Wizard.OutputDirectory, Wizard.ModsFolder, Wizard.EffectiveDataFolder, Wizard.ModManager));
@@ -347,8 +335,8 @@ public sealed class OutputDirectoryStep : WizardStep
 public sealed class OutputPluginNameStep : WizardStep
 {
     public OutputPluginNameStep(VM_SetupWizard wizard) : base(wizard) { }
-    public override string Title => "Output Plugin Name";
-    public override string Explanation => "The name of the generated plugin, without extension (e.g. 'NPC' gives NPC.esp).";
+    public override string Title => L.T("Wizard.OutputPluginName.Title");
+    public override string Explanation => L.T("Wizard.OutputPluginName.Explanation");
 
     protected override Task<List<SetupFinding>> ValidateAsync() =>
         Done(SetupValidators.OutputPluginName(Wizard.OutputPluginName, Wizard.LastProbe?.ActivePluginFileNames.ToList()));
@@ -357,23 +345,19 @@ public sealed class OutputPluginNameStep : WizardStep
 public sealed class PatchingModeStep : WizardStep
 {
     public PatchingModeStep(VM_SetupWizard wizard) : base(wizard) { }
-    public override string Title => "Patching Mode";
+    public override string Title => L.T("Wizard.PatchingMode.Title");
     public override string Explanation =>
-        "Create and Patch (recommended) works like EasyNPC: your conflict-winning NPC records get your chosen appearances, " +
-        "so the output goes at the END of your load order.\n\n" +
-        "Create builds a standalone appearance mod without looking at your load order: place its plugin like any other " +
-        "appearance mod and resolve conflicts yourself. Create mode cannot give one NPC another NPC's appearance.";
+        L.T("Wizard.PatchingMode.Explanation");
 
     protected override Task<List<SetupFinding>> ValidateAsync()
     {
         var findings = new List<SetupFinding>
         {
-            SetupFinding.Info("Tip: you can leave your appearance mods DISABLED in your mod manager. N.P.C.2 reads them straight from the " +
-                              "mods folder, and keeping them disabled stops their plugins becoming masters of the output."),
+            SetupFinding.Info(L.T("Wizard.PatchingMode.DisabledModsTip")),
         };
         if (Wizard.PatchingMode == PatchingMode.Create)
         {
-            findings.Add(SetupFinding.Info("Create mode: after running, sort the output plugin high and let its files win conflicts."));
+            findings.Add(SetupFinding.Info(L.T("Wizard.PatchingMode.CreateHint")));
         }
         return Done(findings);
     }
@@ -382,13 +366,9 @@ public sealed class PatchingModeStep : WizardStep
 public sealed class OutputBackendStep : WizardStep
 {
     public OutputBackendStep(VM_SetupWizard wizard) : base(wizard) { }
-    public override string Title => "Output Type";
+    public override string Title => L.T("Wizard.OutputBackend.Title");
     public override string Explanation =>
-        "ESP (recommended): appearances are written as NPC records in the output plugin.\n\n" +
-        "SkyPatcher: the plugin carries a copy of each appearance and a SkyPatcher .ini applies it while the game runs. " +
-        "Requires SkyPatcher.\n\n" +
-        "Recast: like SkyPatcher, but the appearance is applied by Recast. Requires Recast; Hybrid uses SkyPatcher for the race, " +
-        "outfits and keywords Recast cannot change.";
+        L.T("Wizard.OutputBackend.Explanation");
 
     protected override Task<List<SetupFinding>> ValidateAsync()
     {
@@ -396,15 +376,14 @@ public sealed class OutputBackendStep : WizardStep
         switch (Wizard.OutputBackend)
         {
             case OutputBackend.SkyPatcher:
-                findings.Add(SetupFinding.Warning("SkyPatcher can conflict with other runtime appearance tools such as RSV and SynthEBD."));
+                findings.Add(SetupFinding.Warning(L.T("Wizard.OutputBackend.SkyPatcherWarning")));
                 break;
             case OutputBackend.Recast:
                 findings.Add(SetupFinding.Warning(
-                    "Recast mode is new. Recast never changes race; in Recast Only mode, selections that need a race change, " +
-                    "outfits or keywords cannot be delivered."));
+                    L.T("Wizard.OutputBackend.RecastWarning")));
                 break;
             default:
-                findings.Add(SetupFinding.Info("ESP output works with no extra frameworks."));
+                findings.Add(SetupFinding.Info(L.T("Wizard.OutputBackend.EspInfo")));
                 break;
         }
         return Done(findings);
@@ -414,10 +393,9 @@ public sealed class OutputBackendStep : WizardStep
 public sealed class SummaryStep : WizardStep
 {
     public SummaryStep(VM_SetupWizard wizard) : base(wizard) { }
-    public override string Title => "Summary";
+    public override string Title => L.T("Wizard.Summary.Title");
     public override string Explanation =>
-        "Finish applies these settings. Everything else keeps its default and can be changed on the Settings page; you can " +
-        "run this wizard again from the button at the top of that page.";
+        L.T("Wizard.Summary.Explanation");
 
     [Reactive] public IReadOnlyList<KeyValuePair<string, string>> Rows { get; private set; } =
         Array.Empty<KeyValuePair<string, string>>();
@@ -426,25 +404,25 @@ public sealed class SummaryStep : WizardStep
     {
         var d = Wizard.ToDraft();
         var sources = new List<string>();
-        if (d.UseCuratedMugshots) sources.Add("Downloaded");
+        if (d.UseCuratedMugshots) sources.Add(L.T("Wizard.Summary.Source.Downloaded"));
         if (d.UseFaceFinder) sources.Add("FaceFinder");
-        if (d.UseAutoGeneration) sources.Add("Auto-generated");
-        if (d.UseLiveTiles) sources.Add("Live tiles");
+        if (d.UseAutoGeneration) sources.Add(L.T("Wizard.Summary.Source.AutoGenerated"));
+        if (d.UseLiveTiles) sources.Add(L.T("Wizard.Summary.Source.LiveTiles"));
 
         var rows = new List<KeyValuePair<string, string>>
         {
-            new("Skyrim version", d.SkyrimRelease.ToString()),
-            new("Game Data folder", string.IsNullOrEmpty(d.SkyrimGamePath) ? $"(auto) {Wizard.LastProbe?.DataFolderPath}" : d.SkyrimGamePath),
-            new("Mods folder", d.ModsFolder),
-            new("Active mods filter", d.FilterByActiveModsMO2 ? d.MO2ModlistPath : "Off"),
-            new("Mugshot sources", string.Join(", ", sources)),
+            new(L.T("Wizard.Summary.Row.SkyrimVersion"), d.SkyrimRelease.ToString()),
+            new(L.T("Wizard.Summary.Row.GameDataFolder"), string.IsNullOrEmpty(d.SkyrimGamePath) ? L.F("Wizard.Summary.AutoDataFolder", Wizard.LastProbe?.DataFolderPath) : d.SkyrimGamePath),
+            new(L.T("Wizard.Summary.Row.ModsFolder"), d.ModsFolder),
+            new(L.T("Wizard.Summary.Row.ActiveModsFilter"), d.FilterByActiveModsMO2 ? d.MO2ModlistPath : L.T("Wizard.Summary.FilterOff")),
+            new(L.T("Wizard.Summary.Row.MugshotSources"), string.Join(", ", sources)),
         };
-        if (d.UseCuratedMugshots) rows.Add(new("Mugshots folder", d.MugshotsFolder));
-        if (d.UseAutoGeneration || d.UseLiveTiles) rows.Add(new("Renderer", d.Renderer.ToString()));
-        rows.Add(new("Output folder", SetupValidators.ResolveOutputDirectory(d.OutputDirectory, d.ModsFolder) ?? d.OutputDirectory));
-        rows.Add(new("Output plugin", d.OutputPluginName + ".esp"));
-        rows.Add(new("Patching mode", d.PatchingMode.ToString()));
-        rows.Add(new("Output type", d.OutputBackend == OutputBackend.Recast ? $"Recast ({d.RecastMode})" : d.OutputBackend.ToString()));
+        if (d.UseCuratedMugshots) rows.Add(new(L.T("Wizard.Summary.Row.MugshotsFolder"), d.MugshotsFolder));
+        if (d.UseAutoGeneration || d.UseLiveTiles) rows.Add(new(L.T("Wizard.Summary.Row.Renderer"), d.Renderer.ToString()));
+        rows.Add(new(L.T("Wizard.Summary.Row.OutputFolder"), SetupValidators.ResolveOutputDirectory(d.OutputDirectory, d.ModsFolder) ?? d.OutputDirectory));
+        rows.Add(new(L.T("Wizard.Summary.Row.OutputPlugin"), d.OutputPluginName + ".esp"));
+        rows.Add(new(L.T("Wizard.Summary.Row.PatchingMode"), d.PatchingMode.ToString()));
+        rows.Add(new(L.T("Wizard.Summary.Row.OutputType"), d.OutputBackend == OutputBackend.Recast ? L.F("Wizard.Summary.RecastWithMode", d.RecastMode) : d.OutputBackend.ToString()));
         Rows = rows;
 
         var findings = new List<SetupFinding>();
@@ -453,12 +431,11 @@ public sealed class SummaryStep : WizardStep
         if (modsFolderChanges && Wizard.ExistingModCount > 0)
         {
             findings.Add(SetupFinding.Warning(
-                $"The mods folder changes. Finish clears the per-mod settings of your current mod list ({Wizard.ExistingModCount} mods) " +
-                "and scans the new folder. NPC selections are kept, but any that point at mods missing from the new folder become invalid."));
+                L.F("Wizard.Summary.ModsFolderChanges", Wizard.ExistingModCount)));
         }
         if (string.IsNullOrWhiteSpace(Wizard.AppliedModsFolder) || modsFolderChanges)
         {
-            findings.Add(SetupFinding.Info("N.P.C.2 will now scan your mods folder. The first scan of a folder takes a while; later launches reuse the results."));
+            findings.Add(SetupFinding.Info(L.T("Wizard.Summary.WillScan")));
         }
         return Done(findings);
     }

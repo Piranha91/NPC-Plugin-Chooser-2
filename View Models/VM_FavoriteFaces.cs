@@ -57,7 +57,8 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
     [Reactive] public VM_NpcsMenuSelection? CurrentTargetNpc { get; private set; }
 
     // --- Filter Properties (mirrors the NPCs menu's multi-field filter) ---
-    private const string AllFavoritesGroup = "All Favorites";
+    // Display-only sentinel for the group filter; never saved (compared only with items of this list).
+    private static string AllFavoritesGroup => L.T("Favorites.Groups.AllFavorites");
 
     [Reactive] public FavoriteFaceSearchType SearchType1 { get; set; } = FavoriteFaceSearchType.Name;
     [Reactive] public FavoriteFaceSearchType SearchType2 { get; set; } = FavoriteFaceSearchType.Mod;
@@ -621,8 +622,8 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
         if (FilteredFavoriteMugshots.Count == 0 || string.IsNullOrWhiteSpace(SelectedFavoriteGroupName)) return;
         var groupName = SelectedFavoriteGroupName.Trim();
         if (!ScrollableMessageBox.Confirm(
-                $"Add all {FilteredFavoriteMugshots.Count} currently visible favorite(s) to the group '{groupName}'?",
-                "Confirm Add Visible Favorites"))
+                L.F("Favorites.ConfirmAddVisible.Message", FilteredFavoriteMugshots.Count, groupName),
+                L.T("Favorites.ConfirmAddVisible.Title")))
         {
             return;
         }
@@ -642,8 +643,8 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
         if (FilteredFavoriteMugshots.Count == 0 || string.IsNullOrWhiteSpace(SelectedFavoriteGroupName)) return;
         var groupName = SelectedFavoriteGroupName.Trim();
         if (!ScrollableMessageBox.Confirm(
-                $"Remove all {FilteredFavoriteMugshots.Count} currently visible favorite(s) from the group '{groupName}'?",
-                "Confirm Remove Visible Favorites"))
+                L.F("Favorites.ConfirmRemoveVisible.Message", FilteredFavoriteMugshots.Count, groupName),
+                L.T("Favorites.ConfirmRemoveVisible.Title")))
         {
             return;
         }
@@ -704,9 +705,9 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
             // An empty dropdown would leave the user with nothing to do and no explanation.
             ScrollableMessageBox.ShowWarning(
                 action == FavoriteBatchAction.Add
-                    ? "No mods with appearances are available. Populate the Mods menu first."
-                    : "You have no favorites to remove.",
-                "Nothing To Do");
+                    ? L.T("Favorites.NothingToDo.NoMods")
+                    : L.T("Favorites.NothingToDo.NoFavorites"),
+                L.T("Favorites.NothingToDo.Title"));
             selectorVm.Dispose();
             return;
         }
@@ -751,9 +752,9 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
 
         int alreadyPresent = modSetting.NpcFormKeysToDisplayName.Count - added;
         ScrollableMessageBox.Show(
-            $"Added {added} appearance(s) from '{modSetting.DisplayName}' to your favorites." +
-            (alreadyPresent > 0 ? $"{Environment.NewLine}{alreadyPresent} were already favorited." : string.Empty),
-            "Favorites Updated");
+            L.F("Favorites.BatchAdded.Message", added, modSetting.DisplayName) +
+            (alreadyPresent > 0 ? Environment.NewLine + L.F("Favorites.BatchAdded.AlreadyFavorited", alreadyPresent) : string.Empty),
+            L.T("Favorites.BatchAdded.Title"));
     }
 
     private void RemoveAllFavoritesFromMod(string modName)
@@ -763,13 +764,13 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
             .ToList();
         if (toRemove.Count == 0)
         {
-            ScrollableMessageBox.ShowWarning($"You have no favorites from '{modName}'.", "Nothing To Remove");
+            ScrollableMessageBox.ShowWarning(L.F("Favorites.NothingToRemove.Message", modName), L.T("Favorites.NothingToRemove.Title"));
             return;
         }
 
         if (!ScrollableMessageBox.Confirm(
-                $"Remove all {toRemove.Count} favorite(s) from '{modName}'?",
-                "Confirm Remove Favorites"))
+                L.F("Favorites.ConfirmRemoveFromMod.Message", toRemove.Count, modName),
+                L.T("Favorites.ConfirmRemoveFromMod.Title")))
         {
             return;
         }
@@ -860,7 +861,7 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
         if (SelectedMugshot == null) return;
         if (CurrentTargetNpc == null)
         {
-            ScrollableMessageBox.ShowWarning("Please select an NPC in the main window to apply this face to.", "No NPC Selected");
+            ScrollableMessageBox.ShowWarning(L.T("Favorites.NoNpcSelected.Apply"), L.T("Favorites.NoNpcSelected.Title"));
             return;
         }
         _npcsViewModel.AddGuestAppearance(CurrentTargetNpc.NpcFormKey, SelectedMugshot.ModDisplayName,
@@ -879,7 +880,7 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
         if (SelectedMugshot == null) return;
         if (CurrentTargetNpc == null)
         {
-            ScrollableMessageBox.ShowWarning("Please select an NPC in the main window to make this face available to.", "No NPC Selected");
+            ScrollableMessageBox.ShowWarning(L.T("Favorites.NoNpcSelected.MakeAvailable"), L.T("Favorites.NoNpcSelected.Title"));
             return;
         }
 
@@ -889,8 +890,8 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
         if (CurrentTargetNpc.NpcFormKey.Equals(SelectedMugshot.TargetNpcFormKey))
         {
             ScrollableMessageBox.ShowWarning(
-                $"This face already belongs to {CurrentTargetNpc.DisplayName}, so it is already available for that NPC.",
-                "Same NPC");
+                L.F("Favorites.SameNpc.Message", CurrentTargetNpc.DisplayName),
+                L.T("Favorites.SameNpc.Title"));
             return;
         }
 

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Mutagen.Bethesda.Plugins;
 using NPC_Plugin_Chooser_2.BackEnd;
+using NPC_Plugin_Chooser_2.Localization;
 
 namespace NPC_Plugin_Chooser_2.View_Models;
 
@@ -24,7 +25,7 @@ public sealed record WigHeadgearConflictGroupRow(
     public string Description => WigHeadgearConflictGrouping.Describe(Conflict);
 
     /// <summary>"1 NPC" / "12 NPCs".</summary>
-    public string CountText => WigHeadgearConflictGrouping.Plural(Npcs.Count, "NPC");
+    public string CountText => WigHeadgearConflictGrouping.NpcCountText(Npcs.Count);
 }
 
 /// <summary>
@@ -67,7 +68,7 @@ public sealed class WigHeadgearConflictGrouping
     public int GroupCount => Groups.Count;
 
     /// <summary>"3 NPCs in 2 groups".</summary>
-    public string TotalsText => $"{Plural(NpcCount, "NPC")} in {Plural(GroupCount, "group")}";
+    public string TotalsText => FormatTotals(NpcCount, GroupCount);
 
     public static WigHeadgearConflictGrouping From(IEnumerable<WigHeadgearConflictCase>? cases)
     {
@@ -113,10 +114,20 @@ public sealed class WigHeadgearConflictGrouping
     /// <summary>The conflict as a sentence about what the run WOULD do (the back end's own
     /// <see cref="WigHeadgearConflict.Describe"/> is worded for the log, after the fact).</summary>
     public static string Describe(WigHeadgearConflict conflict) =>
-        $"Wig '{conflict.Wig.Label}' ({WigHeadgearConflictDetector.FormatSlots(conflict.Wig.Slots)}) would be " +
-        $"added to outfit '{conflict.OutfitLabel}', which holds '{conflict.Headgear.Label}' " +
-        $"({WigHeadgearConflictDetector.FormatSlots(conflict.Headgear.Slots)}); both use " +
-        $"{WigHeadgearConflictDetector.FormatSlots(conflict.SharedSlots)}";
+        L.F("Dialogs.WigHeadgearConflict.GroupDescription",
+            conflict.Wig.Label, WigHeadgearConflictDetector.FormatSlots(conflict.Wig.Slots),
+            conflict.OutfitLabel, conflict.Headgear.Label,
+            WigHeadgearConflictDetector.FormatSlots(conflict.Headgear.Slots),
+            WigHeadgearConflictDetector.FormatSlots(conflict.SharedSlots));
 
-    internal static string Plural(int count, string noun) => count == 1 ? $"1 {noun}" : $"{count} {noun}s";
+    /// <summary>"1 NPC" / "12 NPCs".</summary>
+    internal static string NpcCountText(int count) => count == 1
+        ? L.T("Dialogs.WigHeadgearConflict.NpcCountOne")
+        : L.F("Dialogs.WigHeadgearConflict.NpcCountMany", count);
+
+    /// <summary>"3 NPCs in 2 groups".</summary>
+    internal static string FormatTotals(int npcCount, int groupCount) =>
+        L.F("Dialogs.WigHeadgearConflict.Totals", NpcCountText(npcCount), groupCount == 1
+            ? L.T("Dialogs.WigHeadgearConflict.GroupCountOne")
+            : L.F("Dialogs.WigHeadgearConflict.GroupCountMany", groupCount));
 }

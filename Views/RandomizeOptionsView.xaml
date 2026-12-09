@@ -7,9 +7,10 @@
         xmlns:vm="clr-namespace:NPC_Plugin_Chooser_2.View_Models"
         xmlns:themes="clr-namespace:NPC_Plugin_Chooser_2.Themes"
         xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+        xmlns:loc="clr-namespace:NPC_Plugin_Chooser_2.Localization"
         mc:Ignorable="d"
         Style="{DynamicResource ThemedWindowStyle}"
-        Title="Randomize Appearances" Height="640" Width="470" MinWidth="380" MinHeight="460"
+        Title="{loc:T Dialogs.RandomizeOptions.Title}" Height="640" Width="470" MinWidth="380" MinHeight="460"
         WindowStartupLocation="CenterOwner"
         d:DataContext="{d:DesignInstance Type=vm:VM_RandomizeOptions}">
 
@@ -25,14 +26,14 @@
     <DockPanel Margin="12">
         <!-- Action buttons -->
         <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
-            <Button Content="Clear Randomized NPCs" DockPanel.Dock="Left" HorizontalAlignment="Left" Padding="8,3"
+            <Button Content="{loc:T Dialogs.RandomizeOptions.ClearRandomized}" DockPanel.Dock="Left" HorizontalAlignment="Left" Padding="8,3"
                     Command="{Binding ClearRandomizedNpcsCommand}"
-                    ToolTip="Deselect every NPC whose appearance was set by randomization and remove any shared appearance options that randomization added. Manual selections and manual shares are preserved."/>
+                    ToolTip="{loc:T Dialogs.RandomizeOptions.ClearRandomized.ToolTip}"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="Randomize" MinWidth="90" Margin="5,0" IsDefault="True"
+                <Button Content="{loc:T Dialogs.RandomizeOptions.Randomize}" MinWidth="90" Margin="5,0" IsDefault="True"
                         Command="{Binding OkCommand}"
                         CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"/>
-                <Button Content="Cancel" MinWidth="90" Margin="5,0" IsCancel="True"
+                <Button Content="{loc:T Common.Cancel}" MinWidth="90" Margin="5,0" IsCancel="True"
                         Command="{Binding CancelCommand}"
                         CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"/>
             </StackPanel>
@@ -41,11 +42,11 @@
         <!-- Options above the mod list -->
         <StackPanel DockPanel.Dock="Top">
             <!-- Scope -->
-            <TextBlock Text="Apply to:" FontWeight="Bold" Margin="0,0,0,4"/>
+            <TextBlock Text="{loc:T Dialogs.RandomizeOptions.ApplyTo}" FontWeight="Bold" Margin="0,0,0,4"/>
             <StackPanel Orientation="Horizontal" Margin="6,0,0,8">
-                <RadioButton Content="Visible (Filtered) NPCs" GroupName="Scope" Margin="0,0,15,0"
+                <RadioButton Content="{loc:T Dialogs.RandomizeOptions.ScopeVisible}" GroupName="Scope" Margin="0,0,15,0"
                              IsChecked="{Binding Scope, Converter={StaticResource EnumMatchToBooleanConverter}, ConverterParameter=VisibleNpcs}"/>
-                <RadioButton Content="All NPCs" GroupName="Scope"
+                <RadioButton Content="{loc:T Dialogs.RandomizeOptions.ScopeAll}" GroupName="Scope"
                              IsChecked="{Binding Scope, Converter={StaticResource EnumMatchToBooleanConverter}, ConverterParameter=AllNpcs}"/>
             </StackPanel>
 
@@ -53,44 +54,44 @@
 
             <!-- Base appearance -->
             <CheckBox IsChecked="{Binding AllowBaseMod}" Margin="0,0,0,6"
-                      Content="Allow base appearance"
-                      ToolTip="If unchecked, a non-base (modded) appearance is chosen whenever one exists. Base = the appearance from the NPC's own source plugin (Base Game / Creation Club / the mod that adds the NPC). NPCs with only a base option are left unassigned."/>
+                      Content="{loc:T Dialogs.RandomizeOptions.AllowBase}"
+                      ToolTip="{loc:T Dialogs.RandomizeOptions.AllowBase.ToolTip}"/>
 
             <!-- Shared appearances -->
             <CheckBox IsChecked="{Binding AllowSharedAppearance}" Margin="0,0,0,4"
-                      Content="Allow shared appearances"
-                      ToolTip="Allow borrowing a face from another NPC (a 'guest'/shared appearance), in addition to the NPC's own faces."/>
+                      Content="{loc:T Dialogs.RandomizeOptions.AllowShared}"
+                      ToolTip="{loc:T Dialogs.RandomizeOptions.AllowShared.ToolTip}"/>
 
             <Border Margin="18,0,0,6" Padding="8,6" BorderBrush="Gray" BorderThickness="1" CornerRadius="3"
                     Visibility="{Binding AllowSharedAppearance, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <StackPanel>
                     <CheckBox IsChecked="{Binding ForceSharedAppearance}" Margin="0,0,0,4"
-                              Content="Force shared appearance"
-                              ToolTip="If checked, only borrowed faces from other NPCs are used (the NPC's own faces are excluded)."/>
+                              Content="{loc:T Dialogs.RandomizeOptions.ForceShared}"
+                              ToolTip="{loc:T Dialogs.RandomizeOptions.ForceShared.ToolTip}"/>
                     <CheckBox IsChecked="{Binding ShareFromSameRace}" Margin="0,0,0,4"
-                              Content="Match race"
-                              ToolTip="Only faces from NPCs of the same race as the target are eligible to be shared. If no same-race face exists among the share sources, the NPC is skipped."/>
+                              Content="{loc:T Dialogs.RandomizeOptions.MatchRace}"
+                              ToolTip="{loc:T Dialogs.RandomizeOptions.MatchRace.ToolTip}"/>
                     <CheckBox IsChecked="{Binding ShareFromSameGender}" Margin="0,0,0,4"
-                              Content="Match gender"
-                              ToolTip="Only faces from NPCs of the same gender as the target are eligible to be shared."/>
+                              Content="{loc:T Dialogs.RandomizeOptions.MatchGender}"
+                              ToolTip="{loc:T Dialogs.RandomizeOptions.MatchGender.ToolTip}"/>
                     <CheckBox IsChecked="{Binding ShareFromSameWeight}" Margin="0,0,0,4"
-                              Content="Match weight"
-                              ToolTip="Only faces from NPCs whose Weight exactly matches the target are eligible to be shared."/>
+                              Content="{loc:T Dialogs.RandomizeOptions.MatchWeight}"
+                              ToolTip="{loc:T Dialogs.RandomizeOptions.MatchWeight.ToolTip}"/>
                     <CheckBox IsChecked="{Binding AllowDuplicateShares}"
-                              Content="Allow duplicate shares"
-                              ToolTip="If unchecked, the same source NPC + appearance is shared to at most one target NPC (no two NPCs get the same borrowed face)."/>
+                              Content="{loc:T Dialogs.RandomizeOptions.AllowDuplicateShares}"
+                              ToolTip="{loc:T Dialogs.RandomizeOptions.AllowDuplicateShares.ToolTip}"/>
                 </StackPanel>
             </Border>
 
             <!-- Single-option NPCs -->
             <CheckBox IsChecked="{Binding AllowSingleOptionNpcs}" Margin="0,0,0,6"
-                      Content="Allow single-option NPCs"
-                      ToolTip="If unchecked, an NPC that has exactly one eligible appearance under these options is left out of the run entirely — there is nothing to randomize between, so its current selection is kept as-is. If checked, that single appearance is assigned to it."/>
+                      Content="{loc:T Dialogs.RandomizeOptions.AllowSingleOption}"
+                      ToolTip="{loc:T Dialogs.RandomizeOptions.AllowSingleOption.ToolTip}"/>
 
             <Separator Margin="0,2,0,8"/>
 
             <!-- Appearance source -->
-            <TextBlock Text="Appearance source:" FontWeight="Bold" Margin="0,0,0,4"/>
+            <TextBlock Text="{loc:T Dialogs.RandomizeOptions.AppearanceSource}" FontWeight="Bold" Margin="0,0,0,4"/>
             <ComboBox Margin="6,0,0,8" HorizontalAlignment="Left" MinWidth="200"
                       ItemsSource="{Binding AvailableAppearanceSources}"
                       SelectedValuePath="Value"
@@ -106,20 +107,20 @@
             </Grid.RowDefinitions>
 
             <DockPanel Grid.Row="0" Margin="0,2,0,4">
-                <TextBlock Text="Eligible mods:" FontWeight="Bold" VerticalAlignment="Center" DockPanel.Dock="Left"/>
+                <TextBlock Text="{loc:T Dialogs.RandomizeOptions.EligibleMods}" FontWeight="Bold" VerticalAlignment="Center" DockPanel.Dock="Left"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" DockPanel.Dock="Right">
-                    <Button Content="Select All" Padding="6,1" Margin="0,0,4,0" Command="{Binding SelectAllCommand}"
-                            ToolTip="Check every mod in the list."/>
-                    <Button Content="Select Visible" Padding="6,1" Margin="0,0,4,0" Command="{Binding SelectVisibleCommand}"
-                            ToolTip="Check every mod currently shown by the filter."/>
-                    <Button Content="Select None" Padding="6,1" Command="{Binding SelectNoneCommand}"
-                            ToolTip="Uncheck every mod in the list."/>
+                    <Button Content="{loc:T Common.SelectAll}" Padding="6,1" Margin="0,0,4,0" Command="{Binding SelectAllCommand}"
+                            ToolTip="{loc:T Dialogs.RandomizeOptions.SelectAll.ToolTip}"/>
+                    <Button Content="{loc:T Dialogs.RandomizeOptions.SelectVisible}" Padding="6,1" Margin="0,0,4,0" Command="{Binding SelectVisibleCommand}"
+                            ToolTip="{loc:T Dialogs.RandomizeOptions.SelectVisible.ToolTip}"/>
+                    <Button Content="{loc:T Common.SelectNone}" Padding="6,1" Command="{Binding SelectNoneCommand}"
+                            ToolTip="{loc:T Dialogs.RandomizeOptions.SelectNone.ToolTip}"/>
                 </StackPanel>
             </DockPanel>
 
             <TextBox Grid.Row="1" Margin="0,0,0,4"
                      Text="{Binding ModFilterText, UpdateSourceTrigger=PropertyChanged}"
-                     ToolTip="Filter the mod list below."/>
+                     ToolTip="{loc:T Dialogs.RandomizeOptions.Filter.ToolTip}"/>
 
             <Border Grid.Row="2" BorderBrush="Gray" BorderThickness="1" CornerRadius="2">
                 <ListBox ItemsSource="{Binding FilteredMods}"

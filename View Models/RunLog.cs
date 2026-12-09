@@ -76,8 +76,11 @@ public static class RunLogClassifier
     /// </summary>
     private const int MarkerWindow = 64;
 
-    private static readonly string[] WarningMarkers = { "WARNING", "WARN" };
-    private static readonly string[] ErrorMarkers = { "ERROR", "FATAL", "CRITICAL" };
+    // The English markers always count; a translated log adds the words its language file lists
+    // (keys Run.LogMarkers.*, '|'-separated), so translated lines are coloured too. Read once:
+    // the interface language is fixed for the session.
+    private static readonly string[] WarningMarkers = WithTranslated(new[] { "WARNING", "WARN" }, "Run.LogMarkers.Warning");
+    private static readonly string[] ErrorMarkers = WithTranslated(new[] { "ERROR", "FATAL", "CRITICAL" }, "Run.LogMarkers.Error");
 
     /// <summary>
     /// Recognised only as a line's *first* word, which is what confines the success colour to
@@ -89,7 +92,17 @@ public static class RunLogClassifier
     /// "Created" and "Finished" are deliberately absent: "Created N patching batches." and
     /// "Finished Pre-Indexing loose file paths." lead with them and are not file writes.
     /// </summary>
-    private static readonly string[] SuccessMarkers = { "SAVED", "WROTE", "SUCCESSFULLY" };
+    private static readonly string[] SuccessMarkers = WithTranslated(new[] { "SAVED", "WROTE", "SUCCESSFULLY" }, "Run.LogMarkers.Success");
+
+    private static string[] WithTranslated(string[] english, string key)
+    {
+        var text = L.T(key);
+        if (text == key) return english; // key missing: English only
+        return english
+            .Concat(text.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
 
     /// <summary>
     /// Splits <paramref name="message"/> into one entry per physical line, classifying each

@@ -56,9 +56,9 @@ public class SplitOutputRunner : OptionalUIModule
 
         if (_settings.SplitOutput && validSelections.Any())
         {
-            AppendLog($"\nSplitting output based on user settings...", forceLog: true);
+            AppendLog("\n" + L.T("Run.Split.Splitting"), forceLog: true);
             var batches = CreatePatchingBatches(validSelections);
-            AppendLog($"Created {batches.Count} patching batches.", forceLog: true);
+            AppendLog(L.F("Run.Split.BatchesCreated", batches.Count), forceLog: true);
 
             // Each batch writes its own plugin and its own SkyPatcher/Recast config. The patcher needs
             // the whole run's selections so that a batch does not write an entry for an NPC that
@@ -77,7 +77,7 @@ public class SplitOutputRunner : OptionalUIModule
                     : $"{originalPluginName}_{batch.Suffix}";
 
                 AppendLog(
-                    $"\n--- Processing Batch {i + 1}/{batches.Count}: {newPluginName} ({batch.Selections.Count} NPCs) ---",
+                    "\n" + L.F("Run.Split.ProcessingBatch", i + 1, batches.Count, newPluginName, batch.Selections.Count),
                     forceLog: true);
 
                 // Update environment with the new output mod name for this batch run

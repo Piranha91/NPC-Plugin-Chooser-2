@@ -86,16 +86,12 @@ public class ModSetting
     public HashSet<string> Keywords { get; set; } = new();
     
     [JsonIgnore]
-    public static string DefaultRecordInjectionToolTip =
-        "If checked, the patcher will search for and merge in records that are injected. This can potentially make patching take longer.";
+    public static string DefaultRecordInjectionToolTip => L.T("Settings.ModSetting.RecordInjection.ToolTip");
     public string HandleInjectedOverridesToolTip { get; set; } = DefaultRecordInjectionToolTip;
 
     [JsonIgnore] 
-    public static string DefaultMergeInTooltip =
-        "If checked, all records needed by the mod will be merged into the output." +
-        Environment.NewLine + "The output plugin will no longer depend on them as masters." +
-        Environment.NewLine + "Only masters found within this mod's Mod Folders will be merged in." +
-        Environment.NewLine + "Do not merge in records from plugins that are going to be kept in your load order.";
+    public static string DefaultMergeInTooltip =>
+        L.T("Settings.ModSetting.MergeIn.ToolTip").Replace("\n", Environment.NewLine);
     
     public string MergeInToolTip { get; set; } = DefaultMergeInTooltip;
 

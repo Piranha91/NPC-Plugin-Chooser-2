@@ -20,10 +20,10 @@ public sealed class VM_MugshotSourcePriorityItem : ReactiveObject
 
     public static string GetDisplayName(MugshotSourceType source) => source switch
     {
-        MugshotSourceType.DownloadedMugshots => "Downloaded Mugshots",
-        MugshotSourceType.FaceFinder         => "FaceFinder",
-        MugshotSourceType.AutoGeneration     => "Auto-Generation",
-        MugshotSourceType.LiveTile           => "Live Tile",
+        MugshotSourceType.DownloadedMugshots => L.T("Settings.Mugshots.Source.DownloadedMugshots"),
+        MugshotSourceType.FaceFinder         => "FaceFinder", // product name
+        MugshotSourceType.AutoGeneration     => L.T("Settings.Mugshots.Source.AutoGeneration"),
+        MugshotSourceType.LiveTile           => L.T("Settings.Mugshots.Source.LiveTile"),
         _                                    => source.ToString(),
     };
 }

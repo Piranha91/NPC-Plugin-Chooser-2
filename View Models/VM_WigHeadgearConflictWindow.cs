@@ -5,6 +5,7 @@ using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 using Mutagen.Bethesda.Plugins;
 using NPC_Plugin_Chooser_2.BackEnd;
+using NPC_Plugin_Chooser_2.Localization;
 using NPC_Plugin_Chooser_2.Models;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
@@ -33,31 +34,22 @@ public sealed record WigHeadgearConflictDecision(WigHeadgearChoice? Choice, bool
 /// </summary>
 public sealed class VM_WigHeadgearConflictWindow : ReactiveObject, IDisposable
 {
-    public const string WindowTitle = "Wig and headgear on the same slot";
+    // Display names the help guard (HelpTopicCatalog/HelpTopicWatch) checks against the English help text.
+    public static string WindowTitle => L.T("Dialogs.WigHeadgearConflict.Title");
 
-    public const string ExplanationText =
-        "Wig handling would add a wig to the outfit of the NPCs below ('Forward To Outfit', or 'Forward To Skin' " +
-        "for an NPC whose appearance record has no skin to carry the wig), and that outfit already holds " +
-        "headgear on the same body slot. Skyrim shows only one of two items on the same slot, so either the " +
-        "wig or the headgear would be missing in game. Choose what NPC2 should do for these NPCs.";
+    public static string ExplanationText => L.T("Dialogs.WigHeadgearConflict.Explanation");
 
-    public const string ForwardButtonText = "Continue (forward the wig)";
-    public const string OmitButtonText = "Continue (omit the wig)";
-    public const string ConvertButtonText = "Convert to Headparts";
-    public const string CancelButtonText = "Cancel run";
-    public const string RememberText = "Remember this choice for these NPCs";
+    public static string ForwardButtonText => L.T("Dialogs.WigHeadgearConflict.ForwardButton");
+    public static string OmitButtonText => L.T("Dialogs.WigHeadgearConflict.OmitButton");
+    public static string ConvertButtonText => L.T("Dialogs.WigHeadgearConflict.ConvertButton");
+    public static string CancelButtonText => L.T("Dialogs.WigHeadgearConflict.CancelButton");
+    public static string RememberText => L.T("Dialogs.WigHeadgearConflict.Remember");
 
-    public const string ForwardToolTipText =
-        "The wig is added to the outfit as asked. The headgear or the wig will not show.";
-    public const string OmitToolTipText =
-        "The wig is left out for these NPCs. They keep their headgear and have no wig.";
-    public const string ConvertToolTipText =
-        "The wig becomes part of the head for these NPCs, so it stays under the headgear like normal hair.";
-    public const string CancelToolTipText = "Abort without patching anything.";
-    public const string RememberToolTipText =
-        "Ticked: the choice is stored for the NPCs listed and the next runs do not ask about them again. " +
-        "It can be cleared in Settings, under Head Editing. Not ticked: the choice applies to this run only. " +
-        "Applies to the three choices that continue.";
+    public static string ForwardToolTipText => L.T("Dialogs.WigHeadgearConflict.ForwardToolTip");
+    public static string OmitToolTipText => L.T("Dialogs.WigHeadgearConflict.OmitToolTip");
+    public static string ConvertToolTipText => L.T("Dialogs.WigHeadgearConflict.ConvertToolTip");
+    public static string CancelToolTipText => L.T("Dialogs.WigHeadgearConflict.CancelToolTip");
+    public static string RememberToolTipText => L.T("Dialogs.WigHeadgearConflict.RememberToolTip");
 
     private readonly CompositeDisposable _disposables = new();
     private readonly WigHeadgearConflictGrouping _grouping;

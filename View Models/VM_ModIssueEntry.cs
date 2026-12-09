@@ -82,18 +82,40 @@ public class VM_ModIssueEntry : ReactiveObject
             .ToList();
 
         SummaryText = ModLevelIssues.Any(i => i.Type == ModIssueType.ModNotInstalled)
-            ? "Mod not installed"
-            : $"{TotalIssueCount} issue{(TotalIssueCount == 1 ? "" : "s")} · {AffectedNpcCount} NPC{(AffectedNpcCount == 1 ? "" : "s")}";
+            ? L.T("Issues.Type.ModNotInstalled")
+            : L.F(TotalIssueCount == 1 ? "Issues.Entry.IssueCount.One" : "Issues.Entry.IssueCount.Many", TotalIssueCount)
+              + " · " + NpcCountText(AffectedNpcCount);
         if (result.FailedNpcCount > 0)
         {
-            SummaryText += $" · ⚠ {result.FailedNpcCount} NPC{(result.FailedNpcCount == 1 ? "" : "s")} could not be scanned";
+            SummaryText += " · ⚠ " + L.F("Issues.Entry.NotScanned", NpcCountText(result.FailedNpcCount));
         }
-        ScanTimeText = $"Scanned {result.ScanTimeUtc.ToLocalTime():g}";
+        ScanTimeText = L.F("Issues.Entry.ScanTime", result.ScanTimeUtc.ToLocalTime());
 
         OpenInModsTabCommand = ReactiveCommand.Create(() => modsViewModel.NavigateToMod(SourceVm));
     }
 
+    private static string NpcCountText(int count) =>
+        L.F(count == 1 ? "Issues.Entry.NpcCount.One" : "Issues.Entry.NpcCount.Many", count);
+
     public static string GetIssueTypeDisplayName(ModIssueType type) => type switch
+    {
+        ModIssueType.MissingFaceGenMesh => L.T("Issues.Type.MissingFaceGenMesh"),
+        ModIssueType.MissingFaceGenTint => L.T("Issues.Type.MissingFaceGenTint"),
+        ModIssueType.DarkFaceMismatch => L.T("Issues.Type.DarkFaceMismatch"),
+        ModIssueType.MissingArmaMesh => L.T("Issues.Type.MissingArmaMesh"),
+        ModIssueType.MissingWeightSibling => L.T("Issues.Type.MissingWeightSibling"),
+        ModIssueType.MissingAltTexture => L.T("Issues.Type.MissingAltTexture"),
+        ModIssueType.MissingNifTexture => L.T("Issues.Type.MissingNifTexture"),
+        ModIssueType.ModNotInstalled => L.T("Issues.Type.ModNotInstalled"),
+        ModIssueType.MissingHeadPartPlugin => L.T("Issues.Type.MissingHeadPartPlugin"),
+        ModIssueType.OutOfScopeAsset => L.T("Issues.Type.OutOfScopeAsset"),
+        _ => type.ToString(),
+    };
+
+    /// <summary>The issue type as written to the CSV export: always the English display name,
+    /// so spreadsheets and pivots built on the export keep working in every interface language.
+    /// Keep in step with the English of the Issues.Type.* keys.</summary>
+    public static string GetIssueTypeCsvName(ModIssueType type) => type switch
     {
         ModIssueType.MissingFaceGenMesh => "Missing FaceGen mesh",
         ModIssueType.MissingFaceGenTint => "Missing FaceGen tint",
@@ -116,9 +138,7 @@ public class VM_ModIssueEntry : ReactiveObject
     public static string BuildRepinRemedyText(IReadOnlyList<string>? cleanSiblingPlugins)
         => cleanSiblingPlugins is not { Count: > 0 }
             ? string.Empty
-            : $"Plugin '{string.Join("', '", cleanSiblingPlugins)}' in this same mod does not have " +
-              "this problem for this NPC — selecting it as the NPC's source plugin (right-click " +
-              "the NPC's mugshot in the Mods tab) avoids the bug.";
+            : L.F("Issues.Remedy.Repin", string.Join("', '", cleanSiblingPlugins));
 
     /// <summary>The plugin an NPC currently draws from within one mod entry: its
     /// disambiguation pin when one exists, otherwise — for an UNAMBIGUOUS NPC — the
@@ -159,8 +179,7 @@ public class VM_ModIssueEntry : ReactiveObject
         if (brokenPinned > 0)
         {
             return currentPinFileNames.Count > 1
-                ? baseText + $" ({brokenPinned} of the {currentPinFileNames.Count} NPCs on this row " +
-                  "currently draw from an affected plugin — the post-scan dialog offers the switch.)"
+                ? baseText + " " + L.F("Issues.Remedy.RepinRowTail", brokenPinned, currentPinFileNames.Count)
                 : baseText;
         }
 
@@ -169,10 +188,8 @@ public class VM_ModIssueEntry : ReactiveObject
         if (alreadyClean == currentPinFileNames.Count)
         {
             return currentPinFileNames.Count > 1
-                ? "Not affecting your current setup: every NPC on this row already draws from a " +
-                  "source plugin that does not have this problem."
-                : $"Not affecting your current setup: this NPC already draws from " +
-                  $"'{currentPinFileNames[0]}', which does not have this problem.";
+                ? L.T("Issues.Remedy.AlreadyClean.Row")
+                : L.F("Issues.Remedy.AlreadyClean.Npc", currentPinFileNames[0]);
         }
 
         return baseText;
@@ -200,35 +217,32 @@ public class VM_ModIssueEntry : ReactiveObject
         if (listed.Count == 0) return string.Empty;
 
         var sb = new System.Text.StringBuilder();
-        sb.Append("Issues found by the mod scan:");
+        sb.Append(L.T("Issues.NpcText.Header"));
         foreach (var group in listed.GroupBy(i => i.Type).OrderBy(g => g.Key))
         {
             sb.Append('\n').Append(GetIssueTypeDisplayName(group.Key)).Append(':');
             foreach (var issue in group)
             {
                 sb.Append("\n - ").Append(issue.AffectedPath);
-                if (issue.Severity == ModIssueSeverity.Warning) sb.Append(" (warning)");
-                else if (issue.Severity == ModIssueSeverity.Note) sb.Append(" (note)");
+                if (issue.Severity == ModIssueSeverity.Warning) sb.Append(' ').Append(L.T("Issues.NpcText.WarningTag"));
+                else if (issue.Severity == ModIssueSeverity.Note) sb.Append(' ').Append(L.T("Issues.NpcText.NoteTag"));
                 if (!string.IsNullOrEmpty(issue.ShapeName))
                 {
-                    sb.Append(" (shape '").Append(issue.ShapeName).Append('\'');
-                    if (!string.IsNullOrEmpty(issue.NifPath))
-                    {
-                        sb.Append(" in ").Append(System.IO.Path.GetFileName(issue.NifPath));
-                    }
-                    sb.Append(')');
+                    sb.Append(' ').Append(!string.IsNullOrEmpty(issue.NifPath)
+                        ? L.F("Issues.NpcText.ShapeInNif", issue.ShapeName, System.IO.Path.GetFileName(issue.NifPath))
+                        : L.F("Issues.NpcText.Shape", issue.ShapeName));
                 }
                 else if (!string.IsNullOrEmpty(issue.ReferencingRecord))
                 {
-                    sb.Append(" (via ").Append(issue.ReferencingRecord).Append(')');
+                    sb.Append(' ').Append(L.F("Issues.NpcText.Via", issue.ReferencingRecord));
                 }
                 if (!string.IsNullOrEmpty(issue.SourceModName))
                 {
-                    sb.Append(" [from ").Append(issue.SourceModName).Append(']');
+                    sb.Append(' ').Append(L.F("Issues.NpcText.FromMod", issue.SourceModName));
                 }
                 if (!string.IsNullOrEmpty(issue.RecordPluginName))
                 {
-                    sb.Append(" [record: ").Append(issue.RecordPluginName).Append(']');
+                    sb.Append(' ').Append(L.F("Issues.NpcText.RecordPlugin", issue.RecordPluginName));
                 }
                 if (issue.Type == ModIssueType.DarkFaceMismatch && !string.IsNullOrEmpty(issue.Detail))
                 {

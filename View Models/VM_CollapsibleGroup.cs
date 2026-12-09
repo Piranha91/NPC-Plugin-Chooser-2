@@ -21,13 +21,17 @@ namespace NPC_Plugin_Chooser_2.View_Models;
 /// </summary>
 public sealed class VM_CollapsibleGroup : ReactiveObject
 {
-    /// <param name="title">Caption text; doubles as the persistence key.</param>
+    /// <param name="title">The persistence key (the English caption, so stored state survives a
+    /// change of interface language); also the caption when <paramref name="displayTitle"/> is null.</param>
     /// <param name="isExpanded">Initial state, restored from Settings.</param>
-    /// <param name="onChanged">Invoked with (title, isExpanded) after a user toggle so the
+    /// <param name="onChanged">Invoked with (key, isExpanded) after a user toggle so the
     /// owner can write the new state back to Settings.</param>
-    public VM_CollapsibleGroup(string title, bool isExpanded, Action<string, bool> onChanged = null)
+    /// <param name="displayTitle">The caption shown, in the interface language.</param>
+    public VM_CollapsibleGroup(string title, bool isExpanded, Action<string, bool> onChanged = null,
+        string displayTitle = null)
     {
-        Title = title;
+        Key = title;
+        Title = displayTitle ?? title;
         IsExpanded = isExpanded;
 
         // Toggling through the command is the only way IsExpanded changes, so persistence
@@ -36,10 +40,14 @@ public sealed class VM_CollapsibleGroup : ReactiveObject
         ToggleCommand = ReactiveCommand.Create(() =>
         {
             IsExpanded = !IsExpanded;
-            onChanged?.Invoke(Title, IsExpanded);
+            onChanged?.Invoke(Key, IsExpanded);
         });
     }
 
+    /// <summary>The persistence key written to Settings; never translated.</summary>
+    public string Key { get; }
+
+    /// <summary>The caption shown.</summary>
     public string Title { get; }
 
     [Reactive] public bool IsExpanded { get; set; }

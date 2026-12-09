@@ -8,9 +8,10 @@
         xmlns:vm="clr-namespace:NPC_Plugin_Chooser_2.View_Models"
         xmlns:themes="clr-namespace:NPC_Plugin_Chooser_2.Themes"
         xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+        xmlns:loc="clr-namespace:NPC_Plugin_Chooser_2.Localization"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:VM_EasyNpcTransferWindow}"
-        Title="EasyNPC Transfer"
+        Title="{loc:T Dialogs.EasyNpcTransfer.Title}"
         Height="640" Width="1240"
         MinHeight="360" MinWidth="720"
         WindowStartupLocation="CenterOwner"
@@ -53,22 +54,22 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="0" Text="Filter:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBlock Grid.Column="0" Text="{loc:T Dialogs.EasyNpcTransfer.Filter}" VerticalAlignment="Center" Margin="0,0,6,0"/>
             <TextBox Grid.Column="1"
                      Text="{Binding FilterText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                      VerticalContentAlignment="Center"
-                     ToolTip="Filter rows by any column"/>
+                     ToolTip="{loc:T Dialogs.EasyNpcTransfer.Filter.ToolTip}"/>
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                <CheckBox Content="Show unchanged"
+                <CheckBox Content="{loc:T Dialogs.EasyNpcTransfer.ShowUnchanged}"
                           IsChecked="{Binding ShowUnchanged, Mode=TwoWay}"
                           VerticalAlignment="Center" Margin="12,0,0,0"
                           Visibility="{Binding HasUnchangedRows, Converter={StaticResource BooleanToVisibilityConverter}}"
-                          ToolTip="Show NPCs whose selection would stay exactly as it is."/>
-                <CheckBox Content="Use first match for ambiguous NPCs"
+                          ToolTip="{loc:T Dialogs.EasyNpcTransfer.ShowUnchanged.ToolTip}"/>
+                <CheckBox Content="{loc:T Dialogs.EasyNpcTransfer.UseFirstMatch}"
                           IsChecked="{Binding UseFirstMatch, Mode=TwoWay}"
                           VerticalAlignment="Center" Margin="12,0,0,0"
                           Visibility="{Binding HasAmbiguousRows, Converter={StaticResource BooleanToVisibilityConverter}}"
-                          ToolTip="Several mod entries provide the same plugin for these NPCs. Ticked: use the first one (listed in the New column; the others are in Note). Unticked: skip them."/>
+                          ToolTip="{loc:T Dialogs.EasyNpcTransfer.UseFirstMatch.ToolTip}"/>
             </StackPanel>
         </Grid>
 
@@ -98,7 +99,7 @@
                   VerticalGridLinesBrush="{DynamicResource BorderBrush}">
             <DataGrid.ContextMenu>
                 <ContextMenu>
-                    <MenuItem Header="Copy selected cells"
+                    <MenuItem Header="{loc:T Dialogs.EasyNpcTransfer.CopySelectedCells}"
                               Command="ApplicationCommands.Copy"
                               InputGestureText="Ctrl+C"/>
                 </ContextMenu>
@@ -133,29 +134,29 @@
                 </Style>
             </DataGrid.RowStyle>
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="130" ElementStyle="{StaticResource WrapCell}"/>
-                <DataGridTextColumn Header="NPC" Binding="{Binding Npc}" Width="1.2*" MinWidth="120" ElementStyle="{StaticResource WrapCell}"/>
-                <DataGridTextColumn Header="FormKey" Binding="{Binding FormKey}" Width="150"/>
-                <DataGridTextColumn x:Name="CurrentColumn" Header="Current" Binding="{Binding Current}" Width="1.2*" MinWidth="120" ElementStyle="{StaticResource WrapCell}"/>
-                <DataGridTextColumn x:Name="NewColumn" Header="New" Binding="{Binding New}" Width="1.2*" MinWidth="120" ElementStyle="{StaticResource WrapCell}"/>
-                <DataGridTextColumn Header="Face Plugin" Binding="{Binding FacePlugin}" Width="140" ElementStyle="{StaticResource WrapCell}"/>
-                <DataGridTextColumn Header="FaceGen Source" Binding="{Binding FaceGenSource}" Width="130" ElementStyle="{StaticResource WrapCell}"/>
-                <DataGridTextColumn Header="Default Plugin" Binding="{Binding DefaultPlugin}" Width="140" ElementStyle="{StaticResource WrapCell}"/>
-                <DataGridTextColumn Header="Note" Binding="{Binding Note}" Width="2*" MinWidth="180" ElementStyle="{StaticResource WrapCell}"/>
+                <DataGridTextColumn Header="{loc:T Dialogs.EasyNpcTransfer.Column.Status}" Binding="{Binding Status}" Width="130" ElementStyle="{StaticResource WrapCell}"/>
+                <DataGridTextColumn Header="{loc:T Dialogs.EasyNpcTransfer.Column.Npc}" Binding="{Binding Npc}" Width="1.2*" MinWidth="120" ElementStyle="{StaticResource WrapCell}"/>
+                <DataGridTextColumn Header="{loc:T Dialogs.EasyNpcTransfer.Column.FormKey}" Binding="{Binding FormKey}" Width="150"/>
+                <DataGridTextColumn x:Name="CurrentColumn" Header="{loc:T Dialogs.EasyNpcTransfer.Column.Current}" Binding="{Binding Current}" Width="1.2*" MinWidth="120" ElementStyle="{StaticResource WrapCell}"/>
+                <DataGridTextColumn x:Name="NewColumn" Header="{loc:T Dialogs.EasyNpcTransfer.Column.New}" Binding="{Binding New}" Width="1.2*" MinWidth="120" ElementStyle="{StaticResource WrapCell}"/>
+                <DataGridTextColumn Header="{loc:T Dialogs.EasyNpcTransfer.Column.FacePlugin}" Binding="{Binding FacePlugin}" Width="140" ElementStyle="{StaticResource WrapCell}"/>
+                <DataGridTextColumn Header="{loc:T Dialogs.EasyNpcTransfer.Column.FaceGenSource}" Binding="{Binding FaceGenSource}" Width="130" ElementStyle="{StaticResource WrapCell}"/>
+                <DataGridTextColumn Header="{loc:T Dialogs.EasyNpcTransfer.Column.DefaultPlugin}" Binding="{Binding DefaultPlugin}" Width="140" ElementStyle="{StaticResource WrapCell}"/>
+                <DataGridTextColumn Header="{loc:T Dialogs.EasyNpcTransfer.Column.Note}" Binding="{Binding Note}" Width="2*" MinWidth="180" ElementStyle="{StaticResource WrapCell}"/>
             </DataGrid.Columns>
         </DataGrid>
 
         <Grid Grid.Row="4" Margin="0,12,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                <Button Content="Copy Sheet" Command="{Binding CopySheetCommand}"
+                <Button Content="{loc:T Dialogs.EasyNpcTransfer.CopySheet}" Command="{Binding CopySheetCommand}"
                         Height="30" Padding="12,0"
-                        ToolTip="Copy every row (including unchanged ones) as tab-separated text; paste directly into Excel."/>
+                        ToolTip="{loc:T Dialogs.EasyNpcTransfer.CopySheet.ToolTip}"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="{Binding ConfirmText}" Click="ConfirmButton_Click"
                         IsEnabled="{Binding CanConfirm}"
                         Height="30" Padding="12,0" IsDefault="True"/>
-                <Button Content="Cancel" Click="CancelButton_Click"
+                <Button Content="{loc:T Common.Cancel}" Click="CancelButton_Click"
                         Height="30" Width="100" Margin="10,0,0,0" IsCancel="True"/>
             </StackPanel>
         </Grid>

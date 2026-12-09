@@ -399,7 +399,7 @@ public class NifHandler
         var nif = TryLoad(nifPath);
         if (nif == null)
         {
-            log?.Invoke($"RewriteTexturePaths: could not load '{nifPath}'.");
+            log?.Invoke(L.F("Run.Records.Nif.RewriteTextures.LoadFailed", nifPath));
             return 0;
         }
 
@@ -425,7 +425,7 @@ public class NifHandler
             int saveResult = Save(nif, nifPath);
             if (saveResult != 0)
             {
-                log?.Invoke($"RewriteTexturePaths: save failed ({saveResult}) for '{nifPath}'.");
+                log?.Invoke(L.F("Run.Records.Nif.RewriteTextures.SaveFailed", saveResult, nifPath));
                 return 0;
             }
         }
@@ -452,7 +452,7 @@ public class NifHandler
         var nif = TryLoad(nifPath, out int loadResult);
         if (nif == null)
         {
-            log?.Invoke($"RemoveShapesByName: failed to load NIF (code {loadResult}): {nifPath}");
+            log?.Invoke(L.F("Run.Records.Nif.RemoveShapes.LoadFailed", loadResult, nifPath));
             return 0;
         }
 
@@ -462,7 +462,7 @@ public class NifHandler
         int saveResult = Save(nif, nifPath);
         if (saveResult != 0)
         {
-            log?.Invoke($"RemoveShapesByName: save FAILED (code {saveResult}): {nifPath}");
+            log?.Invoke(L.F("Run.Records.Nif.RemoveShapes.SaveFailed", saveResult, nifPath));
             return 0;
         }
 
@@ -492,7 +492,7 @@ public class NifHandler
         var nif = TryLoad(nifPath, out int loadResult);
         if (nif == null)
         {
-            log?.Invoke($"RenameShapesByName: failed to load NIF (code {loadResult}): {nifPath}");
+            log?.Invoke(L.F("Run.Records.Nif.RenameShapes.LoadFailed", loadResult, nifPath));
             return 0;
         }
 
@@ -518,8 +518,7 @@ public class NifHandler
         {
             if (present.Contains(newName))
             {
-                log?.Invoke($"RenameShapesByName: '{oldName}' -> '{newName}' skipped in " +
-                            $"{Path.GetFileName(nifPath)} — a shape is already named '{newName}'.");
+                log?.Invoke(L.F("Run.Records.Nif.RenameShapes.SkippedNameTaken", oldName, newName, Path.GetFileName(nifPath)));
                 continue;
             }
 
@@ -527,7 +526,7 @@ public class NifHandler
             present.Remove(oldName);
             present.Add(newName);
             renamed++;
-            log?.Invoke($"RenameShapesByName: '{oldName}' -> '{newName}' in {Path.GetFileName(nifPath)}");
+            log?.Invoke(L.F("Run.Records.Nif.RenameShapes.Renamed", oldName, newName, Path.GetFileName(nifPath)));
         }
 
         if (renamed == 0) return 0;
@@ -535,7 +534,7 @@ public class NifHandler
         int saveResult = Save(nif, nifPath);
         if (saveResult != 0)
         {
-            log?.Invoke($"RenameShapesByName: save FAILED (code {saveResult}): {nifPath}");
+            log?.Invoke(L.F("Run.Records.Nif.RenameShapes.SaveFailed", saveResult, nifPath));
             return 0;
         }
 
@@ -562,7 +561,7 @@ public class NifHandler
         foreach (var (shape, name) in toRemove)
         {
             NifEdit.DeleteShape(nif, shape);
-            log?.Invoke($"RemoveShapesByName: removed shape '{name}' from {Path.GetFileName(nifPathForLog)}");
+            log?.Invoke(L.F("Run.Records.Nif.RemoveShapes.Removed", name, Path.GetFileName(nifPathForLog)));
         }
 
         return toRemove.Count;
@@ -799,8 +798,7 @@ public class NifHandler
             string name = shape.Name?.String ?? string.Empty;
             if (preferred.Contains(name))
             {
-                log?.Invoke($"BakeWigIntoFaceGen: harvested hair tint " +
-                            $"({tint.Value.R:F4}, {tint.Value.G:F4}, {tint.Value.B:F4}) from donor hair '{name}'.");
+                log?.Invoke(L.F("Run.Records.Nif.Bake.TintFromDonorHair", tint.Value.R, tint.Value.G, tint.Value.B, name));
                 return tint;
             }
             if (fallback == null)
@@ -812,9 +810,8 @@ public class NifHandler
 
         if (fallback != null)
         {
-            log?.Invoke($"BakeWigIntoFaceGen: harvested hair tint " +
-                        $"({fallback.Value.R:F4}, {fallback.Value.G:F4}, {fallback.Value.B:F4}) " +
-                        $"from FaceGen HairTint shape '{fallbackName}' (no donor hair shape).");
+            log?.Invoke(L.F("Run.Records.Nif.Bake.TintFromFaceGenShape", fallback.Value.R, fallback.Value.G, fallback.Value.B,
+                        fallbackName));
         }
         return fallback;
     }
@@ -952,14 +949,14 @@ public class NifHandler
         var faceGen = TryLoad(ins.FaceGenNifPath);
         if (faceGen == null)
         {
-            log?.Invoke($"BakeWigIntoFaceGen: failed to load FaceGen NIF: {ins.FaceGenNifPath}");
+            log?.Invoke(L.F("Run.Records.Nif.Bake.FaceGenLoadFailed", ins.FaceGenNifPath));
             return 0;
         }
 
         var wig = TryLoad(ins.WigNifPath);
         if (wig == null)
         {
-            log?.Invoke($"BakeWigIntoFaceGen: failed to load wig NIF: {ins.WigNifPath}");
+            log?.Invoke(L.F("Run.Records.Nif.Bake.WigLoadFailed", ins.WigNifPath));
             return 0;
         }
 
@@ -977,20 +974,18 @@ public class NifHandler
             if (NifEdit.GetShapePartitions(faceGen, donorShape, out var template))
             {
                 hairPartitionTemplate = template;
-                log?.Invoke($"BakeWigIntoFaceGen: harvested dismember partition template from '{stripName}'.");
+                log?.Invoke(L.F("Run.Records.Nif.Bake.PartitionTemplateHarvested", stripName));
                 break;
             }
         }
         if (hairPartitionTemplate == null && ins.SynthesizeHairPartitionIfNoDonor)
         {
             hairPartitionTemplate = CreateSyntheticHairPartitionTemplate(ins.SyntheticPartitionId);
-            log?.Invoke("BakeWigIntoFaceGen: no donor hair shape with partitions; " +
-                        $"synthesized partition template {ins.SyntheticPartitionId}.");
+            log?.Invoke(L.F("Run.Records.Nif.Bake.PartitionTemplateSynthesized", ins.SyntheticPartitionId));
         }
         else if (hairPartitionTemplate == null)
         {
-            log?.Invoke("BakeWigIntoFaceGen: WARNING - no donor hair shape with partitions found; " +
-                        "wig shapes keep their source skin-instance types.");
+            log?.Invoke(L.T("Run.Records.Nif.Bake.NoPartitionTemplate"));
         }
 
         // 0a-2. Find the hair color to bake into the wig, BEFORE the donor hair
@@ -1017,15 +1012,13 @@ public class NifHandler
             if (bakedHairTint == null && ins.HairTintRgb != null)
             {
                 bakedHairTint = HclrToFaceGenTint(ins.HairTintRgb.Value);
-                log?.Invoke($"BakeWigIntoFaceGen: no FaceGen HairTint shape; hair tint from the NPC " +
-                            $"record HCLR ({ins.HairTintRgb.Value.R:F4}, {ins.HairTintRgb.Value.G:F4}, " +
-                            $"{ins.HairTintRgb.Value.B:F4}) x2 = ({bakedHairTint.Value.R:F4}, " +
-                            $"{bakedHairTint.Value.G:F4}, {bakedHairTint.Value.B:F4}).");
+                log?.Invoke(L.F("Run.Records.Nif.Bake.TintFromHclr", ins.HairTintRgb.Value.R, ins.HairTintRgb.Value.G,
+                            ins.HairTintRgb.Value.B, bakedHairTint.Value.R, bakedHairTint.Value.G,
+                            bakedHairTint.Value.B));
             }
             else if (bakedHairTint == null)
             {
-                log?.Invoke("BakeWigIntoFaceGen: the FaceGen carries no HairTint shape and the NPC has " +
-                            "no hair color record; wig keeps its baked tint.");
+                log?.Invoke(L.T("Run.Records.Nif.Bake.NoTintSource"));
             }
         }
 
@@ -1049,7 +1042,7 @@ public class NifHandler
             foreach (var (shape, shapeName) in excluded)
             {
                 NifEdit.DeleteShape(wig, shape);
-                log?.Invoke($"BakeWigIntoFaceGen: excluded render shape '{shapeName}' (OnlyRenderShapes bisect).");
+                log?.Invoke(L.F("Run.Records.Nif.Bake.ShapeExcluded", shapeName));
             }
         }
         if (!ConvertRenderShapesToDynamic(wig, hairPartitionTemplate, log))
@@ -1069,7 +1062,7 @@ public class NifHandler
         var destRoot = faceGen.GetRootNode();
         if (destRoot == null)
         {
-            log?.Invoke("BakeWigIntoFaceGen: FaceGen NIF has no root node.");
+            log?.Invoke(L.T("Run.Records.Nif.Bake.FaceGenNoRoot"));
             return 0;
         }
         NiNode skinNode = FindNodeByName(faceGen, FaceGenSkinNodeName) ?? destRoot;
@@ -1077,7 +1070,7 @@ public class NifHandler
         var srcRoot = wig.GetRootNode();
         if (srcRoot == null)
         {
-            log?.Invoke("BakeWigIntoFaceGen: wig NIF has no root node.");
+            log?.Invoke(L.T("Run.Records.Nif.Bake.WigNoRoot"));
             return 0;
         }
 
@@ -1135,7 +1128,7 @@ public class NifHandler
             var destBlock = faceGen.GetBlock(destId);
             if (destBlock == null || preCloneBlocks.Contains(destBlock))
             {
-                log?.Invoke($"BakeWigIntoFaceGen: WARNING - child slot {slot} was not rewritten to a cloned block (got {destId}); skipping.");
+                log?.Invoke(L.F("Run.Records.Nif.Bake.ChildSlotNotRewritten", slot, destId));
                 continue;
             }
 
@@ -1162,8 +1155,7 @@ public class NifHandler
                 if (!subtreeNames.Overlaps(boneUnion))
                 {
                     unkeptSubtreeRoots.Add(clonedNode);
-                    log?.Invoke($"BakeWigIntoFaceGen: dropping unneeded node subtree '{clonedNode.Name?.String}' " +
-                                "(no kept shape skins to it).");
+                    log?.Invoke(L.F("Run.Records.Nif.Bake.DroppingNodeSubtree", clonedNode.Name?.String));
                     continue;
                 }
 
@@ -1185,8 +1177,7 @@ public class NifHandler
                         grafted++;
                     }
                     duplicateNodes.Add(clonedNode);
-                    log?.Invoke($"BakeWigIntoFaceGen: grafted {grafted} child(ren) of duplicate node " +
-                                $"'{clonedName}' onto the existing FaceGen node.");
+                    log?.Invoke(L.F("Run.Records.Nif.Bake.GraftedChildren", grafted, clonedName));
                 }
                 else
                 {
@@ -1229,14 +1220,14 @@ public class NifHandler
                 if (TrySetHairTint(faceGen, dest, bakedHairTint.Value))
                 {
                     tinted++;
-                    log?.Invoke($"BakeWigIntoFaceGen: hair tint '{dest.Name?.String}' " +
-                                $"({current.Value.R:F4}, {current.Value.G:F4}, {current.Value.B:F4}) -> " +
-                                $"({bakedHairTint.Value.R:F4}, {bakedHairTint.Value.G:F4}, {bakedHairTint.Value.B:F4}).");
+                    log?.Invoke(L.F("Run.Records.Nif.Bake.HairTintRetinted", dest.Name?.String,
+                                current.Value.R, current.Value.G, current.Value.B,
+                                bakedHairTint.Value.R, bakedHairTint.Value.G, bakedHairTint.Value.B));
                 }
             }
             if (tinted == 0)
             {
-                log?.Invoke("BakeWigIntoFaceGen: no HairTint shapes in the baked wig; nothing re-tinted.");
+                log?.Invoke(L.T("Run.Records.Nif.Bake.NoHairTintShapes"));
             }
         }
 
@@ -1272,8 +1263,7 @@ public class NifHandler
                 {
                     // No collapse fallback (SynthEBD's would silently kill SMP
                     // weights): a missing bone means the merge failed.
-                    log?.Invoke($"BakeWigIntoFaceGen: ERROR - bone '{boneName}' of shape " +
-                                $"'{src.Name?.String}' has no cloned node in the FaceGen NIF; aborting bake.");
+                    log?.Invoke(L.F("Run.Records.Nif.Bake.BoneNotCloned", boneName, src.Name?.String));
                     return 0; // nothing saved; the on-disk FaceGen is untouched
                 }
             }
@@ -1326,7 +1316,7 @@ public class NifHandler
         int deleted = NifEdit.DeleteBlocks(faceGen, deleteBlocks);
         if (deleted > 0)
         {
-            log?.Invoke($"BakeWigIntoFaceGen: removed {deleted} duplicate/unneeded cloned block(s).");
+            log?.Invoke(L.F("Run.Records.Nif.Bake.RemovedClonedBlocks", deleted));
         }
 
         // A provided-but-empty OnlyRenderShapes is the additions-only
@@ -1335,19 +1325,19 @@ public class NifHandler
         bool additionsOnly = ins.OnlyRenderShapes is { Count: 0 };
         if (bakedRenderShapes == 0 && !additionsOnly)
         {
-            log?.Invoke($"BakeWigIntoFaceGen: no render shapes found in {ins.WigNifPath}; nothing baked.");
+            log?.Invoke(L.F("Run.Records.Nif.Bake.NoRenderShapes", ins.WigNifPath));
             return 0;
         }
 
         int saveResult = Save(faceGen, ins.FaceGenNifPath);
         if (saveResult != 0)
         {
-            log?.Invoke($"BakeWigIntoFaceGen: save FAILED (code {saveResult}): {ins.FaceGenNifPath}");
+            log?.Invoke(L.F("Run.Records.Nif.Bake.SaveFailed", saveResult, ins.FaceGenNifPath));
             return 0;
         }
 
-        log?.Invoke($"BakeWigIntoFaceGen: baked {bakedRenderShapes} render shape(s) from " +
-                    $"{Path.GetFileName(ins.WigNifPath)} into {Path.GetFileName(ins.FaceGenNifPath)}.");
+        log?.Invoke(L.F("Run.Records.Nif.Bake.Baked", bakedRenderShapes, Path.GetFileName(ins.WigNifPath),
+                    Path.GetFileName(ins.FaceGenNifPath)));
         return bakedRenderShapes;
     }
 
@@ -1367,8 +1357,7 @@ public class NifHandler
         foreach (var (shape, name) in doomed)
         {
             NifEdit.DeleteShape(nif, shape);
-            log?.Invoke($"BakeWigIntoFaceGen: dropped shader-less shape '{name}' " +
-                        "(SMP collision/virtual mesh — not facegen geometry).");
+            log?.Invoke(L.F("Run.Records.Nif.Bake.DroppedShaderless", name));
         }
     }
 
@@ -1407,8 +1396,7 @@ public class NifHandler
             }
             if (shape is not BSTriShape src)
             {
-                log?.Invoke($"BakeWigIntoFaceGen: ERROR - render shape block {id} is " +
-                            $"{nif.Header.GetBlockTypeNameById(id)}, not BSTriShape or NiTriShape; cannot convert. Aborting.");
+                log?.Invoke(L.F("Run.Records.Nif.Bake.UnsupportedShapeBlock", id, nif.Header.GetBlockTypeNameById(id)));
                 return false;
             }
 
@@ -1520,7 +1508,7 @@ public class NifHandler
                 nif.UpdateSkinPartitions(dyn);
             }
 
-            log?.Invoke($"BakeWigIntoFaceGen: converted '{name}' BSTriShape → BSDynamicTriShape.");
+            log?.Invoke(L.F("Run.Records.Nif.Bake.ConvertedBsTriShape", name));
         }
 
         return true;
@@ -1541,7 +1529,7 @@ public class NifHandler
         var data = src.DataRef == null || src.DataRef.IsEmpty() ? null : nif.GetBlock<NiGeometryData>(src.DataRef);
         if (data?.Vertices == null || data.Vertices.Count == 0)
         {
-            log?.Invoke($"BakeWigIntoFaceGen: ERROR - NiTriShape '{name}' (block {id}) has no geometry data. Aborting.");
+            log?.Invoke(L.F("Run.Records.Nif.Bake.NiTriShapeNoData", name, id));
             return false;
         }
 
@@ -1556,7 +1544,7 @@ public class NifHandler
         var tris = new List<Triangle>(src.Triangles ?? new List<Triangle>());
         if (uvs == null || tris.Count == 0)
         {
-            log?.Invoke($"BakeWigIntoFaceGen: ERROR - NiTriShape '{name}' (block {id}) has no UVs or triangles. Aborting.");
+            log?.Invoke(L.F("Run.Records.Nif.Bake.NiTriShapeNoUvs", name, id));
             return false;
         }
 
@@ -1569,7 +1557,7 @@ public class NifHandler
             var skinData = skin?.Data == null || skin.Data.IsEmpty() ? null : nif.GetBlock<NiSkinData>(skin.Data);
             if (skinData?.BoneList == null)
             {
-                log?.Invoke($"BakeWigIntoFaceGen: ERROR - skinned NiTriShape '{name}' (block {id}) has no NiSkinData. Aborting.");
+                log?.Invoke(L.F("Run.Records.Nif.Bake.NiTriShapeNoSkinData", name, id));
                 return false;
             }
             perVertex = new List<(byte, float)>[numVerts];
@@ -1589,7 +1577,7 @@ public class NifHandler
             if (skinData.BoneList.Count == 1 && perVertex.All(l => l == null))
             {
                 for (int v = 0; v < numVerts; v++) perVertex[v] = new List<(byte, float)> { (0, 1f) };
-                log?.Invoke($"BakeWigIntoFaceGen: NiTriShape '{name}' has no NiSkinData weights; bound whole to its one bone.");
+                log?.Invoke(L.F("Run.Records.Nif.Bake.NiTriShapeBoundToOneBone", name));
             }
         }
 
@@ -1642,8 +1630,7 @@ public class NifHandler
             nif.UpdateSkinPartitions(dyn);
         }
 
-        log?.Invoke($"BakeWigIntoFaceGen: converted '{name}' NiTriShape → BSDynamicTriShape " +
-                    $"({numVerts} vertices{(skinned ? ", weights from NiSkinData" : string.Empty)}).");
+        log?.Invoke(L.F(skinned ? "Run.Records.Nif.Bake.ConvertedNiTriShapeWeighted" : "Run.Records.Nif.Bake.ConvertedNiTriShape", name, numVerts));
         return true;
     }
 

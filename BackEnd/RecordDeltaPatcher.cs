@@ -103,12 +103,12 @@ namespace NPC_Plugin_Chooser_2.BackEnd
 
                 // Build the summary message with affected NPCs
                 var summaryBuilder = new System.Text.StringBuilder();
-                summaryBuilder.Append($"Some exceptions were encountered during delta patching. This is probably not a problem, but if an NPC with handled overrides does not look right in-game, see the logged exceptions at {logPath}");
+                summaryBuilder.Append(L.F("Run.Records.Delta.ExceptionsSummary", logPath));
         
                 if (_affectedNpcLogStrings.Any())
                 {
                     summaryBuilder.AppendLine();
-                    summaryBuilder.AppendLine("Affected NPCs:");
+                    summaryBuilder.AppendLine(L.T("Run.Records.Delta.AffectedNpcs"));
                     foreach (var npcLogString in _affectedNpcLogStrings.OrderBy(s => s))
                     {
                         summaryBuilder.AppendLine($"  - {npcLogString}");
@@ -126,8 +126,7 @@ namespace NPC_Plugin_Chooser_2.BackEnd
                 // reasoning that makes NpcWarningReporter.WriteDetailedLog fail quietly. Forced,
                 // because the detail the run log would have pointed at is now gone.
                 AppendLog(
-                    "Note: the delta patching detail log could not be written to disk " +
-                    $"({ex.Message}). Delta patching itself ran; the output plugin is unaffected.",
+                    L.F("Run.Records.Delta.DetailLogWriteFailed", ex.Message),
                     false, true);
             }
         }

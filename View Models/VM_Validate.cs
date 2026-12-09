@@ -83,15 +83,15 @@ public partial class VM_Validate : ReactiveObject, IDisposable
         if (_environmentStateProvider.Status != EnvironmentStateProvider.EnvironmentStatus.Valid)
         {
             ScrollableMessageBox.ShowWarning(
-                "The game environment is not valid. Resolve it on the Settings page (a working load order and data folder are required) before validating output.",
-                "Validate Output");
+                L.T("Validate.EnvironmentInvalid.Message"),
+                L.T("Validate.Title"));
             return;
         }
 
         var selections = _model.SelectedAppearanceMods;
         if (selections == null || selections.Count == 0)
         {
-            ScrollableMessageBox.ShowWarning("No appearance selections have been made yet, so there is nothing to validate.", "Validate Output");
+            ScrollableMessageBox.ShowWarning(L.T("Validate.NoSelections.Message"), L.T("Validate.Title"));
             return;
         }
 
@@ -102,15 +102,8 @@ public partial class VM_Validate : ReactiveObject, IDisposable
         if (_outputWrittenThisSession && !_staleOutputWarningAcknowledged)
         {
             var proceed = ScrollableMessageBox.Confirm(
-                "The patcher has been run since N.P.C.2 was launched.\n\n" +
-                "If you launched N.P.C.2 through a mod manager (MO2, Vortex, etc.), the mod manager built " +
-                "its virtual file system when the app started, so the output this run just wrote is not " +
-                "yet visible to N.P.C.2. Validating now can report problems — missing FaceGen, a missing " +
-                "output plugin, lost conflicts — that don't actually exist in your game.\n\n" +
-                "To validate reliably: close N.P.C.2, make sure the generated output is installed and " +
-                "enabled in your mod manager, then relaunch N.P.C.2 through the mod manager and validate.\n\n" +
-                "Validate anyway?",
-                "Validate Output", MessageBoxImage.Warning);
+                L.T("Validate.StaleOutput.Message"),
+                L.T("Validate.Title"), MessageBoxImage.Warning);
 
             if (!proceed) return;
             _staleOutputWarningAcknowledged = true;
@@ -123,7 +116,7 @@ public partial class VM_Validate : ReactiveObject, IDisposable
         var readiness = await Task.Run(() => _outputValidator.CheckDeployReadiness());
         if (!readiness.Ok)
         {
-            ScrollableMessageBox.ShowWarning(readiness.BlockReason ?? "Validation could not run.", "Validate Output");
+            ScrollableMessageBox.ShowWarning(readiness.BlockReason ?? L.T("Validate.CouldNotRun"), L.T("Validate.Title"));
             return;
         }
 
@@ -139,14 +132,14 @@ public partial class VM_Validate : ReactiveObject, IDisposable
         if (scopeResult != true) return;
         if (chosen.Count == 0)
         {
-            ScrollableMessageBox.ShowWarning("No NPCs were selected to validate.", "Validate Output");
+            ScrollableMessageBox.ShowWarning(L.T("Validate.NoNpcsChosen.Message"), L.T("Validate.Title"));
             return;
         }
 
         var progressVm = new VM_ProgressWindow
         {
-            Title = "Validating Output",
-            StatusMessage = "Preparing...",
+            Title = L.T("Validate.Progress.Title"),
+            StatusMessage = L.T("Validate.Progress.Preparing"),
             IsIndeterminate = true,
             ProgressMaximum = chosen.Count
         };
@@ -187,7 +180,7 @@ public partial class VM_Validate : ReactiveObject, IDisposable
         {
             progressWindow.Close();
             progressVm.Dispose();
-            ScrollableMessageBox.ShowError("Validation failed:\n" + ExceptionLogger.GetExceptionStack(ex), "Validate Output");
+            ScrollableMessageBox.ShowError(L.F("Validate.Failed.Message", ExceptionLogger.GetExceptionStack(ex)), L.T("Validate.Title"));
             return;
         }
 
@@ -198,7 +191,7 @@ public partial class VM_Validate : ReactiveObject, IDisposable
 
         if (result.Blocked)
         {
-            ScrollableMessageBox.ShowWarning(result.BlockReason ?? "Validation could not run.", "Validate Output");
+            ScrollableMessageBox.ShowWarning(result.BlockReason ?? L.T("Validate.CouldNotRun"), L.T("Validate.Title"));
             return;
         }
 

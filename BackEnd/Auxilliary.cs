@@ -548,11 +548,11 @@ public class Auxilliary : IDisposable
                             foundEnabledKeysInFolder.Add(parsedKey);
                         }
                     }
-                    catch (Exception parseEx) { warnings.Add($"Could not parse plugin '{fileNameWithExt}' in '{modFolderName}': {parseEx.Message}"); }
+                    catch (Exception parseEx) { warnings.Add(L.F("App.ModFolderScan.ParseFailed", fileNameWithExt, modFolderName, parseEx.Message)); }
                 }
             }
         }
-        catch (Exception fileScanEx) { warnings.Add($"Error scanning Mod folder '{modFolderName}': {fileScanEx.Message}"); }
+        catch (Exception fileScanEx) { warnings.Add(L.F("App.ModFolderScan.ScanFailed", modFolderName, fileScanEx.Message)); }
         
         return foundEnabledKeysInFolder;
     }
@@ -1756,12 +1756,12 @@ public class Auxilliary : IDisposable
             }
             catch (Exception ex)
             {
-                ScrollableMessageBox.ShowError($"Could not open folder '{folderPath}':\n{ex.Message}", "Error");
+                ScrollableMessageBox.ShowError(L.F("App.OpenFolder.Failed", folderPath, ex.Message), L.T("Common.Error"));
             }
         }
         else
         {
-            ScrollableMessageBox.ShowWarning($"The folder path '{folderPath}' could not be found.", "Path Not Found");
+            ScrollableMessageBox.ShowWarning(L.F("App.OpenFolder.NotFound.Message", folderPath), L.T("App.OpenFolder.NotFound.Title"));
         }
     }
     

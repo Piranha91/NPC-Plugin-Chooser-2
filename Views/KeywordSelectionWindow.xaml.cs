@@ -4,6 +4,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
+using NPC_Plugin_Chooser_2.Localization;
 
 namespace NPC_Plugin_Chooser_2.Views;
 
@@ -109,8 +110,8 @@ public partial class KeywordSelectionWindow : Window, INotifyPropertyChanged
 
     private void UpdateStatus()
     {
-        StatusTextBlock.Text = $"{_currentKeywords.Count} keyword(s) assigned. " +
-                              $"{_filteredOtherKeywords.Count} keyword(s) available from other mods.";
+        StatusTextBlock.Text = L.F("Dialogs.KeywordSelection.Status",
+                              _currentKeywords.Count, _filteredOtherKeywords.Count);
     }
 
     private void AddNewKeyword()
@@ -124,8 +125,8 @@ public partial class KeywordSelectionWindow : Window, INotifyPropertyChanged
         // Check if keyword already exists (case-insensitive)
         if (_currentKeywords.Any(k => k.Equals(newKeyword, StringComparison.OrdinalIgnoreCase)))
         {
-            MessageBox.Show($"The keyword '{newKeyword}' already exists.",
-                "Duplicate Keyword",
+            MessageBox.Show(L.F("Dialogs.KeywordSelection.Duplicate.Message", newKeyword),
+                L.T("Dialogs.KeywordSelection.Duplicate.Title"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
             return;
@@ -187,8 +188,8 @@ public partial class KeywordSelectionWindow : Window, INotifyPropertyChanged
             return;
         }
 
-        var result = MessageBox.Show("Are you sure you want to remove all keywords from this mod?",
-            "Clear All Keywords",
+        var result = MessageBox.Show(L.T("Dialogs.KeywordSelection.ClearAllConfirm.Message"),
+            L.T("Dialogs.KeywordSelection.ClearAllConfirm.Title"),
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
 

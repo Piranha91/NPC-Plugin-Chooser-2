@@ -388,8 +388,7 @@ public partial class HeadPartWigConverter
 
         if (wigItemKeys.Count > 1)
         {
-            appendLog($"      Wig conversion: {npcIdentifier}'s outfit contains {wigItemKeys.Count} detected wigs — " +
-                      "only a single wig can become the NPC's Hair head part. Falling back to ForwardToSkin.",
+            appendLog("      " + L.F("Run.Records.Wig.MultipleWigsInOutfit", npcIdentifier, wigItemKeys.Count),
                 false, true);
             fallBackToForwardToSkin = true;
             return null;
@@ -400,8 +399,7 @@ public partial class HeadPartWigConverter
             appearanceModSetting.CorrespondingModKeys, modFolderPaths);
         if (wigArmor == null)
         {
-            appendLog($"      Wig conversion: could not resolve wig ARMO {wigKey} for {npcIdentifier}. " +
-                      "Falling back to ForwardToSkin.", false, true);
+            appendLog("      " + L.F("Run.Records.Wig.UnresolvedArmo", wigKey, npcIdentifier), false, true);
             fallBackToForwardToSkin = true;
             return null;
         }
@@ -415,9 +413,7 @@ public partial class HeadPartWigConverter
         CollectHairRemoval(appearanceNpc, appearanceModSetting, modFolderPaths, donorHairKeys, stripNames);
         if (donorHairKeys.Count == 0 || stripNames.Count == 0)
         {
-            appendLog($"      Wig conversion: {npcIdentifier} has no donor Hair head part to harvest FaceGen " +
-                      "dismember partitions from (bald-donor pattern) — the bake would be risky. " +
-                      "Falling back to ForwardToSkin.", false, true);
+            appendLog("      " + L.F("Run.Records.Wig.NoDonorHair", npcIdentifier), false, true);
             fallBackToForwardToSkin = true;
             return null;
         }
@@ -434,8 +430,7 @@ public partial class HeadPartWigConverter
 
         if (!Auxilliary.TryRegularizePath(wigNifRecordPath, out var wigNifDataRelPath))
         {
-            appendLog($"      Wig conversion: could not regularize wig NIF path '{wigNifRecordPath}' for " +
-                      $"{npcIdentifier}. Falling back to ForwardToSkin.", false, true);
+            appendLog("      " + L.F("Run.Records.Wig.UnregularizablePath", wigNifRecordPath, npcIdentifier), false, true);
             fallBackToForwardToSkin = true;
             return null;
         }
@@ -443,9 +438,8 @@ public partial class HeadPartWigConverter
         string? wigNifSourcePath = MaterializeDataRelFile(wigNifDataRelPath, appearanceModSetting);
         if (wigNifSourcePath == null)
         {
-            appendLog($"      Wig conversion: wig NIF '{wigNifDataRelPath}' was not found in " +
-                      $"'{appearanceModSetting.DisplayName}' (loose or BSA) for {npcIdentifier}. " +
-                      "Falling back to ForwardToSkin.", false, true);
+            appendLog("      " + L.F("Run.Records.Wig.NifNotFound", wigNifDataRelPath, appearanceModSetting.DisplayName,
+                      npcIdentifier), false, true);
             fallBackToForwardToSkin = true;
             return null;
         }
@@ -458,7 +452,7 @@ public partial class HeadPartWigConverter
         string? donorFaceGenPath = MaterializeDataRelFile(donorFaceGenRelPath, appearanceModSetting);
         if (donorFaceGenPath == null)
         {
-            LogMissingDonorFaceGen(donorNpc, npcIdentifier, "Falling back to ForwardToSkin.", appendLog,
+            LogMissingDonorFaceGen(donorNpc, npcIdentifier, L.T("Run.Records.Wig.Outcome.FallBackToSkin"), appendLog,
                 flattening: flattenTerminusNpc != null);
             fallBackToForwardToSkin = true;
             return null;
@@ -466,9 +460,7 @@ public partial class HeadPartWigConverter
 
         if (!PartitionProbe(donorFaceGenPath, stripNames))
         {
-            appendLog($"      Wig conversion: {npcIdentifier}'s donor FaceGen has no hair shape with dismember " +
-                      "partitions — the bake cannot normalize the wig shapes to CK skin data. " +
-                      "Falling back to ForwardToSkin.", false, true);
+            appendLog("      " + L.F("Run.Records.Wig.NoPartitionedDonorHair", npcIdentifier), false, true);
             fallBackToForwardToSkin = true;
             return null;
         }
@@ -513,11 +505,9 @@ public partial class HeadPartWigConverter
         // duplicate.
         foreach (var wnamArma in wnamWigArmas) result.WnamArmatureKeysToStrip.Add(wnamArma.FormKey);
 
-        appendLog($"      Wig conversion: {npcIdentifier} → wig '{wigArmor.EditorID ?? wigKey.ToString()}' " +
-                  $"as head parts ('{set.ParentEditorId}' + {set.ShapeRenames.Count - 1} extra(s)); " +
-                  $"donor hair {string.Join(", ", stripNames)} will be stripped and the wig baked into the " +
-                  "copied FaceGen after asset copy.", false, false);
-        appendLog($"      Wig conversion: {npcIdentifier} hair color: {tint.Description}", false, false);
+        appendLog("      " + L.F("Run.Records.Wig.Converted", npcIdentifier, wigArmor.EditorID ?? wigKey.ToString(),
+                  set.ParentEditorId, set.ShapeRenames.Count - 1, string.Join(", ", stripNames)), false, false);
+        appendLog("      " + L.F("Run.Records.Wig.HairColor", npcIdentifier, tint.Description), false, false);
         return result;
     }
 
@@ -608,8 +598,7 @@ public partial class HeadPartWigConverter
             // Reported once, grouped, at the end of the run (ReportWnamConversionSkips); the
             // verbose in-context line stays for per-NPC log reading.
             _raceInapplicableWigSkips.Add(npcIdentifier);
-            appendLog($"      Wig conversion: {npcIdentifier}'s skin-carried wig ArmorAddon(s) are not " +
-                      "applicable to the NPC's race — leaving the skin-carried hair as-is.", false, false);
+            appendLog("      " + L.F("Run.Records.Wig.Skin.NotApplicableToRace", npcIdentifier), false, false);
             return null;
         }
 
@@ -619,8 +608,7 @@ public partial class HeadPartWigConverter
             // hit this for dozens of NPCs and repeating the full explanation per NPC buried it.
             // The verbose in-context line stays for per-NPC log reading.
             _multiWigSkinSkips.Add(npcIdentifier);
-            appendLog($"      Wig conversion: {npcIdentifier}'s skin carries {applicable.Count} wig " +
-                      "ArmorAddons — leaving the skin-carried hair as-is.", false, false);
+            appendLog("      " + L.F("Run.Records.Wig.Skin.MultipleWigs", npcIdentifier, applicable.Count), false, false);
             return null;
         }
 
@@ -630,9 +618,7 @@ public partial class HeadPartWigConverter
         // ARMA's own filter to answer, and it already did so above.
         if (raceKey != null && !HeadPartRaceAllowedProbe(raceKey.Value))
         {
-            appendLog($"      Wig conversion: {npcIdentifier}'s race does not build a FaceGen head " +
-                      "(no FaceGenHead flag), so there is nothing for a minted Hair head part to bake into. " +
-                      "Leaving the skin-carried hair as-is.", false, true);
+            appendLog("      " + L.F("Run.Records.Wig.Skin.RaceHasNoFaceGenHead", npcIdentifier), false, true);
             return null;
         }
 
@@ -643,24 +629,22 @@ public partial class HeadPartWigConverter
         var stripNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         CollectHairRemoval(appearanceNpc, appearanceModSetting, modFolderPaths, donorHairKeys, stripNames);
 
-        string armaLabel = $"skin-carried wig ArmorAddon '{arma.EditorID ?? arma.FormKey.ToString()}'";
+        string armaLabel = L.F("Run.Records.Wig.Skin.ArmaLabel", arma.EditorID ?? arma.FormKey.ToString());
         string? wigNifRecordPath = ResolveArmaNifRecordPath(arma, appearanceNpc, appearanceModSetting,
             npcIdentifier, armaLabel, appendLog);
         if (wigNifRecordPath == null) return null;
 
         if (!Auxilliary.TryRegularizePath(wigNifRecordPath, out var wigNifDataRelPath))
         {
-            appendLog($"      Wig conversion: could not regularize wig NIF path '{wigNifRecordPath}' for " +
-                      $"{npcIdentifier}. Leaving the skin-carried hair as-is.", false, true);
+            appendLog("      " + L.F("Run.Records.Wig.Skin.UnregularizablePath", wigNifRecordPath, npcIdentifier), false, true);
             return null;
         }
 
         string? wigNifSourcePath = MaterializeDataRelFile(wigNifDataRelPath, appearanceModSetting);
         if (wigNifSourcePath == null)
         {
-            appendLog($"      Wig conversion: wig NIF '{wigNifDataRelPath}' was not found in " +
-                      $"'{appearanceModSetting.DisplayName}' (loose or BSA) for {npcIdentifier}. " +
-                      "Leaving the skin-carried hair as-is.", false, true);
+            appendLog("      " + L.F("Run.Records.Wig.Skin.NifNotFound", wigNifDataRelPath, appearanceModSetting.DisplayName,
+                      npcIdentifier), false, true);
             return null;
         }
 
@@ -669,7 +653,7 @@ public partial class HeadPartWigConverter
         string? donorFaceGenPath = MaterializeDataRelFile(donorFaceGenRelPath, appearanceModSetting);
         if (donorFaceGenPath == null)
         {
-            LogMissingDonorFaceGen(donorNpc, npcIdentifier, "Leaving the skin-carried hair as-is.", appendLog,
+            LogMissingDonorFaceGen(donorNpc, npcIdentifier, L.T("Run.Records.Wig.Outcome.LeaveSkinHair"), appendLog,
                 flattening: !ReferenceEquals(appearanceNpc, donorNpc));
             return null;
         }
@@ -712,14 +696,12 @@ public partial class HeadPartWigConverter
         result.FaceGenShapeNamesToStrip.UnionWith(stripNames);
         result.WnamArmatureKeysToStrip.Add(arma.FormKey);
 
-        appendLog($"      Wig conversion: {npcIdentifier} → {armaLabel} as head parts " +
-                  $"('{set.ParentEditorId}' + {set.ShapeRenames.Count - 1} extra(s)); " +
-                  (stripNames.Count > 0
-                      ? $"donor hair {string.Join(", ", stripNames)} will be stripped and "
-                      : "bald donor (synthesized hair partition) — ") +
-                  "the wig is baked into the copied FaceGen after asset copy; the skin duplicate loses the " +
-                  "converted ArmorAddon.", false, false);
-        appendLog($"      Wig conversion: {npcIdentifier} hair color: {tint.Description}", false, false);
+        appendLog("      " + (stripNames.Count > 0
+                      ? L.F("Run.Records.Wig.Skin.Converted", npcIdentifier, armaLabel, set.ParentEditorId,
+                          set.ShapeRenames.Count - 1, string.Join(", ", stripNames))
+                      : L.F("Run.Records.Wig.Skin.ConvertedBaldDonor", npcIdentifier, armaLabel, set.ParentEditorId,
+                          set.ShapeRenames.Count - 1)), false, false);
+        appendLog("      " + L.F("Run.Records.Wig.HairColor", npcIdentifier, tint.Description), false, false);
         return result;
     }
 
@@ -744,14 +726,12 @@ public partial class HeadPartWigConverter
         {
             string template = donorNpc.Template is { IsNull: false }
                 ? donorNpc.Template.FormKey.ToString()
-                : "(none)";
-            appendLog($"      Wig conversion: {npcIdentifier} inherits Traits from template {template}, so it " +
-                      $"has no FaceGen of its own to bake the wig into. {outcome}", false, false);
+                : L.T("Run.Records.Wig.NoTemplate");
+            appendLog("      " + L.F("Run.Records.Wig.TraitsTemplateNoFaceGen", npcIdentifier, template, outcome), false, false);
             return;
         }
 
-        appendLog($"      Wig conversion: {npcIdentifier}'s donor FaceGen was not found — there is no " +
-                  $"FaceGen to bake the wig into. {outcome}", false, true);
+        appendLog("      " + L.F("Run.Records.Wig.DonorFaceGenMissing", npcIdentifier, outcome), false, true);
     }
 
     /// <summary>
@@ -783,9 +763,8 @@ public partial class HeadPartWigConverter
             patchNpc.HeadParts.Add(result.ParentHeadPartKey.ToLink<IHeadPartGetter>());
         }
 
-        appendLog($"      Wig conversion: replaced {removed} hair head part(s) on {npcIdentifier} with the " +
-                  $"minted wig parent '{result.ParentEditorId}' ({result.ParentHeadPartKey}); the wig is baked " +
-                  "into the FaceGen NIF after asset copy.", false, false);
+        appendLog("      " + L.F("Run.Records.Wig.HairPartsReplaced", removed, npcIdentifier, result.ParentEditorId,
+                  result.ParentHeadPartKey), false, false);
     }
 
     /// <summary>Clears the per-batch minted-set cache. Call alongside
@@ -843,15 +822,12 @@ public partial class HeadPartWigConverter
                 .OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
             _multiWigSkinSkips.Clear();
 
-            appendLog("\nThe following NPCs have a skin containing multiple wig ArmorAddons:", false, true);
+            appendLog("\n" + L.T("Run.Records.Wig.Summary.MultiWigSkins.Header"), false, true);
             foreach (var npc in npcs)
             {
                 appendLog($"  - {npc}", false, true);
             }
-            appendLog("Only a single wig can become the Hair head part. Aborted wig-to-headpart " +
-                      "conversion for the NPCs listed above; their skin-carried hair was left as-is. " +
-                      "You can use the 3D preview's Set Wig Meshes selector to designate a single mesh " +
-                      "as a wig.", false, true);
+            appendLog(L.T("Run.Records.Wig.Summary.MultiWigSkins.Footer"), false, true);
         }
 
         if (!_raceInapplicableWigSkips.IsEmpty)
@@ -860,8 +836,7 @@ public partial class HeadPartWigConverter
                 .OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
             _raceInapplicableWigSkips.Clear();
 
-            appendLog("\nWig conversion: the following NPCs' skin-carried wig ArmorAddon(s) are not " +
-                      "applicable to their race — leaving the wigs as-is:", false, true);
+            appendLog("\n" + L.T("Run.Records.Wig.Summary.RaceInapplicable.Header"), false, true);
             foreach (var npc in npcs)
             {
                 appendLog($"  - {npc}", false, true);
@@ -896,8 +871,7 @@ public partial class HeadPartWigConverter
 
         if (hairArmas.Count == 0)
         {
-            appendLog($"      Wig conversion: wig '{wigArmor.EditorID}' has no resolvable hair-slot ArmorAddon " +
-                      $"for {npcIdentifier}. Falling back to ForwardToSkin.", false, true);
+            appendLog("      " + L.F("Run.Records.Wig.NoHairSlotArma", wigArmor.EditorID, npcIdentifier), false, true);
             return null;
         }
 
@@ -914,14 +888,13 @@ public partial class HeadPartWigConverter
 
         if (hairArmas.Count > 1)
         {
-            appendLog($"      Wig conversion: wig '{wigArmor.EditorID}' has {hairArmas.Count} applicable " +
-                      $"hair-slot ArmorAddons for {npcIdentifier} — cannot pick a single wig mesh to bake. " +
-                      "Falling back to ForwardToSkin.", false, true);
+            appendLog("      " + L.F("Run.Records.Wig.MultipleHairSlotArmas", wigArmor.EditorID, hairArmas.Count, npcIdentifier),
+                false, true);
             return null;
         }
 
         var recordPath = ResolveArmaNifRecordPath(hairArmas[0], appearanceNpc, appearanceModSetting, npcIdentifier,
-            "wig ArmorAddon", appendLog);
+            L.T("Run.Records.Wig.WigArmaLabel"), appendLog);
         if (recordPath != null) wigArma = hairArmas[0];
         return recordPath;
     }
@@ -940,8 +913,7 @@ public partial class HeadPartWigConverter
                              ?? GetWorldModelRecordPath(arma, female: !isFemale); // shared/single-sex meshes
         if (recordPath == null)
         {
-            appendLog($"      Wig conversion: {sourceLabel} {arma.FormKey} has no WorldModel path for " +
-                      $"{npcIdentifier}.", false, true);
+            appendLog("      " + L.F("Run.Records.Wig.NoWorldModel", sourceLabel, arma.FormKey, npcIdentifier), false, true);
             return null;
         }
 
@@ -957,8 +929,8 @@ public partial class HeadPartWigConverter
             }
         }
 
-        appendLog($"      Wig conversion: no weight variant of wig NIF '{recordPath}' exists in " +
-                  $"'{appearanceModSetting.DisplayName}' for {npcIdentifier}.", false, true);
+        appendLog("      " + L.F("Run.Records.Wig.NoWeightVariant", recordPath, appearanceModSetting.DisplayName, npcIdentifier),
+            false, true);
         return null;
     }
 
@@ -1031,7 +1003,7 @@ public partial class HeadPartWigConverter
         ModSetting appearanceModSetting, string npcIdentifier, Action<string, bool, bool> appendLog,
         bool antler = false)
     {
-        string label = antler ? "Antler conversion" : "Wig conversion";
+        string label = antler ? L.T("Run.Records.Wig.Label.Antler") : L.T("Run.Records.Wig.Label.Wig");
         lock (_lock)
         {
             if (_mintedSets.TryGetValue((wigKey, wigNifSourcePath, female), out var existing))
@@ -1046,15 +1018,13 @@ public partial class HeadPartWigConverter
         var renderShapes = RenderShapeNamesProvider(wigNifSourcePath);
         if (renderShapes.Count == 0)
         {
-            appendLog($"      {label}: NIF '{wigNifDataRelPath}' contains no render shapes " +
-                      $"(shader-bearing) for {npcIdentifier}. Skipping conversion for this wig.", false, true);
+            appendLog("      " + L.F("Run.Records.Wig.NoRenderShapes", label, wigNifDataRelPath, npcIdentifier), false, true);
             return null;
         }
 
         if (renderShapes.Distinct(StringComparer.OrdinalIgnoreCase).Count() != renderShapes.Count)
         {
-            appendLog($"      {label}: NIF '{wigNifDataRelPath}' has duplicate render shape names — " +
-                      "EDID==shape-name reconciliation would be ambiguous. Skipping conversion for this wig.",
+            appendLog("      " + L.F("Run.Records.Wig.DuplicateShapeNames", label, wigNifDataRelPath),
                 false, true);
             return null;
         }
@@ -1094,8 +1064,7 @@ public partial class HeadPartWigConverter
         {
             if (xmlRefs.Count > 1)
             {
-                appendLog($"      Wig conversion: wig NIF '{wigNifDataRelPath}' references {xmlRefs.Count} physics " +
-                          $"XMLs; using '{xmlRefs[0]}' (the baked FaceGen carries a single physics reference).",
+                appendLog("      " + L.F("Run.Records.Wig.MultiplePhysicsXmls", wigNifDataRelPath, xmlRefs.Count, xmlRefs[0]),
                     false, false);
             }
 
@@ -1120,8 +1089,7 @@ public partial class HeadPartWigConverter
                 }
                 else
                 {
-                    appendLog($"      Wig conversion: physics XML '{normalizedRel}' referenced by the wig NIF was " +
-                              "not found (loose or BSA) — the baked wig will have no SMP physics.", false, true);
+                    appendLog("      " + L.F("Run.Records.Wig.PhysicsXmlNotFound", normalizedRel), false, true);
                 }
             }
         }
@@ -1181,8 +1149,8 @@ public partial class HeadPartWigConverter
             _mintedSets[(wigKey, wigNifSourcePath, female)] = set;
         }
 
-        appendLog($"      {label}: minted {set.MintedRecords.Count} head part record(s) for " +
-                  $"'{sourceEditorId ?? wigKey.ToString()}' (parent '{set.ParentEditorId}').", false, false);
+        appendLog("      " + L.F("Run.Records.Wig.Minted", label, set.MintedRecords.Count, sourceEditorId ?? wigKey.ToString(),
+                  set.ParentEditorId), false, false);
         return set;
     }
 

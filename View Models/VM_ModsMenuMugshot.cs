@@ -369,23 +369,23 @@ public class VM_ModsMenuMugshot : ReactiveObject, IHasMugshotImage, IDisposable
         VisitModPageCommand = ReactiveCommand.Create<string>(Auxilliary.OpenUrl).DisposeWith(_disposables);
 
         ToggleFullScreenCommand.ThrownExceptions
-            .Subscribe(ex => ScrollableMessageBox.ShowError($"Error showing image: {ExceptionLogger.GetExceptionStack(ex)}"))
+            .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mods.Mugshots.Error.ShowImage", ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(_disposables);
         JumpToNpcCommand.ThrownExceptions
-            .Subscribe(ex => ScrollableMessageBox.ShowError($"Error jumping to NPC: {ExceptionLogger.GetExceptionStack(ex)}"))
+            .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mods.Mugshots.Error.JumpToNpc", ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(_disposables);
         SetNpcSourcePluginCommand.ThrownExceptions
-            .Subscribe(ex => ScrollableMessageBox.ShowError($"Error setting NPC source plugin: {ExceptionLogger.GetExceptionStack(ex)}"))
+            .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mods.Mugshots.Error.SetSourcePlugin", ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(_disposables);
 
         AddToFavoritesCommand.ThrownExceptions
-            .Subscribe(ex => ScrollableMessageBox.ShowError($"Error updating favorites: {ExceptionLogger.GetExceptionStack(ex)}"))
+            .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mods.Mugshots.Error.UpdateFavorites", ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(_disposables);
         OpenFolderCommand.ThrownExceptions
-            .Subscribe(ex => ScrollableMessageBox.ShowError($"Error opening folder: {ExceptionLogger.GetExceptionStack(ex)}"))
+            .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mods.Mugshots.Error.OpenFolder", ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(_disposables);
         VisitModPageCommand.ThrownExceptions
-            .Subscribe(ex => ScrollableMessageBox.ShowError($"Could not open URL: {ExceptionLogger.GetExceptionStack(ex)}"))
+            .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mods.Mugshots.Error.OpenUrl", ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(_disposables);
     }
     
@@ -560,7 +560,7 @@ public class VM_ModsMenuMugshot : ReactiveObject, IHasMugshotImage, IDisposable
     {
         if (MugshotSource == null && (string.IsNullOrEmpty(ImagePath) || !File.Exists(ImagePath)))
         {
-            ScrollableMessageBox.ShowWarning("Mugshot image (or placeholder) not found or path is invalid.");
+            ScrollableMessageBox.ShowWarning(L.T("Mods.Mugshots.Error.ImageNotFound"));
             return;
         }
 
@@ -577,7 +577,7 @@ public class VM_ModsMenuMugshot : ReactiveObject, IHasMugshotImage, IDisposable
         }
         else
         {
-            ScrollableMessageBox.ShowError("Could not create FullScreenImageView.");
+            ScrollableMessageBox.ShowError(L.T("Mods.Mugshots.Error.CreateFullScreenView"));
         }
     }
 
@@ -600,12 +600,12 @@ public class VM_ModsMenuMugshot : ReactiveObject, IHasMugshotImage, IDisposable
             // tab defaults — seeded from them, but never written back.
             inner.PersistAttireToggles = false;
             var modSetting = _parentVMModSetting.SaveToModel();
-            var title = $"3D Preview — {NpcDisplayName} ({_parentVMModSetting.DisplayName})";
+            var title = L.F("Mods.Mugshots.Preview3DTitle", NpcDisplayName, _parentVMModSetting.DisplayName);
             var fsVm = new VM_FullScreen3DPreview(inner, _settings, title);
 
             if (Locator.Current.GetService<IViewFor<VM_FullScreen3DPreview>>() is not Window window)
             {
-                ScrollableMessageBox.ShowError("Could not create FullScreen3DPreviewView.");
+                ScrollableMessageBox.ShowError(L.T("Mods.Mugshots.Error.Create3DPreviewView"));
                 return;
             }
             window.DataContext = fsVm;
@@ -650,7 +650,7 @@ public class VM_ModsMenuMugshot : ReactiveObject, IHasMugshotImage, IDisposable
         catch (Exception ex)
         {
             ScrollableMessageBox.ShowError(
-                $"Failed to open 3D preview:\n{ExceptionLogger.GetExceptionStack(ex)}");
+                L.F("Mods.Mugshots.Error.Open3DPreview", ExceptionLogger.GetExceptionStack(ex)));
         }
     }
 
@@ -1102,11 +1102,11 @@ public class VM_ModsMenuMugshot : ReactiveObject, IHasMugshotImage, IDisposable
             var sbNotice = new System.Text.StringBuilder(result.WarningText);
             if (!string.IsNullOrEmpty(result.SourceDetail))
             {
-                sbNotice.Append("\n\nDisplayed outfit: ").Append(result.SourceDetail);
+                sbNotice.Append("\n\n").Append(L.F("Mods.Mugshots.OutfitNotice.DisplayedOutfit", result.SourceDetail));
             }
             foreach (var approx in result.Approximations)
             {
-                sbNotice.Append("\nNote: approximated — ").Append(approx);
+                sbNotice.Append('\n').Append(L.F("Mods.Mugshots.OutfitNotice.Approximated", approx));
             }
             return sbNotice.ToString();
         }
@@ -1224,13 +1224,13 @@ public class VM_ModsMenuMugshot : ReactiveObject, IHasMugshotImage, IDisposable
 
             if (meshes.Count > 0)
             {
-                sb.Append("The following expected mesh paths could not be found:");
+                sb.Append(L.T("Mods.Mugshots.Missing.MeshPaths"));
                 foreach (var p in meshes) sb.Append('\n').Append(p);
             }
             if (textures.Count > 0)
             {
                 if (sb.Length > 0) sb.Append("\n\n");
-                sb.Append("The following expected texture paths could not be found:");
+                sb.Append(L.T("Mods.Mugshots.Missing.TexturePaths"));
                 foreach (var p in textures) sb.Append('\n').Append(p);
             }
             if (hasFaceGen)
@@ -1310,15 +1310,14 @@ public class VM_ModsMenuMugshot : ReactiveObject, IHasMugshotImage, IDisposable
             var assets = metaMissingOutfitAssets.Where(l => !LineCovered(l)).ToList();
             if (assets.Count > 0)
             {
-                sb.Append("The following outfit assets could not be found:");
+                sb.Append(L.T("Mods.Mugshots.Missing.OutfitAssets"));
                 foreach (var p in assets) sb.Append('\n').Append(p);
             }
             if (metaPhysicsNotices.Count > 0)
             {
                 if (sb.Length > 0) sb.Append("\n\n");
-                sb.Append("An outfit mesh references a physics config that doesn't exist ")
-                  .Append("(a broken link inside the mod). The mugshot is rendered correctly; ")
-                  .Append("in game the piece's physics likely won't load:\n - ")
+                sb.Append(L.T("Mods.Mugshots.Missing.PhysicsConfig"))
+                  .Append("\n - ")
                   .Append(string.Join("\n - ", metaPhysicsNotices));
             }
         }
@@ -1411,10 +1410,10 @@ public class VM_ModsMenuMugshot : ReactiveObject, IHasMugshotImage, IDisposable
         var fileStem = $"{NpcFormKey.ID:X8}";
         var sb = new System.Text.StringBuilder();
 
-        sb.Append("Expected image locations:");
+        sb.Append(L.T("Mods.Mugshots.ExpectedPaths.Header"));
 
         // Curated (user-supplied) mugshots: <MugshotFolder>\<Plugin>\<FormID>.png
-        sb.Append("\n\nCurated:");
+        sb.Append("\n\n").Append(L.T("Mods.Mugshots.ExpectedPaths.Curated"));
         var mugFolders = _parentVMModSetting.MugShotFolderPaths;
         if (mugFolders != null && mugFolders.Count > 0)
         {
@@ -1433,19 +1432,19 @@ public class VM_ModsMenuMugshot : ReactiveObject, IHasMugshotImage, IDisposable
         }
         else
         {
-            sb.Append("\n(no Mugshots folder configured in Settings)");
+            sb.Append('\n').Append(L.T("Mods.Mugshots.ExpectedPaths.NoMugshotsFolder"));
         }
 
         // FaceFinder cache: <FaceFinderCache>\<ModName>\<Plugin>\<FormID>.<ext>
         var faceFinderPath = Path.Combine(
             BatchMugshotGenerator.GetFaceFinderModFolder(_settings, _parentVMModSetting.DisplayName),
             modKey, $"{fileStem}.png");
-        sb.Append("\n\nFaceFinder Cache:\n").Append(faceFinderPath);
+        sb.Append("\n\n").Append(L.T("Mods.Mugshots.ExpectedPaths.FaceFinderCache")).Append('\n').Append(faceFinderPath);
 
         // Auto-generated: <AutoGenMugshots>\<ModName>\<Plugin>\<FormID>.png
         var autoGenPath = BatchMugshotGenerator.GetAutoGenSavePath(
             _settings, _parentVMModSetting.DisplayName, NpcFormKey);
-        sb.Append("\n\nAuto-Generated:\n").Append(autoGenPath);
+        sb.Append("\n\n").Append(L.T("Mods.Mugshots.ExpectedPaths.AutoGenerated")).Append('\n').Append(autoGenPath);
 
         return sb.ToString();
     }

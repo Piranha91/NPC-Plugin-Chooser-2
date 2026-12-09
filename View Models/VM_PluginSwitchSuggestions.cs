@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using NPC_Plugin_Chooser_2.Localization;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 
@@ -13,7 +14,7 @@ public sealed class VM_PluginSwitchProposalItem : ReactiveObject
     public VM_PluginSwitchProposalItem(VM_ModIssues.PluginSwitchProposal proposal)
     {
         Proposal = proposal;
-        SwitchText = $"'{proposal.CurrentPluginFileName}'  →  '{proposal.TargetPluginFileName}'";
+        SwitchText = L.F("Dialogs.PluginSwitch.Switch", proposal.CurrentPluginFileName, proposal.TargetPluginFileName);
     }
 
     public VM_ModIssues.PluginSwitchProposal Proposal { get; }
@@ -30,7 +31,9 @@ public sealed class VM_PluginSwitchModGroup
     {
         ModDisplayName = modDisplayName;
         Items = new ObservableCollection<VM_PluginSwitchProposalItem>(items);
-        HeaderText = $"{ModDisplayName}  ({Items.Count} NPC{(Items.Count == 1 ? "" : "s")})";
+        HeaderText = Items.Count == 1
+            ? L.F("Dialogs.PluginSwitch.HeaderOneNpc", ModDisplayName)
+            : L.F("Dialogs.PluginSwitch.HeaderManyNpcs", ModDisplayName, Items.Count);
     }
 
     public string ModDisplayName { get; }
@@ -55,12 +58,14 @@ public sealed class VM_PluginSwitchSuggestions
                 g.OrderBy(p => p.NpcDisplayName, StringComparer.OrdinalIgnoreCase)
                     .Select(p => new VM_PluginSwitchProposalItem(p)))));
 
-        SummaryText =
-            $"{proposals.Count} NPC{(proposals.Count == 1 ? "" : "s")} across {Groups.Count} " +
-            $"mod{(Groups.Count == 1 ? "" : "s")} currently draw{(proposals.Count == 1 ? "s" : "")} from a " +
-            "plugin whose records don't match the mod's own FaceGen (the dark-face bug), while another " +
-            "plugin of the same mod matches. Applying changes only each NPC's source-plugin selection — " +
-            "no rescan is needed, and you can change any of them back from the NPC's mugshot in the Mods tab.";
+        string npcs = proposals.Count == 1
+            ? L.T("Dialogs.PluginSwitch.NpcCountOne")
+            : L.F("Dialogs.PluginSwitch.NpcCountMany", proposals.Count);
+        string mods = Groups.Count == 1
+            ? L.T("Dialogs.PluginSwitch.ModCountOne")
+            : L.F("Dialogs.PluginSwitch.ModCountMany", Groups.Count);
+        SummaryText = L.F(proposals.Count == 1 ? "Dialogs.PluginSwitch.SummaryOneNpc" : "Dialogs.PluginSwitch.SummaryManyNpcs",
+            npcs, mods);
     }
 
     public ObservableCollection<VM_PluginSwitchModGroup> Groups { get; }

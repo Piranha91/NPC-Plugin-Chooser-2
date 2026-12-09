@@ -8,6 +8,8 @@ using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Text;
 using System.Windows;
+using NPC_Plugin_Chooser_2.BackEnd;
+using NPC_Plugin_Chooser_2.Localization;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 
@@ -32,8 +34,8 @@ public sealed record EasyNpcTransferRow(string Status, string Npc, string FormKe
 
 /// <summary>Per-operation wording for <see cref="VM_EasyNpcTransferWindow"/>.
 /// A null <paramref name="CurrentHeader"/> hides the before column (plain export has none).
-/// <paramref name="ChangeLabel"/> completes the summary's "N ..." for rows that will change.</summary>
-public sealed record EasyNpcTransferWindowOptions(string Title, string ConfirmVerb, string ChangeLabel,
+/// <paramref name="ChangeCountKey"/> is the interface-text key of the summary's "{0} ..." for rows that will change.</summary>
+public sealed record EasyNpcTransferWindowOptions(string Title, string ConfirmVerb, string ChangeCountKey,
     string? CurrentHeader, string NewHeader, IReadOnlyList<string> Notes);
 
 /// <summary>
@@ -48,7 +50,7 @@ public sealed class VM_EasyNpcTransferWindow : ReactiveObject, IDisposable
     private readonly CompositeDisposable _disposables = new();
     private readonly IReadOnlyList<EasyNpcTransferRow> _rows;
     private readonly string _confirmVerb;
-    private readonly string _changeLabel;
+    private readonly string _changeCountKey;
 
     public ObservableCollection<EasyNpcTransferRow> FilteredRows { get; } = new();
 
@@ -72,7 +74,7 @@ public sealed class VM_EasyNpcTransferWindow : ReactiveObject, IDisposable
     {
         _rows = rows ?? Array.Empty<EasyNpcTransferRow>();
         _confirmVerb = options.ConfirmVerb;
-        _changeLabel = options.ChangeLabel;
+        _changeCountKey = options.ChangeCountKey;
         CurrentHeader = options.CurrentHeader;
         NewHeader = options.NewHeader;
         NotesText = string.Join(Environment.NewLine + Environment.NewLine, options.Notes);
@@ -108,15 +110,19 @@ public sealed class VM_EasyNpcTransferWindow : ReactiveObject, IDisposable
         int unchanged = _rows.Count(r => r.IsApplicable && r.IsUnchanged);
         int skipped = _rows.Count - applied;
 
-        var parts = new List<string> { $"{changing} {_changeLabel}" };
-        if (unchanged > 0) parts.Add($"{unchanged} unchanged{(ShowUnchanged ? "" : " (hidden)")}");
-        parts.Add($"{skipped} skipped");
-        SummaryText = string.Join(", ", parts) + "." +
-                      (HasAmbiguousRows && UseFirstMatch ? " Rows marked \"First match used\" are included." : "");
+        var parts = new List<string> { L.F(_changeCountKey, changing) };
+        if (unchanged > 0)
+            parts.Add(L.F(ShowUnchanged ? "Dialogs.EasyNpcTransfer.Summary.Unchanged"
+                : "Dialogs.EasyNpcTransfer.Summary.UnchangedHidden", unchanged));
+        parts.Add(L.F("Dialogs.EasyNpcTransfer.Summary.Skipped", skipped));
+        var list = string.Join(L.T("Dialogs.EasyNpcTransfer.Summary.ListSeparator"), parts);
+        SummaryText = HasAmbiguousRows && UseFirstMatch
+            ? L.F("Dialogs.EasyNpcTransfer.Summary.SentenceWithFirstMatch", list, EasyNpcTranslator.StatusFirstMatch)
+            : L.F("Dialogs.EasyNpcTransfer.Summary.Sentence", list);
 
         // Nothing to do when every applicable row is unchanged.
         CanConfirm = changing > 0;
-        ConfirmText = CanConfirm ? $"{_confirmVerb} ({changing})" : _confirmVerb;
+        ConfirmText = CanConfirm ? L.F("Dialogs.EasyNpcTransfer.ConfirmWithCount", _confirmVerb, changing) : _confirmVerb;
     }
 
     private void ApplyFilter()
@@ -139,9 +145,15 @@ public sealed class VM_EasyNpcTransferWindow : ReactiveObject, IDisposable
     /// (unchanged rows too), not the filtered view.</summary>
     private void CopySheet()
     {
-        var headers = new List<string> { "Status", "NPC", "FormKey" };
+        var headers = new List<string>
+        {
+            L.T("Dialogs.EasyNpcTransfer.Column.Status"), L.T("Dialogs.EasyNpcTransfer.Column.Npc"),
+            L.T("Dialogs.EasyNpcTransfer.Column.FormKey"),
+        };
         if (CurrentHeader != null) headers.Add(CurrentHeader);
-        headers.AddRange([NewHeader, "Face Plugin", "FaceGen Source", "Default Plugin", "Note"]);
+        headers.AddRange([NewHeader, L.T("Dialogs.EasyNpcTransfer.Column.FacePlugin"),
+            L.T("Dialogs.EasyNpcTransfer.Column.FaceGenSource"), L.T("Dialogs.EasyNpcTransfer.Column.DefaultPlugin"),
+            L.T("Dialogs.EasyNpcTransfer.Column.Note")]);
 
         var sb = new StringBuilder();
         sb.AppendLine(string.Join("\t", headers));

@@ -6,9 +6,10 @@
         xmlns:vm="clr-namespace:NPC_Plugin_Chooser_2.View_Models"
         xmlns:themes="clr-namespace:NPC_Plugin_Chooser_2.Themes"
         xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+        xmlns:loc="clr-namespace:NPC_Plugin_Chooser_2.Localization"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:VM_PluginSwitchSuggestions}"
-        Title="Mod Issues — Switchable Dark Faces"
+        Title="{loc:T Dialogs.PluginSwitch.Title}"
         Height="520" Width="760"
         WindowStartupLocation="CenterOwner"
         MinHeight="360" MinWidth="540"
@@ -29,8 +30,8 @@
         <TextBlock Grid.Row="0" Text="{Binding SummaryText}" TextWrapping="Wrap" Margin="0,0,0,10"/>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,6">
-            <Button Content="Check All" Click="CheckAll_Click" Padding="8,2"/>
-            <Button Content="Uncheck All" Click="UncheckAll_Click" Padding="8,2" Margin="6,0,0,0"/>
+            <Button Content="{loc:T Dialogs.PluginSwitch.CheckAll}" Click="CheckAll_Click" Padding="8,2"/>
+            <Button Content="{loc:T Dialogs.PluginSwitch.UncheckAll}" Click="UncheckAll_Click" Padding="8,2" Margin="6,0,0,0"/>
         </StackPanel>
 
         <Border Grid.Row="2" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
@@ -66,8 +67,8 @@
         </Border>
 
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-            <Button Content="Apply Selected" Click="Apply_Click" Width="120" Height="30" IsDefault="True"/>
-            <Button Content="Close" Click="Close_Click" Width="100" Height="30" Margin="10,0,0,0" IsCancel="True"/>
+            <Button Content="{loc:T Dialogs.PluginSwitch.ApplySelected}" Click="Apply_Click" Width="120" Height="30" IsDefault="True"/>
+            <Button Content="{loc:T Common.Close}" Click="Close_Click" Width="100" Height="30" Margin="10,0,0,0" IsCancel="True"/>
         </StackPanel>
     </Grid>
 </Window>

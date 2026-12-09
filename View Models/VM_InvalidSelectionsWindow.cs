@@ -49,11 +49,10 @@ public sealed class VM_InvalidSelectionsWindow : ReactiveObject, IDisposable
         int npcCount = _entries.Count;
         int modCount = _entries.Select(e => e.ModName).Distinct(StringComparer.OrdinalIgnoreCase).Count();
         int issueCount = _entries.Select(e => e.Reason).Distinct(StringComparer.Ordinal).Count();
-        SummaryText =
-            $"Found {npcCount} invalid NPC selection{(npcCount == 1 ? string.Empty : "s")} " +
-            $"across {modCount} mod{(modCount == 1 ? string.Empty : "s")} and " +
-            $"{issueCount} issue{(issueCount == 1 ? string.Empty : "s")}. " +
-            "These NPCs will be skipped.";
+        SummaryText = L.F("Issues.InvalidSelections.Summary",
+            L.F(npcCount == 1 ? "Issues.InvalidSelections.NpcCount.One" : "Issues.InvalidSelections.NpcCount.Many", npcCount),
+            L.F(modCount == 1 ? "Issues.InvalidSelections.ModCount.One" : "Issues.InvalidSelections.ModCount.Many", modCount),
+            L.F(issueCount == 1 ? "Issues.InvalidSelections.IssueCount.One" : "Issues.InvalidSelections.IssueCount.Many", issueCount));
 
         ApplyFilter();
 

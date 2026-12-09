@@ -186,7 +186,7 @@ public class AssetHandler : OptionalUIModule
     /// </summary>
     public void LogTrueCopyFailures()
     {
-        AppendLog("Verifying final asset integrity...", false, true);
+        AppendLog(L.T("Run.Records.Assets.VerifyingIntegrity"), false, true);
         int loggedErrors = 0;
         foreach (var failure in _potentialCopyFailures)
         {
@@ -200,11 +200,11 @@ public class AssetHandler : OptionalUIModule
 
         if (loggedErrors > 0)
         {
-            AppendLog($"Verification complete. Found {loggedErrors} true asset copy failures.", true, true);
+            AppendLog(L.F("Run.Records.Assets.VerificationFailures", loggedErrors), true, true);
         }
         else
         {
-            AppendLog("Verification complete. All assets copied successfully.", false, true);
+            AppendLog(L.T("Run.Records.Assets.VerificationAllCopied"), false, true);
         }
     }
     
@@ -608,7 +608,7 @@ public class AssetHandler : OptionalUIModule
                 .ToList();
             if (toIndex.Count > 0)
             {
-                RunLog($"  Indexing data-folder archives for {toIndex.Count} load-order plugin(s) outside the mod list (runtime-dependency probe)...", false, false);
+                RunLog("  " + L.F("Run.Records.Assets.IndexingDataFolderArchives", toIndex.Count), false, false);
                 _bsaHandler.EnsureDataFolderArchivesIndexed(toIndex,
                     _environmentStateProvider.SkyrimVersion.ToGameRelease());
             }
@@ -1137,14 +1137,14 @@ public class AssetHandler : OptionalUIModule
         {
             // This is the specific concurrency error. Instead of logging, store the message.
             // We'll verify if the file actually failed to copy at the very end.
-            string errorMessage = $"Failed to copy file from {sourcePath} to {destPath}: {ExceptionLogger.GetExceptionStack(ioEx)}";
+            string errorMessage = L.F("Run.Records.Assets.CopyFailed", sourcePath, destPath, ExceptionLogger.GetExceptionStack(ioEx));
             _potentialCopyFailures.TryAdd(destPath, errorMessage); // It's fine if another thread already added it.
             return false;
         }
         catch (Exception ex)
         {
             // Log all other types of exceptions immediately.
-            AppendLog($"Failed to copy file from {sourcePath} to {destPath}: {ExceptionLogger.GetExceptionStack(ex)}", true, true);
+            AppendLog(L.F("Run.Records.Assets.CopyFailed", sourcePath, destPath, ExceptionLogger.GetExceptionStack(ex)), true, true);
             return false;
         }
     }
@@ -1215,8 +1215,8 @@ public class AssetHandler : OptionalUIModule
         if (rewritten > 0)
         {
             _rewrittenFaceGenNifPaths[destRelativePath] = 0;
-            AppendLog($"      Re-pointed {rewritten} face-tint slot(s) in " +
-                      $"{Path.GetFileName(copiedNifDestPath)} at '{destinationFaceTintSubPath}'.");
+            AppendLog("      " + L.F("Run.Records.Assets.FaceTintRepointed", rewritten,
+                      Path.GetFileName(copiedNifDestPath), destinationFaceTintSubPath));
         }
     }
 
@@ -1327,8 +1327,8 @@ public class AssetHandler : OptionalUIModule
 
                 if (!link.TrySetPath(isolatedRel))
                 {
-                    AppendLog($"      WARNING: could not re-point {record.EditorID ?? record.FormKey.ToString()} " +
-                              $"asset '{rel}' at its isolated copy '{isolatedRel}'; the shared path remains.",
+                    AppendLog("      " + L.F("Run.Records.Assets.IsolatedRepointFailed", record.EditorID ?? record.FormKey.ToString(),
+                              rel, isolatedRel),
                         true, true);
                 }
             }
@@ -1399,8 +1399,8 @@ public class AssetHandler : OptionalUIModule
         }
         catch (Exception ex)
         {
-            AppendLog($"ISOLATED NIF ERROR: Failed to isolate texture references of '{copiedDestPath}': " +
-                      ExceptionLogger.GetExceptionStack(ex), true, true);
+            AppendLog(L.F("Run.Records.Assets.IsolateNifError", copiedDestPath,
+                      ExceptionLogger.GetExceptionStack(ex)), true, true);
         }
     }
 
@@ -1446,7 +1446,7 @@ public class AssetHandler : OptionalUIModule
         }
         catch (Exception ex)
         {
-            AppendLog($"NIF TEXTURE ERROR: Failed to parse '{nifPathToAnalyze}' for additional textures: {ExceptionLogger.GetExceptionStack(ex)}", true, true);
+            AppendLog(L.F("Run.Records.Assets.NifTextureParseError", nifPathToAnalyze, ExceptionLogger.GetExceptionStack(ex)), true, true);
         }
     }
 
@@ -1614,8 +1614,8 @@ public class AssetHandler : OptionalUIModule
                 // SKSE/Plugins/hdtSkinnedMeshConfigs/defaultBBPs.xml name-map, which is not part of the mod folder.
                 if (FindAssetSource(xmlRelPath, modSetting).Item1 == AssetSourceType.NotFound)
                 {
-                    AppendLog($"  SMP physics XML '{xmlRelPath}' referenced by {Path.GetFileName(nifPathToAnalyze)} " +
-                              $"was not found in '{modSetting.DisplayName}' (may rely on a global defaultBBPs.xml mapping).", false, false);
+                    AppendLog("  " + L.F("Run.Records.Assets.SmpXmlNotInMod", xmlRelPath, Path.GetFileName(nifPathToAnalyze),
+                              modSetting.DisplayName), false, false);
                     // If the live load order supplies it instead, the post-pass records the
                     // dependency; a genuinely absent XML classifies as unresolved and stays quiet.
                     RegisterRuntimeDependencyCandidate(xmlRelPath, modSetting, xmlCtx);
@@ -1628,7 +1628,7 @@ public class AssetHandler : OptionalUIModule
         }
         catch (Exception ex)
         {
-            AppendLog($"SMP PHYSICS ERROR: Failed to scan '{nifPathToAnalyze}' for physics XML: {ExceptionLogger.GetExceptionStack(ex)}", true, true);
+            AppendLog(L.F("Run.Records.Assets.SmpPhysicsScanError", nifPathToAnalyze, ExceptionLogger.GetExceptionStack(ex)), true, true);
         }
     }
 
@@ -1664,7 +1664,7 @@ public class AssetHandler : OptionalUIModule
         }
         catch (Exception ex)
         {
-            AppendLog($"SMP XML INCLUDE ERROR: Failed to scan '{xmlPathToAnalyze}': {ExceptionLogger.GetExceptionStack(ex)}", true, true);
+            AppendLog(L.F("Run.Records.Assets.SmpIncludeScanError", xmlPathToAnalyze, ExceptionLogger.GetExceptionStack(ex)), true, true);
         }
     }
 
@@ -1779,7 +1779,7 @@ public class AssetHandler : OptionalUIModule
     {
         using var _ = ContextualPerformanceTracer.Trace("AssertHandler.ScheduleCopyNpcAssets");
         RunLog(
-            $"    Copying assets for {appearanceNpcRecord.EditorID ?? appearanceNpcRecord.FormKey.ToString()} from sources related to '{appearanceModSetting.DisplayName}'..."); // Verbose only
+            "    " + L.F("Run.Records.Assets.CopyingNpcAssets", appearanceNpcRecord.EditorID ?? appearanceNpcRecord.FormKey.ToString(), appearanceModSetting.DisplayName)); // Verbose only
 
         // Assets can be sourced from loose files (CorrespondingFolderPaths) OR from BSAs
         // (resolved via CorrespondingModKeys) — FindAssetSource checks both. Synthetic
@@ -1792,7 +1792,7 @@ public class AssetHandler : OptionalUIModule
         if (!hasFolderSources && !hasBsaSources)
         {
             RunLog(
-                $"      WARNING: Mod Setting '{appearanceModSetting.DisplayName}' has no Corresponding Folder Paths or plugins. Cannot copy assets."); // Verbose only (Warning)
+                "      " + L.F("Run.Records.Assets.NoFolderPathsOrPlugins", appearanceModSetting.DisplayName)); // Verbose only (Warning)
             return;
         }
 
@@ -1906,7 +1906,7 @@ public class AssetHandler : OptionalUIModule
         // 3. Schedule (or register) all identified assets
         var allAssetPaths = meshToCopyRelativePaths.Concat(textureToCopyRelativePaths).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        AppendLog($"      Identified {allAssetPaths.Count} unique assets to process for {appearanceNpcRecord.EditorID ?? appearanceNpcRecord.FormKey.ToString()}.");
+        AppendLog("      " + L.F("Run.Records.Assets.IdentifiedUniqueAssets", allAssetPaths.Count, appearanceNpcRecord.EditorID ?? appearanceNpcRecord.FormKey.ToString()));
 
         foreach (var relPath in allAssetPaths)
         {
@@ -1958,8 +1958,7 @@ public class AssetHandler : OptionalUIModule
                 var origin = FindOriginModSetting(GetSubjectModKey(sourceRelPath), sourceRelPath);
                 if (origin == null)
                 {
-                    RunLog($"      WARNING: could not locate the mod that originally added {npcIdentifier}, " +
-                           $"so its face file could not be copied.", false, true);
+                    RunLog("      " + L.F("Run.Records.Assets.FaceGenOriginNotFound", npcIdentifier), false, true);
                     break;
                 }
 
@@ -1975,8 +1974,7 @@ public class AssetHandler : OptionalUIModule
                     sourceRelPath.Replace('/', '\\').TrimStart('\\'));
                 if (!File.Exists(absolute))
                 {
-                    RunLog($"      WARNING: the face file already installed for {npcIdentifier} could not be " +
-                           $"read back, so nothing was copied.", false, true);
+                    RunLog("      " + L.F("Run.Records.Assets.FaceGenWinnerUnreadable", npcIdentifier), false, true);
                     break;
                 }
 
@@ -2096,8 +2094,8 @@ public class AssetHandler : OptionalUIModule
                 int renamed = SmpXmlRewriter.RewriteShapeNames(sourcePath, destPath, renames);
                 AssetProvenanceDiag.RecordSource(destRel, appearanceModSetting.DisplayName,
                     "Generated", sourcePath);
-                AppendLog($"      Wig conversion: wrote rewritten physics XML '{destRel}' " +
-                          $"({renamed} shape entr{(renamed == 1 ? "y" : "ies")} renamed).", false, false);
+                AppendLog("      " + L.F(renamed == 1 ? "Run.Records.Assets.WigPhysicsXmlWritten.One" : "Run.Records.Assets.WigPhysicsXmlWritten.Other",
+                          destRel, renamed), false, false);
 
                 // Sibling includes of the SOURCE config (the rewrite only touches
                 // shape names, so the include references are unchanged) — copied
@@ -2106,8 +2104,8 @@ public class AssetHandler : OptionalUIModule
             }
             catch (Exception ex)
             {
-                AppendLog($"      ERROR writing rewritten wig physics XML '{destRel}': " +
-                          $"{ExceptionLogger.GetExceptionStack(ex)}", true, true);
+                AppendLog("      " + L.F("Run.Records.Assets.WigPhysicsXmlWriteError", destRel,
+                          ExceptionLogger.GetExceptionStack(ex)), true, true);
             }
         }));
     }
@@ -2121,7 +2119,7 @@ public class AssetHandler : OptionalUIModule
         int lastReportedCompleted = 0;
         int lastReportedTotal = _processedAssetTasks.Count;
 
-        progressReporter($"Asset Transfer: Beginning final asset copy. {lastReportedTotal} initial files queued.");
+        progressReporter(L.F("Run.Records.Assets.Transfer.Beginning", lastReportedTotal));
 
         while (true)
         {
@@ -2152,14 +2150,14 @@ public class AssetHandler : OptionalUIModule
             int processedSinceLast = completedTasks - lastReportedCompleted;
             int discoveredSinceLast = totalTasks - lastReportedTotal;
 
-            progressReporter($"Asset Transfer: {remaining} remaining files ({completedTasks}/{totalTasks} total, {processedSinceLast} processed, {discoveredSinceLast} discovered since last report)");
+            progressReporter(L.F("Run.Records.Assets.Transfer.Progress", remaining, completedTasks, totalTasks, processedSinceLast, discoveredSinceLast));
 
             // Update our counters for the next report.
             lastReportedCompleted = completedTasks;
             lastReportedTotal = totalTasks;
         }
 
-        progressReporter($"Asset Transfer: Complete. {_processedAssetTasks.Count} total assets processed.");
+        progressReporter(L.F("Run.Records.Assets.Transfer.Complete", _processedAssetTasks.Count));
     }
 
     // --- Asset Identification Helpers ---
@@ -2380,7 +2378,7 @@ public class AssetHandler : OptionalUIModule
                 {
                     foundSourcePath = gameDataPath;
                     RunLog(
-                        $"        Found missing asset '{relativePath}' in game data folder."); // Verbose only
+                        "        " + L.F("Run.Records.Assets.FoundMissingInGameData", relativePath)); // Verbose only
                 }
             }
 
@@ -2393,10 +2391,10 @@ public class AssetHandler : OptionalUIModule
                                        GetExtensionOfMissingFile(relativePath) == ".tri";
                 if (!suppressWarning)
                 {
-                    string errorMsg = $"Asset '{relativePath}' not found in any source directories";
-                    if (_getMissingExtraAssetsFromAvailableWinners && !isFaceGen) errorMsg += " or game data folder";
-                    errorMsg += $" (needed by {sourcePluginName}).";
-                    RunLog($"      WARNING: {errorMsg}"); // Verbose only (Warning)
+                    string errorMsg = _getMissingExtraAssetsFromAvailableWinners && !isFaceGen
+                        ? L.F("Run.Records.Assets.AssetNotFoundIncludingGameData", relativePath, sourcePluginName)
+                        : L.F("Run.Records.Assets.AssetNotFound", relativePath, sourcePluginName);
+                    RunLog("      " + errorMsg); // Verbose only (Warning)
                 }
             }
             else
@@ -2412,7 +2410,7 @@ public class AssetHandler : OptionalUIModule
                 catch (Exception ex)
                 {
                     RunLog(
-                        $"      ERROR copying '{foundSourcePath}' to '{destPath}': {ExceptionLogger.GetExceptionStack(ex)}",
+                        "      " + L.F("Run.Records.Assets.ExtraAssetCopyError", foundSourcePath, destPath, ExceptionLogger.GetExceptionStack(ex)),
                         true);
                 }
             }
@@ -2473,7 +2471,7 @@ public class AssetHandler : OptionalUIModule
 
     private bool LoadAuxiliaryFiles()
     {
-        RunLog("Loading auxiliary configuration files..."); // Verbose only
+        RunLog(L.T("Run.Records.Assets.LoadingAuxiliaryFiles")); // Verbose only
         bool success = true;
         // **Correction 3:** Use Resources path
         string resourcesPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources");
@@ -2491,7 +2489,7 @@ public class AssetHandler : OptionalUIModule
                 {
                     _pathsToIgnore = new HashSet<string>(tempList.Select(p => p.Replace(@"\\", @"\")),
                         StringComparer.OrdinalIgnoreCase);
-                    RunLog($"Loaded {_pathsToIgnore.Count} paths to ignore."); // Verbose only
+                    RunLog(L.F("Run.Records.Assets.LoadedIgnorePaths", _pathsToIgnore.Count)); // Verbose only
                 }
                 else
                 {
@@ -2502,13 +2500,13 @@ public class AssetHandler : OptionalUIModule
             {
                 // **Correction 4:** Use ExceptionLogger
                 RunLog(
-                    $"WARNING: Could not load or parse '{ignorePathFile}'. No paths will be ignored. Error: {ExceptionLogger.GetExceptionStack(ex)}"); // Verbose only (Warning)
+                    L.F("Run.Records.Assets.IgnorePathsLoadFailed", ignorePathFile, ExceptionLogger.GetExceptionStack(ex))); // Verbose only (Warning)
             }
         }
         else
         {
             RunLog(
-                $"INFO: Ignore paths file not found at '{ignorePathFile}'. No paths will be ignored."); // Verbose only
+                L.F("Run.Records.Assets.IgnorePathsMissing", ignorePathFile)); // Verbose only
         }
 
 
@@ -2541,7 +2539,7 @@ public class AssetHandler : OptionalUIModule
                     }
 
                     RunLog(
-                        $"Loaded suppressed warnings for {_warningsToSuppress.Count} specific plugins and global scope."); // Verbose only
+                        L.F("Run.Records.Assets.LoadedSuppressedWarnings", _warningsToSuppress.Count)); // Verbose only
                 }
                 else
                 {
@@ -2552,7 +2550,7 @@ public class AssetHandler : OptionalUIModule
             {
                 // **Correction 4:** Use ExceptionLogger
                 RunLog(
-                    $"ERROR: Could not load or parse '{suppressWarningsFile}'. Suppressed warnings will not be used. Error: {ExceptionLogger.GetExceptionStack(ex)}",
+                    L.F("Run.Records.Assets.SuppressedWarningsLoadFailed", suppressWarningsFile, ExceptionLogger.GetExceptionStack(ex)),
                     true);
                 success = false;
             }
@@ -2566,8 +2564,7 @@ public class AssetHandler : OptionalUIModule
             // rather than verbose because a missing shipped resource means a damaged install,
             // which is worth saying once; see Patcher.LogOrphanedDuplicates for the shape.
             RunLog(
-                $"Note: no suppression list at '{suppressWarningsFile}' (one ships with NPC2), so " +
-                "every missing asset will be reported. Patching is unaffected.",
+                L.F("Run.Records.Assets.SuppressionListMissing", suppressWarningsFile),
                 false, true);
             success = false;
         }

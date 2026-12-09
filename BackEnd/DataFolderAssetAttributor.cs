@@ -175,18 +175,16 @@ public sealed class DataFolderAssetAttributor
         IReadOnlyDictionary<string, IReadOnlyList<string>>? providersByPath)
     {
         var sb = new StringBuilder();
-        sb.Append("The following assets were loaded from your data folder because they were not found in this mod's Corresponding Mod Folders. Whichever mod these assets come from must stay activated, or else that mod needs to be added to ")
-          .Append(modDisplayName)
-          .Append("'s Corresponding Mod Folders:");
+        sb.Append(L.F("Mods.DataFolderAssets.Header", modDisplayName));
         foreach (var p in paths)
         {
             sb.Append('\n').Append(p);
             if (providersByPath != null && providersByPath.TryGetValue(p, out var providers) &&
                 providers.Count > 0)
             {
-                sb.Append("  [from ")
-                  .Append(string.Join(", ", providers.Take(3)))
-                  .Append(providers.Count > 3 ? ", …]" : "]");
+                sb.Append("  ")
+                  .Append(L.F("Mods.DataFolderAssets.FromProviders",
+                      string.Join(", ", providers.Take(3)) + (providers.Count > 3 ? ", …" : "")));
             }
         }
         return sb.ToString();

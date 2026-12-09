@@ -1,5 +1,6 @@
 using System.IO;
 using Mutagen.Bethesda.Plugins;
+using NPC_Plugin_Chooser_2.Localization;
 using NPC_Plugin_Chooser_2.Models;
 
 namespace NPC_Plugin_Chooser_2.BackEnd;
@@ -31,13 +32,13 @@ internal static class EasyNpcTransfer
         var all = mods.ToList();
         var providers = all.Where(mod => ProvidesPlugin(mod, entry.NpcKey, entry.FacePlugin)).ToList();
         var withoutOverride = entry with { FaceMod = string.Empty };
-        var noProvider = $"No mod provides this NPC from appearance plugin '{entry.FacePlugin.FileName}'.";
+        var noProvider = L.F("Dialogs.EasyNpcTransfer.Error.NoProvider", entry.FacePlugin.FileName);
         if (string.IsNullOrEmpty(entry.FaceMod))
             return new(entry, providers, Error: providers.Count == 0 ? noProvider : "");
 
         string warning;
         if (!EasyNpcProfile.TryGetFaceModName(entry.FaceMod, out var name))
-            warning = $"Invalid FaceGen mod locator '{entry.FaceMod}'.";
+            warning = L.F("Dialogs.EasyNpcTransfer.Error.InvalidFaceModLocator", entry.FaceMod);
         else
         {
             var named = all.Where(mod =>
@@ -53,13 +54,12 @@ internal static class EasyNpcTransfer
             if (overrides.Count > 0) return new(entry, overrides);
 
             warning = named.Count == 0
-                ? $"FaceGen mod '{name}' was not found (no mod display name or source folder matches)."
-                : $"FaceGen override from '{name}' needs the NPC's original record ({entry.NpcKey.ModKey.FileName}) " +
-                  "as its appearance plugin; NPC2 cannot pair FaceGen-only mods with another plugin.";
+                ? L.F("Dialogs.EasyNpcTransfer.Error.FaceGenModNotFound", name)
+                : L.F("Dialogs.EasyNpcTransfer.Error.FaceGenNeedsOriginal", name, entry.NpcKey.ModKey.FileName);
         }
         return providers.Count == 0
-            ? new(withoutOverride, providers, Error: $"{warning} {noProvider}")
-            : new(withoutOverride, providers, warning + " Imported the appearance plugin without the FaceGen override.");
+            ? new(withoutOverride, providers, Error: L.F("Dialogs.EasyNpcTransfer.Error.WarningAndNoProvider", warning, noProvider))
+            : new(withoutOverride, providers, L.F("Dialogs.EasyNpcTransfer.Error.WarningImportedWithoutOverride", warning));
     }
 
     /// <summary>True when importing <paramref name="entry"/> into <paramref name="mod"/> changes
@@ -93,7 +93,7 @@ internal static class EasyNpcTransfer
         error = string.Empty;
         if (selection.NpcFormKey != npc)
         {
-            error = $"Shared face from {selection.NpcFormKey} cannot be represented in an EasyNPC profile.";
+            error = L.F("Dialogs.EasyNpcTransfer.Error.SharedFace", selection.NpcFormKey);
             return false;
         }
         if (IsFaceGenOnly(mod, npc))
@@ -102,7 +102,7 @@ internal static class EasyNpcTransfer
                 .Select(FolderName).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             if (folders.Count != 1)
             {
-                error = "FaceGen-only export needs exactly one source mod folder so EasyNPC can identify the asset source.";
+                error = L.T("Dialogs.EasyNpcTransfer.Error.FaceGenOnlyFolders");
                 return false;
             }
             entry = new(npc, defaultPlugin, npc.ModKey, folders[0]);
@@ -113,21 +113,21 @@ internal static class EasyNpcTransfer
             if (plugins.Count == 1) plugin = plugins[0];
             else if (!mod.NpcPluginDisambiguation.TryGetValue(npc, out plugin) || !plugins.Contains(plugin))
             {
-                error = "Source plugin is ambiguous or the saved source is no longer available. Select its plugin in the Mods tab.";
+                error = L.T("Dialogs.EasyNpcTransfer.Error.AmbiguousSource");
                 return false;
             }
             entry = new(npc, defaultPlugin, plugin);
         }
         else
         {
-            error = "The selected mod has no source plugin for this NPC.";
+            error = L.T("Dialogs.EasyNpcTransfer.Error.NoSourcePlugin");
             return false;
         }
         // Names containing delimiters cannot be escaped in EasyNPC's profile grammar.
         if (entry.FaceMod.IndexOfAny(['|', '\r', '\n']) >= 0 ||
             !EasyNpcProfile.TryParseLine(entry.Serialize(), out _, out error))
         {
-            error = "The selected mod or plugin name cannot be represented in EasyNPC's profile format.";
+            error = L.T("Dialogs.EasyNpcTransfer.Error.NotRepresentable");
             return false;
         }
         return true;

@@ -111,7 +111,7 @@ public class SkyPatcherInterface : OptionalUIModule
             }
             catch (Exception e)
             {
-                AppendLog("Failed to clear stale SkyPatcher ini at " + file + Environment.NewLine +
+                AppendLog(L.F("Run.SkyPatcher.ClearStaleFailed", file) + Environment.NewLine +
                           ExceptionLogger.GetExceptionStack(e), true, true);
             }
         }
@@ -473,13 +473,13 @@ public class SkyPatcherInterface : OptionalUIModule
             }
 
             File.WriteAllText(outputPath, sb.ToString(), new UTF8Encoding(false));
-            AppendLog("Saved SkyPatcher Ini File to " + outputPath, false, true);
+            AppendLog(L.F("Run.SkyPatcher.Saved", outputPath), false, true);
             return true;
         }
         catch (Exception ex)
         {
             // Handle potential file writing errors (permissions, disk full, etc.).
-            var exceptionStr = "Failed to write SkyPatcher ini to: " + outputPath + Environment.NewLine +
+            var exceptionStr = L.F("Run.SkyPatcher.WriteFailed", outputPath) + Environment.NewLine +
                            ExceptionLogger.GetExceptionStack(ex);
             AppendLog(exceptionStr, true, true);
             return false;
@@ -514,7 +514,7 @@ public class SkyPatcherInterface : OptionalUIModule
             }
             catch (Exception e)
             {
-                exceptionStr = "Failed to clear SkyPatcher ini at" + outputPath + Environment.NewLine + ExceptionLogger.GetExceptionStack(e);
+                exceptionStr = L.F("Run.SkyPatcher.ClearFailed", outputPath) + Environment.NewLine + ExceptionLogger.GetExceptionStack(e);
                 return false;
             }
         }

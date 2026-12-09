@@ -240,7 +240,7 @@ public class EnvironmentStateProvider : ReactiveObject
             string loadOrderFilePath = _environment.LoadOrderFilePath;
             if (string.IsNullOrEmpty(loadOrderFilePath) || !File.Exists(loadOrderFilePath))
             {
-                EnvironmentBuilderError =  "Load order file path at " + loadOrderFilePath + " does not exist"; // prevent successful initialization in the wrong mode.
+                EnvironmentBuilderError = L.F("Run.Environment.LoadOrderFileMissing", loadOrderFilePath); // prevent successful initialization in the wrong mode.
                 Status = EnvironmentStatus.Invalid;
                 return;
             }
@@ -543,7 +543,7 @@ public class EnvironmentStateProvider : ReactiveObject
                 env.LoadOrder?.ListedOrder == null ||
                 !env.LoadOrder.ListedOrder.Any())
             {
-                error = "Untrimmed environment built with no usable load order or data folder.";
+                error = L.T("Run.Environment.UntrimmedUnusable");
                 env.Dispose();
                 return null;
             }

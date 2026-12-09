@@ -350,7 +350,7 @@ public sealed class ModIssueScanner
             {
                 Type = ModIssueType.ModNotInstalled,
                 AffectedPath = string.Join("; ", mod.CorrespondingFolderPaths),
-                Detail = "None of this mod's folders exist (or they are empty) — the mod appears to be uninstalled.",
+                Detail = L.T("Mugshots.Issues.ModNotInstalled"),
             });
             result.ScanCompleted = true;
             return result;
@@ -483,12 +483,12 @@ public sealed class ModIssueScanner
             // so, or "5 NPCs missing one .dds" reads like a display bug.
             string? templateNote = appearanceKey.Equals(npcKey)
                 ? null
-                : $"This NPC inherits its appearance from template {appearanceKey}; the file is the template's, shared by every NPC inheriting it.";
+                : L.F("Mugshots.Issues.TemplateNote", appearanceKey);
 
             if (shouldHaveFaceGen && !_resolver.FaceGenExists(npcKey, mod))
             {
                 AddIssue(ModIssueType.MissingFaceGenMesh, faceGenMeshRel,
-                    detail: "No FaceGen head mesh anywhere the game would look — this NPC renders with the dark-face/no-head bug."
+                    detail: L.T("Mugshots.Issues.MissingFaceGenMesh")
                             + (templateNote == null ? "" : "\n" + templateNote));
             }
 
@@ -515,7 +515,7 @@ public sealed class ModIssueScanner
                     AddIssue(ModIssueType.MissingFaceGenTint, faceGenTintRel,
                         severity: ghostMasked ? ModIssueSeverity.Warning : ModIssueSeverity.Issue,
                         detail: (ghostMasked ? GhostMaskedPrefix : string.Empty)
-                                + "FaceGen tint texture is missing — faces typically render grey/mismatched without it."
+                                + L.T("Mugshots.Issues.MissingFaceGenTint")
                                 + (templateNote == null ? "" : "\n" + templateNote));
                 }
                 else
@@ -682,11 +682,9 @@ public sealed class ModIssueScanner
                         string shapeDisplay = string.IsNullOrWhiteSpace(shape.ShapeName)
                             ? "(unnamed shape)"
                             : shape.ShapeName;
-                        string detail = $"Texture slot {slotTex.Slot} of shape '{shapeDisplay}'.";
+                        string detail = L.F("Mugshots.Issues.TextureSlot", slotTex.Slot, shapeDisplay);
                         if (job.IsSkin)
-                            detail += " Skin shapes get their textures from the ArmorAddon / race skin " +
-                                      "TextureSet at runtime, so the path baked in the NIF is not what the " +
-                                      "engine samples — this miss is not visible in game.";
+                            detail += L.T("Mugshots.Issues.SkinShapeNote");
 
                         // Partition slots are only worth mentioning when they imply
                         // redundancy — another drawn shape covering the same biped
@@ -705,14 +703,13 @@ public sealed class ModIssueScanner
                             if (sameSlotShapes.Count > 0)
                             {
                                 string others = string.Join("', '", sameSlotShapes.Take(4));
-                                if (sameSlotShapes.Count > 4) others += $"', … +{sameSlotShapes.Count - 4} more";
-                                detail += $" Shape(s) '{others}' occupy the same biped slot(s) " +
-                                          $"({string.Join(", ", shape.PartitionSlots)}).";
+                                if (sameSlotShapes.Count > 4) others += L.F("Mugshots.Issues.MoreShapes", sameSlotShapes.Count - 4);
+                                detail += L.F("Mugshots.Issues.SameSlotShapes", others, string.Join(", ", shape.PartitionSlots));
                             }
                         }
 
                         if (!string.IsNullOrEmpty(job.SourceDescription))
-                            detail += $"\nReferencing NIF resolved from: {job.SourceDescription}";
+                            detail += L.F("Mugshots.Issues.ReferencingNif", job.SourceDescription);
 
                         AddIssue(ModIssueType.MissingNifTexture, rel,
                             nifPath: job.GamePath,
@@ -783,10 +780,8 @@ public sealed class ModIssueScanner
                             nifPath: paths.HeadMeshPath,
                             severity: ghostMasked ? ModIssueSeverity.Warning : ModIssueSeverity.Issue,
                             detail: (ghostMasked ? GhostMaskedPrefix : string.Empty) +
-                                    "The FaceGen head mesh exists but could not be parsed" +
-                                    (string.IsNullOrEmpty(nifError) ? "" : $" ({nifError})") +
-                                    " — a broken/corrupt .nif. If the game engine cannot read it either, " +
-                                    "this NPC dark-faces (runtime face regeneration).");
+                                    L.F("Mugshots.Issues.UnparsedFaceGen",
+                                        string.IsNullOrEmpty(nifError) ? "" : $" ({nifError})"));
                     }
 
                     // Individual clean carrier filenames, in the mod's plugin order —
@@ -816,10 +811,8 @@ public sealed class ModIssueScanner
                                 nifPath: paths.HeadMeshPath,
                                 recordPlugin: variant.Label,
                                 recordPlugins: variant.Plugins,
-                                detail: "This NPC's record uses head part(s) " +
-                                        string.Join(", ", group.Select(fk => fk.ToString())) +
-                                        " from a plugin that is not in this mod's folders and could not be resolved. " +
-                                        "The mod likely requires it (check the mod page's requirements); without it these NPCs dark-face in game.");
+                                detail: L.F("Mugshots.Issues.MissingHeadPartPlugin",
+                                        string.Join(", ", group.Select(fk => fk.ToString()))));
                         }
 
                         if (analysis.MissingBakedShapes.Count > 0 || analysis.NullHeadPartLinks > 0)
@@ -864,16 +857,10 @@ public sealed class ModIssueScanner
                                         ? ModIssueSeverity.Warning
                                         : ModIssueSeverity.Issue,
                                 detail: (resourceOnlyCarriers
-                                            ? "This record only comes from plugin(s) marked resource-only in this mod " +
-                                              "entry, which are never offered as an NPC's source plugin — this mod " +
-                                              "cannot forward the mismatched record into a patch, so the problem below " +
-                                              "is reported as a note about the mod's own data.\n"
+                                            ? L.T("Mugshots.Issues.ResourceOnlyCarriers")
                                             : string.Empty) +
                                         (traitsInert
-                                            ? "In the mod's own context this NPC keeps the Traits template flag, so the " +
-                                              "unpatched engine renders its template's face and never loads this file — " +
-                                              "the mismatch below cannot show in game unless a patch or another plugin " +
-                                              "removes the template.\n"
+                                            ? L.T("Mugshots.Issues.TraitsInert")
                                             : string.Empty) +
                                         (ghostMasked ? GhostMaskedPrefix : string.Empty) +
                                         analysis.BuildReason(
@@ -977,10 +964,7 @@ public sealed class ModIssueScanner
 
     /// <summary>Prefix for tint-symptom rows (dark-face class, missing tint,
     /// unreadable FaceGen) demoted because of <see cref="HasGhostKeyword"/>.</summary>
-    private const string GhostMaskedPrefix =
-        "This NPC carries the ActorTypeGhost keyword: the ghost visual effect usually hides " +
-        "face-tint problems, so this is reported as a warning. A mod that changes the ghost " +
-        "effect could still expose it.\n";
+    private static string GhostMaskedPrefix => L.T("Mugshots.Issues.GhostMasked");
 
     private static bool KeepsTraitsTemplate(INpcGetter npc) =>
         npc.Configuration.TemplateFlags.HasFlag(NpcConfiguration.TemplateFlag.Traits) &&
@@ -1074,7 +1058,7 @@ public sealed class ModIssueScanner
             // The mesh itself is missing, so there is no disk path to attribute —
             // fall back to the referencing record's plugin for "whose mod is this".
             addIssue(ModIssueType.MissingArmaMesh, gamePath, referencer: referencer,
-                detail: "The mesh could not be found in the mod, vanilla archives, or the Data folder — it will not render.",
+                detail: L.T("Mugshots.Issues.MissingArmaMesh"),
                 isOutfit: isOutfit,
                 sourceMod: isOutfit ? AttributeProviderByReferencer(referencer, scannedMod) : null);
             return null;
@@ -1115,12 +1099,12 @@ public sealed class ModIssueScanner
                 bool missingHighWeight = sibling.EndsWith("_1.nif", StringComparison.OrdinalIgnoreCase);
                 bool neededAtThisWeight = npcWeight == null ||
                     (missingHighWeight ? npcWeight.Value > 0f : npcWeight.Value < 100f);
-                string siblingDetail = $"The weight counterpart of {Path.GetFileName(gamePath)} is missing.";
+                string siblingDetail = L.F("Mugshots.Issues.WeightSiblingMissing", Path.GetFileName(gamePath));
                 if (npcWeight != null)
                 {
                     siblingDetail += neededAtThisWeight
-                        ? $" This NPC's weight ({npcWeight.Value:0.#}) reaches into the missing file — the shape renders wrong or not at all."
-                        : $" This NPC's weight ({npcWeight.Value:0.#}) sits exactly at the extreme the present file covers, so nothing breaks for this NPC today.";
+                        ? L.F("Mugshots.Issues.WeightSiblingNeeded", npcWeight.Value)
+                        : L.F("Mugshots.Issues.WeightSiblingNotNeeded", npcWeight.Value);
                 }
                 addIssue(ModIssueType.MissingWeightSibling, sibling, referencer: referencer,
                     detail: siblingDetail,
@@ -1156,7 +1140,7 @@ public sealed class ModIssueScanner
 
         addIssue(ModIssueType.MissingAltTexture, rel, over.MeshPath,
             string.IsNullOrWhiteSpace(shapeName) ? "(unnamed shape)" : shapeName, over.Key,
-            "An AlternateTextures entry points at this texture; the shape it retextures will render untextured.",
+            L.T("Mugshots.Issues.MissingAltTexture"),
             isOutfit: true, sourceMod: AttributeProviderByReferencer(over.Key, scannedMod));
     }
 
@@ -1239,45 +1223,34 @@ public sealed class ModIssueScanner
             : locator.FindLooseProviders(regularizedRel);
 
         var sb = new System.Text.StringBuilder();
-        sb.Append("This asset is not in this mod's Corresponding Mod Folders. The game finds it ")
-          .Append(fromArchive
-              ? $"inside archive '{archiveName}' in your data folder"
-              : "from a loose file in your data folder");
+        sb.Append(fromArchive
+              ? L.F("Mugshots.Issues.OutOfScope.InArchive", archiveName)
+              : L.T("Mugshots.Issues.OutOfScope.Loose"));
 
         if (providers.Count > 0)
         {
             const int maxListed = 4;
             sb.Append(providers.Count == 1
-                ? ", which comes from the following mod:"
-                : ", which comes from one of the following:");
+                ? L.T("Mugshots.Issues.OutOfScope.FromOneMod")
+                : L.T("Mugshots.Issues.OutOfScope.FromOneOf"));
             foreach (var p in providers.Take(maxListed)) sb.Append('\n').Append(p);
             if (providers.Count > maxListed)
-                sb.Append("\n(+").Append(providers.Count - maxListed).Append(" more)");
+                sb.Append('\n').Append(L.F("Mugshots.Issues.OutOfScope.MoreProviders", providers.Count - maxListed));
             sb.Append('\n').Append(providers.Count == 1
-                ? "The asset will fail to load in-game if you deactivate this mod. To forward the " +
-                  "asset to the NPC2 output folder, allowing you to deactivate it, add the " +
-                  "supplying mod's folder to this mod entry's Corresponding Mod Folders."
-                : "The asset will fail to load in-game if you deactivate all of these mods. To " +
-                  "forward the asset to the NPC2 output folder, allowing you to deactivate these " +
-                  "mods, add (one of) the supplying mod's folder(s) to this mod entry's " +
-                  "Corresponding Mod Folders.");
+                ? L.T("Mugshots.Issues.OutOfScope.RemedyOne")
+                : L.T("Mugshots.Issues.OutOfScope.RemedyMany"));
         }
         else if (locator.IsAvailable)
         {
             sb.Append(fromArchive
-                ? ". No folder in your Mods folder ships that archive — it may be installed " +
-                  "directly in the game's Data folder."
-                : ". No folder in your Mods folder ships this file — it may be installed " +
-                  "directly in the game's Data folder.");
-            sb.Append(" The asset will fail to load in-game if its source is removed.");
+                ? L.T("Mugshots.Issues.OutOfScope.NoArchiveProvider")
+                : L.T("Mugshots.Issues.OutOfScope.NoLooseProvider"));
+            sb.Append(L.T("Mugshots.Issues.OutOfScope.SourceRemoved"));
         }
         else
         {
             // No Mods folder configured/available — nothing to cross-reference.
-            sb.Append(". The asset will fail to load in-game if the mod supplying it is " +
-                      "deactivated. To forward the asset to the NPC2 output folder, allowing you " +
-                      "to deactivate that mod, add its folder to this mod entry's Corresponding " +
-                      "Mod Folders.");
+            sb.Append(L.T("Mugshots.Issues.OutOfScope.NoModsFolder"));
         }
 
         string providerColumn = providers.Count == 0

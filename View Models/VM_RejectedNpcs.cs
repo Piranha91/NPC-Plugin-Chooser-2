@@ -60,7 +60,7 @@ public sealed class VM_RejectedNpcEntry : VM_RejectedNode
 
     public override string DisplayText => Label;
     public override string DetailTitle => Label;
-    public override string DetailSubtitle => "Rejected from: " + ModName;
+    public override string DetailSubtitle => L.F("Issues.Rejected.Entry.RejectedFrom", ModName);
     public override string DetailReason => Reason;
 
     public override string DetailMeta
@@ -68,15 +68,15 @@ public sealed class VM_RejectedNpcEntry : VM_RejectedNode
         get
         {
             var sb = new StringBuilder();
-            if (!string.IsNullOrWhiteSpace(EditorId)) sb.AppendLine("EditorID: " + EditorId);
-            if (!string.IsNullOrWhiteSpace(FormKey)) sb.AppendLine("FormKey: " + FormKey);
+            if (!string.IsNullOrWhiteSpace(EditorId)) sb.AppendLine(L.F("Issues.Rejected.Entry.EditorId", EditorId));
+            if (!string.IsNullOrWhiteSpace(FormKey)) sb.AppendLine(L.F("Issues.Rejected.Entry.FormKey", FormKey));
             if (!string.IsNullOrWhiteSpace(NpcIdentifier) && NpcIdentifier != Label)
             {
-                sb.AppendLine("Logged as: " + NpcIdentifier);
+                sb.AppendLine(L.F("Issues.Rejected.Entry.LoggedAs", NpcIdentifier));
             }
 
             sb.AppendLine();
-            sb.Append("Log line:");
+            sb.Append(L.T("Issues.Rejected.Entry.LogLine"));
             sb.AppendLine();
             sb.Append(RawText);
             return sb.ToString();
@@ -136,27 +136,27 @@ public sealed class VM_RejectedModGroup : VM_RejectedNode
     public override string DetailTitle => ModName;
 
     public override string DetailSubtitle => Entries.Count == AllEntries.Count
-        ? $"{AllEntries.Count:N0} rejected NPC(s)"
-        : $"{Entries.Count:N0} of {AllEntries.Count:N0} rejected NPC(s) match the filter";
+        ? L.F("Issues.Rejected.Group.Count", AllEntries.Count)
+        : L.F("Issues.Rejected.Group.FilteredCount", Entries.Count, AllEntries.Count);
 
     public override string DetailReason
     {
         get
         {
-            if (Entries.Count == 0) return "No entries match the current filter.";
+            if (Entries.Count == 0) return L.T("Issues.Rejected.Group.NoMatches");
 
-            var sb = new StringBuilder("Reasons:");
+            var sb = new StringBuilder(L.T("Issues.Rejected.Group.Reasons"));
             foreach (var group in Entries.GroupBy(e => e.Reason).OrderByDescending(g => g.Count()))
             {
                 sb.AppendLine();
-                sb.Append($"  {group.Count():N0} ×  {group.Key}");
+                sb.Append(L.F("Issues.Rejected.Group.ReasonLine", group.Count(), group.Key));
             }
 
             return sb.ToString();
         }
     }
 
-    public override string DetailMeta => "Log file:" + Environment.NewLine + LogFilePath;
+    public override string DetailMeta => L.T("Issues.Rejected.Group.LogFile") + Environment.NewLine + LogFilePath;
 }
 
 /// <summary>
@@ -207,7 +207,7 @@ public sealed class VM_RejectedNpcs : ReactiveObject
     [Reactive] public string FilterText { get; set; } = string.Empty;
     [Reactive] public VM_RejectedNode SelectedNode { get; set; }
     [Reactive] public bool IsLoading { get; private set; }
-    [Reactive] public string StatusText { get; private set; } = "Not loaded yet.";
+    [Reactive] public string StatusText { get; private set; } = L.T("Issues.Rejected.Status.NotLoaded");
 
     [ObservableAsProperty] public bool HasSelection { get; }
     [ObservableAsProperty] public bool HasNoSelection { get; }
@@ -259,7 +259,7 @@ public sealed class VM_RejectedNpcs : ReactiveObject
         }
 
         IsLoading = true;
-        StatusText = "Reading logs…";
+        StatusText = L.T("Issues.Rejected.Status.Reading");
         SelectedNode = null;
         var directory = _logDirectory;
 
@@ -275,7 +275,7 @@ public sealed class VM_RejectedNpcs : ReactiveObject
         {
             _allGroups = NoGroups;
             Groups = NoGroups;
-            StatusText = "Could not read the Rejected NPCs folder: " + ex.Message;
+            StatusText = L.F("Issues.Rejected.Status.ReadFailed", ex.Message);
             Debug.WriteLine($"Rejected NPCs load failed: {ExceptionLogger.GetExceptionStack(ex)}");
         }
         finally
@@ -369,17 +369,16 @@ public sealed class VM_RejectedNpcs : ReactiveObject
         if (_allGroups.Count == 0)
         {
             StatusText = Directory.Exists(_logDirectory)
-                ? "No rejection logs found — no NPCs were discarded during mod analysis."
-                : "No 'Rejected NPCs' folder yet. It is written next to the application when your mods are analyzed.";
+                ? L.T("Issues.Rejected.Status.NoLogs")
+                : L.T("Issues.Rejected.Status.NoFolder");
         }
         else if (filter.Length == 0)
         {
-            StatusText = $"{totalEntries:N0} rejected NPC(s) across {_allGroups.Count:N0} mod(s).";
+            StatusText = L.F("Issues.Rejected.Status.Total", totalEntries, _allGroups.Count);
         }
         else
         {
-            StatusText = $"Showing {shownEntries:N0} of {totalEntries:N0} NPC(s) in " +
-                         $"{matched.Count:N0} of {_allGroups.Count:N0} mod(s).";
+            StatusText = L.F("Issues.Rejected.Status.Filtered", shownEntries, totalEntries, matched.Count, _allGroups.Count);
         }
     }
 }

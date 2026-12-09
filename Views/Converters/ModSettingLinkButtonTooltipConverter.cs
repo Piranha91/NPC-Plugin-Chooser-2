@@ -11,7 +11,7 @@ namespace NPC_Plugin_Chooser_2.Views // Or NPC_Plugin_Chooser_2.Views.Converters
         {
             if (values == null || values.Length < 2)
             {
-                return "Show NPCs for this mod"; // Default fallback
+                return L.T("Converters.ModLink.ShowNpcs"); // Default fallback
             }
 
             bool hasValidMugshots = false;
@@ -28,15 +28,17 @@ namespace NPC_Plugin_Chooser_2.Views // Or NPC_Plugin_Chooser_2.Views.Converters
 
             if (hasValidMugshots)
             {
-                return $"Show all mugshots for this mod";
+                return L.T("Converters.ModLink.ShowAllMugshots");
             }
             else if (npcCount > 0) 
             {
-                return $"Show placeholders for {npcCount} NPC{(npcCount == 1 ? "" : "s")} (actual mugshot folder not found or is empty)";
+                return npcCount == 1
+                    ? L.F("Converters.ModLink.ShowPlaceholders.One", npcCount)
+                    : L.F("Converters.ModLink.ShowPlaceholders.Many", npcCount);
             }
             else
             {
-                return "No NPCs defined for this mod";
+                return L.T("Converters.ModLink.NoNpcs");
             }
         }
 

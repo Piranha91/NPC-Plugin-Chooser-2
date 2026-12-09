@@ -111,7 +111,7 @@ public static class OverrideNeedDetector
                     {
                         Kind = OverrideNeedKind.RaceFaceGenHeadFlag, NpcFormKey = npc.FormKey, NpcLabel = npcLabel,
                         RecordFormKey = raceFk, RecordLabel = Label(modRace),
-                        Detail = $"the load order's version of race {Label(modRace)} lacks the FaceGen Head flag the mod's version has",
+                        Detail = L.F("Run.Records.OverrideNeed.RaceFaceGenHeadFlag", Label(modRace)),
                     });
                 }
 
@@ -124,10 +124,9 @@ public static class OverrideNeedDetector
                     {
                         Kind = OverrideNeedKind.RaceHeadDefaults, NpcFormKey = npc.FormKey, NpcLabel = npcLabel,
                         RecordFormKey = raceFk, RecordLabel = Label(modRace),
-                        Detail = $"race {Label(modRace)}: the load order's default head part(s) " +
-                                 string.Join(", ", added.Select(a => a.Name)) +
-                                 " replace the mod's " +
-                                 (modExpected.Count == 0 ? "(none)" : string.Join(", ", modExpected.Select(m => m.Name))),
+                        Detail = L.F("Run.Records.OverrideNeed.RaceHeadDefaults", Label(modRace),
+                                 string.Join(", ", added.Select(a => a.Name)),
+                                 modExpected.Count == 0 ? L.T("Run.Records.OverrideNeed.NoParts") : string.Join(", ", modExpected.Select(m => m.Name))),
                     });
                 }
             }
@@ -166,8 +165,8 @@ public static class OverrideNeedDetector
                     {
                         Kind = OverrideNeedKind.ArmatureRace, NpcFormKey = npc.FormKey, NpcLabel = npcLabel,
                         RecordFormKey = armorFk, RecordLabel = Label(modArmor),
-                        Detail = $"{role} {Label(modArmor)} has no armature for race {Label(modRace)} " +
-                                 "without the mod's overrides, so it will not be drawn",
+                        Detail = L.F(role == "skin" ? "Run.Records.OverrideNeed.ArmatureRace.Skin" : "Run.Records.OverrideNeed.ArmatureRace.Outfit",
+                                 Label(modArmor), Label(modRace)),
                     });
                 }
             }

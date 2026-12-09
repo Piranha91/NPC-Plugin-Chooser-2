@@ -74,12 +74,12 @@ public class VM_FavoriteBatchModSelector : ReactiveObject, IDisposable
     {
         Action = action;
         WindowTitle = action == FavoriteBatchAction.Add
-            ? "Add All Favorites From Mod"
-            : "Remove All Favorites From Mod";
+            ? L.T("Favorites.BatchSelector.AddTitle")
+            : L.T("Favorites.BatchSelector.RemoveTitle");
         Prompt = action == FavoriteBatchAction.Add
-            ? "Select a mod. Every appearance it provides will be added to your favorites."
-            : "Select a mod. Every one of its appearances will be removed from your favorites.";
-        ConfirmButtonText = action == FavoriteBatchAction.Add ? "Add" : "Remove";
+            ? L.T("Favorites.BatchSelector.AddPrompt")
+            : L.T("Favorites.BatchSelector.RemovePrompt");
+        ConfirmButtonText = action == FavoriteBatchAction.Add ? L.T("Common.Add") : L.T("Common.Remove");
 
         foreach (var option in BuildOptions(action, allModSettings, favorites))
         {
@@ -154,12 +154,12 @@ public class VM_FavoriteBatchModSelector : ReactiveObject, IDisposable
     {
         if (action == FavoriteBatchAction.Remove)
         {
-            return $"{modName}  ({favoriteCount} favorited)";
+            return L.F("Favorites.BatchSelector.ModFavorited", modName, favoriteCount);
         }
 
         return favoriteCount > 0
-            ? $"{modName}  ({npcCount} appearances, {favoriteCount} already favorited)"
-            : $"{modName}  ({npcCount} appearances)";
+            ? L.F("Favorites.BatchSelector.ModAppearancesFavorited", modName, npcCount, favoriteCount)
+            : L.F("Favorites.BatchSelector.ModAppearances", modName, npcCount);
     }
 
     public void Dispose()

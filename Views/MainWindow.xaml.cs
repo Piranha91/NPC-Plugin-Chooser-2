@@ -30,8 +30,8 @@ namespace NPC_Plugin_Chooser_2.Views
             if (ViewModel == null)
             {
                 MessageBox.Show(
-                    "Critical Error: Could not resolve the Main Window ViewModel.",
-                    "Initialization Failed",
+                    L.T("Main.ViewModelMissing.Message"),
+                    L.T("Main.ViewModelMissing.Title"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
                 return;

@@ -76,8 +76,8 @@ public sealed class LiveTileCameraSyncGroup : ReactiveObject
 
         this.WhenAnyValue(x => x.PivotMode)
             .Select(mode => mode == LiveTilePivotMode.Original
-                ? "Toggle Pivot (now: each tile's own center)"
-                : "Toggle Pivot (now: shared pivot)")
+                ? L.T("Mugshots.LiveTiles.TogglePivotOwnCenter")
+                : L.T("Mugshots.LiveTiles.TogglePivotShared"))
             .ToPropertyEx(this, x => x.TogglePivotHeader);
 
         // Re-locking or switching pivot snaps everyone to the last-moved tile

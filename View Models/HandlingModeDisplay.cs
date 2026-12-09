@@ -15,41 +15,41 @@ public static class HandlingModeDisplay
 {
     public static string ToDisplayString(WigHandlingMode mode) => mode switch
     {
-        WigHandlingMode.ForwardToSkin => "Forward To Skin",
-        WigHandlingMode.ForwardToOutfit => "Forward To Outfit",
-        WigHandlingMode.ConvertToHeadParts => "Convert To Headparts",
-        WigHandlingMode.None => "Leave As Is",
+        WigHandlingMode.ForwardToSkin => L.T("Settings.HandlingMode.ForwardToSkin"),
+        WigHandlingMode.ForwardToOutfit => L.T("Settings.HandlingMode.ForwardToOutfit"),
+        WigHandlingMode.ConvertToHeadParts => L.T("Settings.HandlingMode.ConvertToHeadparts"),
+        WigHandlingMode.None => L.T("Settings.HandlingMode.LeaveAsIs"),
         _ => mode.ToString(),
     };
 
     public static string ToDisplayString(AntlerHandlingMode mode) => mode switch
     {
-        AntlerHandlingMode.ForwardToSkin => "Forward To Skin",
-        AntlerHandlingMode.ForwardToOutfit => "Forward To Outfit",
-        AntlerHandlingMode.Remove => "Remove",
-        AntlerHandlingMode.ConvertToHeadParts => "Convert To Headparts",
-        AntlerHandlingMode.None => "Leave As Is",
+        AntlerHandlingMode.ForwardToSkin => L.T("Settings.HandlingMode.ForwardToSkin"),
+        AntlerHandlingMode.ForwardToOutfit => L.T("Settings.HandlingMode.ForwardToOutfit"),
+        AntlerHandlingMode.Remove => L.T("Settings.HandlingMode.Remove"),
+        AntlerHandlingMode.ConvertToHeadParts => L.T("Settings.HandlingMode.ConvertToHeadparts"),
+        AntlerHandlingMode.None => L.T("Settings.HandlingMode.LeaveAsIs"),
         _ => mode.ToString(),
     };
 
     public static string ToDisplayString(WigHairTintMode mode) => mode switch
     {
-        WigHairTintMode.Auto => "Auto (follow RaceMenu)",
-        WigHairTintMode.Always => "On",
-        WigHairTintMode.Never => "Off",
+        WigHairTintMode.Auto => L.T("Settings.WigHairTintMode.Auto"),
+        WigHairTintMode.Always => L.T("Settings.WigHairTintMode.On"),
+        WigHairTintMode.Never => L.T("Settings.WigHairTintMode.Off"),
         _ => mode.ToString(),
     };
 
     public static string ToDisplayString(TemplateHandlingMode mode) => mode switch
     {
-        TemplateHandlingMode.InheritFromTemplate => "Use the template's appearance",
-        TemplateHandlingMode.GiveEachNpcOwnCopy => "Give each NPC its own copy",
+        TemplateHandlingMode.InheritFromTemplate => L.T("Settings.TemplateHandlingMode.InheritFromTemplate"),
+        TemplateHandlingMode.GiveEachNpcOwnCopy => L.T("Settings.TemplateHandlingMode.GiveEachNpcOwnCopy"),
         _ => mode.ToString(),
     };
 
     public static string ToDisplayString(OutputBackend backend) => backend switch
     {
-        OutputBackend.ESP => "ESP (NPC records)",
+        OutputBackend.ESP => L.T("Settings.OutputBackend.Esp"),
         OutputBackend.SkyPatcher => "SkyPatcher",
         OutputBackend.Recast => "Recast",
         _ => backend.ToString(),
@@ -57,8 +57,8 @@ public static class HandlingModeDisplay
 
     public static string ToDisplayString(PatchingMode mode) => mode switch
     {
-        PatchingMode.Create => "Create",
-        PatchingMode.CreateAndPatch => "Create and Patch",
+        PatchingMode.Create => L.T("Settings.PatchingMode.Create"),
+        PatchingMode.CreateAndPatch => L.T("Settings.PatchingMode.CreateAndPatch"),
         _ => mode.ToString(),
     };
 
@@ -70,9 +70,9 @@ public static class HandlingModeDisplay
 
     public static string ToDisplayString(RecordOverrideHandlingMode mode) => mode switch
     {
-        RecordOverrideHandlingMode.Ignore => "Ignore",
-        RecordOverrideHandlingMode.Include => "Include",
-        RecordOverrideHandlingMode.IncludeAsNew => "Include As New",
+        RecordOverrideHandlingMode.Ignore => L.T("Settings.RecordOverrideHandlingMode.Ignore"),
+        RecordOverrideHandlingMode.Include => L.T("Settings.RecordOverrideHandlingMode.Include"),
+        RecordOverrideHandlingMode.IncludeAsNew => L.T("Settings.RecordOverrideHandlingMode.IncludeAsNew"),
         _ => mode.ToString(),
     };
 
@@ -87,9 +87,9 @@ public static class HandlingModeDisplay
     /// dropdowns (one enum serves both).</summary>
     public static string ToDisplayString(AntlerBlockScope scope) => scope switch
     {
-        AntlerBlockScope.AllNpcs => "All NPCs (any mod)",
-        AntlerBlockScope.SameMod => "Same mod only",
-        AntlerBlockScope.SpecificNpc => "Specific NPC(s) only",
+        AntlerBlockScope.AllNpcs => L.T("Settings.BlockScope.AllNpcs"),
+        AntlerBlockScope.SameMod => L.T("Settings.BlockScope.SameMod"),
+        AntlerBlockScope.SpecificNpc => L.T("Settings.BlockScope.SpecificNpc"),
         _ => scope.ToString(),
     };
 
@@ -109,8 +109,8 @@ public static class HandlingModeDisplay
 
     public static string ToDisplayString(RecastMode mode) => mode switch
     {
-        RecastMode.Hybrid => "Hybrid (SkyPatcher for race, outfits, keywords)",
-        RecastMode.RecastOnly => "Recast only",
+        RecastMode.Hybrid => L.T("Settings.RecastMode.Hybrid"),
+        RecastMode.RecastOnly => L.T("Settings.RecastMode.RecastOnly"),
         _ => mode.ToString(),
     };
 
@@ -167,14 +167,7 @@ public static class HandlingModeDisplay
     /// Skin- and HeadPart-carried wigs ride on record fields instead and were
     /// verified unaffected in the same session.
     /// </summary>
-    public const string SkyPatcherForwardToOutfitWarning =
-        "SkyPatcher applies outfits unreliably.\n\n" +
-        "It repoints an NPC's default outfit but never equips it. The game intermittently " +
-        "leaves the forwarded outfit in the NPC's inventory unworn, so the NPC spawns naked. " +
-        "Which NPCs are affected shifts between playthroughs, and nothing in the output tells " +
-        "them apart — N.P.C.2 can neither detect nor correct this.\n\n" +
-        "In SkyPatcher mode, forward wigs as Skin or Headparts instead. Both are written into " +
-        "records and are unaffected.";
+    public static string SkyPatcherForwardToOutfitWarning => L.T("Settings.SkyPatcherForwardToOutfit.Warning");
 
-    public const string SkyPatcherForwardToOutfitWarningTitle = "SkyPatcher + Forward To Outfit";
+    public static string SkyPatcherForwardToOutfitWarningTitle => L.T("Settings.SkyPatcherForwardToOutfit.Title");
 }

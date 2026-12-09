@@ -8,6 +8,7 @@ using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Text;
 using System.Windows;
+using NPC_Plugin_Chooser_2.Localization;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 
@@ -77,7 +78,11 @@ public sealed class VM_RandomizeResultsWindow : ReactiveObject, IDisposable
 
     public ReactiveCommand<Unit, Unit> CopySheetCommand { get; }
 
-    private static readonly string[] SheetHeaders = { "Issue", "NPC", "FormKey", "Detail" };
+    private static string[] SheetHeaders =>
+    [
+        L.T("Dialogs.RandomizeResults.Column.Issue"), L.T("Dialogs.RandomizeResults.Column.Npc"),
+        L.T("Dialogs.RandomizeResults.Column.FormKey"), L.T("Dialogs.RandomizeResults.Column.Detail"),
+    ];
 
     public VM_RandomizeResultsWindow(string summaryText, IReadOnlyList<string> notes,
         IReadOnlyList<RandomizeIssueRow> rows)
@@ -148,7 +153,7 @@ public sealed class VM_RandomizeResultsWindow : ReactiveObject, IDisposable
     private void CopySheet()
     {
         var headers = SheetHeaders
-            .Concat(Enumerable.Range(1, MaxCandidateFailures).Select(i => $"Candidate {i}"));
+            .Concat(Enumerable.Range(1, MaxCandidateFailures).Select(i => L.F("Dialogs.RandomizeResults.Column.Candidate", i)));
 
         var sb = new StringBuilder();
         sb.AppendLine(string.Join("\t", headers));

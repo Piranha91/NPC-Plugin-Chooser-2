@@ -7,11 +7,12 @@
         xmlns:vm="clr-namespace:NPC_Plugin_Chooser_2.View_Models"
         xmlns:themes="clr-namespace:NPC_Plugin_Chooser_2.Themes"
         xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+        xmlns:loc="clr-namespace:NPC_Plugin_Chooser_2.Localization"
         xmlns:reactiveui="http://reactiveui.net"
         mc:Ignorable="d"
         x:TypeArguments="vm:VM_ResourcePluginSelector"
         Style="{DynamicResource ThemedWindowStyle}"
-        Title="Set Resource-Only Plugins" Height="450" Width="560"
+        Title="{loc:T Dialogs.ResourcePlugins.Title}" Height="450" Width="560"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False">
 
@@ -28,14 +29,9 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Margin="0,0,0,10">
-            <TextBlock TextWrapping="Wrap">
-                Select the plugins that should be treated as resource-only (do not provide NPCs themselves).
-            </TextBlock>
-            <TextBlock TextWrapping="Wrap" Opacity="0.8" Margin="0,6,0,0">
-                "Merge In" controls whether that plugin's records are copied into the output patch. It only
-                applies to resource-only plugins — a plugin that provides NPCs is expected to stay in your load
-                order, so it follows this mod's own "Merge Dependencies" setting.
-            </TextBlock>
+            <TextBlock TextWrapping="Wrap" Text="{loc:T Dialogs.ResourcePlugins.Intro}"/>
+            <TextBlock TextWrapping="Wrap" Opacity="0.8" Margin="0,6,0,0"
+                       Text="{loc:T Dialogs.ResourcePlugins.MergeInExplanation}"/>
         </StackPanel>
 
         <!-- Column headers, kept in the same 3-column grid as the rows below so they line up. -->
@@ -45,8 +41,8 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="1" Text="Resource-Only Plugin" FontWeight="Bold"/>
-            <TextBlock Grid.Column="2" Text="Merge In" FontWeight="Bold" Margin="10,0,0,0"/>
+            <TextBlock Grid.Column="1" Text="{loc:T Dialogs.ResourcePlugins.Column.ResourceOnly}" FontWeight="Bold"/>
+            <TextBlock Grid.Column="2" Text="{loc:T Dialogs.ResourcePlugins.Column.MergeIn}" FontWeight="Bold" Margin="10,0,0,0"/>
         </Grid>
 
         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" BorderBrush="Gray" BorderThickness="1">
@@ -81,9 +77,9 @@
         </ScrollViewer>
 
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
-            <Button Content="OK" Width="80" IsDefault="True"
+            <Button Content="{loc:T Common.OK}" Width="80" IsDefault="True"
                     Command="{Binding OKCommand}"/>
-            <Button Content="Cancel" Width="80" Margin="5,0,0,0" IsCancel="True"
+            <Button Content="{loc:T Common.Cancel}" Width="80" Margin="5,0,0,0" IsCancel="True"
                     Command="{Binding CancelCommand}"/>
         </StackPanel>
     </Grid>

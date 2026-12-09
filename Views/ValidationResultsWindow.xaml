@@ -6,9 +6,10 @@
         xmlns:vm="clr-namespace:NPC_Plugin_Chooser_2.View_Models"
         xmlns:themes="clr-namespace:NPC_Plugin_Chooser_2.Themes"
         xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+        xmlns:loc="clr-namespace:NPC_Plugin_Chooser_2.Localization"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:VM_ValidationResultsWindow}"
-        Title="Validate Output — Results"
+        Title="{loc:T Validate.Results.WindowTitle}"
         Height="640" Width="1120"
         MinHeight="400" MinWidth="700"
         WindowStartupLocation="CenterOwner"
@@ -47,21 +48,21 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="0" Text="Filter:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBlock Grid.Column="0" Text="{loc:T Validate.Results.Filter}" VerticalAlignment="Center" Margin="0,0,6,0"/>
             <TextBox Grid.Column="1"
                      Text="{Binding FilterText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                      VerticalContentAlignment="Center"
-                     ToolTip="Filter rows by any column"/>
+                     ToolTip="{loc:T Validate.Results.Filter.ToolTip}"/>
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
-                <CheckBox Content="Error" IsChecked="{Binding ShowErrors, Mode=TwoWay}"
+                <CheckBox Content="{loc:T Validate.Results.ShowErrors}" IsChecked="{Binding ShowErrors, Mode=TwoWay}"
                           VerticalAlignment="Center"
-                          ToolTip="Show findings where the chosen appearance will not be what shows in-game"/>
-                <CheckBox Content="Warning" IsChecked="{Binding ShowWarnings, Mode=TwoWay}"
+                          ToolTip="{loc:T Validate.Results.ShowErrors.ToolTip}"/>
+                <CheckBox Content="{loc:T Validate.Results.ShowWarnings}" IsChecked="{Binding ShowWarnings, Mode=TwoWay}"
                           VerticalAlignment="Center" Margin="12,0,0,0"
-                          ToolTip="Show likely problems worth a look"/>
-                <CheckBox Content="Info" IsChecked="{Binding ShowInfo, Mode=TwoWay}"
+                          ToolTip="{loc:T Validate.Results.ShowWarnings.ToolTip}"/>
+                <CheckBox Content="{loc:T Validate.Results.ShowInfo}" IsChecked="{Binding ShowInfo, Mode=TwoWay}"
                           VerticalAlignment="Center" Margin="12,0,0,0"
-                          ToolTip="Show informational rows (expected behaviour / context)"/>
+                          ToolTip="{loc:T Validate.Results.ShowInfo.ToolTip}"/>
             </StackPanel>
         </Grid>
 
@@ -90,7 +91,7 @@
                   VerticalGridLinesBrush="{DynamicResource BorderBrush}">
             <DataGrid.ContextMenu>
                 <ContextMenu>
-                    <MenuItem Header="Copy selected cells"
+                    <MenuItem Header="{loc:T Validate.Results.CopySelectedCells}"
                               Command="ApplicationCommands.Copy"
                               InputGestureText="Ctrl+C"/>
                 </ContextMenu>
@@ -133,27 +134,27 @@
                 </Style>
             </DataGrid.RowStyle>
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Severity" Binding="{Binding SeverityText}" Width="80"/>
-                <DataGridTextColumn Header="Check" Binding="{Binding CheckText}" Width="90"/>
-                <DataGridTextColumn Header="NPC" Binding="{Binding NpcDisplayName}" Width="160"/>
+                <DataGridTextColumn Header="{loc:T Validate.Results.Column.Severity}" Binding="{Binding SeverityText}" Width="80"/>
+                <DataGridTextColumn Header="{loc:T Validate.Results.Column.Check}" Binding="{Binding CheckText}" Width="90"/>
+                <DataGridTextColumn Header="{loc:T Validate.Results.Column.Npc}" Binding="{Binding NpcDisplayName}" Width="160"/>
                 <DataGridTextColumn Header="FormKey" Binding="{Binding NpcFormKey}" Width="150"/>
                 <DataGridTextColumn Header="FormID" Binding="{Binding NpcFormId}" Width="80"/>
-                <DataGridTextColumn Header="Selected Mod" Binding="{Binding SelectedMod}" Width="150"/>
-                <DataGridTextColumn Header="Issue" Binding="{Binding Issue}" Width="2*">
+                <DataGridTextColumn Header="{loc:T Validate.Results.Column.SelectedMod}" Binding="{Binding SelectedMod}" Width="150"/>
+                <DataGridTextColumn Header="{loc:T Validate.Results.Column.Issue}" Binding="{Binding Issue}" Width="2*">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
                             <Setter Property="TextWrapping" Value="Wrap"/>
                         </Style>
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
-                <DataGridTextColumn Header="Winning Source" Binding="{Binding WinningSource}" Width="180">
+                <DataGridTextColumn Header="{loc:T Validate.Results.Column.WinningSource}" Binding="{Binding WinningSource}" Width="180">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
                             <Setter Property="TextWrapping" Value="Wrap"/>
                         </Style>
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
-                <DataGridTextColumn Header="Details" Binding="{Binding Details}" Width="1*">
+                <DataGridTextColumn Header="{loc:T Validate.Results.Column.Details}" Binding="{Binding Details}" Width="1*">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
                             <Setter Property="TextWrapping" Value="Wrap"/>
@@ -164,10 +165,10 @@
         </DataGrid>
 
         <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-            <Button Content="Copy to Clipboard (TSV)" Command="{Binding CopyTsvCommand}" Height="30" Padding="12,0"
-                    ToolTip="Copy the visible rows as tab-separated text; paste directly into Excel."/>
-            <Button Content="Save CSV..." Command="{Binding SaveCsvCommand}" Height="30" Padding="12,0" Margin="10,0,0,0"/>
-            <Button Content="Close" Click="CloseButton_Click" Height="30" Width="100" Margin="10,0,0,0" IsCancel="True"/>
+            <Button Content="{loc:T Validate.Results.CopyTsv}" Command="{Binding CopyTsvCommand}" Height="30" Padding="12,0"
+                    ToolTip="{loc:T Validate.Results.CopyTsv.ToolTip}"/>
+            <Button Content="{loc:T Validate.Results.SaveCsv}" Command="{Binding SaveCsvCommand}" Height="30" Padding="12,0" Margin="10,0,0,0"/>
+            <Button Content="{loc:T Common.Close}" Click="CloseButton_Click" Height="30" Width="100" Margin="10,0,0,0" IsCancel="True"/>
         </StackPanel>
     </Grid>
 </Window>

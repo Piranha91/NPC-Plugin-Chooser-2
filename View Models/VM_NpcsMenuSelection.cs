@@ -31,15 +31,15 @@ public class VM_NpcsMenuSelection : ReactiveObject
     public NpcDisplayData? NpcData { get; set; } // Keep the original record (null if from mugshot only)
     public FormKey NpcFormKey { get; }
 
-    private static string _defaultDisplayName = "Unnamed NPC";
+    private static readonly string _defaultDisplayName = L.T("Npcs.Entry.UnnamedNpc");
     [Reactive] public string DisplayName { get; set; } = _defaultDisplayName;
-    private static string _defaultNpcName = "No Name Assigned";
+    private static readonly string _defaultNpcName = L.T("Npcs.Entry.NoNameAssigned");
     [Reactive] public string NpcName { get; set; } = _defaultNpcName;
     // False when NpcName is the placeholder — such NPCs never form a same-name group.
     public bool HasInGameName { get; private set; }
-    private static string _defaultEditorID = "No Editor ID";
+    private static readonly string _defaultEditorID = L.T("Npcs.Entry.NoEditorId");
     [Reactive] public string NpcEditorId { get; set; } = _defaultEditorID;
-    private static string _defaultFormKeyString = "No FormKey";
+    private static readonly string _defaultFormKeyString = L.T("Npcs.Entry.NoFormKey");
     public string NpcFormKeyString { get; } = _defaultFormKeyString;
     [Reactive] public string FormIdString { get; set; }
     private bool _pluginFound = false;
@@ -82,7 +82,7 @@ public class VM_NpcsMenuSelection : ReactiveObject
     // An ancestor shown only so a matching templated NPC keeps its place; drawn dimmed.
     [Reactive] public bool IsTreeContextRow { get; set; }
 
-    [Reactive] public string NpcGroupsDisplay { get; set; } = "Groups: None";
+    [Reactive] public string NpcGroupsDisplay { get; set; } = L.T("Npcs.Entry.GroupsNone");
 
     // This property reflects the centrally stored selection
     [Reactive] public string? SelectedAppearanceModName { get; set; }
@@ -316,11 +316,11 @@ public class VM_NpcsMenuSelection : ReactiveObject
     {
         if (groups != null && groups.Any())
         {
-            NpcGroupsDisplay = $"Groups: {string.Join(", ", groups.OrderBy(g => g))}";
+            NpcGroupsDisplay = L.F("Npcs.Entry.Groups", string.Join(", ", groups.OrderBy(g => g)));
         }
         else
         {
-            NpcGroupsDisplay = "Groups: None";
+            NpcGroupsDisplay = L.T("Npcs.Entry.GroupsNone");
         }
     }
 
