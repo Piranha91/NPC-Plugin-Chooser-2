@@ -139,6 +139,8 @@ public class LocalizationCatalogTests
     [InlineData("es-ES", "es-ES")]
     [InlineData("nb-NO", "nb")]
     [InlineData("uk-UA", "uk")]
+    [InlineData("he-IL", "he")]
+    [InlineData("ar-EG", "ar")]
     [InlineData("en-GB", "en")]
     [InlineData("vi-VN", "en")]
     public void WindowsCulture_MapsToTheNearestLanguage(string culture, string expected)

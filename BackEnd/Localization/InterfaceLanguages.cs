@@ -9,7 +9,7 @@ namespace NPC_Plugin_Chooser_2.Localization;
 /// <summary>
 /// The interface languages: every language of Mutagen's <see cref="Language"/> enum (the list the
 /// plugin-localization dropdown offers), plus languages players use that the game itself ships no
-/// string files for (Ukrainian). Each has its translation file's culture code and its name written
+/// string files for (Ukrainian, Hebrew). Each has its translation file's culture code and its name written
 /// in that language, so the dropdown can be read by someone who cannot read English. The stored
 /// setting is the culture code, so a language need not exist in Mutagen's enum.
 /// </summary>
@@ -43,8 +43,9 @@ public static class InterfaceLanguages
         new(Language.Korean, "ko", "한국어"),
         new(Language.Thai, "th", "ไทย"),
         new(Language.ChineseSimplified, "zh-Hans", "简体中文"),
-        // Not a language the game ships string files in, so it has no Mutagen value.
+        // Not languages the game ships string files in, so they have no Mutagen value.
         new(null, "uk", "Українська"),
+        new(null, "he", "עברית", RightToLeft: true),
     };
 
     public static Info English => All[0];

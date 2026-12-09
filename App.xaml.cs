@@ -318,6 +318,7 @@ namespace NPC_Plugin_Chooser_2
             // when each element loads.
             L.Load(Localization.InterfaceLanguages.CodeFor(settingsModel.InterfaceLanguage));
             StartupLogger.Log($"Interface language: {L.CurrentCode}" + (L.LoadError != null ? $" (load error: {L.LoadError})" : ""));
+            Localization.InterfaceDirection.Apply(Localization.InterfaceLanguages.ByCode(L.CurrentCode)?.RightToLeft == true);
             // Apply theme: prefer saved ThemeName, fall back to IsDarkMode for backward compat
             if (!string.IsNullOrEmpty(settingsModel.ThemeName))
                 ThemeManager.ApplyTheme(settingsModel.ThemeName);
