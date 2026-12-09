@@ -29,6 +29,8 @@ restart N.P.C.2.
 | `ko.json` | 한국어 |
 | `th.json` | ไทย |
 | `zh-Hans.json` | 简体中文 |
+| `uk.json` | Українська |
+| `he.json` | עברית |
 
 The first translations were made by machine (Claude) and may read awkwardly in places.
 **Corrections from native speakers are very welcome.**
