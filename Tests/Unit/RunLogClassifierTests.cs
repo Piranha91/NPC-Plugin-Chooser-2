@@ -48,6 +48,15 @@ public class RunLogClassifierTests
     }
 
     [Fact]
+    public void Classify_MarkerAfterACombiningMark_IsPartOfThatWord()
+    {
+        // Thai tone and vowel marks are combining marks, not letters: a marker right after one
+        // is inside a longer word, not a word of its own.
+        RunLogClassifier.Classify("éERROR: not a marker", RunLogSeverity.Info)
+            .Should().Be(RunLogSeverity.Info);
+    }
+
+    [Fact]
     public void Classify_WarningMarker_BeatsTheIsErrorFallback()
     {
         // The single most important case: ~70 backend call sites pass warnings with

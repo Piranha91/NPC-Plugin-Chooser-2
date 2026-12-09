@@ -185,8 +185,8 @@ public static class RunLogClassifier
 
             int start = from + hit;
             int end = start + word.Length;
-            bool leftIsBoundary = start == 0 || !char.IsLetterOrDigit(head[start - 1]);
-            bool rightIsBoundary = end == head.Length || !char.IsLetterOrDigit(head[end]);
+            bool leftIsBoundary = start == 0 || !IsWordChar(head[start - 1]);
+            bool rightIsBoundary = end == head.Length || !IsWordChar(head[end]);
             if (leftIsBoundary && rightIsBoundary) return start;
 
             from = start + 1;
@@ -194,4 +194,11 @@ public static class RunLogClassifier
 
         return -1;
     }
+
+    // Combining marks belong to the word they sit on: Thai vowel and tone marks (ที่), Arabic
+    // diacritics. Without this, "ที่ข้อผิดพลาด" would find the error marker after the tone mark.
+    private static bool IsWordChar(char c) =>
+        char.IsLetterOrDigit(c)
+        || char.GetUnicodeCategory(c) is System.Globalization.UnicodeCategory.NonSpacingMark
+            or System.Globalization.UnicodeCategory.SpacingCombiningMark;
 }
