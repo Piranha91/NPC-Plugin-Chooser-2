@@ -1026,6 +1026,10 @@
                                                          Visibility="{Binding IsLiveTile, Converter={StaticResource BooleanToVisibilityConverter}}"
                                                          ToolTip="{loc:T Mods.Mugshots.Menu.PivotToolTip}"/>
                                                <Separator />
+                                               <MenuItem Header="{loc:T Mugshots.RerenderWithLogging}"
+                                                         Command="{Binding RerenderWithLoggingCommand}"
+                                                         Visibility="{Binding CanRerenderWithLogging, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                                         ToolTip="{loc:T Mugshots.RerenderWithLoggingTooltip}"/>
                                                <MenuItem Command="{Binding AddToFavoritesCommand}"> 
                                                    <MenuItem.Style> 
                                                        <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}"> 

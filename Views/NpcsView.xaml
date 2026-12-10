@@ -1499,6 +1499,10 @@
                                                    Command="{Binding DeleteMugshotCommand}"
                                                    Visibility="{Binding CanDeleteMugshot, Converter={StaticResource BooleanToVisibilityConverter}}"
                                                    ToolTip="{loc:T Npcs.TileMenu.DeleteMugshotTooltip}"/>
+                                         <MenuItem Header="{loc:T Mugshots.RerenderWithLogging}"
+                                                   Command="{Binding RerenderWithLoggingCommand}"
+                                                   Visibility="{Binding CanRerenderWithLogging, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                                   ToolTip="{loc:T Mugshots.RerenderWithLoggingTooltip}"/>
                                          <Separator/>
                                          <MenuItem Command="{Binding ShareWithNpcCommand}"
                                                    ToolTip="{loc:T Npcs.TileMenu.ShareWithNpcTooltip}">

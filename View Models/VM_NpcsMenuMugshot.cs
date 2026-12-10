@@ -355,6 +355,7 @@ public class VM_NpcsMenuMugshot : ReactiveObject, IDisposable, IHasMugshotImage,
     public ReactiveCommand<string, Unit> OpenFolderCommand { get; }
     public ReactiveCommand<string, Unit> VisitModPageCommand { get; }
     public ReactiveCommand<Unit, Unit> GenerateMugshotCommand { get; }
+    public ReactiveCommand<Unit, Unit> RerenderWithLoggingCommand { get; }
     public ReactiveCommand<Unit, Unit> DeleteMugshotCommand { get; }
 
     /// <summary>Whether this tile's mod has enough installed data for the renderer
@@ -374,6 +375,8 @@ public class VM_NpcsMenuMugshot : ReactiveObject, IDisposable, IHasMugshotImage,
     /// picture I'm looking at", so the target is resolved from the displayed image
     /// rather than from the priority order.</summary>
     [Reactive] public MugshotSourceType VisibleMugshotSource { get; private set; } = MugshotSourceType.None;
+
+    public bool CanRerenderWithLogging => VisibleMugshotSource == MugshotSourceType.AutoGeneration && CanGenerateMugshot;
 
     public bool CanDeleteMugshot => VisibleMugshotSource != MugshotSourceType.None;
 
@@ -683,7 +686,8 @@ public class VM_NpcsMenuMugshot : ReactiveObject, IDisposable, IHasMugshotImage,
         VisitModPageCommand = ReactiveCommand.Create<string>(Auxilliary.OpenUrl).DisposeWith(Disposables);
 
         GenerateMugshotCommand = ReactiveCommand
-            .CreateFromTask(GenerateMugshotOnDemandAsync, Observable.Return(CanGenerateMugshot))
+            .CreateFromTask(() => GenerateMugshotOnDemandAsync(logThisRender: false),
+                this.WhenAnyValue(x => x.IsLoading).Select(loading => CanGenerateMugshot && !loading))
             .DisposeWith(Disposables);
 
         // VisibleMugshotSource is refreshed by the view when the tile's context menu
@@ -693,9 +697,14 @@ public class VM_NpcsMenuMugshot : ReactiveObject, IDisposable, IHasMugshotImage,
         this.WhenAnyValue(x => x.VisibleMugshotSource)
             .Subscribe(_ =>
             {
+                this.RaisePropertyChanged(nameof(CanRerenderWithLogging));
                 this.RaisePropertyChanged(nameof(CanDeleteMugshot));
                 this.RaisePropertyChanged(nameof(DeleteMugshotHeader));
             })
+            .DisposeWith(Disposables);
+        RerenderWithLoggingCommand = ReactiveCommand.CreateFromTask(
+            () => GenerateMugshotOnDemandAsync(logThisRender: true),
+            this.WhenAnyValue(x => x.CanRerenderWithLogging, x => x.IsLoading, (can, loading) => can && !loading))
             .DisposeWith(Disposables);
         DeleteMugshotCommand = ReactiveCommand
             .CreateFromTask(DeleteVisibleMugshotAsync,
@@ -748,7 +757,7 @@ public class VM_NpcsMenuMugshot : ReactiveObject, IDisposable, IHasMugshotImage,
             .DisposeWith(Disposables);
         VisitModPageCommand.ThrownExceptions.Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mugshots.Errors.OpenUrl", ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(Disposables);
-        GenerateMugshotCommand.ThrownExceptions
+        GenerateMugshotCommand.ThrownExceptions.Merge(RerenderWithLoggingCommand.ThrownExceptions)
             .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mugshots.Errors.GenerateMugshot", ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(Disposables);
         DeleteMugshotCommand.ThrownExceptions
@@ -2328,7 +2337,7 @@ public class VM_NpcsMenuMugshot : ReactiveObject, IDisposable, IHasMugshotImage,
     /// staleness checker compares stamped render SETTINGS, so it would answer
     /// "already current" for the very cases people reach for this — a mod whose
     /// folders were just fixed. Forcing also re-indexes that mod's BSAs.</para></summary>
-    private async Task GenerateMugshotOnDemandAsync()
+    private async Task GenerateMugshotOnDemandAsync(bool logThisRender)
     {
         if (AssociatedModSetting == null || !CanGenerateMugshot) return;
 
@@ -2360,7 +2369,7 @@ public class VM_NpcsMenuMugshot : ReactiveObject, IDisposable, IHasMugshotImage,
                 SourceNpcFormKey, AssociatedModSetting, CancellationToken.None,
                 targetNpcFormKey: _targetNpcFormKey,
                 forceRegenerate: true,
-                bypassSourceGate: true));
+                bypassSourceGate: true, logThisRender: logThisRender));
 
             if (result.ProducedFile && result.OutputPath != null)
             {

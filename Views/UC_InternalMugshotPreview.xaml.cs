@@ -107,6 +107,24 @@ public partial class UC_InternalMugshotPreview : UserControl
     // still holds GL IDs from the dead context" case (see GlControl_OnRender).
     private bool _firstRenderProcessed;
 
+    // SkyRender owns this wrapping toolbar. Insert beside its named shader toggle so both
+    // controls follow the panel's normal tab order and wrap on narrow windows.
+    internal void AddRerenderWithLoggingButton()
+    {
+        var button = new Button
+        {
+            Content = L.T("Mugshots.RerenderWithLogging"),
+            ToolTip = L.T("Mugshots.RerenderWithLoggingTooltip"),
+            Margin = new Thickness(8, 0, 0, 0),
+            Padding = new Thickness(6, 2, 6, 2),
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        button.SetBinding(Button.CommandProperty, new System.Windows.Data.Binding(
+            "DataContext." + nameof(VM_InternalMugshotPreview.RerenderWithLoggingCommand)) { Source = this });
+        if (RenderPanel.FindName("ShaderTroubleshootingCheck") is CheckBox { Parent: Panel row } shader)
+            row.Children.Insert(row.Children.IndexOf(shader) + 1, button);
+    }
+
     public UC_InternalMugshotPreview()
     {
         InitializeComponent();
@@ -740,6 +758,7 @@ public partial class UC_InternalMugshotPreview : UserControl
     private void GlControl_OnRender(TimeSpan delta)
     {
         if (_viewer == null) return;
+        using var capture = _vm?.CaptureRenderFrame();
 
         // Stale-VM / dead-context detection. GLWpfControl creates a new GL context
         // per UC instance, but VM_InternalMugshotPreview (and its VM_CharacterViewer)

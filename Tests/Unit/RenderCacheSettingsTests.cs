@@ -17,7 +17,7 @@ namespace NPC_Plugin_Chooser_2.Tests.Unit;
 public class RenderCacheSettingsTests
 {
     private static NpcChooserSettingsAdapter MakeAdapter(Settings s) =>
-        new(s, new System.Lazy<VM_Settings>(() => null!));
+        new(s, new System.Lazy<VM_Settings>(() => null!), new RenderLogGate());
 
     [Fact]
     public void Default_Is_PercentFreeRam()

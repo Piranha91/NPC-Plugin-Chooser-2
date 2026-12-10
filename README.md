@@ -672,6 +672,7 @@ Right-clicking a mugshot opens a rich context menu:
 * **Make Live Tile / Make Mugshot** — swaps this tile between a static image and an embedded miniature 3D viewport, right in place (see [Live Tiles](#live-tiles)).
 * **Generate Mugshot** — renders *this one* appearance with the built-in 3D renderer, right now. It works whether or not **Auto-Generate missing mugshots** is switched on, so you don't have to detour through Settings to render a single NPC and then switch it off again. It always re-renders, even if a render already exists, which makes it the right button after you've fixed a mod's folders. (Hidden for mods you don't have installed — there's no data to render.)
 * **Delete Mugshot** — deletes the image the tile is *currently showing*, and says which of the three sources that is (Downloaded / FaceFinder / Auto-Generated) so you can't delete the wrong one by accident. The tile then falls back to whatever ranks next, or to the placeholder. Empty folders left behind are cleaned up, and N.P.C.2 asks first — a **downloaded** mugshot is the one kind it can't recreate for you.
+* **Re-render with logging** — available on auto-generated mugshots in the NPCs and Mods tabs. Replaces that mugshot and writes its trace to `RenderLogs` beside the executable, even when automatic generation and **Log Render Logic** are off. With the Legacy renderer, the trace contains NPC Portrait Creator’s process output.
 * **Share with NPC** — make this appearance available to a *different* NPC (see below).
 * **Add to Favorites** — save this face to your [Favorites](#favorite-faces) library.
 * **Open Mod Folder / Open Mugshot Folder / Visit Mod Page** — quick links to the files on disk or the mod’s web page.
@@ -794,6 +795,8 @@ When **Show NPC Descriptions** is on, a short bio of the selected NPC appears at
 ![3D preview window](docs/Screenshots/NPCs/Show_3D_Preview_Window.png)
 
 The **Show 3D Preview** option (or Ctrl+Shift+RClick on a mugshot) opens an interactive 3D render of the NPC as that appearance mod would make them. You can spin the model and tune lighting, camera FOV, color grading, and skin shading — the same controls described under [Auto-Generation](#auto-generation-built-in-3d-renderer) — and toggle whether they’re shown in their default outfit and/or headgear, to inspect the appearance far more closely than a static mugshot allows.
+
+Use **Re-render with logging**, beside **Shader Troubleshooting**, to rebuild this preview and write its `_Preview.txt` trace to `RenderLogs` beside the executable.
 
 With the outfit toggle on, the preview dresses the NPC in the outfit they’ll *actually wear in game* given your patching mode, the Include Outfit setting, and any SkyPatcher/SPID outfit distribution in your load order — see [Which outfit does the preview wear?](#which-outfit-does-the-preview-wear). If a runtime config defeats an outfit you asked N.P.C.2 to include, a warning banner in the preview names the config responsible; otherwise the status line at the bottom notes where a distributed outfit came from. Banners in the top-right corner likewise flag missing outfit assets and antler removal, matching the [badges](#mugshot-symbols) on the mugshot tile.
 

@@ -5224,6 +5224,14 @@
       "en": "Displayed outfit: {0}",
       "tr": "表示中の衣装: {0}"
     },
+    "Mugshots.RerenderWithLogging": {
+      "en": "Re-render with logging",
+      "tr": "ログを記録して再レンダリング"
+    },
+    "Mugshots.RerenderWithLoggingTooltip": {
+      "en": "Re-render this appearance and write its diagnostic trace to RenderLogs beside the N.P.C.2 executable.",
+      "tr": "この外見を再レンダリングし、診断ログを N.P.C.2 の実行ファイルと同じ場所にある RenderLogs フォルダーに保存します。"
+    },
     "Mugshots.Share.SelectedFor": {
       "en": "Selected for: {0}",
       "tr": "選択先: {0}"

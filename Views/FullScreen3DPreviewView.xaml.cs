@@ -21,6 +21,7 @@ public partial class FullScreen3DPreviewView : ReactiveWindow<VM_FullScreen3DPre
     public FullScreen3DPreviewView()
     {
         InitializeComponent();
+        PreviewControl.AddRerenderWithLoggingButton();
         PreviewKeyDown += OnPreviewKeyDown;
         Closing += OnClosing;
     }

@@ -54,7 +54,7 @@
              WhenAnyValue subscriptions push to GlRenderer on the next frame.
              VM_InternalMugshotPreview's bridge mirrors edits back to
              _settings.InternalMugshot.* with throttled save. -->
-        <cvrv:UC_CharacterViewerRenderPanel Grid.Row="2"
+        <cvrv:UC_CharacterViewerRenderPanel x:Name="RenderPanel" Grid.Row="2"
                                             DataContext="{Binding Viewer}"/>
 
         <!-- Viewport with yellow crop overlay -->

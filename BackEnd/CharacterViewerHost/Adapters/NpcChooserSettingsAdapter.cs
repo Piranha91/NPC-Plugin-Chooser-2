@@ -25,12 +25,16 @@ public sealed class NpcChooserSettingsAdapter : ICharacterViewerSettings
 {
     private readonly Settings _settings;
     private readonly Lazy<VM_Settings> _lazyVmSettings;
+    private readonly RenderLogGate _logGate;
+    private readonly object _verboseLock = new();
+    private int _verboseCaptures;
     private readonly ObservableCollection<LightingLayout> _userLayouts;
     private readonly ObservableCollection<LightingColorScheme> _userColorSchemes;
 
-    public NpcChooserSettingsAdapter(Settings settings, Lazy<VM_Settings> lazyVmSettings)
+    public NpcChooserSettingsAdapter(Settings settings, Lazy<VM_Settings> lazyVmSettings, RenderLogGate logGate)
     {
         _settings = settings;
+        _logGate = logGate;
         _lazyVmSettings = lazyVmSettings;
         _userLayouts = new ObservableCollection<LightingLayout>(_settings.InternalMugshot.UserLightingLayouts);
         _userColorSchemes = new ObservableCollection<LightingColorScheme>(_settings.InternalMugshot.UserLightingColorSchemes);
@@ -81,7 +85,9 @@ public sealed class NpcChooserSettingsAdapter : ICharacterViewerSettings
 
     public bool CharacterViewerVerboseLog
     {
-        get => _settings.InternalMugshot.VerboseLog;
+        // Each new SkyRender viewer copies this value into the shared gate, including the
+        // short-lived viewer it constructs on the GL thread for each mugshot.
+        get { lock (_verboseLock) return _verboseCaptures > 0 || _settings.InternalMugshot.VerboseLog; }
         set
         {
             if (_settings.InternalMugshot.VerboseLog == value) return;
@@ -89,6 +95,27 @@ public sealed class NpcChooserSettingsAdapter : ICharacterViewerSettings
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CharacterViewerVerboseLog)));
             RequestSave();
         }
+    }
+
+    internal Action BeginVerboseCapture()
+    {
+        lock (_verboseLock)
+        {
+            _verboseCaptures++;
+            _logGate.Verbose = true;
+        }
+        return EndVerboseCapture;
+    }
+
+    private void EndVerboseCapture()
+    {
+        lock (_verboseLock)
+        {
+            if (--_verboseCaptures != 0) return;
+            _logGate.Verbose = _settings.InternalMugshot.VerboseLog;
+        }
+        // A viewer opened during capture also cached the temporary value locally.
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CharacterViewerVerboseLog)));
     }
 
     /// <summary>Decode-cache sizing mode. The renderer's caches read this live at each budget re-poll,

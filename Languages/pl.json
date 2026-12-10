@@ -5224,6 +5224,14 @@
       "en": "Displayed outfit: {0}",
       "tr": "Wyświetlany strój: {0}"
     },
+    "Mugshots.RerenderWithLogging": {
+      "en": "Re-render with logging",
+      "tr": "Renderuj ponownie z zapisem dziennika"
+    },
+    "Mugshots.RerenderWithLoggingTooltip": {
+      "en": "Re-render this appearance and write its diagnostic trace to RenderLogs beside the N.P.C.2 executable.",
+      "tr": "Ponownie renderuje ten wygląd i zapisuje dziennik diagnostyczny w folderze RenderLogs obok pliku wykonywalnego N.P.C.2."
+    },
     "Mugshots.Share.SelectedFor": {
       "en": "Selected for: {0}",
       "tr": "Wybrany dla: {0}"

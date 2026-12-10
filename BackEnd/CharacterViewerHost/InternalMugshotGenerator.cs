@@ -30,7 +30,7 @@ public sealed class InternalMugshotGenerator
     private readonly IBsaArchiveProvider _bsa;
     private readonly BsaHandler _bsaHandler;
     private readonly GeneratedMugshotTracker _tracker;
-    private readonly RenderLogGate _logGate;
+    private readonly RenderLogCapture _renderLogs;
     private readonly Lazy<VM_NpcSelectionBar> _npcSelectionBar;
     private readonly FaceGenConsistencyAnalyzer _faceGenConsistency;
 
@@ -56,7 +56,7 @@ public sealed class InternalMugshotGenerator
         IBsaArchiveProvider bsa,
         BsaHandler bsaHandler,
         GeneratedMugshotTracker tracker,
-        RenderLogGate logGate,
+        RenderLogCapture renderLogs,
         Lazy<VM_NpcSelectionBar> npcSelectionBar,
         FaceGenConsistencyAnalyzer faceGenConsistency,
         CharacterPreviewCache previewCache)
@@ -69,7 +69,7 @@ public sealed class InternalMugshotGenerator
         _bsa = bsa;
         _bsaHandler = bsaHandler;
         _tracker = tracker;
-        _logGate = logGate;
+        _renderLogs = renderLogs;
         _npcSelectionBar = npcSelectionBar;
         _faceGenConsistency = faceGenConsistency;
 
@@ -139,7 +139,8 @@ public sealed class InternalMugshotGenerator
         FormKey? targetNpcFormKey = null,
         List<string>? physicsConfigNoticesOut = null,
         List<string>? missingOutfitAssetsOut = null,
-        List<string>? dataFolderFallbackAssetsOut = null)
+        List<string>? dataFolderFallbackAssetsOut = null,
+        bool logThisRender = false)
     {
         var sw = System.Diagnostics.Stopwatch.StartNew();
         int tid = Environment.CurrentManagedThreadId;
@@ -149,7 +150,8 @@ public sealed class InternalMugshotGenerator
         // session would interleave them into one unreadable log). Forces
         // RenderLogGate.Verbose on for the duration so the renderer
         // emits its own [CharacterViewer] verbose lines.
-        using var captureScope = MaybeStartRenderLogCapture(npcFormKey, modSetting);
+        using var capture = _renderLogs.Start(npcFormKey, modSetting?.DisplayName ?? "Unscoped", RenderLogKind.Mugshot, logThisRender);
+        using var captureScope = RenderLogCapture.Bind(capture);
         // Flows into the prewarm worker (Task.Run carries the ExecutionContext) so
         // DecodeEvents.csv can name the tile; the dedicated GL thread sees null.
         _currentTile.Value = (modSetting?.DisplayName ?? "(none)", npcFormKey.ToString());
@@ -363,9 +365,8 @@ public sealed class InternalMugshotGenerator
                 // Snapshot the active flow-scoped writer NOW (still on the
                 // host's logical call context). The renderer's dedicated
                 // render thread doesn't inherit this AsyncLocal, so we hand
-                // it a thread-agnostic closure instead. Null when LogRenderLogic
-                // is off (no capture scope active) — the renderer skips the
-                // diagnostic emission entirely.
+                // it a thread-agnostic closure instead. With neither global nor
+                // one-shot logging enabled, the renderer receives no sink.
                 DiagnosticLog = BuildRenderDiagnosticLog(),
                 TimingsOut = renderTimings,
             };
@@ -864,68 +865,6 @@ public sealed class InternalMugshotGenerator
         var snapshot = RenderLogCapture.SnapshotWriter();
         if (snapshot == null) return null;
         return msg => snapshot("[CharacterViewer] " + msg);
-    }
-
-    /// <summary>If <see cref="InternalMugshotSettings.LogRenderLogic"/> is on,
-    /// opens a per-render flow-scoped capture writing to
-    /// <c>&lt;ExeDir&gt;\RenderLogs\&lt;ModName&gt;_&lt;NpcLabel&gt;_Mugshot.txt</c> and
-    /// forces <see cref="RenderLogGate.Verbose"/> on for the
-    /// session's duration so the renderer's verbose lines are emitted.
-    /// Disposing the scope flushes the file and restores the prior verbose
-    /// state. AsyncLocal scoping isolates parallel tile renders into
-    /// separate files (host-side messages on each render's async flow land
-    /// in that flow's file). Returns a no-op disposable when the toggle is
-    /// off so callers can <c>using var</c> unconditionally.</summary>
-    private IDisposable MaybeStartRenderLogCapture(FormKey formKey, ModSetting? modSetting)
-    {
-        if (!_settings.InternalMugshot.LogRenderLogic) return EmptyDisposable.Instance;
-
-        // Sanitize all fields — FormKey.ToString() is "xxxxxxxx:Plugin.esp",
-        // the colon is illegal in Windows filenames; mod and NPC display
-        // names can legitimately contain slashes / colons too.
-        string modName = modSetting?.DisplayName ?? "Unscoped";
-        string npcLabel = _npcSelectionBar.Value?.AllNpcs.FirstOrDefault(n => n.NpcFormKey.Equals(formKey))?.DisplayName
-                          ?? formKey.ToString();
-        string safeModName = SanitizeForFileName(modName);
-        string safeNpcLabel = SanitizeForFileName(npcLabel);
-        string folder = Path.Combine(AppContext.BaseDirectory, "RenderLogs");
-        string filePath = Path.Combine(folder, $"{safeModName}_{safeNpcLabel}_Mugshot.txt");
-
-        bool prevVerbose = _logGate.Verbose;
-        _logGate.Verbose = true;
-        var capture = RenderLogCapture.BeginScopedCapture(filePath,
-            $"NPC2 Mugshot Render Log — Mod=[{modName}] NPC=[{formKey}]");
-
-        return new ActionDisposable(() =>
-        {
-            try { capture.Dispose(); }
-            finally { _logGate.Verbose = prevVerbose; }
-        });
-    }
-
-    private static string SanitizeForFileName(string s)
-    {
-        if (string.IsNullOrWhiteSpace(s)) return "_";
-        var invalid = Path.GetInvalidFileNameChars();
-        var chars = s.ToCharArray();
-        for (int i = 0; i < chars.Length; i++)
-        {
-            if (Array.IndexOf(invalid, chars[i]) >= 0) chars[i] = '_';
-        }
-        return new string(chars);
-    }
-
-    private sealed class ActionDisposable : IDisposable
-    {
-        private Action? _action;
-        public ActionDisposable(Action action) { _action = action; }
-        public void Dispose() { var a = _action; _action = null; a?.Invoke(); }
-    }
-
-    private sealed class EmptyDisposable : IDisposable
-    {
-        public static readonly EmptyDisposable Instance = new();
-        public void Dispose() { }
     }
 
     private LightingLayout? ResolveLayout(string? name)

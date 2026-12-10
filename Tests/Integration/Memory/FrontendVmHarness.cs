@@ -86,7 +86,7 @@ public sealed class FrontendVmHarness : IDisposable
 
         // --- CharacterViewer host adapters (bind NPC2 services behind the renderer's interfaces) ---
         builder.RegisterType<NpcChooserViewerLoggerAdapter>().As<IRenderLogger>().SingleInstance();
-        builder.RegisterType<NpcChooserSettingsAdapter>().As<ICharacterViewerSettings>().SingleInstance();
+        builder.RegisterType<NpcChooserSettingsAdapter>().AsSelf().As<ICharacterViewerSettings>().SingleInstance();
         builder.RegisterType<NpcChooserDataFolderAdapter>().As<IDataFolderProvider>().SingleInstance();
         // AsSelf mirrors App.xaml.cs: BatchMugshotGenerator takes the concrete
         // adapter for RefreshArchivesForMod (forced-re-render BSA re-index).
@@ -98,6 +98,7 @@ public sealed class FrontendVmHarness : IDisposable
         // --- CharacterViewer support services + mugshot generators the VMs depend on ---
         builder.RegisterType<NpcMeshResolver>().AsSelf().SingleInstance();
         builder.RegisterType<RenderLogGate>().AsSelf().SingleInstance();
+        builder.RegisterType<RenderLogCapture>().AsSelf().SingleInstance();
         builder.RegisterType<GameAssetResolver>().AsSelf().SingleInstance();
         builder.RegisterType<CharacterPreviewCache>().AsSelf().SingleInstance();
         builder.RegisterType<VM_CharacterViewer>().AsSelf().ExternallyOwned();

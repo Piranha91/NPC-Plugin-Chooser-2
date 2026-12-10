@@ -380,6 +380,7 @@ public partial class UC_LiveTileViewport : UserControl
     private void GlControl_OnRender(TimeSpan delta)
     {
         if (_viewer == null) return;
+        using var capture = _vm?.CaptureRenderFrame();
 
         // Dead-context detection: WPF recreated this UC (or GL was restarted)
         // while the viewer still holds GL IDs minted by the dead context.

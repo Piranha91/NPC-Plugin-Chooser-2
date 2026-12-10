@@ -1232,6 +1232,8 @@
     "Mugshots.NoData.Notification": "You have Mugshots installed for {0} but the mod itself is not installed. {1}You can still select this as a placeholder, but {2} won't be included in the output until the actual mod is installed.",
     "Mugshots.NoData.ThisMod": "this mod",
     "Mugshots.OutfitNotice.DisplayedOutfit": "Displayed outfit: {0}",
+    "Mugshots.RerenderWithLogging": "Re-render with logging",
+    "Mugshots.RerenderWithLoggingTooltip": "Re-render this appearance and write its diagnostic trace to RenderLogs beside the N.P.C.2 executable.",
     "Mugshots.Share.SelectedFor": "Selected for: {0}",
     "Mugshots.Share.SharedWith": "Shared with: {0}",
     "Mugshots.Template.AreYouSure": "Are you sure?",

@@ -28,7 +28,8 @@ public class PortraitCreator
     private readonly string _executablePath;
     private string _executableVersion = "0.0.0"; // Default if query fails
     private readonly ResizableConcurrencyLimiter _renderSemaphore;
-    private static readonly ConcurrentDictionary<(string, string), Task<bool>> _renderTasks = new();
+    private sealed record PortraitResult(bool Generated, string Output);
+    private static readonly ConcurrentDictionary<(string, string), Lazy<Task<PortraitResult>>> _renderTasks = new();
 
     private static readonly ConcurrentQueue<string> _outputBuffer = new ConcurrentQueue<string>();
     private const int MaxBufferedRuns = 2;
@@ -564,33 +565,30 @@ public class PortraitCreator
     /// Queues a request to generate a portrait. This method is thread-safe and
     /// prevents duplicate render jobs for the same input/output pair.
     /// </summary>
-    public Task<bool> GeneratePortraitAsync(string nifPath, IEnumerable<string> dataFolderPaths, string outputPath, CancellationToken token)
+    public async Task<bool> GeneratePortraitAsync(string nifPath, IEnumerable<string> dataFolderPaths, string outputPath,
+        CancellationToken token, Action<string>? writeLog = null)
     {
         var renderKey = (nifPath, outputPath);
 
-        return _renderTasks.GetOrAdd(renderKey, key =>
+        var job = _renderTasks.GetOrAdd(renderKey, _ => new Lazy<Task<PortraitResult>>(
+            () => ProcessRenderRequestAsync(nifPath, dataFolderPaths, outputPath, token)));
+        try
         {
-            // 1. Create the task to process the render request.
-            var renderTask = ProcessRenderRequestAsync(key.Item1, dataFolderPaths, key.Item2, token);
-
-            // 2. Attach a continuation. This tells the task to perform an action
-            //    (removing itself from the dictionary) as soon as it's finished,
-            //    regardless of whether it succeeded, failed, or was canceled.
-            //    This allows re-render requests for mugshots with stale metadata
-            renderTask.ContinueWith(
-                _ => _renderTasks.TryRemove(key, out _),
-                TaskScheduler.Default // Use a background thread for the removal
-            );
-
-            // 3. Return the original task to the caller.
-            return renderTask;
-        });
+            var result = await job.Value;
+            writeLog?.Invoke(result.Output);
+            return result.Generated;
+        }
+        finally
+        {
+            // An overlapping caller can still be returning from the previous job.
+            _renderTasks.TryRemove(KeyValuePair.Create(renderKey, job));
+        }
     }
 
     /// <summary>
     /// Waits for an available render slot and then executes the portrait creator process.
     /// </summary>
-    private async Task<bool> ProcessRenderRequestAsync(string nifPath, IEnumerable<string> dataFolderPaths, string outputPath, CancellationToken token)
+    private async Task<PortraitResult> ProcessRenderRequestAsync(string nifPath, IEnumerable<string> dataFolderPaths, string outputPath, CancellationToken token)
     {
         // Wait until a slot in the semaphore is free.
         await _renderSemaphore.WaitAsync(token);
@@ -609,12 +607,13 @@ public class PortraitCreator
     /// <summary>
     /// Contains the core logic for launching and monitoring the external executable.
     /// </summary>
-    private async Task<bool> RunProcessInternalAsync(string nifPath, IEnumerable<string> dataFolderPaths, string outputPath, CancellationToken token)
+    private async Task<PortraitResult> RunProcessInternalAsync(string nifPath, IEnumerable<string> dataFolderPaths, string outputPath, CancellationToken token)
     {
         if (!File.Exists(_executablePath))
         {
-            Debug.WriteLine($"[NPC Creator ERROR]: Executable not found at '{_executablePath}'");
-            return false;
+            string error = $"[NPC Creator ERROR]: Executable not found at '{_executablePath}'";
+            Debug.WriteLine(error);
+            return new PortraitResult(false, error);
         }
 
         var gameDataDirectory = _environmentProvider.DataFolderPath;
@@ -714,7 +713,7 @@ public class PortraitCreator
                 if (e.Data != null)
                 {
                     Debug.WriteLine($"[NPC Creator]: {e.Data}");
-                    processOutput.AppendLine($"[OUT] {e.Data}"); // ## MODIFY THIS LINE ##
+                    lock (processOutput) processOutput.AppendLine($"[OUT] {e.Data}");
                 }
             };
             // Capture standard error
@@ -723,7 +722,7 @@ public class PortraitCreator
                 if (e.Data != null)
                 {
                     Debug.WriteLine($"[NPC Creator ERROR]: {e.Data}");
-                    processOutput.AppendLine($"[ERR] {e.Data}"); // ## MODIFY THIS LINE ##
+                    lock (processOutput) processOutput.AppendLine($"[ERR] {e.Data}");
                 }
             };
         }
@@ -776,13 +775,14 @@ public class PortraitCreator
         }
         
         processOutput.AppendLine($"--- Process exited with code {process.ExitCode} ---");
-        _outputBuffer.Enqueue(processOutput.ToString());
+        string output = processOutput.ToString();
+        _outputBuffer.Enqueue(output);
         while (_outputBuffer.Count > MaxBufferedRuns)
         {
             _outputBuffer.TryDequeue(out _);
         }
             
-        return process.ExitCode == 0;
+        return new PortraitResult(process.ExitCode == 0, output);
     }
     
     private static string CalculateSha256(string filePath)

@@ -5224,6 +5224,14 @@
       "en": "Displayed outfit: {0}",
       "tr": "显示的服装：{0}"
     },
+    "Mugshots.RerenderWithLogging": {
+      "en": "Re-render with logging",
+      "tr": "重新渲染并记录日志"
+    },
+    "Mugshots.RerenderWithLoggingTooltip": {
+      "en": "Re-render this appearance and write its diagnostic trace to RenderLogs beside the N.P.C.2 executable.",
+      "tr": "重新渲染此外观，并将诊断日志保存到 N.P.C.2 可执行文件旁的 RenderLogs 文件夹。"
+    },
     "Mugshots.Share.SelectedFor": {
       "en": "Selected for: {0}",
       "tr": "已为以下 NPC 选择：{0}"

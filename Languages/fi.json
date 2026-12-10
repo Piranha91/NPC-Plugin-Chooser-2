@@ -5224,6 +5224,14 @@
       "en": "Displayed outfit: {0}",
       "tr": "Näytetty asu: {0}"
     },
+    "Mugshots.RerenderWithLogging": {
+      "en": "Re-render with logging",
+      "tr": "Renderöi uudelleen ja kirjaa lokiin"
+    },
+    "Mugshots.RerenderWithLoggingTooltip": {
+      "en": "Re-render this appearance and write its diagnostic trace to RenderLogs beside the N.P.C.2 executable.",
+      "tr": "Renderöi tämä ulkoasu uudelleen ja tallenna diagnostiikkaloki N.P.C.2:n ohjelmatiedoston vieressä olevaan RenderLogs-kansioon."
+    },
     "Mugshots.Share.SelectedFor": {
       "en": "Selected for: {0}",
       "tr": "Valittu NPC:lle: {0}"

@@ -368,7 +368,7 @@ namespace NPC_Plugin_Chooser_2
             // behind the renderer's interfaces so the renderer never sees Mutagen
             // or NPC2-specific types directly.
             builder.RegisterType<NpcChooserViewerLoggerAdapter>().As<IRenderLogger>().SingleInstance();
-            builder.RegisterType<NpcChooserSettingsAdapter>().As<ICharacterViewerSettings>().SingleInstance();
+            builder.RegisterType<NpcChooserSettingsAdapter>().AsSelf().As<ICharacterViewerSettings>().SingleInstance();
             builder.RegisterType<NpcChooserDataFolderAdapter>().As<IDataFolderProvider>().SingleInstance();
             // AsSelf too: BatchMugshotGenerator needs the concrete adapter for
             // RefreshArchivesForMod (mid-session BSA re-index on a forced
@@ -383,6 +383,7 @@ namespace NPC_Plugin_Chooser_2
             // CharacterViewer.Rendering leaf services.
             builder.RegisterType<NpcMeshResolver>().AsSelf().SingleInstance();
             builder.RegisterType<RenderLogGate>().AsSelf().SingleInstance();
+            builder.RegisterType<RenderLogCapture>().AsSelf().SingleInstance();
             // Lambda rather than RegisterType: the BSA serving mode is an init
             // property, chosen at startup by BsaAssetMode (setting, or env var /
             // file trigger overriding it).

@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Disposables;
@@ -34,7 +33,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
     private readonly Lazy<VM_NpcSelectionBar> _npcSelectionBar;
     private readonly EnvironmentStateProvider _env;
     private readonly NpcMeshResolver _resolver;
-    private readonly RenderLogGate _logGate;
+    private readonly RenderLogCapture _renderLogs;
     private readonly CompositeDisposable _disposables = new();
 
     public VM_CharacterViewer Viewer { get; }
@@ -241,26 +240,15 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
         ReapplyAttireAfterToggle();
     }
 
-    // Last explicit ModSetting for the "Show 3D Preview" popup path. When
-    // non-null, GL-context-reset re-fires re-uses this scope; when null,
-    // the re-fire falls back to the active selection (Settings-panel path).
-    private ModSetting? _lastExplicitModSetting;
-    /// <summary>Patch-target FormKey of the last explicit (per-tile) load —
-    /// differs from <see cref="CurrentNpcFormKey"/> for guest appearances.
-    /// Preserved so toggle/context-reset reloads keep simulating runtime
-    /// outfit distribution against the right NPC.</summary>
-    private FormKey? _lastExplicitTargetNpcFormKey;
+    // Remember the requested source, mod and guest target even if resolution fails. The
+    // diagnostic button can then retry exactly that appearance and log the failure.
+    [Reactive] private Func<bool, Task>? ReloadAppearance { get; set; }
 
-    // Active render-log capture session (see BeginRenderLogSession). Held past
-    // LoadAsync because the renderer-side work the log exists to document
-    // (scene build, attire mesh overrides, AlternateTextures matching, texture
-    // loads) drains on a later render tick; closed on the SceneCommitted that
-    // follows the load. The generation counter keeps a stale commit from a
-    // superseded load from closing the newer load's session.
-    private IDisposable? _renderLogCaptureScope;
-    private int _renderLogCaptureGeneration;
+    private RenderLogCapture.Session? _previewCapture;
+    private bool _captureLoadReturned;
 
     public ReactiveCommand<Unit, Unit> LoadSelectedNpcCommand { get; }
+    public ReactiveCommand<Unit, Unit> RerenderWithLoggingCommand { get; }
     public ReactiveCommand<Unit, Unit> ResetCommand { get; }
 
     /// <summary>
@@ -311,7 +299,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
         Lazy<VM_NpcSelectionBar> npcSelectionBar,
         EnvironmentStateProvider env,
         NpcMeshResolver resolver,
-        RenderLogGate logGate,
+        RenderLogCapture renderLogs,
         RaceMenuDetector raceMenuDetector)
     {
         Viewer = viewer;
@@ -319,7 +307,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
         _npcSelectionBar = npcSelectionBar;
         _env = env;
         _resolver = resolver;
-        _logGate = logGate;
+        _renderLogs = renderLogs;
 
         WigTint = new VM_WigHairTintPreview(settings, () => raceMenuDetector.State, PersistThrottled);
         WigTint.RenderInvalidated += OnWigTintRenderInvalidated;
@@ -332,6 +320,10 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
         _localIncludeHeadgear = settings.InternalMugshot.IncludeHeadgear;
 
         LoadSelectedNpcCommand = ReactiveCommand.CreateFromTask(LoadSelectedNpcAsync).DisposeWith(_disposables);
+        RerenderWithLoggingCommand = ReactiveCommand.CreateFromTask(
+            () => ReloadCurrentAsync(logThisRender: true),
+            this.WhenAnyValue(x => x.ReloadAppearance, x => x.Viewer.IsLoading,
+                (reload, loading) => reload != null && !loading)).DisposeWith(_disposables);
         ResetCommand = ReactiveCommand.Create(ResetSettingsToDefaults).DisposeWith(_disposables);
         ToggleAntlerSelectorCommand = ReactiveCommand.Create(() => { ShowAntlerSelector = !ShowAntlerSelector; })
             .DisposeWith(_disposables);
@@ -356,7 +348,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
         // ApplyMeshOverrides (fired right after a load) queues behind the in-flight
         // rebuild and only drains here, so this is when MeshOverrideWarnings first
         // reflects the real apply result.
-        Viewer.SceneCommitted += OnViewerSceneCommitted;
+        Viewer.SceneCommitted += OnViewerMeshOverridesApplied;
 
         // ...and again on an override-only apply, which has no scene commit to
         // ride in on. ApplyMeshOverrides is a queue for interactive hosts (the
@@ -554,28 +546,6 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
             UpdateMeshOverrideWarning();
     }
 
-    private void OnViewerSceneCommitted()
-    {
-        // Snapshot the session generation on the event (render) thread; the
-        // dispatched close is a no-op if a newer load has begun a new session
-        // by the time it runs.
-        int captureGeneration = _renderLogCaptureGeneration;
-        void Handle()
-        {
-            UpdateMeshOverrideWarning();
-            // The commit that follows a load is when the queued attire
-            // overrides have drained (mesh build, AlternateTextures matching,
-            // texture loads) — the render-log session can close now that the
-            // full apply trace has been captured.
-            EndRenderLogSession(captureGeneration);
-        }
-        var dispatcher = System.Windows.Application.Current?.Dispatcher;
-        if (dispatcher != null && !dispatcher.CheckAccess())
-            dispatcher.BeginInvoke(new Action(Handle));
-        else
-            Handle();
-    }
-
     /// <summary>Re-applies the attire/headgear overrides after a toggle flip.
     /// Goes through the load path so the new toggle state is picked up by
     /// <c>LoadAsync</c>'s attire resolve. Note the reload itself usually
@@ -602,23 +572,15 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
 
     /// <summary>Reloads the current NPC through the same scope it was last loaded
     /// with (explicit per-tile mod, else the active selection).</summary>
-    private Task ReloadCurrentAsync()
-    {
-        if (CurrentNpcFormKey.IsNull) return Task.CompletedTask;
-        return _lastExplicitModSetting != null
-            ? LoadAsync(CurrentNpcFormKey, _lastExplicitModSetting, _lastExplicitTargetNpcFormKey)
-            : LoadAsync(CurrentNpcFormKey);
-    }
+    private Task ReloadCurrentAsync(bool logThisRender = false) =>
+        ReloadAppearance?.Invoke(logThisRender) ?? Task.CompletedTask;
 
     private async void OnViewerReloadRequested()
     {
         if (CurrentNpcFormKey.IsNull) return;
         try
         {
-            if (_lastExplicitModSetting != null)
-                await LoadAsync(CurrentNpcFormKey, _lastExplicitModSetting, _lastExplicitTargetNpcFormKey).ConfigureAwait(false);
-            else
-                await LoadAsync(CurrentNpcFormKey).ConfigureAwait(false);
+            await ReloadCurrentAsync().ConfigureAwait(false);
         }
         catch (Exception ex)
         {
@@ -632,18 +594,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
         if (CurrentNpcFormKey.IsNull) return;
         try
         {
-            // If the last load came through the per-tile popup path, re-fire
-            // with the same ModSetting; otherwise fall back to active-selection
-            // resolution. Without this branch, the popup would silently switch
-            // to the user's globally-selected mod after a context reset.
-            if (_lastExplicitModSetting != null)
-            {
-                await LoadAsync(CurrentNpcFormKey, _lastExplicitModSetting, _lastExplicitTargetNpcFormKey).ConfigureAwait(false);
-            }
-            else
-            {
-                await LoadAsync(CurrentNpcFormKey).ConfigureAwait(false);
-            }
+            await ReloadCurrentAsync().ConfigureAwait(false);
         }
         catch (Exception ex)
         {
@@ -664,20 +615,22 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
         await LoadAsync(fk);
     }
 
-    public async Task LoadAsync(FormKey formKey)
+    public async Task LoadAsync(FormKey formKey, bool logThisRender = false)
     {
         if (formKey.IsNull) return;
-        if (_env.LinkCache == null)
-        {
-            StatusText = L.T("Preview.Status.EnvironmentNotReady");
-            return;
-        }
-
-        _lastExplicitModSetting = null;
-        _lastExplicitTargetNpcFormKey = null;
-        BeginRenderLogSession(formKey, modName: "ActiveSelection");
+        ReloadAppearance = log => LoadAsync(formKey, log);
+        var capture = BeginRenderLogSession(formKey, "ActiveSelection", logThisRender);
+        using var flow = RenderLogCapture.Bind(capture);
         try
         {
+            if (_env.LinkCache == null)
+            {
+                StatusText = L.T("Preview.Status.EnvironmentNotReady");
+                capture?.Append("The environment is not ready.");
+                EndRenderLogSession(capture);
+                return;
+            }
+
             StatusText = L.F("Preview.Status.Loading", formKey);
             // Strict per-mod asset-resolution chain (vanilla + active mod's
             // CorrespondingFolderPaths/ModKeys). The VM snapshots this
@@ -699,11 +652,14 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
             var paths = _resolver.ResolveForActiveSelection(formKey);
             if (paths == null)
             {
+                capture?.Append($"Could not resolve {formKey}.");
+                EndRenderLogSession(capture);
                 StatusText = L.F("Preview.Status.CouldNotResolve", formKey);
                 return;
             }
 
             var identity = new NpcIdentity(formKey.ToString(), formKey.ToString());
+            if (logThisRender) Viewer.ForceRebuildNextLoad();
             await Viewer.LoadAsync(identity, paths);
 
             CurrentNpcFormKey = formKey;
@@ -727,14 +683,16 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
             ClearWigSelector();
 
             PreviewLoaded?.Invoke();
+            if (capture != null && capture == _previewCapture) _captureLoadReturned = true;
         }
         catch (Exception ex)
         {
+            capture?.Append(ex.ToString());
             StatusText = L.F("Preview.Status.LoadFailed", ex.Message);
             System.Diagnostics.Debug.WriteLine("VM_InternalMugshotPreview: " + ExceptionLogger.GetExceptionStack(ex));
             // A failed load may never reach SceneCommitted — close the session
             // here so the log gate isn't left forced-on indefinitely.
-            EndRenderLogSession(_renderLogCaptureGeneration);
+            EndRenderLogSession(capture);
         }
     }
 
@@ -749,20 +707,22 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
     /// scopes directly via <see cref="NpcMeshResolver"/> and feeding them
     /// into the underlying viewer's path-accepting <c>LoadAsync</c>.
     /// </summary>
-    public async Task LoadAsync(FormKey formKey, ModSetting? modSetting, FormKey? targetNpcFormKey = null)
+    public async Task LoadAsync(FormKey formKey, ModSetting? modSetting, FormKey? targetNpcFormKey = null, bool logThisRender = false)
     {
         if (formKey.IsNull) return;
-        if (_env.LinkCache == null)
-        {
-            StatusText = L.T("Preview.Status.EnvironmentNotReady");
-            return;
-        }
-
-        _lastExplicitModSetting = modSetting;
-        _lastExplicitTargetNpcFormKey = targetNpcFormKey;
-        BeginRenderLogSession(formKey, modSetting?.DisplayName ?? "Unscoped");
+        ReloadAppearance = log => LoadAsync(formKey, modSetting, targetNpcFormKey, log);
+        var capture = BeginRenderLogSession(formKey, modSetting?.DisplayName ?? "Unscoped", logThisRender);
+        using var flow = RenderLogCapture.Bind(capture);
         try
         {
+            if (_env.LinkCache == null)
+            {
+                StatusText = L.T("Preview.Status.EnvironmentNotReady");
+                capture?.Append("The environment is not ready.");
+                EndRenderLogSession(capture);
+                return;
+            }
+
             StatusText = L.F("Preview.Status.Loading", formKey);
             // formKey (the appearance source) is what the mugshot tile passes, so
             // the popup gets the same origin scope its tile had. Without it this
@@ -777,11 +737,14 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
             _lastResolvedPathsNpc = formKey;
             if (paths == null)
             {
+                capture?.Append($"Could not resolve {formKey}.");
+                EndRenderLogSession(capture);
                 StatusText = L.F("Preview.Status.CouldNotResolve", formKey);
                 return;
             }
 
             var identity = new NpcIdentity(formKey.ToString(), formKey.ToString());
+            if (logThisRender) Viewer.ForceRebuildNextLoad();
             await Viewer.LoadAsync(identity, paths);
 
             CurrentNpcFormKey = formKey;
@@ -805,14 +768,16 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
             PopulateWigSelector(modSetting, formKey);
 
             PreviewLoaded?.Invoke();
+            if (capture != null && capture == _previewCapture) _captureLoadReturned = true;
         }
         catch (Exception ex)
         {
+            capture?.Append(ex.ToString());
             StatusText = L.F("Preview.Status.LoadFailed", ex.Message);
             System.Diagnostics.Debug.WriteLine("VM_InternalMugshotPreview: " + ExceptionLogger.GetExceptionStack(ex));
             // A failed load may never reach SceneCommitted — close the session
             // here so the log gate isn't left forced-on indefinitely.
-            EndRenderLogSession(_renderLogCaptureGeneration);
+            EndRenderLogSession(capture);
         }
     }
 
@@ -1253,100 +1218,37 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
         finally { _suppressWigRepopulate = false; }
     }
 
-    /// <summary>Begins a render-log session for one preview load: closes any
-    /// prior session, then opens the capture via
-    /// <see cref="MaybeStartRenderLogCapture"/>. Ended by the SceneCommitted
-    /// that follows the load (<see cref="OnViewerSceneCommitted"/>), by the
-    /// load's catch block, by the next load, or by <see cref="Dispose"/> —
-    /// NOT by LoadAsync returning, because the renderer applies the scene and
-    /// the attire overrides on a later render tick and the capture must span
-    /// that work to document outfit asset resolution.</summary>
-    private void BeginRenderLogSession(FormKey formKey, string modName)
+    private RenderLogCapture.Session? BeginRenderLogSession(FormKey npc, string modName, bool requested)
     {
-        _renderLogCaptureScope?.Dispose();
-        _renderLogCaptureGeneration++;
-        _renderLogCaptureScope = MaybeStartRenderLogCapture(formKey, modName);
+        _previewCapture?.Dispose();
+        _captureLoadReturned = false;
+        return _previewCapture = _renderLogs.Start(npc, modName, RenderLogKind.Preview, requested);
     }
 
-    /// <summary>Closes the active render-log session if
-    /// <paramref name="generation"/> still identifies it; a stale generation
-    /// (a newer load already began its own session) is a no-op. Always called
-    /// on the UI thread (LoadAsync flow or dispatched from SceneCommitted), so
-    /// no locking is needed.</summary>
-    private void EndRenderLogSession(int generation)
+    private void EndRenderLogSession(RenderLogCapture.Session? capture)
     {
-        if (generation != _renderLogCaptureGeneration) return;
-        var scope = _renderLogCaptureScope;
-        _renderLogCaptureScope = null;
-        scope?.Dispose();
+        if (capture != _previewCapture) return;
+        _previewCapture = null;
+        capture?.Dispose();
     }
 
-    /// <summary>If <see cref="InternalMugshotSettings.LogRenderLogic"/> is on,
-    /// opens a per-render capture session writing to
-    /// <c>&lt;ExeDir&gt;\RenderLogs\&lt;modName&gt;_&lt;NpcLabel&gt;_Preview.txt</c> and forces the
-    /// shared <see cref="RenderLogGate.Verbose"/> flag on for the
-    /// session's duration. Disposing the returned scope flushes the file and
-    /// restores the prior verbose state. When the toggle is off, returns a
-    /// no-op disposable. Lifecycle is owned by
-    /// <see cref="BeginRenderLogSession"/>/<see cref="EndRenderLogSession"/>.</summary>
-    private IDisposable MaybeStartRenderLogCapture(FormKey formKey, string modName)
+    /// <summary>Bind the owning viewport's trace during its GL callback. Finish after the
+    /// first fully installed frame, including diagnostics emitted by the draw itself.</summary>
+    internal IDisposable? CaptureRenderFrame()
     {
-        if (!_settings.InternalMugshot.LogRenderLogic) return EmptyDisposable.Instance;
-
-        // Sanitize all fields — FormKey.ToString() is "xxxxxxxx:Plugin.esp",
-        // the colon is illegal in Windows filenames; mod display names and
-        // NPC display names can legitimately contain slashes / colons too.
-        string npcLabel = _npcSelectionBar.Value?.AllNpcs.FirstOrDefault(n => n.NpcFormKey.Equals(formKey))?.DisplayName
-                          ?? formKey.ToString();
-        string safeModName = SanitizeForFileName(modName);
-        string safeNpcLabel = SanitizeForFileName(npcLabel);
-        string folder = Path.Combine(AppContext.BaseDirectory, "RenderLogs");
-        // "_Preview" suffix mirrors the offscreen mugshot path's "_Mugshot"
-        // suffix so the two render paths' files for the same NPC sort next to
-        // each other and are easy to diff when debugging tile-vs-preview
-        // discrepancies.
-        string filePath = Path.Combine(folder, $"{safeModName}_{safeNpcLabel}_Preview.txt");
-
-        bool prevVerbose = _logGate.Verbose;
-        _logGate.Verbose = true;
-        var capture = RenderLogCapture.BeginCapture(filePath,
-            $"NPC2 Preview Render Log — Mod=[{modName}] NPC=[{formKey}]");
-
-        return new ActionDisposable(() =>
+        var capture = _previewCapture;
+        var binding = RenderLogCapture.Bind(capture);
+        if (capture == null) return binding;
+        return Disposable.Create(() =>
         {
-            try { capture.Dispose(); }
-            finally { _logGate.Verbose = prevVerbose; }
+            binding?.Dispose();
+            if (_captureLoadReturned && !Viewer.IsLoading) EndRenderLogSession(capture);
         });
-    }
-
-    private static string SanitizeForFileName(string s)
-    {
-        if (string.IsNullOrWhiteSpace(s)) return "_";
-        var invalid = Path.GetInvalidFileNameChars();
-        var chars = s.ToCharArray();
-        for (int i = 0; i < chars.Length; i++)
-        {
-            if (Array.IndexOf(invalid, chars[i]) >= 0) chars[i] = '_';
-        }
-        return new string(chars);
-    }
-
-    private sealed class ActionDisposable : IDisposable
-    {
-        private Action? _action;
-        public ActionDisposable(Action action) { _action = action; }
-        public void Dispose() { var a = _action; _action = null; a?.Invoke(); }
-    }
-
-    private sealed class EmptyDisposable : IDisposable
-    {
-        public static readonly EmptyDisposable Instance = new();
-        public void Dispose() { }
     }
 
     /// <summary>Pushes the user's current advanced asset-resolution toggles
     /// onto the underlying viewer VM so the next render sees them. Pulled
-    /// out so both <see cref="LoadAsync(FormKey)"/> overloads stay
+    /// out so both <see cref="LoadAsync(FormKey, bool)"/> overloads stay
     /// in sync.</summary>
     private void ApplyAdvancedResolutionToggles()
     {
@@ -1402,11 +1304,10 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
     public void Dispose()
     {
         Viewer.GlContextReset -= OnViewerGlContextReset;
-        Viewer.SceneCommitted -= OnViewerSceneCommitted;
+        Viewer.SceneCommitted -= OnViewerMeshOverridesApplied;
         Viewer.MeshOverridesApplied -= OnViewerMeshOverridesApplied;
         ClearAntlerSelectorItems();
-        _renderLogCaptureScope?.Dispose();
-        _renderLogCaptureScope = null;
+        EndRenderLogSession(_previewCapture);
         _disposables.Dispose();
         Viewer.Dispose();
     }

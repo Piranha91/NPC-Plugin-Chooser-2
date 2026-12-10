@@ -1,212 +1,126 @@
 using System;
 using System.IO;
+using System.Linq;
+using System.Reactive.Disposables;
 using System.Threading;
+using Mutagen.Bethesda.Plugins;
+using NPC_Plugin_Chooser_2.Models;
+using NPC_Plugin_Chooser_2.View_Models;
+using NPC_Plugin_Chooser_2.BackEnd.CharacterViewerHost.Adapters;
 
 namespace NPC_Plugin_Chooser_2.BackEnd.CharacterViewerHost;
 
-/// <summary>
-/// Capture sink for the Internal renderer's per-render diagnostic trace. Two
-/// scopes are supported:
-///
-/// <list type="bullet">
-/// <item><b>Global single-session</b> (<see cref="BeginCapture"/>) — used by
-/// the live-preview path. One file at a time, replaces any prior session.
-/// Captures messages from any thread.</item>
-/// <item><b>AsyncLocal flow-scoped</b> (<see cref="BeginScopedCapture"/>) — used
-/// by the offscreen mugshot path. Multiple sessions can be active concurrently;
-/// each captures only the messages emitted on its own async flow. Lets parallel
-/// mugshot renders write to separate files instead of interleaving.</item>
-/// </list>
-///
-/// <para><see cref="Write"/> dispatches to the AsyncLocal session first; if
-/// none is bound on the current flow, it writes to the global session if one
-/// exists. Threads that the renderer spawns without preserving the AsyncLocal
-/// context (e.g. internal worker pools) fall back to the global, so when both
-/// are active those messages land in the live-preview's file. Acceptable for
-/// the diagnostic — the host-side resolver trace is captured cleanly either way.</para>
-///
-/// <para>All operations are best-effort: file IO failures swallow silently so
-/// a missing-permissions log directory can't break the render itself.</para>
-/// </summary>
-public static class RenderLogCapture
+public enum RenderLogKind { Mugshot, Preview, LegacyMugshot }
+
+/// <summary>Each capture owns its file. Bind it to the load's async flow and, for a preview,
+/// again while that particular viewport installs the scene on later GL frames.</summary>
+public sealed class RenderLogCapture(Settings settings, NpcChooserSettingsAdapter viewerSettings, Lazy<VM_NpcSelectionBar> selection)
 {
-    private static readonly object _globalLock = new();
-    private static StreamWriter? _globalWriter;
+    private static readonly AsyncLocal<Session?> Current = new();
 
-    private static readonly AsyncLocal<StreamWriter?> _flowWriter = new();
-
-    /// <summary>Opens a global single-session capture. Closes any prior global
-    /// session first. Returns an <see cref="IDisposable"/> that ends the
-    /// session — call from a <c>using</c> or finally.</summary>
-    public static IDisposable BeginCapture(string filePath, string headerLine)
+    public Session? Start(FormKey npc, string modName, RenderLogKind kind, bool requested)
     {
-        var writer = TryOpen(filePath, headerLine);
-        lock (_globalLock)
-        {
-            EndGlobalLocked();
-            _globalWriter = writer;
-        }
-        return new GlobalScope();
+        bool legacy = kind == RenderLogKind.LegacyMugshot;
+        if (!requested && (legacy || !settings.InternalMugshot.LogRenderLogic)) return null;
+
+        string label = selection.Value?.AllNpcs.FirstOrDefault(n => n.NpcFormKey == npc)?.DisplayName ?? npc.ToString();
+        string suffix = kind == RenderLogKind.Preview ? "Preview" : "Mugshot";
+        string path = Path.Combine(AppContext.BaseDirectory, "RenderLogs", $"{SafeName(modName)}_{SafeName(label)}_{suffix}.txt");
+        return Open(path, $"NPC2 {suffix} Render Log — Mod=[{modName}] NPC=[{npc}]", verbose: !legacy);
     }
 
-    /// <summary>Opens an AsyncLocal flow-scoped capture. The writer is
-    /// installed on the calling logical-call-context so messages emitted on
-    /// async continuations of this flow land here; other concurrent flows are
-    /// unaffected. Disposing the scope flushes the file and restores any
-    /// outer flow-scoped writer (sessions can nest).</summary>
-    public static IDisposable BeginScopedCapture(string filePath, string headerLine)
+    private static string SafeName(string value)
     {
-        var writer = TryOpen(filePath, headerLine);
-        if (writer == null) return EmptyDisposable.Instance;
-        var prev = _flowWriter.Value;
-        _flowWriter.Value = writer;
-        return new FlowScope(writer, prev);
+        if (string.IsNullOrWhiteSpace(value)) return "_";
+        var invalid = Path.GetInvalidFileNameChars();
+        return new string(value.Select(c => Array.IndexOf(invalid, c) >= 0 ? '_' : c).ToArray());
     }
 
-    /// <summary>Appends <paramref name="message"/> to the active session's
-    /// file. AsyncLocal flow takes precedence; falls back to the global
-    /// session. No-op when neither is active. Thread-safe.</summary>
-    public static void Write(string message)
+    internal Session? Open(string path, string header, bool verbose)
     {
-        var flow = _flowWriter.Value;
-        if (flow != null)
-        {
-            try { lock (flow) flow.WriteLine(message); }
-            catch { /* writer may be closing */ }
-            return;
-        }
-        lock (_globalLock)
-        {
-            if (_globalWriter == null) return;
-            try { _globalWriter.WriteLine(message); }
-            catch { /* writer may be closing */ }
-        }
-    }
-
-    /// <summary>True when any capture session is active on the current flow
-    /// or globally. Hot-path callers can check this to skip building expensive
-    /// trace strings when nobody's listening.</summary>
-    public static bool IsCapturing
-    {
-        get
-        {
-            if (_flowWriter.Value != null) return true;
-            lock (_globalLock) return _globalWriter != null;
-        }
-    }
-
-    /// <summary>Snapshots the active writer (flow-scoped if present, else
-    /// global) into a thread-agnostic <see cref="Action{T}"/> closure. Lets
-    /// the caller pass the resulting delegate to code paths that run on a
-    /// thread which doesn't inherit the calling AsyncLocal context — e.g.
-    /// the offscreen renderer's dedicated render thread, which would
-    /// otherwise see <see cref="_flowWriter"/>'s null on its own logical
-    /// call context and silently drop log lines.
-    ///
-    /// <para>Returns null when no session is active. The returned closure
-    /// keeps the writer alive as long as the closure does — disposing the
-    /// owning capture scope makes subsequent writes no-ops (they catch
-    /// internally), so closures from a since-disposed session are safe to
-    /// keep around.</para></summary>
-    public static Action<string>? SnapshotWriter()
-    {
-        var flow = _flowWriter.Value;
-        if (flow != null)
-        {
-            return msg =>
-            {
-                try { lock (flow) flow.WriteLine(msg); }
-                catch { /* writer may be closing */ }
-            };
-        }
-        StreamWriter? global;
-        lock (_globalLock) global = _globalWriter;
-        if (global != null)
-        {
-            return msg =>
-            {
-                try { lock (_globalLock) { if (_globalWriter == global) global.WriteLine(msg); } }
-                catch { /* writer may be closing */ }
-            };
-        }
-        return null;
-    }
-
-    private static StreamWriter? TryOpen(string filePath, string headerLine)
-    {
+        StreamWriter? writer = null;
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
-            var w = new StreamWriter(filePath, append: false) { AutoFlush = true };
-            w.WriteLine(headerLine);
-            w.WriteLine("Started: " + DateTime.Now.ToString("o"));
-            w.WriteLine();
-            return w;
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            // Two open previews may show the same appearance. Keep both traces.
+            for (int copy = 1; ; copy++)
+            {
+                string candidate = copy == 1 ? path : Path.Combine(Path.GetDirectoryName(path)!,
+                    $"{Path.GetFileNameWithoutExtension(path)} ({copy}){Path.GetExtension(path)}");
+                try
+                {
+                    writer = new StreamWriter(candidate, append: false) { AutoFlush = true };
+                    break;
+                }
+                catch (IOException ex) when ((ex.HResult & 0xffff) == 32 /* ERROR_SHARING_VIOLATION */) { }
+            }
+            writer.WriteLine(header);
+            writer.WriteLine($"Started: {DateTime.Now:o}");
+            writer.WriteLine();
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine("[RenderLogCapture] Open failed: " + ex.Message);
+            writer?.Dispose();
+            System.Diagnostics.Debug.WriteLine($"[RenderLogCapture] Open failed: {ex.Message}");
             return null;
         }
+
+        return new Session(writer, verbose ? viewerSettings.BeginVerboseCapture() : null);
     }
 
-    private static void EndGlobalLocked()
+    public static IDisposable? Bind(Session? session)
     {
-        if (_globalWriter == null) return;
-        CloseWriter(_globalWriter);
-        _globalWriter = null;
+        var previous = Current.Value;
+        if (ReferenceEquals(previous, session)) return null;
+        Current.Value = session;
+        return Disposable.Create(() => Current.Value = previous);
     }
 
-    private static void CloseWriter(StreamWriter w)
-    {
-        try
-        {
-            lock (w)
-            {
-                w.WriteLine();
-                w.WriteLine("Ended: " + DateTime.Now.ToString("o"));
-                w.Flush();
-                w.Dispose();
-            }
-        }
-        catch { /* swallow */ }
-    }
+    public static bool IsCapturing => Current.Value != null;
+    public static void Write(string message) => Current.Value?.Append(message);
 
-    private sealed class GlobalScope : IDisposable
-    {
-        private bool _disposed;
-        public void Dispose()
-        {
-            if (_disposed) return;
-            _disposed = true;
-            lock (_globalLock) EndGlobalLocked();
-        }
-    }
+    /// <summary>Pass the selected file to the offscreen renderer's dedicated GL thread.</summary>
+    public static Action<string>? SnapshotWriter() => Current.Value is { } session ? session.Append : null;
 
-    private sealed class FlowScope : IDisposable
+    public sealed class Session : IDisposable
     {
         private readonly StreamWriter _writer;
-        private readonly StreamWriter? _prev;
-        private bool _disposed;
-        public FlowScope(StreamWriter writer, StreamWriter? prev)
+        private readonly Action? _releaseVerbose;
+        private bool _closed;
+
+        internal Session(StreamWriter writer, Action? releaseVerbose)
         {
             _writer = writer;
-            _prev = prev;
+            _releaseVerbose = releaseVerbose;
         }
+
+        public void Append(string message)
+        {
+            lock (_writer)
+            {
+                if (_closed) return;
+                try { _writer.WriteLine(message); }
+                catch (IOException) { /* Diagnostic IO must not interrupt a render. */ }
+            }
+        }
+
         public void Dispose()
         {
-            if (_disposed) return;
-            _disposed = true;
-            CloseWriter(_writer);
-            // Restore outer flow's writer (or null). Setting AsyncLocal here
-            // only affects the current flow, so concurrent peers are intact.
-            _flowWriter.Value = _prev;
+            lock (_writer)
+            {
+                if (_closed) return;
+                _closed = true;
+                try
+                {
+                    using (_writer)
+                    {
+                        _writer.WriteLine();
+                        _writer.WriteLine($"Ended: {DateTime.Now:o}");
+                    }
+                }
+                catch (IOException) { }
+                finally { _releaseVerbose?.Invoke(); }
+            }
         }
-    }
-
-    private sealed class EmptyDisposable : IDisposable
-    {
-        public static readonly EmptyDisposable Instance = new();
-        public void Dispose() { }
     }
 }
