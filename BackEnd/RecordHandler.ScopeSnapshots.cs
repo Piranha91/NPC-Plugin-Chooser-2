@@ -48,7 +48,7 @@ public partial class RecordHandler
     }
 
     /// <summary>The plugins in walk order and the folders in the order path resolution tries
-    /// them (the first folder that has the file wins, so order is part of the identity).</summary>
+    /// them (the last folder that has the file wins, so order is part of the identity).</summary>
     private readonly struct ScopeKey : IEquatable<ScopeKey>
     {
         public readonly ModKey[] Plugins;

@@ -65,12 +65,17 @@ namespace NPC_Plugin_Chooser_2.BackEnd
         /// <summary>
         /// Resolves a ModKey to its full file path by searching the provided folders and the data folder.
         /// Returns null if the file is not found.
+        /// <para>When several of the folders ship a plugin with the same file name, the LAST folder
+        /// wins, the same rule loose files follow (AssetHandler, OutputValidator): a mod entry lists its
+        /// base folder first and override folders after it, e.g. a de-standalone conversion that ships
+        /// a slimmed copy of the original's plugin under the same name. Callers build the set from
+        /// <c>ModSetting.CorrespondingFolderPaths</c>, so its enumeration order is that list's order.</para>
         /// </summary>
         private string? ResolveModKeyToPath(ModKey modKey, HashSet<string>? fallBackModFolderPaths)
         {
             if (fallBackModFolderPaths != null)
             {
-                foreach (var modFolderPath in fallBackModFolderPaths)
+                foreach (var modFolderPath in fallBackModFolderPaths.Reverse())
                 {
                     var candidatePath = Path.Combine(modFolderPath, modKey.ToString());
                     if (File.Exists(candidatePath))

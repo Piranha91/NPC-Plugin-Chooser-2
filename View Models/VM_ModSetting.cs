@@ -994,7 +994,9 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
     public void ScanForOverrideNeeds(IReadOnlyCollection<ISkyrimModGetter> plugins)
     {
         var linkCache = _environmentStateProvider.LinkCache;
-        var order = CorrespondingModKeys.Select((k, i) => (k, i)).ToDictionary(x => x.k, x => x.i);
+        // First occurrence wins: a settings file saved before keys were de-duplicated can still list one twice.
+        var order = new Dictionary<ModKey, int>();
+        for (var i = 0; i < CorrespondingModKeys.Count; i++) order.TryAdd(CorrespondingModKeys[i], i);
         var ordered = plugins
             .OrderBy(p => order.TryGetValue(p.ModKey, out var i) ? i : int.MaxValue)
             .ToList();
@@ -1416,8 +1418,10 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
             }
         }
 
+        // Two folders can ship a plugin with the same file name (e.g. a de-standalone patch folder
+        // carrying a copy of the original's plugin). It is one plugin to the game, so list it once.
         CorrespondingModKeys.Clear();
-        CorrespondingModKeys.AddRange(correspondingModKeys);
+        CorrespondingModKeys.AddRange(correspondingModKeys.Distinct());
 
         RecomputeResourceOnlyPlugins();
     }
@@ -2313,6 +2317,17 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
                 Environment.NewLine +
                 Environment.NewLine + ModSetting.DefaultMergeInTooltip;
         }
+        else if (this.HasAlteredMergeLogic)
+        {
+            // An earlier run of this classifier judged the mod a base mod, and its plugins no longer
+            // say so (fixed analysis, a folder or plugin changed). HasAlteredMergeLogic is set only by
+            // this classifier (and the scan that carries its result), never by the user's own click,
+            // so the stale verdict is withdrawn: back to the replacer default.
+            StartupLogger.Log($"  [{DisplayName}] Earlier base-mod verdict no longer holds; Merge Dependencies back to its default");
+            this.HasAlteredMergeLogic = false;
+            this.MergeInDependencyRecords = true;
+            this.MergeInToolTip = ModSetting.DefaultMergeInTooltip;
+        }
     }
 
     /// <summary>
@@ -2574,7 +2589,8 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
         }
 
         string? pluginFilePath = null;
-        foreach (var dirPath in CorrespondingFolderPaths)
+        // Last folder wins, as in PluginProvider.ResolveModKeyToPath.
+        foreach (var dirPath in CorrespondingFolderPaths.Reverse())
         {
             string potentialPath = Path.Combine(dirPath, newGlobalSourcePlugin.FileName);
             if (File.Exists(potentialPath))

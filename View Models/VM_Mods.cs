@@ -4570,8 +4570,11 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                         vm.OverrideNeedDismissedSignature = backup.OverrideNeedDismissedSignature;
                         vm.IncludeOutfits = backup.IncludeOutfits;
 
-                        // Only restore merge/injected settings if they were manually altered by the user before
-                        if (backup.HasAlteredMergeLogic)
+                        // Only restore merge/injected settings if they were manually altered by the user before.
+                        // HasAlteredMergeLogic is the classifier's base-mod verdict, and the rebuild above just
+                        // re-ran the classifier: carry the old checkbox state over only while that verdict
+                        // still holds (keeping a user's tick on a base mod), not after it was withdrawn.
+                        if (backup.HasAlteredMergeLogic && vm.HasAlteredMergeLogic)
                         {
                             vm.MergeInDependencyRecords = backup.MergeInDependencyRecords;
                             vm.HasAlteredMergeLogic = true;
