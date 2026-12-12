@@ -92,11 +92,19 @@ public class ImagePacker
                 {
                     try
                     {
+                        var shown = img.MugshotSource;
                         var source = LoadBitmapSource(img);
 
                         if (source == null) continue;
 
-                        img.MugshotSource = CenterCropResize(source, modePixelSize.Width, modePixelSize.Height);
+                        // Crop a reduced decode at its own scale: stretching it adds no detail.
+                        double cropScale = Math.Min(1.0, source.PixelWidth / (double)modePixelSize.Width);
+                        var cropped = CenterCropResize(source,
+                            Math.Max(1, (int)Math.Round(modePixelSize.Width * cropScale)),
+                            Math.Max(1, (int)Math.Round(modePixelSize.Height * cropScale)));
+                        // Keep a real image that landed meanwhile, not a cropped placeholder.
+                        if (!ReferenceEquals(img.MugshotSource, shown)) continue;
+                        img.MugshotSource = cropped;
                         img.OriginalPixelWidth = modePixelSize.Width;
                         img.OriginalPixelHeight = modePixelSize.Height;
 

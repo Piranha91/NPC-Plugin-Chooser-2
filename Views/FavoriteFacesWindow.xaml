@@ -207,10 +207,12 @@
                       VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                       SizeChanged="MugshotScrollViewer_SizeChanged"
                       PreviewMouseWheel="MugshotScrollViewer_PreviewMouseWheel">
-            <ItemsControl x:Name="FavoritesItemsControl" ItemsSource="{Binding FilteredFavoriteMugshots}"
+            <!-- Filters hide tiles (IsFilteredIn); rebinding a filtered list rebuilt every tile. -->
+            <ItemsControl x:Name="FavoritesItemsControl" ItemsSource="{Binding FavoriteMugshots}"
                           ScrollViewer.CanContentScroll="True">
                 <ItemsControl.ItemContainerStyle>
                     <Style TargetType="ContentPresenter">
+                        <Setter Property="Visibility" Value="{Binding IsFilteredIn, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                         <EventSetter Event="MouseLeftButtonUp" Handler="Mugshot_MouseLeftButtonUp"/>
                     </Style>
                 </ItemsControl.ItemContainerStyle>
