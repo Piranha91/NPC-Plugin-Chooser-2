@@ -1142,11 +1142,8 @@ private Task ShowMugshotsAsync(VM_ModSetting selectedModSetting)
                     .Select(data => CreateMugshotVmFromData(selectedModSetting, data.ImagePath, data.NpcFormKey, data.NpcDisplayName, token))
                     .ToList();
 
-                await Application.Current.Dispatcher.InvokeAsync(() => {
-                    if (token.IsCancellationRequested) return;
-                    foreach (var vm in vms) CurrentModNpcMugshots.Add(vm);
-                    _refreshMugshotSizesSubject.OnNext(Unit.Default); // Resize the entire batch
-                }, System.Windows.Threading.DispatcherPriority.Normal, token);
+                await AddTilesOrDisposeAsync(vms, token,
+                    () => _refreshMugshotSizesSubject.OnNext(Unit.Default)); // Resize the entire batch
             }
             else
             {
@@ -1159,11 +1156,8 @@ private Task ShowMugshotsAsync(VM_ModSetting selectedModSetting)
                 _packingCompletionSource = new TaskCompletionSource<PackingResult>();
 
                 // Add the first batch to the UI and trigger the resize calculation
-                await Application.Current.Dispatcher.InvokeAsync(() => {
-                    if (token.IsCancellationRequested) return;
-                    foreach (var vm in firstChunkVMs) CurrentModNpcMugshots.Add(vm);
-                    _refreshMugshotSizesSubject.OnNext(Unit.Default);
-                }, System.Windows.Threading.DispatcherPriority.Normal, token);
+                await AddTilesOrDisposeAsync(firstChunkVMs, token,
+                    () => _refreshMugshotSizesSubject.OnNext(Unit.Default));
 
                 // Asynchronously wait for the UI to report back with the definitive calculated size
                 PackingResult result = await _packingCompletionSource.Task;
@@ -1191,21 +1185,14 @@ private Task ShowMugshotsAsync(VM_ModSetting selectedModSetting)
 
                     if (batchVms.Count >= batchSize)
                     {
-                        await Application.Current.Dispatcher.InvokeAsync(() => {
-                            if (!token.IsCancellationRequested) foreach(var item in batchVms) CurrentModNpcMugshots.Add(item);
-                        }, System.Windows.Threading.DispatcherPriority.Normal, token);
+                        await AddTilesOrDisposeAsync(batchVms, token);
                         batchVms.Clear();
                         await Task.Yield(); // Allow UI to remain responsive
                     }
                 }
                 
-                // Add the final batch
-                if (batchVms.Any() && !token.IsCancellationRequested)
-                {
-                    await Application.Current.Dispatcher.InvokeAsync(() => {
-                        foreach(var item in batchVms) CurrentModNpcMugshots.Add(item);
-                    }, System.Windows.Threading.DispatcherPriority.Normal, token);
-                }
+                // Add the final batch (or, after a cancelled load, dispose it)
+                if (batchVms.Any()) await AddTilesOrDisposeAsync(batchVms, token);
             }
         }
         catch (TaskCanceledException) { /* Suppress cancellation error */ }
@@ -1224,6 +1211,26 @@ private Task ShowMugshotsAsync(VM_ModSetting selectedModSetting)
     }, token);
 
     return Task.CompletedTask;
+}
+
+// Adds tiles on the UI thread, or disposes them if the load was cancelled (so they don't stay
+// subscribed to app-wide events).
+internal async Task AddTilesOrDisposeAsync(List<VM_ModsMenuMugshot> tiles, CancellationToken token, Action? afterAdd = null)
+{
+    bool added = false;
+    try
+    {
+        await Application.Current.Dispatcher.InvokeAsync(() => {
+            if (token.IsCancellationRequested) return;
+            foreach (var vm in tiles) CurrentModNpcMugshots.Add(vm);
+            added = true;
+            afterAdd?.Invoke();
+        }, System.Windows.Threading.DispatcherPriority.Normal, token);
+    }
+    finally
+    {
+        if (!added) foreach (var vm in tiles) vm.Dispose();
+    }
 }
 
 // Helper method used by both algorithms
@@ -4086,7 +4093,8 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
             return;
         }
 
-        _settings.ModSettings.Clear();
+        // Swapped in whole: the background autosave could write a list cleared in place.
+        var modSettings = new List<ModSetting>();
         foreach (var vm in _allModSettingsInternal) // Save from the full list
         {
             // Only save if it has meaningful data (Key, Folder Paths, or Mugshot Path)
@@ -4095,17 +4103,18 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
             {
                 // Create a new ModSetting model instance
                 var model = vm.SaveToModel();
-                _settings.ModSettings.Add(model);
+                modSettings.Add(model);
             }
         }
         // Entries hidden by the modlist filter are not in _allModSettingsInternal; keep them.
         foreach (var hidden in _modlistFilteredOutSettings ?? new List<ModSetting>())
         {
-            if (!_settings.ModSettings.Any(m => m.DisplayName.Equals(hidden.DisplayName, StringComparison.OrdinalIgnoreCase)))
+            if (!modSettings.Any(m => m.DisplayName.Equals(hidden.DisplayName, StringComparison.OrdinalIgnoreCase)))
             {
-                _settings.ModSettings.Add(hidden);
+                modSettings.Add(hidden);
             }
         }
+        _settings.ModSettings = modSettings;
         if (_modlistFilteredOutSettings?.Count > 0)
             StartupLogger.Log($"MO2 modlist filter: kept {_modlistFilteredOutSettings.Count} hidden mod entries in settings");
 

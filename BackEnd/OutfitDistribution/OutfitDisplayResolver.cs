@@ -1490,13 +1490,12 @@ public partial class OutfitDisplayResolver
         if (linkCache == null) return null;
         if (!ModKey.TryFromNameAndExtension(modName, out var modKey)) return null;
 
-        var full = new FormKey(modKey, localId & 0xFFFFFF);
-        if (linkCache.TryResolve(full, out IMajorRecordGetter _)) return full;
-        var light = new FormKey(modKey, localId & 0xFFF);
-        if (!light.Equals(full) && linkCache.TryResolve(light, out IMajorRecordGetter _)) return light;
-        // Not resolvable — return the nominal key so equality filters simply
-        // never match, mirroring a missing form.
-        return _env.LoadOrderModKeys.Contains(modKey) ? full : null;
+        // Light plugins use 12-bit IDs; read that from the header, because an untyped TryResolve
+        // indexes every record in the load order (about 2 GB). A missing key simply never matches.
+        var listing = _env.LoadOrder?.TryGetValue(modKey);
+        if (listing == null) return null;
+        bool isLight = listing.Mod?.ModHeader.Flags.HasFlag(SkyrimModHeader.HeaderFlag.Small) == true;
+        return new FormKey(modKey, localId & (isLight ? 0xFFFu : 0xFFFFFFu));
     }
 
     /// <summary>Resolves a SPID form identifier to a typed filter form (or
@@ -1574,8 +1573,8 @@ public partial class OutfitDisplayResolver
             }
             return new ResolvedFilterForm(fk, SpidFilterFormType.FormList, members);
         }
-        if (linkCache.TryResolve(fk, out IMajorRecordGetter _)) return new ResolvedFilterForm(fk, SpidFilterFormType.Unsupported);
-        return null;
+        // Any other key from a loaded plugin counts as unsupported, without the untyped lookup.
+        return _env.LoadOrderModKeys.Contains(fk.ModKey) ? new ResolvedFilterForm(fk, SpidFilterFormType.Unsupported) : null;
     }
 
     /// <summary>Case-insensitive EditorID → FormKey index over the record

@@ -32,6 +32,33 @@ public class EnvironmentStateProvider : ReactiveObject
     public ILoadOrderGetter<IModListingGetter<ISkyrimModGetter>>? LoadOrder => _testLoadOrder ?? _environment?.LoadOrder ?? _emptyLoadOrder;
     public IEnumerable<ModKey> LoadOrderModKeys => LoadOrder?.ListedOrder?.Select(m => m.ModKey) ?? new HashSet<ModKey>();
     public ILinkCache<ISkyrimMod, ISkyrimModGetter>? LinkCache => _testLinkCache ?? _environment?.LinkCache;
+
+    // Identifier-only twin of LinkCache for existence checks. An untyped lookup on LinkCache makes
+    // Mutagen index and keep every record in the load order; this one keeps FormKeys and EditorIDs.
+    private readonly object _identifierCacheLock = new();
+    private object? _identifierCacheSource;
+    private ILinkCache? _identifierCache;
+
+    /// <summary>Whether a record with this FormKey (of <paramref name="type"/>, or any type) exists.
+    /// True when there is no environment, as the callers' old checks did.</summary>
+    public bool RecordExistsInLoadOrder(FormKey formKey, Type? type)
+    {
+        var source = LinkCache;
+        var loadOrder = LoadOrder;
+        if (source == null || loadOrder == null) return true;
+        ILinkCache cache;
+        lock (_identifierCacheLock)
+        {
+            if (!ReferenceEquals(_identifierCacheSource, source) || _identifierCache == null)
+            {
+                _identifierCache = loadOrder.ToImmutableLinkCache<ISkyrimMod, ISkyrimModGetter>(
+                    LinkCachePreferences.OnlyIdentifiers());
+                _identifierCacheSource = source;
+            }
+            cache = _identifierCache;
+        }
+        return cache.TryResolveIdentifier(formKey, type ?? typeof(Mutagen.Bethesda.Plugins.Records.IMajorRecordGetter), out _);
+    }
     public SkyrimRelease SkyrimVersion { get; private set; }
     public DirectoryPath ExtraSettingsDataPath { get; set; }
     public DirectoryPath InternalDataPath { get; set; }
