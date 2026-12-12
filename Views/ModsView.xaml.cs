@@ -68,10 +68,7 @@ namespace NPC_Plugin_Chooser_2.Views
                     .DisposeWith(d);
 
                 // From View (TextBox) to VM, with throttle
-                Observable.FromEventPattern<TextChangedEventArgs>(ZoomPercentageTextBoxMods,
-                        nameof(ZoomPercentageTextBoxMods.TextChanged))
-                    .Select(ep => ((TextBox)ep.Sender).Text)
-                    .Throttle(TimeSpan.FromMilliseconds(300), RxApp.MainThreadScheduler)
+                ZoomTextBox.UserEdits(ZoomPercentageTextBoxMods, RxApp.MainThreadScheduler)
                     .ObserveOn(RxApp.MainThreadScheduler)
                     .Subscribe(text =>
                     {

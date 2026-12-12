@@ -143,10 +143,7 @@ namespace NPC_Plugin_Chooser_2.Views
                     .BindTo(this, v => v.ZoomPercentageTextBox.Text)
                     .DisposeWith(d);
 
-                Observable.FromEventPattern<TextChangedEventArgs>(ZoomPercentageTextBox,
-                        nameof(ZoomPercentageTextBox.TextChanged))
-                    .Select(ep => ((TextBox)ep.Sender).Text)
-                    .Throttle(TimeSpan.FromMilliseconds(300), RxApp.MainThreadScheduler)
+                ZoomTextBox.UserEdits(ZoomPercentageTextBox, RxApp.MainThreadScheduler)
                     .ObserveOn(RxApp.MainThreadScheduler)
                     .Subscribe(text =>
                     {

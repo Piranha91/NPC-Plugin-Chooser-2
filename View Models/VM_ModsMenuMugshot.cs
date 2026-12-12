@@ -239,6 +239,7 @@ public class VM_ModsMenuMugshot : ReactiveObject, IHasMugshotImage, IDisposable
         IsVisible = true;
 
         IsFavorite = _settings.FavoriteFaces.Contains((this.NpcFormKey, _parentVMModSetting.DisplayName));
+        ListenForFavoriteChanges().DisposeWith(_disposables);
 
         // START MODIFIED SECTION
         // Set initial selection state based on the consistency provider
@@ -726,6 +727,11 @@ public class VM_ModsMenuMugshot : ReactiveObject, IHasMugshotImage, IDisposable
         _parentVMMaster.RequestMugshotResize();
     }
 
+    // Keeps the "Add to / Remove from Favorites" menu item in step with the Favorites window.
+    internal IDisposable ListenForFavoriteChanges() =>
+        VM_FavoriteFaces.FavoritesChanged
+            .Subscribe(_ => IsFavorite = _settings.FavoriteFaces.Contains((this.NpcFormKey, _parentVMModSetting.DisplayName)));
+
     private void ToggleFavorite()
     {
         var favoriteTuple = (this.NpcFormKey, _parentVMModSetting.DisplayName);
@@ -741,6 +747,7 @@ public class VM_ModsMenuMugshot : ReactiveObject, IHasMugshotImage, IDisposable
             IsFavorite = true;
             Debug.WriteLine($"Added {favoriteTuple} to favorites.");
         }
+        VM_FavoriteFaces.NotifyFavoritesChanged();
     }
 
     private void JumpToNpc()
