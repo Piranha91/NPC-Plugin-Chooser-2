@@ -34,9 +34,9 @@ public partial class RecordHandler
     /// for a file system that does not update a directory's write time.</summary>
     private static readonly long ScopeSnapshotMaxAgeTicks = Stopwatch.Frequency * 10;
 
-    /// <summary>Raised by every removal or replacement of a <see cref="_modLinkCaches"/> entry.
-    /// A snapshot taken under an earlier value may hold a link cache that is no longer the
-    /// current one for its plugin.</summary>
+    /// <summary>Raised by every removal of a <see cref="_modLinkCaches"/> entry and every rebuild
+    /// of a cache. A snapshot taken under an earlier value may hold a stale link cache. Repointing
+    /// an entry to another file's existing cache does not raise it.</summary>
     private long _linkCacheGeneration;
 
     private readonly ConcurrentDictionary<ScopeKey, ScopeSnapshot> _scopeSnapshots = new();
@@ -133,25 +133,17 @@ public partial class RecordHandler
         for (int i = 0; i < stamps.Length; i++) stamps[i] = DirectoryStamp(directories[i]);
         long builtAt = Stopwatch.GetTimestamp();
 
+        // Each slot is the cache this scope's folders resolve to, so another mod repointing the
+        // shared entry changes nothing: keep the snapshot unless the generation moved.
+        long generation = Interlocked.Read(ref _linkCacheGeneration);
         var caches = new ImmutableModLinkCache<ISkyrimMod, ISkyrimModGetter>?[plugins.Length];
         for (int i = 0; i < plugins.Length; i++)
         {
-            caches[i] = TryAddPluginToCaches(plugins[i], fallBackModFolderNames!) &&
-                        _modLinkCaches.TryGetValue(plugins[i], out var cache)
+            caches[i] = TryAddPluginToCaches(plugins[i], fallBackModFolderNames!, out var cache)
                 ? cache
                 : null;
         }
-
-        // Building may itself have evicted entries (raising the generation), so the snapshot
-        // takes the generation as it stands now, and is kept only if every cache it holds is
-        // still the current one for its plugin. An eviction after this read raises the
-        // generation past the snapshot's; one before it fails the check below.
-        long generation = Interlocked.Read(ref _linkCacheGeneration);
-        for (int i = 0; i < plugins.Length; i++)
-        {
-            _modLinkCaches.TryGetValue(plugins[i], out var current);
-            if (!ReferenceEquals(current, caches[i])) return caches;
-        }
+        if (Interlocked.Read(ref _linkCacheGeneration) != generation) return caches;
 
         if (_scopeSnapshots.Count >= ScopeSnapshotMaxCount) _scopeSnapshots.Clear();
         _scopeSnapshots[key] = new ScopeSnapshot
