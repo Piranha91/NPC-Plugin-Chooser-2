@@ -19,9 +19,11 @@ namespace NPC_Plugin_Chooser_2.Tests.Unit;
 ///
 /// The diag is a process-global static that writes <c>RecordProvenance.csv</c> to the app base
 /// directory, so each test enables the gate + clears the state in the ctor and restores/cleans
-/// up in <see cref="Dispose"/>. Methods within a class run serially, and no other suite touches
-/// these statics, so the global state is safe here.
+/// up in <see cref="Dispose"/>. Methods within a class run serially. Wig and record-handler
+/// suites record into the same statics through the patcher code while the gate is on, so this
+/// class runs in a collection of its own, after the parallel ones.
 /// </summary>
+[Collection(RecordProvenanceDiagCollection.Name)]
 public sealed class RecordProvenanceDiagTests : IDisposable
 {
     private static readonly FormKey Npc = FormKey.Factory("0A2C94:Skyrim.esm"); // "Lydia"
@@ -351,4 +353,10 @@ public sealed class RecordProvenanceDiagTests : IDisposable
     /// <summary>Toggles the diag on/off via its public settings hook — the same one the Settings
     /// checkbox calls. No dev file trigger is present in tests, so this cleanly enables/disables.</summary>
     private static void SetEnabled(bool value) => RecordProvenanceDiag.SetEnabled(value);
+}
+
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class RecordProvenanceDiagCollection
+{
+    public const string Name = "RecordProvenanceDiag";
 }

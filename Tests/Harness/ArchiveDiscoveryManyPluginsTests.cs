@@ -22,6 +22,7 @@ namespace NPC_Plugin_Chooser_2.Tests.Harness;
 /// 532 plugins x 161 folders took 263 s per pass, and the start-up walk makes two passes.
 /// Archives are matched by file NAME only, so empty stub files are enough here.
 /// </summary>
+[Collection(TimedTestsCollection.Name)]
 public class ArchiveDiscoveryManyPluginsTests
 {
     private readonly ITestOutputHelper _output;
@@ -187,4 +188,14 @@ public class ArchiveDiscoveryManyPluginsTests
         handler.GetBsaPathsForPluginsInDirs(keys, folders, GameRelease.SkyrimSE)[Mk("Plugin07.esp")]
             .Should().BeEquivalentTo(new[] { added });
     }
+}
+
+/// <summary>
+/// Tests that assert a wall-clock bound. They run alone, after the parallel tests: alongside them
+/// the 80-folder discovery above took 2.1 to 3.7 s against its own 0.5 s.
+/// </summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class TimedTestsCollection
+{
+    public const string Name = "TimedTests";
 }
