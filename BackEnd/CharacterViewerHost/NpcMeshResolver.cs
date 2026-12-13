@@ -2039,7 +2039,8 @@ public class NpcMeshResolver
 
         var keys = SelectDonorPluginsToIndex(
             donorPlugins,
-            loadOrder.ListedOrder.Select(l =>
+            // Filter on the listing key before touching the lazy plugin headers.
+            loadOrder.ListedOrder.Where(l => donorPlugins.Contains(l.ModKey)).Select(l =>
                 (l.ModKey, (IReadOnlyList<ModKey>?)l.Mod?.ModHeader.MasterReferences.Select(m => m.Master).ToList())),
             _env.BaseGamePlugins,
             _env.CreationClubPlugins);
