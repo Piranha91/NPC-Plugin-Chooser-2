@@ -111,15 +111,8 @@ namespace NPC_Plugin_Chooser_2.BackEnd
         }
 
         /// <summary>True for a plugin LoadPlugins holds (UnloadPlugins disposes it).</summary>
-        public bool HoldsPlugin(ISkyrimModGetter plugin)
-        {
-            lock (_cacheLock)
-            {
-                foreach (var entry in _pluginCache.Values)
-                    if (ReferenceEquals(entry.Plugin, plugin)) return true;
-                return false;
-            }
-        }
+        internal bool HoldsPlugin(string normalizedPath, ISkyrimModGetter plugin) =>
+            _pluginCache.TryGetValue(normalizedPath, out var entry) && ReferenceEquals(entry.Plugin, plugin);
 
         /// <summary>
         /// Gets a set of plugins for the given keys.
@@ -239,6 +232,7 @@ namespace NPC_Plugin_Chooser_2.BackEnd
             try
             {
                 DiscoveryMetrics.Add(DiscoveryMetrics.Counter.PluginLoads);
+                PluginActivityLog.PluginLoad();
                 plugin = asReadOnly
                     ? SkyrimMod.CreateFromBinaryOverlay(path, _environmentStateProvider.SkyrimVersion)
                     : SkyrimMod.CreateFromBinary(path, _environmentStateProvider.SkyrimVersion);
@@ -257,15 +251,23 @@ namespace NPC_Plugin_Chooser_2.BackEnd
         /// </summary>
         public bool TryGetPlugin(ModKey modKey, HashSet<string>? fallBackModFolderPaths, out ISkyrimModGetter? plugin, out string? pluginSourcePath, bool asReadOnly = true)
         {
+            var resolvedPath = ResolveModKeyToPath(modKey, fallBackModFolderPaths);
+            if (resolvedPath != null)
+                return TryGetPluginAtPath(modKey, resolvedPath, out plugin, out pluginSourcePath, asReadOnly);
+
             plugin = null;
             pluginSourcePath = null;
+            return false;
+        }
 
+        // RecordHandler checks the selected file against its own link cache before it needs
+        // an overlay. Open that exact path on a miss, without repeating the folder search.
+        internal bool TryGetPluginAtPath(ModKey modKey, string resolvedPath, out ISkyrimModGetter? plugin,
+            out string? pluginSourcePath, bool asReadOnly = true)
+        {
+            pluginSourcePath = null;
             lock (_cacheLock)
             {
-                // Resolve path first
-                var resolvedPath = ResolveModKeyToPath(modKey, fallBackModFolderPaths);
-                if (resolvedPath == null) return false;
-
                 var cacheKey = NormalizePath(resolvedPath);
 
                 if (_pluginCache.TryGetValue(cacheKey, out var entry))
