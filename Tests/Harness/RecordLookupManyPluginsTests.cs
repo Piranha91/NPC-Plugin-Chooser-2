@@ -8,6 +8,7 @@ using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Skyrim;
 using NPC_Plugin_Chooser_2.BackEnd;
+using NPC_Plugin_Chooser_2.BackEnd.CharacterViewerHost;
 using NPC_Plugin_Chooser_2.Models;
 using NPC_Plugin_Chooser_2.Tests.TestSupport;
 using Xunit;
@@ -22,6 +23,7 @@ namespace NPC_Plugin_Chooser_2.Tests.Harness;
 /// those plugins carries, so the lookup walks the full list. Real plugin files through a real
 /// PluginProvider, like <see cref="NPC_Plugin_Chooser_2.Tests.Unit.RecordHandlerOriginFamilyTests"/>.
 /// </summary>
+[Collection(DiscoveryMetricsCollection.Name)]
 public class RecordLookupManyPluginsTests
 {
     private const int PluginCount = 600;
@@ -184,5 +186,88 @@ public class RecordLookupManyPluginsTests
                 Mutagen.Bethesda.Plugins.Cache.Internals.Implementations.ImmutableModLinkCache<ISkyrimMod, ISkyrimModGetter>>>(
                 handler, "_modLinkCaches").Should().BeEmpty();
         EditorIdOf(handler, OwnNpc(2), keys, dir.Path).Should().Be("A2");
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(12)]
+    public void ConcurrentSameNamedPlugins_UseTheRequestedFolder(int count)
+    {
+        using var dir = new TempDir("portrait-twins");
+        var a = dir.Dir("A");
+        var b = dir.Dir("B");
+        var keys = WriteVariant(a, count, "A");
+        WriteVariant(b, count, "B");
+        var handler = MakeHandler();
+
+        Parallel.For(0, 48, i =>
+        {
+            bool first = i % 2 == 0;
+            EditorIdOf(handler, OwnNpc(0), keys, first ? a : b).Should().Be(first ? "A0" : "B0");
+        });
+    }
+
+    // The same lookup runs in mesh resolution, FaceGen consistency and tile notices, sometimes
+    // on multiple workers. Count actual overlay loads, independent of the machine's I/O speed.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(32)]
+    public void ParallelLookups_OpenEachPluginOnceUntilCleared(int count)
+    {
+        using var dir = new TempDir("portrait-lookups");
+        var keys = WriteVariant(dir.Path, count, "A");
+        var handler = MakeHandler();
+        var unrelated = ModKey.FromFileName("Unrelated.esp");
+        DiscoveryMetrics.Reset();
+        DiscoveryMetrics.Enabled = true;
+        try
+        {
+            // The first lookup is cold. Invalidate the many-plugin snapshot between rounds
+            // without removing any of its own link caches (e.g. a different mod was refreshed).
+            for (int round = 0; round < 4; round++)
+            {
+                handler.ClearLinkCachesFor(new[] { unrelated });
+                Parallel.For(0, 8, i =>
+                {
+                    EditorIdOf(handler, OwnNpc(0), keys, dir.Path).Should().Be("A0");
+                    EditorIdOf(handler, FormKey.Factory("0AAAAA:Skyrim.esm"), keys, dir.Path).Should().BeNull();
+                });
+            }
+            long loads = DiscoveryMetrics.SnapshotCounters()["PluginLoads"];
+            _output.WriteLine($"Plugins: {count}, lookups: 64, overlay loads: {loads}");
+            loads.Should().Be(count);
+
+            handler.ClearLinkCachesFor(keys);
+            EditorIdOf(handler, OwnNpc(0), keys, dir.Path).Should().Be("A0");
+            DiscoveryMetrics.SnapshotCounters()["PluginLoads"].Should().Be(2 * count);
+        }
+        finally
+        {
+            DiscoveryMetrics.Enabled = false;
+            DiscoveryMetrics.Reset();
+        }
+    }
+
+    [Fact]
+    public void Logging_InspectsTheSamePluginAsTheLookup()
+    {
+        using var dir = new TempDir("portrait-log");
+        var keys = WriteVariant(dir.Path, 1, "A");
+        var handler = MakeHandler();
+        using var session = new RenderLogCapture.Session(new StreamWriter(Stream.Null), null);
+        using var capture = RenderLogCapture.Bind(session);
+        DiscoveryMetrics.Reset();
+        DiscoveryMetrics.Enabled = true;
+        try
+        {
+            for (int i = 0; i < 10; i++)
+                EditorIdOf(handler, OwnNpc(0), keys, dir.Path).Should().Be("A0");
+            DiscoveryMetrics.SnapshotCounters()["PluginLoads"].Should().Be(1);
+        }
+        finally
+        {
+            DiscoveryMetrics.Enabled = false;
+            DiscoveryMetrics.Reset();
+        }
     }
 }

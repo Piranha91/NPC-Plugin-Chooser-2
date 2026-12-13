@@ -143,6 +143,10 @@ public class PortraitCreator
             "Meshes", "actors", "character", "facegendata", "facegeom", pluginName, nifFileName);
 
         string winningPath = string.Empty;
+        bool archivesIndexed = false;
+        // The lookup below finds the same archive for every folder: extract it once.
+        string? extractedFromBsa = null;
+        string? extractedNifPath = null;
         
         // ModKey info for BSA access. A plugin-free (FaceGen-only) mod has no
         // CorrespondingModKeys at all — .Last() threw there, and every caller
@@ -185,8 +189,13 @@ public class PortraitCreator
                 // today, but this closes the mechanism rather than relying on it.
                 // Everything after this await is file / BsaHandler I/O — no WPF, no
                 // dispatcher affinity — so dropping the context is safe.
-                await _bsaHandler.AddMissingModToCache(modSettingModel, gameRelease)
-                    .ConfigureAwait(false);
+                // Once per call: it indexes every folder of the mod.
+                if (!archivesIndexed)
+                {
+                    await _bsaHandler.AddMissingModToCache(modSettingModel, gameRelease)
+                        .ConfigureAwait(false);
+                    archivesIndexed = true;
+                }
 
                 // Folder-scoped first: the BSA index is keyed by plugin
                 // FILENAME, and another mod shipping the same plugin name in a
@@ -202,6 +211,11 @@ public class PortraitCreator
                 if (bsaPath != null)
                 {
                     if (string.IsNullOrWhiteSpace(bsaPath)) continue;
+                    if (string.Equals(bsaPath, extractedFromBsa, StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (extractedNifPath != null) winningPath = extractedNifPath;
+                        continue;
+                    }
                     
                     // open the reader for the BSA
                     _bsaHandler.OpenBsaReadersFor(modSettingModel, gameRelease);
@@ -220,6 +234,8 @@ public class PortraitCreator
                         // The extracted file is now a candidate for the winning path.
                         winningPath = tempNifPath;
                     }
+                    extractedFromBsa = bsaPath;
+                    extractedNifPath = extracted ? tempNifPath : null;
                     _bsaHandler.UnloadReadersInFolders(modSetting.CorrespondingFolderPaths);
                 }
             }

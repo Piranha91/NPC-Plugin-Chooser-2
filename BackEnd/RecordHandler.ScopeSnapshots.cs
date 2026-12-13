@@ -34,12 +34,17 @@ public partial class RecordHandler
     /// for a file system that does not update a directory's write time.</summary>
     private static readonly long ScopeSnapshotMaxAgeTicks = Stopwatch.Frequency * 10;
 
-    /// <summary>Raised by every removal or replacement of a <see cref="_modLinkCaches"/> entry.
-    /// A snapshot taken under an earlier value may hold a link cache that is no longer the
-    /// current one for its plugin.</summary>
+    /// <summary>Raised by every removal of a <see cref="_modLinkCaches"/> entry and every rebuild
+    /// of a cache. A snapshot taken under an earlier value may hold a stale link cache. Repointing
+    /// an entry to another file's existing cache does not raise it.</summary>
     private long _linkCacheGeneration;
 
     private readonly ConcurrentDictionary<ScopeKey, ScopeSnapshot> _scopeSnapshots = new();
+
+    // Bound lock storage even when the user browses thousands of distinct scopes.
+    // Only a cold or expired snapshot needs to take a lock.
+    private readonly object[] _scopeBuildLocks = Enumerable.Range(0, ScopeSnapshotMaxCount)
+        .Select(_ => new object()).ToArray();
 
     private void InvalidateScopeSnapshots()
     {
@@ -124,6 +129,19 @@ public partial class RecordHandler
             return existing.Caches;
         }
 
+        lock (_scopeBuildLocks[(uint)key.GetHashCode() % _scopeBuildLocks.Length])
+        {
+            if (_scopeSnapshots.TryGetValue(key, out existing) && IsCurrent(existing))
+                return existing.Caches;
+            return BuildScopeLinkCaches(key, fallBackModFolderNames);
+        }
+    }
+
+    private ImmutableModLinkCache<ISkyrimMod, ISkyrimModGetter>?[] BuildScopeLinkCaches(
+        ScopeKey key, HashSet<string>? fallBackModFolderNames)
+    {
+        PluginActivityLog.ScopeBuild();
+        var plugins = key.Plugins;
         // Stamps are read before the plugins are resolved: a change that lands while this
         // builds leaves a stamp that no longer matches, and the next lookup rebuilds.
         var directories = new List<string>(key.Folders);
@@ -131,34 +149,26 @@ public partial class RecordHandler
         if (!string.IsNullOrEmpty(dataFolder)) directories.Add(dataFolder);
         var stamps = new long[directories.Count];
         for (int i = 0; i < stamps.Length; i++) stamps[i] = DirectoryStamp(directories[i]);
-        long builtAt = Stopwatch.GetTimestamp();
 
+        // Each slot is the cache this scope's folders resolve to, so another mod repointing the
+        // shared entry changes nothing: keep the snapshot unless the generation moved.
+        long generation = Interlocked.Read(ref _linkCacheGeneration);
         var caches = new ImmutableModLinkCache<ISkyrimMod, ISkyrimModGetter>?[plugins.Length];
         for (int i = 0; i < plugins.Length; i++)
         {
-            caches[i] = TryAddPluginToCaches(plugins[i], fallBackModFolderNames!) &&
-                        _modLinkCaches.TryGetValue(plugins[i], out var cache)
+            caches[i] = TryAddPluginToCaches(plugins[i], fallBackModFolderNames!, out var cache)
                 ? cache
                 : null;
         }
-
-        // Building may itself have evicted entries (raising the generation), so the snapshot
-        // takes the generation as it stands now, and is kept only if every cache it holds is
-        // still the current one for its plugin. An eviction after this read raises the
-        // generation past the snapshot's; one before it fails the check below.
-        long generation = Interlocked.Read(ref _linkCacheGeneration);
-        for (int i = 0; i < plugins.Length; i++)
-        {
-            _modLinkCaches.TryGetValue(plugins[i], out var current);
-            if (!ReferenceEquals(current, caches[i])) return caches;
-        }
+        if (Interlocked.Read(ref _linkCacheGeneration) != generation) return caches;
 
         if (_scopeSnapshots.Count >= ScopeSnapshotMaxCount) _scopeSnapshots.Clear();
         _scopeSnapshots[key] = new ScopeSnapshot
         {
             Caches = caches,
             Generation = generation,
-            BuiltAt = builtAt,
+            // A large cold scope may take longer than the expiry period to build.
+            BuiltAt = Stopwatch.GetTimestamp(),
             Directories = directories.ToArray(),
             DirectoryStamps = stamps,
         };

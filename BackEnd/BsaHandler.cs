@@ -42,6 +42,50 @@ public class BsaHandler : OptionalUIModule
     private readonly HashSet<ModKey> _dataFolderIndexedKeys = new();
     private readonly object _dataFolderIndexedKeysLock = new();
 
+    /// <summary>AddMissingModToCache's scan per mod, with the archive files its folders held. Each
+    /// scan re-reads the load order once per folder and every portrait tile asks, so tiles share
+    /// one scan while the archives are unchanged. Cleared when the index is rebuilt.</summary>
+    private readonly Dictionary<string, (string Archives, Task Scan)> _modScopeScans = new();
+    private readonly object _modScopeScansLock = new();
+
+    /// <summary>How many times AddMissingModToCache started a scan (for tests).</summary>
+    internal int ModScopeScans => _modScopeScanCount;
+    private int _modScopeScanCount;
+
+    private string ModScopeKey(ModSetting mod, GameRelease gameRelease) =>
+        gameRelease + "|" + _environmentStateProvider.DataFolderPath + "||" +
+        string.Join("|", mod.CorrespondingFolderPaths) + "||" +
+        string.Join(",", mod.CorrespondingModKeys.Select(k => k.FileName.String));
+
+    /// <summary>Name, size and write time of the archives in each of the mod's folders.</summary>
+    private static string ArchiveListing(ModSetting mod, GameRelease gameRelease)
+    {
+        string pattern = "*" + Archive.GetExtension(gameRelease);
+        var sb = new System.Text.StringBuilder();
+        foreach (var folder in mod.CorrespondingFolderPaths)
+        {
+            sb.Append(folder).Append('>');
+            try
+            {
+                if (Directory.Exists(folder))
+                {
+                    foreach (var file in new DirectoryInfo(folder).EnumerateFiles(pattern)
+                                 .OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase))
+                    {
+                        sb.Append(file.Name).Append(':').Append(file.Length).Append(':')
+                          .Append(file.LastWriteTimeUtc.Ticks).Append(';');
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                sb.Append('?').Append(ex.GetType().Name);
+            }
+            sb.Append('\n');
+        }
+        return sb.ToString();
+    }
+
     private readonly EnvironmentStateProvider _environmentStateProvider;
 
     public BsaHandler(EnvironmentStateProvider environmentStateProvider)
@@ -919,7 +963,26 @@ public class BsaHandler : OptionalUIModule
         // Delegation is cheap: PopulateBsaContentPathsAsync filters candidate
         // archives per BSA path and only opens ones not yet indexed, so fully
         // cached mods cost one directory scan and no archive I/O.
-        BsaContentsDiag.Log($"AddMissingModToCache delegating to PopulateBsaContentPathsAsync mod='{mod.DisplayName}'");
+        string scope = ModScopeKey(mod, gameRelease);
+        string archives = ArchiveListing(mod, gameRelease);
+        Task scan;
+        lock (_modScopeScansLock)
+        {
+            if (_modScopeScans.TryGetValue(scope, out var known) && known.Archives == archives &&
+                !known.Scan.IsFaulted && !known.Scan.IsCanceled)
+            {
+                BsaContentsDiag.Log($"AddMissingModToCache SHARE mod='{mod.DisplayName}' (scan started or done, same archives)");
+                scan = known.Scan;
+            }
+            else
+            {
+                BsaContentsDiag.Log($"AddMissingModToCache delegating to PopulateBsaContentPathsAsync mod='{mod.DisplayName}'");
+                Interlocked.Increment(ref _modScopeScanCount);
+                // Returns at its first await (the Task.Run), so the lock is held only while it starts.
+                scan = PopulateBsaContentPathsAsync(new List<ModSetting>() {mod}, gameRelease, reinitializeCache: false);
+                _modScopeScans[scope] = (archives, scan);
+            }
+        }
         // ConfigureAwait(false): this method is bridged over synchronously by
         // NpcChooserBsaProviderAdapter (EnsureAllArchivesOpened /
         // RefreshArchivesForMod, both .GetAwaiter().GetResult()) and by
@@ -935,8 +998,7 @@ public class BsaHandler : OptionalUIModule
         // does not latch on the empty-model bail. Nothing runs after this await
         // (it is the last statement, and the method returns plain Task), so
         // dropping the context is free.
-        await PopulateBsaContentPathsAsync(new List<ModSetting>() {mod}, gameRelease, reinitializeCache: false)
-            .ConfigureAwait(false);
+        await scan.ConfigureAwait(false);
     }
     
     public async Task PopulateBsaContentPathsAsync(IEnumerable<ModSetting> mods, GameRelease gameRelease, bool cacheReaders = false, bool reinitializeCache = true)
@@ -948,6 +1010,7 @@ public class BsaHandler : OptionalUIModule
                 BsaContentsDiag.Log($"PopulateBsaContentPathsAsync reinitializeCache=TRUE — clearing _bsaContents (prior count={_bsaContents.Count})");
                 _bsaContents.Clear();
             }
+            lock (_modScopeScansLock) { _modScopeScans.Clear(); }
             // The widening memo describes what is IN _bsaContents. Leaving it set
             // across a wipe would permanently strand every record-scoped archive:
             // the entries are gone but every key reads as already-handled, so no

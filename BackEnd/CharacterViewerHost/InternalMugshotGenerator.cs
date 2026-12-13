@@ -189,6 +189,7 @@ public sealed class InternalMugshotGenerator
             // its plugins (LinkCache.Winner fallback for anything the mod
             // doesn't override) and asset paths get rebased to mod folders
             // when present.
+            token.ThrowIfCancellationRequested();
             long preResolve = sw.ElapsedMilliseconds;
             var paths = _resolver.Resolve(npcFormKey, modSetting, targetNpcFormKey: targetNpcFormKey);
             host.ResolveMs = sw.ElapsedMilliseconds - preResolve;
@@ -215,6 +216,7 @@ public sealed class InternalMugshotGenerator
             // above) follows the template chain and finds the face the game draws
             // for it. Only a chain that can't be followed (Leveled-NPC terminus,
             // dangling link) or a genuinely FaceGen-less NPC lands here.
+            token.ThrowIfCancellationRequested();
             long preFaceGen = sw.ElapsedMilliseconds;
             bool faceGenExists = _resolver.FaceGenExists(npcFormKey, modSetting);
             host.FaceGenCheckMs = sw.ElapsedMilliseconds - preFaceGen;
@@ -252,6 +254,7 @@ public sealed class InternalMugshotGenerator
             // the game — a mode-None antler a SPID/SkyPatcher outfit drops, or a mode-None
             // wig the output doesn't keep (the No Antlers / No Wig badges explain).
             // (Batch generation routes through here too.)
+            token.ThrowIfCancellationRequested();
             long preAttire = sw.ElapsedMilliseconds;
             var meshOverrides = _resolver.ResolveAttireMeshOverrides(
                 npcFormKey, modSetting, effectiveIncludeDefaultOutfit, effectiveIncludeHeadgear,
@@ -382,16 +385,19 @@ public sealed class InternalMugshotGenerator
             // Disk-full extractions are counted process-wide, so a failure in a
             // parallel render also discards this one; it likely shared the cache.
             long diskFullBefore = DiskSpaceGuard.DiskFullEventCount;
+            token.ThrowIfCancellationRequested();
             long prePrewarm = sw.ElapsedMilliseconds;
             await _renderer.PrewarmAsync(request).ConfigureAwait(false);
             Trace($"  PrewarmAsync tid={Environment.CurrentManagedThreadId} elapsed={sw.ElapsedMilliseconds - prePrewarm}ms");
 
+            token.ThrowIfCancellationRequested();
             long preRender = sw.ElapsedMilliseconds;
             byte[] png = await _renderer.RenderToPngAsync(request).ConfigureAwait(false);
             long hostRenderMs = sw.ElapsedMilliseconds - preRender;
             Trace($"  RenderToPngAsync tid={Environment.CurrentManagedThreadId} bytes={png.Length} elapsed={hostRenderMs}ms");
             host.PrewarmWallMs = preRender - prePrewarm;
             host.RenderMs = hostRenderMs;
+            token.ThrowIfCancellationRequested();
             long postRenderStart = sw.ElapsedMilliseconds;
             // Written at each exit below so post-render work (consistency check,
             // PNG write, metadata stamp) is included.
@@ -659,9 +665,11 @@ public sealed class InternalMugshotGenerator
         try
         {
             if (_env.LinkCache == null) return false;
+            token.ThrowIfCancellationRequested();
             var paths = _resolver.Resolve(npcFormKey, modSetting);
             if (paths == null) return false;
             await Task.Run(() => EnsureArchivesFor(modSetting), token).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
             if (!_resolver.FaceGenExists(npcFormKey, modSetting)) return false;
             var (includeOutfit, includeHeadgear) = _settings.GetEffectiveAttireFlags(npcFormKey);
             var meshOverrides = _resolver.ResolveAttireMeshOverrides(

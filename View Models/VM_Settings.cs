@@ -1896,7 +1896,7 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
         _saveRequestSubject
             .Throttle(_saveThrottleTime, RxApp.TaskpoolScheduler)
             .ObserveOn(RxApp.MainThreadScheduler)
-            .Subscribe(_ => SaveSettings())
+            .Subscribe(_ => SaveSettings(writeInBackground: true))
             .DisposeWith(_disposables);
 
         this.WhenActivated(d =>
@@ -2382,10 +2382,13 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
 
         // Save first so the backup holds the current state (groups, selections, mod settings),
         // not whatever the last throttled autosave wrote.
-        SaveSettings();
         try
         {
-            File.Copy(SettingsFilePath, dialog.FileName, overwrite: true);
+            lock (SettingsWriter.SyncRoot)
+            {
+                SaveSettings();
+                File.Copy(SettingsFilePath, dialog.FileName, overwrite: true);
+            }
             ScrollableMessageBox.Show(L.F("Settings.Backup.BackedUp.Message", dialog.FileName), L.T("Settings.Backup.BackedUp.Title"));
         }
         catch (Exception ex)
@@ -2418,9 +2421,15 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
 
         try
         {
-            SaveSettings(); // current state → becomes the .bak below
-            JSONhandler<Settings>.WriteAllTextAtomic(SettingsFilePath, File.ReadAllText(dialog.FileName),
-                SettingsFilePath + ".bak");
+            // So a background autosave can't write between the restore and the flag.
+            lock (SettingsWriter.SyncRoot)
+            {
+                SaveSettings(); // current state → becomes the .bak below
+                JSONhandler<Settings>.WriteAllTextAtomic(SettingsFilePath, File.ReadAllText(dialog.FileName),
+                    SettingsFilePath + ".bak");
+                SettingsWriter.CancelPending();
+                SuppressSettingsSaves = true;
+            }
         }
         catch (Exception ex)
         {
@@ -2428,11 +2437,14 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
             return;
         }
 
-        SuppressSettingsSaves = true;
         System.Windows.Application.Current.Shutdown();
     }
 
-    public void SaveSettings()
+    private static readonly SettingsFileWriter SettingsWriter = new(SettingsFilePath);
+
+    /// <summary>Capture the live settings on the UI thread. Only the atomic file write
+    /// may run later, so UI edits cannot change a save in progress.</summary>
+    public void SaveSettings(bool writeInBackground = false)
     {
         if (SuppressSettingsSaves) return;
         NPC_Plugin_Chooser_2.BackEnd.BsaContentsDiag.Log($"SaveSettings ENTER — env.Status={_environmentStateProvider.Status} _model.ModSettings.Count={_model.ModSettings.Count}");
@@ -2447,14 +2459,11 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
             new HashSet<ModKey>(ImportFromLoadOrderExclusionSelectorViewModel.SaveToModel());
         _lazyModListVM.Value.SaveModSettingsToModel();
 
-        string settingsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Settings.json");
         _model.ProgramVersion = App.ProgramVersion;
-        JSONhandler<Settings>.SaveJSONFile(_model, settingsPath, out bool success, out string exception, keepBackup: true);
-        if (!success)
-        {
-            // Maybe show a non-modal warning or log? Saving happens on exit.
-            System.Diagnostics.Debug.WriteLine($"ERROR saving settings: {exception}");
-        }
+        var write = SettingsWriter.Prepare(_model);
+        if (write == null) return;
+        if (writeInBackground) _ = Task.Run(write);
+        else write();
     }
 
     // --- Folder Selection Methods ---

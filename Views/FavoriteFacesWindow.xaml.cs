@@ -100,7 +100,8 @@ namespace NPC_Plugin_Chooser_2.Views
 
                 if (ViewModel.IsZoomLocked || ViewModel.HasUserManuallyZoomed)
                 {
-                    double averageDiagonal = imagesToProcess.Where(i => i.OriginalDipDiagonal > 0).Average(i => i.OriginalDipDiagonal);
+                    double averageDiagonal = imagesToProcess.Where(i => i.OriginalDipDiagonal > 0)
+                        .Select(i => i.OriginalDipDiagonal).DefaultIfEmpty(0).Average(); // new tiles are unsized
                     if (averageDiagonal <= 0) averageDiagonal = 100;
                     double userZoomFactor = ViewModel.ZoomLevel / 100.0;
                     
