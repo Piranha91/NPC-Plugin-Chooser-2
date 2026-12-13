@@ -237,6 +237,10 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
     [ObservableAsProperty] public bool IsGenderSearch3 { get; }
     [Reactive] public GenderFilterType SelectedGenderFilter3 { get; set; } = GenderFilterType.Female;
 
+    [ObservableAsProperty] public Func<IEnumerable<string?>>? SearchOptions1 { get; }
+    [ObservableAsProperty] public Func<IEnumerable<string?>>? SearchOptions2 { get; }
+    [ObservableAsProperty] public Func<IEnumerable<string?>>? SearchOptions3 { get; }
+
     // Race Visibility (Race uses an editable combo of AvailableRaces bound to SearchTextN)
     [ObservableAsProperty] public bool IsRaceSearch1 { get; }
     [ObservableAsProperty] public bool IsRaceSearch2 { get; }
@@ -941,6 +945,13 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         this.WhenAnyValue(x => x.SearchType3)
             .Select(type => type == NpcSearchType.Gender)
             .ToPropertyEx(this, x => x.IsGenderSearch3).DisposeWith(_disposables);
+
+        this.WhenAnyValue(x => x.SearchType1).Select(GetSearchOptions)
+            .ToPropertyEx(this, x => x.SearchOptions1).DisposeWith(_disposables);
+        this.WhenAnyValue(x => x.SearchType2).Select(GetSearchOptions)
+            .ToPropertyEx(this, x => x.SearchOptions2).DisposeWith(_disposables);
+        this.WhenAnyValue(x => x.SearchType3).Select(GetSearchOptions)
+            .ToPropertyEx(this, x => x.SearchOptions3).DisposeWith(_disposables);
 
         this.WhenAnyValue(x => x.SearchType1)
             .Select(type => type == NpcSearchType.Race)
@@ -3847,6 +3858,21 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                 return true;
         }
     }
+
+    private Func<IEnumerable<string?>>? GetSearchOptions(NpcSearchType type) => type switch
+    {
+        NpcSearchType.InAppearanceMod => GetAppearanceModSearchOptions,
+        NpcSearchType.ChosenInMod => () => _settings.SelectedAppearanceMods.Values.Select(choice => choice.ModName),
+        NpcSearchType.FromPlugin => () => AllNpcs.Select(npc => npc.NpcFormKey.ModKey)
+            .Distinct().Select(key => key.FileName.String),
+        _ => null
+    };
+
+    private IEnumerable<string> GetAppearanceModSearchOptions() =>
+        _lazyModsVm.Value.AllModSettings
+            .Where(mod => mod.NpcFormKeysToDisplayName.Count > 0)
+            .Select(mod => mod.DisplayName)
+            .Concat(_downloadedMugshotData.Values.SelectMany(mugshots => mugshots.Select(mugshot => mugshot.ModName)));
 
     private Func<VM_NpcsMenuSelection, bool>? BuildTextPredicate(NpcSearchType type, string searchText)
     {

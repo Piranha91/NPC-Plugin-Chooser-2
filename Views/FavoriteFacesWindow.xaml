@@ -21,6 +21,14 @@
     
     <Window.Resources>
         <local:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+        <local:IsNotNullConverter x:Key="IsNotNullConverter"/>
+        <Style TargetType="{x:Type local:FilterableSearchComboBox}" BasedOn="{StaticResource {x:Type ComboBox}}">
+            <Style.Triggers>
+                <Trigger Property="OptionsProvider" Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
         <local:WidthPercentageConverter x:Key="WidthPercentageConverter"/>
         <local:EnumDescriptionConverter x:Key="EnumDescConverter"/>
         <local:EnumMatchToBooleanConverter x:Key="EnumMatchToBooleanConverter"/>
@@ -107,6 +115,9 @@
                                         <DataTrigger Binding="{Binding IsGenderSearch1}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                                         <DataTrigger Binding="{Binding IsUniquenessSearch1}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                                         <DataTrigger Binding="{Binding IsGroupSearch1}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                        <DataTrigger Binding="{Binding SearchOptions1, Converter={StaticResource IsNotNullConverter}}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
                                         <DataTrigger Binding="{Binding IsRaceSearch1}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                                     </Style.Triggers>
                                 </Style>
@@ -120,6 +131,8 @@
                         </ComboBox>
                         <ComboBox VerticalAlignment="Center" ItemsSource="{Binding AvailableFavoriteGroups}" SelectedItem="{Binding SelectedGroupFilter1, Mode=TwoWay}" ToolTip="{loc:T Favorites.Search.GroupTooltip}" Visibility="{Binding IsGroupSearch1, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                         <ComboBox VerticalAlignment="Center" IsEditable="True" IsTextSearchEnabled="False" ItemsSource="{Binding AvailableRaces}" Text="{Binding SearchText1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="{loc:T Favorites.Search.RaceTooltip}" Visibility="{Binding IsRaceSearch1, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                        <local:FilterableSearchComboBox VerticalAlignment="Center" OptionsProvider="{Binding SearchOptions1}"
+                            Text="{Binding SearchText1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="{loc:T Favorites.Search.Term1Tooltip}"/>
                     </Grid>
                 </Grid>
 
@@ -139,6 +152,9 @@
                                         <DataTrigger Binding="{Binding IsGenderSearch2}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                                         <DataTrigger Binding="{Binding IsUniquenessSearch2}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                                         <DataTrigger Binding="{Binding IsGroupSearch2}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                        <DataTrigger Binding="{Binding SearchOptions2, Converter={StaticResource IsNotNullConverter}}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
                                         <DataTrigger Binding="{Binding IsRaceSearch2}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                                     </Style.Triggers>
                                 </Style>
@@ -152,6 +168,8 @@
                         </ComboBox>
                         <ComboBox VerticalAlignment="Center" ItemsSource="{Binding AvailableFavoriteGroups}" SelectedItem="{Binding SelectedGroupFilter2, Mode=TwoWay}" ToolTip="{loc:T Favorites.Search.GroupTooltip}" Visibility="{Binding IsGroupSearch2, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                         <ComboBox VerticalAlignment="Center" IsEditable="True" IsTextSearchEnabled="False" ItemsSource="{Binding AvailableRaces}" Text="{Binding SearchText2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="{loc:T Favorites.Search.RaceTooltip}" Visibility="{Binding IsRaceSearch2, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                        <local:FilterableSearchComboBox VerticalAlignment="Center" OptionsProvider="{Binding SearchOptions2}"
+                            Text="{Binding SearchText2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="{loc:T Favorites.Search.Term2Tooltip}"/>
                     </Grid>
                 </Grid>
 
@@ -171,6 +189,9 @@
                                         <DataTrigger Binding="{Binding IsGenderSearch3}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                                         <DataTrigger Binding="{Binding IsUniquenessSearch3}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                                         <DataTrigger Binding="{Binding IsGroupSearch3}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                        <DataTrigger Binding="{Binding SearchOptions3, Converter={StaticResource IsNotNullConverter}}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
                                         <DataTrigger Binding="{Binding IsRaceSearch3}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                                     </Style.Triggers>
                                 </Style>
@@ -184,6 +205,8 @@
                         </ComboBox>
                         <ComboBox VerticalAlignment="Center" ItemsSource="{Binding AvailableFavoriteGroups}" SelectedItem="{Binding SelectedGroupFilter3, Mode=TwoWay}" ToolTip="{loc:T Favorites.Search.GroupTooltip}" Visibility="{Binding IsGroupSearch3, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                         <ComboBox VerticalAlignment="Center" IsEditable="True" IsTextSearchEnabled="False" ItemsSource="{Binding AvailableRaces}" Text="{Binding SearchText3, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="{loc:T Favorites.Search.RaceTooltip}" Visibility="{Binding IsRaceSearch3, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                        <local:FilterableSearchComboBox VerticalAlignment="Center" OptionsProvider="{Binding SearchOptions3}"
+                            Text="{Binding SearchText3, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="{loc:T Favorites.Search.Term3Tooltip}"/>
                     </Grid>
                 </Grid>
 

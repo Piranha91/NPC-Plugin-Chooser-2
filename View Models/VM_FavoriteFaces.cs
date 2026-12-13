@@ -98,6 +98,10 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
     [ObservableAsProperty] public bool IsGroupSearch1 { get; }
     [ObservableAsProperty] public bool IsGroupSearch2 { get; }
     [ObservableAsProperty] public bool IsGroupSearch3 { get; }
+    [ObservableAsProperty] public Func<IEnumerable<string?>>? SearchOptions1 { get; }
+    [ObservableAsProperty] public Func<IEnumerable<string?>>? SearchOptions2 { get; }
+    [ObservableAsProperty] public Func<IEnumerable<string?>>? SearchOptions3 { get; }
+
     [ObservableAsProperty] public bool IsRaceSearch1 { get; }
     [ObservableAsProperty] public bool IsRaceSearch2 { get; }
     [ObservableAsProperty] public bool IsRaceSearch3 { get; }
@@ -283,6 +287,13 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
             .ToPropertyEx(this, x => x.IsGroupSearch2).DisposeWith(_disposables);
         this.WhenAnyValue(x => x.SearchType3).Select(t => t == FavoriteFaceSearchType.Group)
             .ToPropertyEx(this, x => x.IsGroupSearch3).DisposeWith(_disposables);
+        this.WhenAnyValue(x => x.SearchType1).Select(GetSearchOptions)
+            .ToPropertyEx(this, x => x.SearchOptions1).DisposeWith(_disposables);
+        this.WhenAnyValue(x => x.SearchType2).Select(GetSearchOptions)
+            .ToPropertyEx(this, x => x.SearchOptions2).DisposeWith(_disposables);
+        this.WhenAnyValue(x => x.SearchType3).Select(GetSearchOptions)
+            .ToPropertyEx(this, x => x.SearchOptions3).DisposeWith(_disposables);
+
         this.WhenAnyValue(x => x.SearchType1).Select(t => t == FavoriteFaceSearchType.Race)
             .ToPropertyEx(this, x => x.IsRaceSearch1).DisposeWith(_disposables);
         this.WhenAnyValue(x => x.SearchType2).Select(t => t == FavoriteFaceSearchType.Race)
@@ -449,6 +460,9 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
         var match = criterion;
         predicates.Add(inversion == FilterInversionType.IsNot ? m => !match(m) : match);
     }
+
+    private Func<IEnumerable<string?>>? GetSearchOptions(FavoriteFaceSearchType type) =>
+        type == FavoriteFaceSearchType.Mod ? () => FavoriteMugshots.Select(favorite => favorite.ModDisplayName) : null;
 
     private Func<VM_SummaryMugshot, bool>? BuildTextPredicate(FavoriteFaceSearchType type, string? searchText)
     {
