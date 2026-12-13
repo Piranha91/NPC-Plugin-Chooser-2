@@ -1280,6 +1280,13 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
                 }
 
                 var vms = new List<VM_ModsMenuMugshot>(affected.Count);
+                // Dispose tiles a cancelled load never added, so they don't stay subscribed to
+                // app-wide events. Slices are added in order.
+                int addedCount = 0;
+                using var disposeUnadded = Disposable.Create(() =>
+                {
+                    for (int k = addedCount; k < vms.Count; k++) vms[k].Dispose();
+                });
                 foreach (var (npcFormKey, issues, displayName) in affected)
                 {
                     if (token.IsCancellationRequested) return;
@@ -1346,6 +1353,7 @@ public class VM_ModIssues : ReactiveObject, ISearchFilterHost, IDisposable
                     {
                         if (token.IsCancellationRequested) return;
                         foreach (var vm in slice) CurrentModNpcMugshots.Add(vm);
+                        addedCount += slice.Count;
                         _refreshMugshotSizesSubject.OnNext(Unit.Default);
                     }, System.Windows.Threading.DispatcherPriority.Background, token);
                 }

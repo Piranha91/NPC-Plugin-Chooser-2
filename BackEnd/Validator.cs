@@ -967,10 +967,9 @@ public class Validator : OptionalUIModule
     /// </summary>
     private bool LinkResolves(FormKey key, Type? type)
     {
-        var linkCache = _environmentStateProvider.LinkCache;
-        if (linkCache == null) return true; // nothing to judge against; not this check's business
-        if (type != null && linkCache.TryResolve(key, type, out _)) return true;
-        return linkCache.TryResolve(key, out _);
+        // Identifier-only cache: an untyped resolve on LinkCache keeps every record in memory.
+        if (type != null && _environmentStateProvider.RecordExistsInLoadOrder(key, type)) return true;
+        return _environmentStateProvider.RecordExistsInLoadOrder(key, null);
     }
 
     /// <summary>

@@ -104,6 +104,23 @@ namespace NPC_Plugin_Chooser_2.BackEnd
             return null;
         }
 
+        /// <summary>The file TryGetPlugin would load for this key, without opening it.</summary>
+        public string? ResolvePluginPath(ModKey modKey, HashSet<string>? fallBackModFolderPaths)
+        {
+            return ResolveModKeyToPath(modKey, fallBackModFolderPaths);
+        }
+
+        /// <summary>True for a plugin LoadPlugins holds (UnloadPlugins disposes it).</summary>
+        public bool HoldsPlugin(ISkyrimModGetter plugin)
+        {
+            lock (_cacheLock)
+            {
+                foreach (var entry in _pluginCache.Values)
+                    if (ReferenceEquals(entry.Plugin, plugin)) return true;
+                return false;
+            }
+        }
+
         /// <summary>
         /// Gets a set of plugins for the given keys.
         /// It increments the reference count for each returned plugin.

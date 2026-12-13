@@ -1896,7 +1896,7 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
         _saveRequestSubject
             .Throttle(_saveThrottleTime, RxApp.TaskpoolScheduler)
             .ObserveOn(RxApp.MainThreadScheduler)
-            .Subscribe(_ => SaveSettings())
+            .Subscribe(_ => SaveSettings(writeInBackground: true))
             .DisposeWith(_disposables);
 
         this.WhenActivated(d =>
@@ -2382,10 +2382,13 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
 
         // Save first so the backup holds the current state (groups, selections, mod settings),
         // not whatever the last throttled autosave wrote.
-        SaveSettings();
         try
         {
-            File.Copy(SettingsFilePath, dialog.FileName, overwrite: true);
+            lock (SettingsFileLock)
+            {
+                SaveSettings();
+                File.Copy(SettingsFilePath, dialog.FileName, overwrite: true);
+            }
             ScrollableMessageBox.Show(L.F("Settings.Backup.BackedUp.Message", dialog.FileName), L.T("Settings.Backup.BackedUp.Title"));
         }
         catch (Exception ex)
@@ -2418,9 +2421,14 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
 
         try
         {
-            SaveSettings(); // current state → becomes the .bak below
-            JSONhandler<Settings>.WriteAllTextAtomic(SettingsFilePath, File.ReadAllText(dialog.FileName),
-                SettingsFilePath + ".bak");
+            // So a background autosave can't write between the restore and the flag.
+            lock (SettingsFileLock)
+            {
+                SaveSettings(); // current state → becomes the .bak below
+                JSONhandler<Settings>.WriteAllTextAtomic(SettingsFilePath, File.ReadAllText(dialog.FileName),
+                    SettingsFilePath + ".bak");
+                SuppressSettingsSaves = true;
+            }
         }
         catch (Exception ex)
         {
@@ -2428,11 +2436,14 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
             return;
         }
 
-        SuppressSettingsSaves = true;
         System.Windows.Application.Current.Shutdown();
     }
 
-    public void SaveSettings()
+    private static readonly object SettingsFileLock = new(); // one writer at a time
+
+    /// <param name="writeInBackground">For the autosave: serializing a large setup (28 MB of
+    /// JSON) took 0.4 to 0.6 s on the UI thread after every pick.</param>
+    public void SaveSettings(bool writeInBackground = false)
     {
         if (SuppressSettingsSaves) return;
         NPC_Plugin_Chooser_2.BackEnd.BsaContentsDiag.Log($"SaveSettings ENTER — env.Status={_environmentStateProvider.Status} _model.ModSettings.Count={_model.ModSettings.Count}");
@@ -2449,12 +2460,40 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
 
         string settingsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Settings.json");
         _model.ProgramVersion = App.ProgramVersion;
+        if (!writeInBackground)
+        {
+            lock (SettingsFileLock)
+            {
+                if (!SuppressSettingsSaves) WriteSettingsFile(settingsPath);
+            }
+            return;
+        }
+
+        Task.Run(() =>
+        {
+            // A collection the UI changes mid-serialization makes the serializer throw: retry.
+            // The exit save is synchronous, so the file always ends complete.
+            for (int attempt = 1; attempt <= 3; attempt++)
+            {
+                lock (SettingsFileLock)
+                {
+                    if (SuppressSettingsSaves) return;
+                    if (WriteSettingsFile(settingsPath)) return;
+                }
+                Thread.Sleep(500); // let the burst of UI changes that broke this attempt pass
+            }
+        });
+    }
+
+    private bool WriteSettingsFile(string settingsPath)
+    {
         JSONhandler<Settings>.SaveJSONFile(_model, settingsPath, out bool success, out string exception, keepBackup: true);
         if (!success)
         {
             // Maybe show a non-modal warning or log? Saving happens on exit.
             System.Diagnostics.Debug.WriteLine($"ERROR saving settings: {exception}");
         }
+        return success;
     }
 
     // --- Folder Selection Methods ---

@@ -105,6 +105,18 @@ public partial class RecordHandler
     // re-evaluated.
     private ConcurrentDictionary<ModKey, bool> _warmedPlugins = new();
 
+    // Every link cache built, by file path. _modLinkCaches has one entry per ModKey, so mods that
+    // ship different files under one plugin name kept replacing it and re-reading the file.
+    // Dropped only by ClearLinkCachesFor. Never holds LoadPlugins' plugins (UnloadPlugins disposes them).
+    private sealed class PathLinkCache(ISkyrimModGetter plugin,
+        ImmutableModLinkCache<ISkyrimMod, ISkyrimModGetter> cache, bool? warmed)
+    {
+        public ISkyrimModGetter Plugin { get; } = plugin;
+        public ImmutableModLinkCache<ISkyrimMod, ISkyrimModGetter> Cache { get; } = cache;
+        public bool? Warmed { get; } = warmed;
+    }
+    private readonly ConcurrentDictionary<string, PathLinkCache> _linkCachesByPath = new(StringComparer.OrdinalIgnoreCase);
+
     private readonly EnvironmentStateProvider _environmentStateProvider;
     private PluginProvider _pluginProvider;
     private readonly Settings _settings;
@@ -504,6 +516,12 @@ public partial class RecordHandler
 
     public void ClearLinkCachesFor(IEnumerable<ModKey> modKeys)
     {
+        EvictLinkCachesFor(modKeys, dropBuiltCaches: true);
+    }
+
+    /// <summary>Drops the ModKey entries, and the per-file store's too if asked.</summary>
+    private void EvictLinkCachesFor(IEnumerable<ModKey> modKeys, bool dropBuiltCaches = false)
+    {
         // The mod's list is read from the plugin instances cleared here.
         ClearModOverrideLists();
         // Scope snapshots hold the link caches removed below.
@@ -520,8 +538,19 @@ public partial class RecordHandler
                 _modLinkCachePlugins.TryRemove(modKey, out _);
                 _modLinkCaches.TryRemove(modKey, out _);
                 _warmedPlugins.TryRemove(modKey, out _);
+                // Under the store's write lock, so a running build can't put it back.
+                if (dropBuiltCaches)
+                {
+                    foreach (var path in _linkCachesByPath.Keys)
+                    {
+                        if (string.Equals(Path.GetFileName(path), modKey.FileName.String, StringComparison.OrdinalIgnoreCase))
+                            _linkCachesByPath.TryRemove(path, out _);
+                    }
+                }
             }
         }
+        // Again: a snapshot built during the removals could hold a removed cache.
+        InvalidateScopeSnapshots();
     }
 
     /// <summary>Normalizes a filesystem path for case-insensitive equality
@@ -568,7 +597,7 @@ public partial class RecordHandler
                             $"(unknown provenance); rebuilding from '{desiredSourcePath}'.");
             }
 
-            ClearLinkCachesFor(new[] { modKey });
+            EvictLinkCachesFor(new[] { modKey });
         }
     }
 
@@ -760,6 +789,12 @@ public partial class RecordHandler
                     InvalidateScopeSnapshots();
                 }
                 _warmedPlugins[modKey] = success;
+                if (_modLinkCacheSourcePaths.TryGetValue(modKey, out var warmedPath) &&
+                    _modLinkCaches.TryGetValue(modKey, out var warmedCache) && warmedCache != null &&
+                    _pluginProvider?.HoldsPlugin(plugin) != true)
+                {
+                    _linkCachesByPath[warmedPath] = new PathLinkCache(plugin, warmedCache, success);
+                }
             }
         }
         if (capturing)
@@ -771,9 +806,45 @@ public partial class RecordHandler
         return success && stillCurrent;
     }
 
-    private bool TryAddPluginToCaches(ModKey modKey, HashSet<string> fallBackModFolderNames)
+    private bool TryAddPluginToCaches(ModKey modKey, HashSet<string> fallBackModFolderNames) =>
+        TryAddPluginToCaches(modKey, fallBackModFolderNames, out _);
+
+    /// <summary>Points the entry at the cache of the file these folders resolve to and returns that
+    /// cache (use it, not the shared entry, which another mod's lookup may repoint).</summary>
+    private bool TryAddPluginToCaches(ModKey modKey, HashSet<string> fallBackModFolderNames,
+        out ImmutableModLinkCache<ISkyrimMod, ISkyrimModGetter>? cache)
     {
         bool capturing = RenderLogCapture.IsCapturing;
+
+        // Without opening the file: the entry already wraps it, or the per-file store has it.
+        string? quickPath = _pluginProvider.ResolvePluginPath(modKey, fallBackModFolderNames);
+        if (quickPath != null)
+        {
+            string normalized = NormalizePath(quickPath);
+            lock (GetModLinkCacheLock(modKey))
+            {
+                if (_modLinkCacheSourcePaths.TryGetValue(modKey, out var currentPath) &&
+                    string.Equals(currentPath, normalized, StringComparison.OrdinalIgnoreCase) &&
+                    _modLinkCaches.TryGetValue(modKey, out cache) && cache != null)
+                {
+                    if (capturing) TraceLookup($"TryAddPluginToCaches mk={modKey.FileName} -> CACHED-OK {quickPath}");
+                    return true;
+                }
+                if (_linkCachesByPath.TryGetValue(normalized, out var built))
+                {
+                    // No snapshot changes: each holds the cache of its own file.
+                    ClearModOverrideLists();
+                    _modLinkCacheSourcePaths[modKey] = normalized;
+                    _modLinkCachePlugins[modKey] = built.Plugin;
+                    _modLinkCaches[modKey] = built.Cache;
+                    if (built.Warmed is bool warmed) _warmedPlugins[modKey] = warmed;
+                    else _warmedPlugins.TryRemove(modKey, out _);
+                    if (capturing) TraceLookup($"TryAddPluginToCaches mk={modKey.FileName} -> REUSED-BY-PATH {quickPath}");
+                    cache = built.Cache;
+                    return true;
+                }
+            }
+        }
 
         // Resolve the desired source path UP FRONT. PluginProvider checks
         // fallBackModFolderNames first, then the data folder. We use the
@@ -851,6 +922,11 @@ public partial class RecordHandler
             });
 
             _modLinkCacheSourcePaths.TryGetValue(modKey, out cachedPathAfterBuild);
+            if (factoryRan && linkCache != null && loadedPlugin != null && cachedPathAfterBuild != null &&
+                _pluginProvider?.HoldsPlugin(loadedPlugin) != true)
+            {
+                _linkCachesByPath[cachedPathAfterBuild] = new PathLinkCache(loadedPlugin, linkCache, null);
+            }
         }
 
         if (capturing)
@@ -931,6 +1007,7 @@ public partial class RecordHandler
         }
 
         // The method succeeds if the linkCache is not null (either it existed before or was successfully created).
+        cache = linkCache;
         return linkCache != null;
     }
 
@@ -1510,12 +1587,12 @@ public partial class RecordHandler
     public bool TryGetRecordGetterFromMod(IFormLinkGetter formLink, ModKey modKey, HashSet<string> fallBackModFolderNames, RecordLookupFallBack fallbackMode, out IMajorRecordGetter? record)
     {
         bool capturing = RenderLogCapture.IsCapturing;
-        if (TryAddPluginToCaches(modKey, fallBackModFolderNames))
+        if (TryAddPluginToCaches(modKey, fallBackModFolderNames, out var scopedCache))
         {
-            // TryGetValue (not the indexer): a sibling mod's eviction can
-            // remove or null the entry between the build above and this read.
+            // The cache this call resolved, not a re-read of the shared entry: a sibling mod's
+            // lookup can repoint or evict that entry between the build above and this read.
             IMajorRecordGetter? modRecord = null;
-            bool resolved = _modLinkCaches.TryGetValue(modKey, out var scopedCache) && scopedCache != null &&
+            bool resolved = scopedCache != null &&
                             scopedCache.TryResolve(formLink, out modRecord) && modRecord is not null;
 
             // Cold-ESL recovery: if the lookup missed but the FormKey's
@@ -1533,7 +1610,8 @@ public partial class RecordHandler
                 bool warmed = TryWarmPlugin(modKey);
                 if (warmed)
                 {
-                    bool retryResolved = _modLinkCaches.TryGetValue(modKey, out var warmedCache) && warmedCache != null &&
+                    // Not the shared entry: another mod may have repointed it meanwhile.
+                    bool retryResolved = TryAddPluginToCaches(modKey, fallBackModFolderNames, out var warmedCache) && warmedCache != null &&
                                          warmedCache.TryResolve(formLink, out modRecord) && modRecord is not null;
                     if (capturing) TraceLookup($"  post-warmup retry on {modKey.FileName}: TryResolve={retryResolved}");
                     if (retryResolved && !resolved)

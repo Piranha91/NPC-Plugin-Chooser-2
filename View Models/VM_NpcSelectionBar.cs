@@ -5557,8 +5557,9 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                 if (visited.Count > MaxScreenedDependencyRecords) return true;
                 if (implicitRecords.Contains(link.FormKey)) continue;
 
-                // Resolvable in the load order: patching leaves the reference as-is.
-                if (linkCache.TryResolve(link, out _)) continue;
+                // Resolvable in the load order: patching leaves the reference as-is. Identifier-only
+                // cache: script property links are untyped, and those index every record.
+                if (_environmentStateProvider.RecordExistsInLoadOrder(link.FormKey, link.Type)) continue;
 
                 // Not in the load order: patching must merge it in from the mod's own plugins.
                 bool mergeable = modKeySet.Contains(link.FormKey.ModKey) || candidate.HandleInjectedRecords;
