@@ -2384,7 +2384,7 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
         // not whatever the last throttled autosave wrote.
         try
         {
-            lock (SettingsFileLock)
+            lock (SettingsWriter.SyncRoot)
             {
                 SaveSettings();
                 File.Copy(SettingsFilePath, dialog.FileName, overwrite: true);
@@ -2422,11 +2422,12 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
         try
         {
             // So a background autosave can't write between the restore and the flag.
-            lock (SettingsFileLock)
+            lock (SettingsWriter.SyncRoot)
             {
                 SaveSettings(); // current state → becomes the .bak below
                 JSONhandler<Settings>.WriteAllTextAtomic(SettingsFilePath, File.ReadAllText(dialog.FileName),
                     SettingsFilePath + ".bak");
+                SettingsWriter.CancelPending();
                 SuppressSettingsSaves = true;
             }
         }
@@ -2439,10 +2440,10 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
         System.Windows.Application.Current.Shutdown();
     }
 
-    private static readonly object SettingsFileLock = new(); // one writer at a time
+    private static readonly SettingsFileWriter SettingsWriter = new(SettingsFilePath);
 
-    /// <param name="writeInBackground">For the autosave: serializing a large setup (28 MB of
-    /// JSON) took 0.4 to 0.6 s on the UI thread after every pick.</param>
+    /// <summary>Capture the live settings on the UI thread. Only the atomic file write
+    /// may run later, so UI edits cannot change a save in progress.</summary>
     public void SaveSettings(bool writeInBackground = false)
     {
         if (SuppressSettingsSaves) return;
@@ -2458,42 +2459,11 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
             new HashSet<ModKey>(ImportFromLoadOrderExclusionSelectorViewModel.SaveToModel());
         _lazyModListVM.Value.SaveModSettingsToModel();
 
-        string settingsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Settings.json");
         _model.ProgramVersion = App.ProgramVersion;
-        if (!writeInBackground)
-        {
-            lock (SettingsFileLock)
-            {
-                if (!SuppressSettingsSaves) WriteSettingsFile(settingsPath);
-            }
-            return;
-        }
-
-        Task.Run(() =>
-        {
-            // A collection the UI changes mid-serialization makes the serializer throw: retry.
-            // The exit save is synchronous, so the file always ends complete.
-            for (int attempt = 1; attempt <= 3; attempt++)
-            {
-                lock (SettingsFileLock)
-                {
-                    if (SuppressSettingsSaves) return;
-                    if (WriteSettingsFile(settingsPath)) return;
-                }
-                Thread.Sleep(500); // let the burst of UI changes that broke this attempt pass
-            }
-        });
-    }
-
-    private bool WriteSettingsFile(string settingsPath)
-    {
-        JSONhandler<Settings>.SaveJSONFile(_model, settingsPath, out bool success, out string exception, keepBackup: true);
-        if (!success)
-        {
-            // Maybe show a non-modal warning or log? Saving happens on exit.
-            System.Diagnostics.Debug.WriteLine($"ERROR saving settings: {exception}");
-        }
-        return success;
+        var write = SettingsWriter.Prepare(_model);
+        if (write == null) return;
+        if (writeInBackground) _ = Task.Run(write);
+        else write();
     }
 
     // --- Folder Selection Methods ---
