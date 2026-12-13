@@ -93,7 +93,7 @@ public class FavoriteFacesTileTests
             foreach (var t in tiles) await WaitForImageAsync(t);
 
             new ImagePacker().FitOriginalImagesToContainer(
-                new System.Collections.ObjectModel.ObservableCollection<IHasMugshotImage>(tiles), 1000, 1000, 5, normalizeAndCropImages: true);
+                new System.Collections.ObjectModel.ObservableCollection<IHasMugshotImage>(tiles), 500, 500, 5, normalizeAndCropImages: true);
 
             // Cropped to the common 750x750 shape at the reduced width, not stretched to 750 px.
             var cropped = (BitmapSource)tiles[2].MugshotSource!;
@@ -101,6 +101,15 @@ public class FavoriteFacesTileTests
             cropped.PixelHeight.Should().Be(VM_SummaryMugshot.ThumbnailDecodeWidth);
             tiles[2].OriginalPixelWidth.Should().Be(750);
             tiles[2].ImageWidth.Should().Be(tiles[0].ImageWidth);
+            tiles[2].CreateFullScreenImage().ImagePath.Should().Be(wide);
+
+            // On zoom, read the original file and preserve the square crop at full resolution.
+            tiles[2].ImageWidth = 600;
+            for (int i = 0; i < 200 && ReferenceEquals(tiles[2].MugshotSource, cropped); i++) await Task.Delay(25);
+            var full = (BitmapSource)tiles[2].MugshotSource!;
+            full.PixelWidth.Should().Be(750);
+            full.PixelHeight.Should().Be(750);
+            tiles[2].CreateFullScreenImage().MugshotSource.Should().BeSameAs(full);
             foreach (var t in tiles) t.Dispose();
         });
     }

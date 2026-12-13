@@ -26,7 +26,25 @@ namespace NPC_Plugin_Chooser_2.View_Models;
         /// <summary>Tiles show at about 250 px; a full 750 px mugshot costs 2.25 MB.</summary>
         internal const int ThumbnailDecodeWidth = 384;
         private ImageSource? _thumbnail; // MugshotSource while it is a reduced decode of ImagePath
-        private bool _fullImageRequested;
+        private (int Width, int Height)? _thumbnailCrop;
+        private ImageSource? _pendingThumbnail;
+
+        // The packer replaces the bitmap. Only transfer the thumbnail identity if the
+        // source is still the reduced file decode, never a generated or downloaded face.
+        internal void TrackCroppedThumbnail(ImageSource? source, BitmapSource crop, int width, int height)
+        {
+            if (source == null || !ReferenceEquals(source, _thumbnail)) return;
+            _thumbnail = crop;
+            _thumbnailCrop = (width, height);
+        }
+
+        internal VM_FullScreenImage CreateFullScreenImage()
+        {
+            var source = MugshotSource;
+            return source == null || (ReferenceEquals(source, _thumbnail) && File.Exists(ImagePath))
+                ? new VM_FullScreenImage(ImagePath)
+                : new VM_FullScreenImage(source);
+        }
 
         /// <summary>Decodes at once: 1,500 favorites starting 1,500 decodes starved the thread pool.</summary>
         private static readonly SemaphoreSlim DecodeSlots = new(Math.Max(2, Environment.ProcessorCount / 2));
@@ -95,9 +113,10 @@ namespace NPC_Plugin_Chooser_2.View_Models;
 
         private async Task LoadFullImageAsync()
         {
-            if (_fullImageRequested) return;
-            _fullImageRequested = true;
             var thumbnail = _thumbnail;
+            if (thumbnail == null || ReferenceEquals(_pendingThumbnail, thumbnail)) return;
+            _pendingThumbnail = thumbnail;
+            var crop = _thumbnailCrop;
             string path = ImagePath;
             await DecodeSlots.WaitAsync();
             try
@@ -112,11 +131,12 @@ namespace NPC_Plugin_Chooser_2.View_Models;
                     bmp.StreamSource = stream;
                     bmp.EndInit();
                     bmp.Freeze();
-                    return bmp;
+                    return crop is { } size ? ImagePacker.CenterCrop(bmp, size.Width, size.Height) : bmp;
                 });
                 if (_disposed || !ReferenceEquals(MugshotSource, thumbnail)) return;
-                MugshotSource = full;
                 _thumbnail = null;
+                _thumbnailCrop = null;
+                MugshotSource = full;
             }
             catch (Exception ex)
             {
@@ -124,6 +144,7 @@ namespace NPC_Plugin_Chooser_2.View_Models;
             }
             finally
             {
+                if (ReferenceEquals(_pendingThumbnail, thumbnail)) _pendingThumbnail = null;
                 DecodeSlots.Release();
             }
         }

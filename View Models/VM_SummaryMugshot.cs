@@ -156,12 +156,7 @@ namespace NPC_Plugin_Chooser_2.View_Models;
             // Command Implementations
             ToggleFullScreenCommand = ReactiveCommand.Create(() =>
             {
-                // Prioritize the in-memory source if it exists, otherwise fall back to the path
-                // (always for a reduced decode).
-                bool isThumbnail = MugshotSource != null && ReferenceEquals(MugshotSource, _thumbnail) && File.Exists(ImagePath);
-                var fullScreenVM = MugshotSource != null && !isThumbnail
-                    ? new VM_FullScreenImage(MugshotSource) 
-                    : new VM_FullScreenImage(ImagePath);
+                var fullScreenVM = CreateFullScreenImage();
 
                 var fullScreenView = Locator.Current.GetService<IViewFor<VM_FullScreenImage>>() as Window;
                 if (fullScreenView != null)

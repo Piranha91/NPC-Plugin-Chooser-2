@@ -104,6 +104,8 @@ public class ImagePacker
                             Math.Max(1, (int)Math.Round(modePixelSize.Height * cropScale)));
                         // Keep a real image that landed meanwhile, not a cropped placeholder.
                         if (!ReferenceEquals(img.MugshotSource, shown)) continue;
+                        if (img is VM_SummaryMugshot summary)
+                            summary.TrackCroppedThumbnail(shown, cropped, modePixelSize.Width, modePixelSize.Height);
                         img.MugshotSource = cropped;
                         img.OriginalPixelWidth = modePixelSize.Width;
                         img.OriginalPixelHeight = modePixelSize.Height;
@@ -260,12 +262,7 @@ public class ImagePacker
     /// </summary>
     internal static BitmapSource CenterCropResize(BitmapSource source, int targetWidth, int targetHeight)
     {
-        int sw = source.PixelWidth, sh = source.PixelHeight;
-        double scale = Math.Max(targetWidth / (double)sw, targetHeight / (double)sh);
-        int cropW = Math.Clamp((int)Math.Round(targetWidth / scale), 1, sw);
-        int cropH = Math.Clamp((int)Math.Round(targetHeight / scale), 1, sh);
-        var cropped = new CroppedBitmap(source, new Int32Rect((sw - cropW) / 2, (sh - cropH) / 2, cropW, cropH));
-        cropped.Freeze();
+        var cropped = CenterCrop(source, targetWidth, targetHeight);
 
         // BitmapScalingMode must sit on a DrawingGroup: set on the DrawingVisual it is ignored
         // (measured; Fant and NearestNeighbor rendered identically). The explicit DIP rect makes
@@ -285,6 +282,18 @@ public class ImagePacker
         target.Render(visual);
         target.Freeze();
         return target;
+    }
+
+    // The full-size version of a thumbnail needs the same framing at native resolution.
+    internal static BitmapSource CenterCrop(BitmapSource source, int targetWidth, int targetHeight)
+    {
+        int sw = source.PixelWidth, sh = source.PixelHeight;
+        double scale = Math.Max(targetWidth / (double)sw, targetHeight / (double)sh);
+        int cropW = Math.Clamp((int)Math.Round(targetWidth / scale), 1, sw);
+        int cropH = Math.Clamp((int)Math.Round(targetHeight / scale), 1, sh);
+        var cropped = new CroppedBitmap(source, new Int32Rect((sw - cropW) / 2, (sh - cropH) / 2, cropW, cropH));
+        cropped.Freeze();
+        return cropped;
     }
 
     private bool CanPackAll(List<(double Width, double Height)> baseContentSizes, double packerScale,
