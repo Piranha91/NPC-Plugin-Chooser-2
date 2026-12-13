@@ -27,7 +27,7 @@ using NPC_Plugin_Chooser_2.Models;
 namespace NPC_Plugin_Chooser_2.View_Models;
 
     [DebuggerDisplay("{NpcDisplayName} -> {ModDisplayName}")]
-    public class VM_SummaryMugshot : ReactiveObject, IHasMugshotImage, IDisposable
+    public partial class VM_SummaryMugshot : ReactiveObject, IHasMugshotImage, IDisposable
     {
         private readonly CompositeDisposable _disposables = new();
         private readonly Lazy<VM_MainWindow> _lazyMainWindowVm;
@@ -128,6 +128,8 @@ namespace NPC_Plugin_Chooser_2.View_Models;
             // Asynchronously load the initial image (placeholder or real) without blocking the constructor.
             _ = LoadInitialImageAsync(); 
             
+            WatchForFullImage();
+
             this.WhenAnyValue(x => x.ModPageUrls.Count).Select(count => count > 0).ToPropertyEx(this, x => x.CanVisitModPage).DisposeWith(_disposables);
             this.WhenAnyValue(x => x.ModPageUrls.Count).Select(count => count == 1).ToPropertyEx(this, x => x.HasSingleModPage).DisposeWith(_disposables);
             VisitModPageCommand = ReactiveCommand.Create<string>(Auxilliary.OpenUrl).DisposeWith(_disposables);;
@@ -155,7 +157,9 @@ namespace NPC_Plugin_Chooser_2.View_Models;
             ToggleFullScreenCommand = ReactiveCommand.Create(() =>
             {
                 // Prioritize the in-memory source if it exists, otherwise fall back to the path
-                var fullScreenVM = MugshotSource != null 
+                // (always for a reduced decode).
+                bool isThumbnail = MugshotSource != null && ReferenceEquals(MugshotSource, _thumbnail) && File.Exists(ImagePath);
+                var fullScreenVM = MugshotSource != null && !isThumbnail
                     ? new VM_FullScreenImage(MugshotSource) 
                     : new VM_FullScreenImage(ImagePath);
 
@@ -187,7 +191,7 @@ namespace NPC_Plugin_Chooser_2.View_Models;
             }).DisposeWith(_disposables);
         }
         
-        public async Task LoadInitialImageAsync()
+        private async Task LoadInitialImageCoreAsync()
         {
             if (MugshotSource != null) return; // Already loaded
 
@@ -204,21 +208,26 @@ namespace NPC_Plugin_Chooser_2.View_Models;
             try
             {
                 // Load bitmap and dimensions on a background thread
-                var (bitmap, dims) = await Task.Run(() =>
+                var (bitmap, dims, reduced) = await Task.Run(() =>
                 {
+                    // From the header: packing still sees the full size.
+                    var dimensions = ImagePacker.GetImageDimensions(pathToLoad);
+                    bool reduce = dimensions.PixelWidth > ThumbnailDecodeWidth;
                     var bmp = new BitmapImage();
                     using (var stream = new FileStream(pathToLoad, FileMode.Open, FileAccess.Read, FileShare.Read))
                     {
                         bmp.BeginInit();
                         bmp.CacheOption = BitmapCacheOption.OnLoad;
                         bmp.StreamSource = stream;
+                        if (reduce) bmp.DecodePixelWidth = ThumbnailDecodeWidth;
                         bmp.EndInit();
                     }
                     bmp.Freeze();
-                    
-                    var dimensions = ImagePacker.GetImageDimensions(pathToLoad);
-                    return (bmp, dimensions);
+                    return (bmp, dimensions, reduce);
                 });
+
+                // A real image landed while this decoded: keep it, not the placeholder.
+                if (MugshotSource != null) return;
                 
                 // Assign results back on the UI thread
                 MugshotSource = bitmap;
@@ -229,6 +238,9 @@ namespace NPC_Plugin_Chooser_2.View_Models;
                 OriginalDipDiagonal = Math.Sqrt(dims.DipWidth * dims.DipWidth + dims.DipHeight * dims.DipHeight);
                 ImageWidth = OriginalDipWidth;
                 ImageHeight = OriginalDipHeight;
+                // After the width above, so only a wider packed or zoomed tile loads the full image.
+                _thumbnail = reduced && pathToLoad == ImagePath ? bitmap : null;
+                IsInitialImageLoaded = true;
             }
             catch (Exception ex)
             {
@@ -344,6 +356,8 @@ namespace NPC_Plugin_Chooser_2.View_Models;
             this.MugshotSource = bitmap;
             this.ImagePath = path;
             this.HasMugshot = true;
+
+            SizeFromFileIfUnsized(path);
         }
     
         private void SetImageSourceFromMemory(byte[] imageData)
@@ -377,10 +391,14 @@ namespace NPC_Plugin_Chooser_2.View_Models;
             OriginalDipWidth = width;
             OriginalDipHeight = height;
             OriginalDipDiagonal = Math.Sqrt(OriginalDipWidth * OriginalDipWidth + OriginalDipHeight * OriginalDipHeight);
+            ShowAtNativeSizeIfUnsized();
         }
+
+        private volatile bool _disposed;
 
         public void Dispose()
         {
+            _disposed = true;
             _disposables.Dispose();
         }
     }

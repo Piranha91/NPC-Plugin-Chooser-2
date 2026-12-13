@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Disposables;
@@ -9,6 +8,7 @@ using System.Reactive.Linq;
 using System.Windows;
 using Mutagen.Bethesda.Plugins;
 using NPC_Plugin_Chooser_2.Models;
+using NPC_Plugin_Chooser_2.BackEnd;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 
@@ -29,7 +29,7 @@ public class VM_NpcShareTargetSelector : ReactiveObject, IDisposable
 
     [Reactive] public string SearchText { get; set; } = string.Empty;
     [Reactive] public NpcSearchType SearchType { get; set; } = NpcSearchType.Name;
-    public ObservableCollection<VM_NpcsMenuSelection> FilteredNpcs { get; } = new();
+    public BulkObservableCollection<VM_NpcsMenuSelection> FilteredNpcs { get; } = new();
     [Reactive] public VM_NpcsMenuSelection? SelectedNpc { get; set; }
 
     public Array AvailableSearchTypes => Enum.GetValues(typeof(NpcSearchType))
@@ -71,6 +71,7 @@ public class VM_NpcShareTargetSelector : ReactiveObject, IDisposable
         }
 
         this.WhenAnyValue(x => x.SearchText, x => x.SearchType)
+            .Skip(1) // the constructor filters once below
             .Throttle(TimeSpan.FromMilliseconds(200))
             .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(_ => ApplyFilter())
@@ -102,11 +103,7 @@ public class VM_NpcShareTargetSelector : ReactiveObject, IDisposable
 
     private void ApplyFilter()
     {
-        FilteredNpcs.Clear();
-        foreach (var item in Filter(_allNpcs).OrderBy(n => n.DisplayName))
-        {
-            FilteredNpcs.Add(item);
-        }
+        FilteredNpcs.ReplaceAll(Filter(_allNpcs).OrderBy(n => n.DisplayName));
 
         // The exclusion normally needs no explanation, but a search that matches ONLY the
         // excluded NPC leaves an empty list that looks like a bug. Say why in exactly that case.

@@ -44,6 +44,14 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
     private readonly FavoriteMugshotFactory _favoriteMugshotFactory;
     private readonly CompositeDisposable _disposables = new();
     private CancellationTokenSource? _imageLoadCts;
+    private readonly SerialDisposable _tileSizeWatch = new();
+    private bool _loadingFavorites;
+
+    // Call after any change to Settings.FavoriteFaces (UI thread): open Favorites windows and the
+    // mugshot menus in the NPC and Mods views follow it.
+    private static readonly Subject<Unit> FavoritesChangedSubject = new();
+    public static IObservable<Unit> FavoritesChanged => FavoritesChangedSubject;
+    public static void NotifyFavoritesChanged() => FavoritesChangedSubject.OnNext(Unit.Default);
 
     public ViewModelActivator Activator { get; } = new();
     public FavoriteFacesMode Mode { get; }
@@ -51,8 +59,9 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
     public bool IsApplyMode => Mode == FavoriteFacesMode.Apply;
 
     // UI Properties
-    public ObservableCollection<VM_SummaryMugshot> FavoriteMugshots { get; } = new();
-    public ObservableCollection<VM_SummaryMugshot> FilteredFavoriteMugshots { get; } = new();
+    // One notification per load or filter pass instead of one per favorite.
+    public BulkObservableCollection<VM_SummaryMugshot> FavoriteMugshots { get; } = new();
+    public BulkObservableCollection<VM_SummaryMugshot> FilteredFavoriteMugshots { get; } = new();
     [Reactive] public VM_SummaryMugshot? SelectedMugshot { get; set; }
     [Reactive] public VM_NpcsMenuSelection? CurrentTargetNpc { get; private set; }
 
@@ -346,6 +355,11 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
         // Also refresh filters when the source collection changes
         FavoriteMugshots.CollectionChanged += (s, e) => ApplyFilters();
 
+        FavoritesChangedSubject
+            .ObserveOn(RxApp.MainThreadScheduler)
+            .Subscribe(_ => SyncWithSettings())
+            .DisposeWith(_disposables);
+
         this.WhenActivated((CompositeDisposable d) => { LoadFavoritesAsync().ConfigureAwait(false); });
     }
 
@@ -396,13 +410,10 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
                 : FavoriteMugshots.Where(m => predicates.Any(p => p(m)));
         }
 
-        var filtered = results.ToList();
-
-        FilteredFavoriteMugshots.Clear();
-        foreach (var item in filtered)
-        {
-            FilteredFavoriteMugshots.Add(item);
-        }
+        var shown = results.ToList();
+        var shownSet = new HashSet<VM_SummaryMugshot>(shown);
+        foreach (var m in FavoriteMugshots) m.IsFilteredIn = shownSet.Contains(m);
+        FilteredFavoriteMugshots.ReplaceAll(shown);
 
         // Trigger image size refresh after filtering
         if (!IsZoomLocked && !HasUserManuallyZoomed)
@@ -748,7 +759,11 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
             if (_settings.FavoriteFaces.Add((npcFormKey, modSetting.DisplayName))) added++;
         }
 
-        if (added > 0) ReloadAfterBatchChange();
+        if (added > 0)
+        {
+            ReloadAfterBatchChange();
+            NotifyFavoritesChanged(); // other open Favorites windows
+        }
 
         int alreadyPresent = modSetting.NpcFormKeysToDisplayName.Count - added;
         ScrollableMessageBox.Show(
@@ -786,6 +801,7 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
 
         UpdateAvailableFavoriteGroups();
         ReloadAfterBatchChange();
+        NotifyFavoritesChanged(); // other open Favorites windows
     }
 
     /// <summary>Rebuilds the mugshot list after a batch change, dropping the now-stale selection.</summary>
@@ -802,58 +818,156 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
         _imageLoadCts?.Cancel();
         _imageLoadCts = new CancellationTokenSource();
         var token = _imageLoadCts.Token;
+        _loadingFavorites = true;
         
-        await Task.Run(() =>
+        try
         {
-            var npcViewModelMap = _npcsViewModel.AllNpcs.ToDictionary(npc => npc.NpcFormKey);
-            string placeholderPath = Path.Combine(AppContext.BaseDirectory, @"Resources\No Mugshot.png");
-            var favorites = new List<VM_SummaryMugshot>();
-
-            foreach (var (sourceNpcKey, modName) in _settings.FavoriteFaces.OrderBy(f => f.ModName)
-                         .ThenBy(f => f.NpcFormKey.ToString()))
+            await Task.Run(() =>
             {
-                string sourceNpcName = npcViewModelMap.TryGetValue(sourceNpcKey, out var sNpc)
-                    ? sNpc.DisplayName
-                    : sourceNpcKey.ToString();
-                string imagePath = _npcsViewModel.GetMugshotPathForNpc(modName, sourceNpcKey) ?? placeholderPath;
-                bool hasMugshot = !imagePath.Equals(placeholderPath, StringComparison.OrdinalIgnoreCase);
+                var npcViewModelMap = _npcsViewModel.AllNpcs.ToDictionary(npc => npc.NpcFormKey);
+                var favorites = new List<VM_SummaryMugshot>();
 
-                var modSetting = _modsViewModel.AllModSettings.FirstOrDefault(m =>
-                    m.DisplayName.Equals(modName, StringComparison.OrdinalIgnoreCase));
-                bool hasNoData = (modSetting == null ||
-                                  (!modSetting.CorrespondingFolderPaths.Any() && !modSetting.IsAutoGenerated));
-                
-                var favVM = _favoriteMugshotFactory(
-                    imagePath, sourceNpcKey, sourceNpcKey, sourceNpcName, modName, sourceNpcName,
-                    false, false, false, "", hasNoData, "", 
-                    hasMugshot, modSetting);
-
-                favorites.Add(favVM);
-            }
-            if (token.IsCancellationRequested) return;
-
-            // Switch to UI thread to update collection
-            RxApp.MainThreadScheduler.Schedule(() =>
-            {
-                if (token.IsCancellationRequested) return;
-                FavoriteMugshots.Clear();
-                foreach (var fav in favorites) FavoriteMugshots.Add(fav);
-                
-                // ApplyFilters will be triggered by CollectionChanged, but call it explicitly to ensure it runs
-                ApplyFilters();
-                _refreshImageSizesSubject.OnNext(Unit.Default);
-
-                // Asynchronously load the actual image sources
-                Task.Run(async () =>
+                foreach (var (sourceNpcKey, modName) in _settings.FavoriteFaces.OrderBy(f => f.ModName)
+                             .ThenBy(f => f.NpcFormKey.ToString()))
                 {
-                    foreach (var vm in FavoriteMugshots)
+                    favorites.Add(BuildFavoriteTile(sourceNpcKey, modName, npcViewModelMap));
+                }
+                // Superseded: dispose the tiles so their queued decodes are skipped.
+                if (token.IsCancellationRequested) { foreach (var f in favorites) f.Dispose(); return; }
+
+                // Switch to UI thread to update collection
+                RxApp.MainThreadScheduler.Schedule(() =>
+                {
+                    if (token.IsCancellationRequested) { foreach (var f in favorites) f.Dispose(); return; }
+                    // One Reset: CollectionChanged runs ApplyFilters once for the whole list.
+                    var replaced = FavoriteMugshots.ToList();
+                    FavoriteMugshots.ReplaceAll(favorites);
+                    foreach (var old in replaced) old.Dispose();
+                    _loadingFavorites = false;
+                    _refreshImageSizesSubject.OnNext(Unit.Default);
+                    WatchTileSizes();
+                    // Favorites toggled elsewhere while this list was being built.
+                    SyncWithSettings();
+
+                    // Load the real images of this load's own list (SyncWithSettings loads its own).
+                    Task.Run(async () =>
                     {
-                        if (token.IsCancellationRequested) break;
-                        await vm.LoadRealImageAsync(token);
-                    }
-                }, token);
+                        foreach (var vm in favorites)
+                        {
+                            if (token.IsCancellationRequested) break;
+                            await vm.LoadRealImageAsync(token);
+                        }
+                    }, token);
+                });
             });
-        });
+        }
+        catch (Exception ex)
+        {
+            // Otherwise a failed load would leave live updates off for good.
+            Debug.WriteLine($"VM_FavoriteFaces.LoadFavoritesAsync failed: {ex}");
+            if (!token.IsCancellationRequested)
+            {
+                _loadingFavorites = false;
+                SyncWithSettings();
+            }
+        }
+    }
+
+    private VM_SummaryMugshot BuildFavoriteTile(FormKey sourceNpcKey, string modName,
+        IReadOnlyDictionary<FormKey, VM_NpcsMenuSelection> npcViewModelMap)
+    {
+        string placeholderPath = Path.Combine(AppContext.BaseDirectory, @"Resources\No Mugshot.png");
+        string sourceNpcName = npcViewModelMap.TryGetValue(sourceNpcKey, out var sNpc)
+            ? sNpc.DisplayName
+            : sourceNpcKey.ToString();
+        string imagePath = _npcsViewModel.GetMugshotPathForNpc(modName, sourceNpcKey) ?? placeholderPath;
+        bool hasMugshot = !imagePath.Equals(placeholderPath, StringComparison.OrdinalIgnoreCase);
+
+        var modSetting = _modsViewModel.AllModSettings.FirstOrDefault(m =>
+            m.DisplayName.Equals(modName, StringComparison.OrdinalIgnoreCase));
+        bool hasNoData = (modSetting == null ||
+                          (!modSetting.CorrespondingFolderPaths.Any() && !modSetting.IsAutoGenerated));
+
+        return _favoriteMugshotFactory(
+            imagePath, sourceNpcKey, sourceNpcKey, sourceNpcName, modName, sourceNpcName,
+            false, false, false, "", hasNoData, "",
+            hasMugshot, modSetting);
+    }
+
+    /// <summary>Tiles decode a few at a time, mostly after the first fit: fit again as they land.</summary>
+    private void WatchTileSizes()
+    {
+        _tileSizeWatch.Disposable = FavoriteMugshots.ToList()
+            .Select(f => f.WhenAnyValue(x => x.IsInitialImageLoaded).Where(loaded => loaded))
+            .Merge()
+            .Throttle(TimeSpan.FromMilliseconds(300))
+            .ObserveOn(RxApp.MainThreadScheduler)
+            .Subscribe(_ => _refreshImageSizesSubject.OnNext(Unit.Default));
+    }
+
+    /// <summary>Adds and drops tiles to match Settings.FavoriteFaces after a change made elsewhere,
+    /// keeping the other tiles.</summary>
+    private void SyncWithSettings()
+    {
+        if (_loadingFavorites) return; // the load ends with a sync of its own
+
+        var shown = FavoriteMugshots.Select(m => (m.TargetNpcFormKey, m.ModDisplayName)).ToHashSet();
+        var gone = FavoriteMugshots
+            .Where(m => !_settings.FavoriteFaces.Contains((m.TargetNpcFormKey, m.ModDisplayName)))
+            .ToList();
+        var added = _settings.FavoriteFaces.Where(f => !shown.Contains(f)).ToList();
+        if (gone.Count == 0 && added.Count == 0) return;
+
+        if (SelectedMugshot != null && gone.Contains(SelectedMugshot)) SelectedMugshot = null;
+
+        var npcViewModelMap = _npcsViewModel.AllNpcs.ToDictionary(npc => npc.NpcFormKey);
+        var newTiles = added.Select(f => BuildFavoriteTile(f.NpcFormKey, f.ModName, npcViewModelMap)).ToList();
+        if (gone.Count + newTiles.Count >= 5)
+        {
+            // A batch change: one Reset. It rebuilds every tile (about 1 s at 1,500 favorites),
+            // so a few changes go in one at a time instead.
+            var goneSet = gone.ToHashSet();
+            var merged = FavoriteMugshots.Where(m => !goneSet.Contains(m)).Concat(newTiles).ToList();
+            merged.Sort(CompareFavoriteOrder);
+            FavoriteMugshots.ReplaceAll(merged);
+        }
+        else
+        {
+            foreach (var tile in gone) FavoriteMugshots.Remove(tile);
+            foreach (var tile in newTiles)
+            {
+                int index = 0;
+                while (index < FavoriteMugshots.Count && CompareFavoriteOrder(FavoriteMugshots[index], tile) <= 0) index++;
+                FavoriteMugshots.Insert(index, tile);
+            }
+        }
+        foreach (var tile in gone) tile.Dispose();
+
+        if (newTiles.Count > 0)
+        {
+            var token = _imageLoadCts?.Token ?? CancellationToken.None;
+            Task.Run(async () =>
+            {
+                foreach (var tile in newTiles)
+                {
+                    if (token.IsCancellationRequested) break;
+                    await tile.LoadRealImageAsync(token);
+                }
+            }, token);
+        }
+
+        WatchTileSizes();
+        if (!IsZoomLocked) HasUserManuallyZoomed = false;
+        _refreshImageSizesSubject.OnNext(Unit.Default);
+    }
+
+    // The order LoadFavoritesAsync lists favorites in: mod name, then FormKey text.
+    private static int CompareFavoriteOrder(VM_SummaryMugshot a, VM_SummaryMugshot b)
+    {
+        int byMod = Comparer<string>.Default.Compare(a.ModDisplayName, b.ModDisplayName);
+        return byMod != 0
+            ? byMod
+            : Comparer<string>.Default.Compare(a.TargetNpcFormKey.ToString(), b.TargetNpcFormKey.ToString());
     }
 
     private void ApplyFavorite()
@@ -952,6 +1066,7 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
 
         // Remove the favorite from the collection currently displayed in the UI
         FavoriteMugshots.Remove(SelectedMugshot);
+        NotifyFavoritesChanged(); // other open Favorites windows
 
         // Clear the selection
         SelectedMugshot = null;
@@ -967,6 +1082,9 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
     public void Dispose()
     {
         _imageLoadCts?.Cancel(); // Cancel any running image loads when the window closes
+        _tileSizeWatch.Dispose();
+        // So their queued decodes are skipped.
+        foreach (var tile in FavoriteMugshots) tile.Dispose();
         _disposables.Dispose();
     }
 }

@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using FluentAssertions;
 using Mutagen.Bethesda.Plugins;
 using NPC_Plugin_Chooser_2.Tests.TestSupport;
@@ -37,7 +36,7 @@ public class VM_NpcShareTargetSelectorTests
         var vm = Reflect.Uninitialized<VM_NpcShareTargetSelector>();
         Reflect.SetField(vm, "_allNpcs", pickable);
         Reflect.SetField(vm, "_excludedNpc", excluded);
-        Reflect.SetField(vm, "FilteredNpcs", new ObservableCollection<VM_NpcsMenuSelection>());
+        Reflect.SetField(vm, "FilteredNpcs", new NPC_Plugin_Chooser_2.BackEnd.BulkObservableCollection<VM_NpcsMenuSelection>());
         Reflect.SetField(vm, "ExclusionNote", string.Empty);
         Reflect.SetField(vm, "SearchText", searchText);
         Reflect.SetField(vm, "SearchType", searchType);
