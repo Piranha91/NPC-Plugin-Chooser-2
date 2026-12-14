@@ -742,9 +742,14 @@ public sealed class InternalMugshotGenerator
     // caller's targetNpcFormKey; empty for callers that pass none). npcFormKey is
     // the SOURCE record, and Skyrim.esm has same-named NPCs (two Breyas), so
     // grouping by npcName alone conflates separate selections.
+    // gpuRenderer / gpuVendor = the GPU the driver gave the offscreen GL context (a
+    // machine with two GPUs can land on either); texBudgetMB / texResidentMB = the
+    // renderer's GPU texture cache budget and contents when the render finished. A
+    // small budget beside a large uploadMs means textures are evicted and re-uploaded.
     private const string TimingsCsvHeader =
         "mod,npcFormKey,npcName,setupMs,buildMs,resolveMs,parseMs,loadMs,buildShapesMs,installMs,decodeMs,uploadMs,drawMs,readbackMs,encodeMs,rendererTotalMs,hostRenderMs,pngBytes,prewarmDecodeMs,prewarmWallMs,hostElapsedMs,completedAt," +
-        "hostSlotWaitMs,hostResolveMs,hostArchivesMs,hostFaceGenCheckMs,hostAttireMs,hostScopesMs,hostPostRenderMs,maxParallel,ddsPolicy,selectedNpc";
+        "hostSlotWaitMs,hostResolveMs,hostArchivesMs,hostFaceGenCheckMs,hostAttireMs,hostScopesMs,hostPostRenderMs,maxParallel,ddsPolicy,selectedNpc," +
+        "gpuRenderer,gpuVendor,texBudgetMB,texResidentMB";
     private static bool _timingsCsvHeaderChecked;
 
     private static readonly AsyncLocal<(string Mod, string Npc)?> _currentTile = new();
@@ -830,7 +835,10 @@ public sealed class InternalMugshotGenerator
                 host.FaceGenCheckMs.ToString(ci), host.AttireMs.ToString(ci), host.ScopesMs.ToString(ci),
                 host.PostRenderMs.ToString(ci), _renderSemaphore.Limit.ToString(ci),
                 TextureUploadPolicy.StampValue,
-                Q(targetNpcFormKey is { IsNull: false } target ? target.ToString() : string.Empty));
+                Q(targetNpcFormKey is { IsNull: false } target ? target.ToString() : string.Empty),
+                Q(t.GpuRenderer ?? string.Empty), Q(t.GpuVendor ?? string.Empty),
+                (t.TextureBudgetBytes / (1024 * 1024)).ToString(ci),
+                (t.TextureResidentBytes / (1024 * 1024)).ToString(ci));
 
             lock (_timingsCsvLock)
             {
