@@ -210,17 +210,19 @@
                     </Grid>
                 </Grid>
 
-                <!-- Match logic + Clear -->
+                <!-- Visibility is independent of the search rows and Clear. -->
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <WrapPanel Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <CheckBox Content="{loc:T Favorites.HideUsedFaces}" Margin="0,0,20,0" VerticalAlignment="Center"
+                                  IsChecked="{Binding HideUsedFaces, Mode=TwoWay}" ToolTip="{loc:T Favorites.HideUsedFacesTooltip}"/>
                         <RadioButton Content="{loc:T Favorites.Search.MatchAll}" GroupName="FavSearchLogic" VerticalAlignment="Center" Margin="0,0,10,0"
                                      ToolTip="{loc:T Favorites.Search.MatchAllTooltip}"
                                      IsChecked="{Binding CurrentSearchLogic, Mode=TwoWay, Converter={StaticResource EnumMatchToBooleanConverter}, ConverterParameter={x:Static vm:SearchLogic.AND}}"/>
                         <RadioButton Content="{loc:T Favorites.Search.MatchAny}" GroupName="FavSearchLogic" VerticalAlignment="Center"
                                      ToolTip="{loc:T Favorites.Search.MatchAnyTooltip}"
                                      IsChecked="{Binding CurrentSearchLogic, Mode=TwoWay, Converter={StaticResource EnumMatchToBooleanConverter}, ConverterParameter={x:Static vm:SearchLogic.OR}}"/>
-                    </StackPanel>
+                    </WrapPanel>
                     <Button Grid.Column="1" Content="{loc:T Common.Clear}" Command="{Binding ClearFiltersCommand}" Padding="8,2" VerticalAlignment="Center" ToolTip="{loc:T Favorites.Search.ClearTooltip}"/>
                 </Grid>
             </StackPanel>

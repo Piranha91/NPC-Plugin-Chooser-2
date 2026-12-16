@@ -2128,6 +2128,14 @@
       "en": "Visible",
       "tr": "Synlige"
     },
+    "Favorites.HideUsedFaces": {
+      "en": "Hide Used Faces",
+      "tr": "Skjul ansigter i brug"
+    },
+    "Favorites.HideUsedFacesTooltip": {
+      "en": "Hide faces selected for their original NPC or another NPC. Sharing alone doesn’t count. A SkyPatcher or Recast surrogate’s face only counts when selected for another NPC.",
+      "tr": "Skjul ansigter, der er valgt til den oprindelige NPC eller en anden NPC. Det er ikke nok at dele et ansigt. Et ansigt fra en stedfortræder-NPC i SkyPatcher eller Recast tæller kun, hvis det er valgt til en anden NPC."
+    },
     "Favorites.MakeAvailable": {
       "en": "Make Available",
       "tr": "Gør tilgængelig"

@@ -2128,6 +2128,14 @@
       "en": "Visible",
       "tr": "Ορατά"
     },
+    "Favorites.HideUsedFaces": {
+      "en": "Hide Used Faces",
+      "tr": "Απόκρυψη προσώπων σε χρήση"
+    },
+    "Favorites.HideUsedFacesTooltip": {
+      "en": "Hide faces selected for their original NPC or another NPC. Sharing alone doesn’t count. A SkyPatcher or Recast surrogate’s face only counts when selected for another NPC.",
+      "tr": "Κρύβει τα πρόσωπα που έχουν επιλεγεί για τον αρχικό ή για άλλον NPC. Η κοινή χρήση από μόνη της δεν αρκεί. Το πρόσωπο ενός εικονικού NPC του SkyPatcher ή του Recast μετράει μόνο αν επιλεγεί για άλλον NPC."
+    },
     "Favorites.MakeAvailable": {
       "en": "Make Available",
       "tr": "Διάθεση"

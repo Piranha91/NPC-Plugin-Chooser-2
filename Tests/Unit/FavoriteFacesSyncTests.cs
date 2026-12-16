@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reactive.Disposables;
-using System.Reactive.Subjects;
+using System.Reactive.Concurrency;
 using System.Threading.Tasks;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using FluentAssertions;
 using Mutagen.Bethesda.Plugins;
 using NPC_Plugin_Chooser_2.BackEnd;
@@ -41,7 +41,8 @@ public class FavoriteFacesSyncTests
         return path;
     }
 
-    private static VM_FavoriteFaces Window(Settings settings, string imagePath)
+    private static VM_FavoriteFaces Window(Settings settings, string imagePath,
+        NpcConsistencyProvider? selections = null, VM_FavoriteFaces.FavoriteFacesMode mode = VM_FavoriteFaces.FavoriteFacesMode.Share)
     {
         var mods = Reflect.Uninitialized<VM_Mods>();
         Reflect.SetField(mods, "_allModSettingsInternal", new List<VM_ModSetting>());
@@ -50,18 +51,11 @@ public class FavoriteFacesSyncTests
         Reflect.SetField(bar, "_downloadedMugshotData", new Dictionary<FormKey, List<(string, string)>>());
         Reflect.SetField(bar, "<AllNpcs>k__BackingField", new List<VM_NpcsMenuSelection>());
 
-        var vm = Reflect.Uninitialized<VM_FavoriteFaces>();
-        Reflect.SetField(vm, "_settings", settings);
-        Reflect.SetField(vm, "_npcsViewModel", bar);
-        Reflect.SetField(vm, "_modsViewModel", mods);
-        Reflect.SetField(vm, "_tileSizeWatch", new SerialDisposable());
-        Reflect.SetField(vm, "_refreshImageSizesSubject", new Subject<System.Reactive.Unit>());
-        Reflect.SetField(vm, "<FavoriteMugshots>k__BackingField", new BulkObservableCollection<VM_SummaryMugshot>());
-        Reflect.SetField(vm, "_favoriteMugshotFactory", new VM_FavoriteFaces.FavoriteMugshotFactory(
+        selections ??= new NpcConsistencyProvider(settings, new Lazy<VM_Settings>(() => null!));
+        return new VM_FavoriteFaces(settings, null!, selections, bar, mods, null!, mode, null,
             (_, target, source, name, mod, sourceName, guest, amb, issue, issueText, noData, noDataText, _, modSetting) =>
                 new VM_SummaryMugshot(imagePath, target, source, name, mod, sourceName, guest, amb, issue, issueText,
-                    noData, noDataText, hasMugshot: true, null!, null!, modSetting, null!, null!, null!, null!, null!)));
-        return vm;
+                    noData, noDataText, hasMugshot: true, null!, null!, modSetting, null!, null!, null!, null!, null!));
     }
 
     private static List<(FormKey, string)> Shown(VM_FavoriteFaces vm) =>
@@ -74,7 +68,7 @@ public class FavoriteFacesSyncTests
         var settings = new Settings();
         settings.FavoriteFaces.Add((Npc(0x801), "Alpha Faces"));
         settings.FavoriteFaces.Add((Npc(0x803), "Gamma Faces"));
-        var vm = Window(settings, WriteMugshot(dir.Path));
+        using var vm = Window(settings, WriteMugshot(dir.Path));
         Reflect.InvokeVoid(vm, "SyncWithSettings"); // the open window's first list
         var alpha = vm.FavoriteMugshots[0];
 
@@ -99,5 +93,80 @@ public class FavoriteFacesSyncTests
         Shown(vm).Skip(3).Should().OnlyContain(f => f.Item2 == "Delta Faces");
         Shown(vm).Skip(3).Select(f => f.Item1.ID).Should().BeInAscendingOrder();
         vm.FavoriteMugshots[0].Should().BeSameAs(alpha);
+    });
+
+    [Fact]
+    public Task HideUsedFaces_MatchesSourceAndMod_AndSurvivesClearAndReopen() => _sta.RunOnStaAsync(() =>
+    {
+        using var dir = new TempDir("favorite_used");
+        var path = WriteMugshot(dir.Path);
+        var settings = new Settings();
+        var source = Npc(0x801);
+        var other = Npc(0x802);
+        settings.FavoriteFaces.UnionWith([(source, "Alpha"), (source, "Beta"), (other, "Alpha")]);
+        settings.SelectedAppearanceMods[source] = ("Alpha", source);
+        settings.GuestAppearances[other] = [("Beta", source, "Donor")];
+
+        using (var vm = Window(settings, path))
+        {
+            Reflect.InvokeVoid(vm, "SyncWithSettings");
+            vm.HideUsedFaces.Should().BeFalse();
+            vm.FilteredFavoriteMugshots.Should().HaveCount(3);
+            vm.CurrentSearchLogic = SearchLogic.OR;
+            vm.SearchText2 = "Alpha";
+            vm.HideUsedFaces = true;
+            vm.FilteredFavoriteMugshots.Should().ContainSingle().Which.SourceNpcFormKey.Should().Be(other);
+            vm.ClearSearchFilters();
+            vm.HideUsedFaces.Should().BeTrue();
+        }
+
+        using var reopened = Window(settings, path, mode: VM_FavoriteFaces.FavoriteFacesMode.Apply);
+        Reflect.InvokeVoid(reopened, "SyncWithSettings");
+        reopened.HideUsedFaces.Should().BeTrue();
+        reopened.FilteredFavoriteMugshots.Select(m => (m.SourceNpcFormKey, m.ModDisplayName))
+            .Should().Equal((other, "Alpha"), (source, "Beta"));
+        reopened.HideUsedFaces = false;
+        reopened.FilteredFavoriteMugshots.Should().HaveCount(3);
+        settings.HideUsedFavoriteFaces.Should().BeFalse();
+    });
+
+    [Fact]
+    public Task HideUsedFaces_IgnoresSurrogateSelfSelection_AndFollowsRecipientsLive() => _sta.RunOnStaAsync(async () =>
+    {
+        // As in App startup, deliver throttled notifications to this window's dispatcher.
+        using var guard = new StaticStateGuard(immediateSchedulers: false);
+        ReactiveUI.RxSchedulers.MainThreadScheduler = new DispatcherScheduler(Dispatcher.CurrentDispatcher);
+        using var dir = new TempDir("favorite_surrogate");
+        var settings = new Settings { HideUsedFavoriteFaces = true };
+        var donor = Npc(0x801);
+        var first = Npc(0x802);
+        var second = Npc(0x803);
+        settings.FavoriteFaces.Add((donor, "Faces"));
+        settings.CachedSkyPatcherTemplates.Add(donor);
+        settings.SelectedAppearanceMods[donor] = ("Faces", donor);
+        var selections = new NpcConsistencyProvider(settings, new Lazy<VM_Settings>(() => null!));
+        using var vm = Window(settings, WriteMugshot(dir.Path), selections);
+        Reflect.InvokeVoid(vm, "SyncWithSettings");
+        var tile = vm.FilteredFavoriteMugshots.Should().ContainSingle().Which;
+        vm.SelectedMugshot = tile;
+        tile.IsSelected = true;
+
+        selections.SetSelectedMod(first, "Faces", donor);
+        await WaitForVisibility(false);
+        vm.SelectedMugshot.Should().BeNull();
+        tile.IsSelected.Should().BeFalse();
+        selections.SetSelectedMod(second, "Faces", donor);
+        selections.ClearSelectedMod(first);
+        Reflect.InvokeVoid(vm, "ApplyFilters");
+        vm.FilteredFavoriteMugshots.Should().BeEmpty("the second recipient still uses this face");
+        selections.SetSelectedMod(second, "Faces", second);
+        await WaitForVisibility(true);
+        vm.FilteredFavoriteMugshots.Should().ContainSingle().Which.Should().BeSameAs(tile);
+
+        async Task WaitForVisibility(bool visible)
+        {
+            for (int i = 0; i < 100 && tile.IsFilteredIn != visible; i++) await Task.Delay(25);
+            tile.IsFilteredIn.Should().Be(visible);
+        }
     });
 }

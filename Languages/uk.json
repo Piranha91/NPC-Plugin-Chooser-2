@@ -2128,6 +2128,14 @@
       "en": "Visible",
       "tr": "Видимі"
     },
+    "Favorites.HideUsedFaces": {
+      "en": "Hide Used Faces",
+      "tr": "Приховати використовувані обличчя"
+    },
+    "Favorites.HideUsedFacesTooltip": {
+      "en": "Hide faces selected for their original NPC or another NPC. Sharing alone doesn’t count. A SkyPatcher or Recast surrogate’s face only counts when selected for another NPC.",
+      "tr": "Приховує обличчя, вибрані для початкового чи іншого NPC. Самого лише поширення недостатньо. Обличчя NPC-донора SkyPatcher або Recast вважається використаним, лише якщо його вибрано для іншого NPC."
+    },
     "Favorites.MakeAvailable": {
       "en": "Make Available",
       "tr": "Зробити доступним"

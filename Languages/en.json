@@ -510,6 +510,8 @@
     "Favorites.Groups.RemoveCurrentTooltip": "Remove the selected favorite from the specified group",
     "Favorites.Groups.RemoveVisibleTooltip": "Remove all favorites currently visible below from the specified group",
     "Favorites.Groups.Visible": "Visible",
+    "Favorites.HideUsedFaces": "Hide Used Faces",
+    "Favorites.HideUsedFacesTooltip": "Hide faces selected for their original NPC or another NPC. Sharing alone doesn’t count. A SkyPatcher or Recast surrogate’s face only counts when selected for another NPC.",
     "Favorites.MakeAvailable": "Make Available",
     "Favorites.MakeAvailableTooltip": "Makes this appearance available as a 'guest' for the target NPC without selecting it.",
     "Favorites.Menu.ShowFullImage": "Show Full Image",

@@ -2128,6 +2128,14 @@
       "en": "Visible",
       "tr": "Görünenler"
     },
+    "Favorites.HideUsedFaces": {
+      "en": "Hide Used Faces",
+      "tr": "Kullanılan yüzleri gizle"
+    },
+    "Favorites.HideUsedFacesTooltip": {
+      "en": "Hide faces selected for their original NPC or another NPC. Sharing alone doesn’t count. A SkyPatcher or Recast surrogate’s face only counts when selected for another NPC.",
+      "tr": "Kaynak NPC veya başka bir NPC için seçilen yüzleri gizler. Yalnızca paylaşmak yeterli değildir. SkyPatcher veya Recast tarafından kullanılan bir vekil NPC'nin yüzü yalnızca başka bir NPC için seçildiğinde kullanımda sayılır."
+    },
     "Favorites.MakeAvailable": {
       "en": "Make Available",
       "tr": "Kullanılabilir yap"

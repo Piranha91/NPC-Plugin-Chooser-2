@@ -2128,6 +2128,14 @@
       "en": "Visible",
       "tr": "Synliga"
     },
+    "Favorites.HideUsedFaces": {
+      "en": "Hide Used Faces",
+      "tr": "Dölj ansikten som används"
+    },
+    "Favorites.HideUsedFacesTooltip": {
+      "en": "Hide faces selected for their original NPC or another NPC. Sharing alone doesn’t count. A SkyPatcher or Recast surrogate’s face only counts when selected for another NPC.",
+      "tr": "Dölj ansikten som valts för den ursprungliga NPC:n eller en annan NPC. Det räcker inte att dela ett ansikte. Ett ansikte från en ersättar-NPC i SkyPatcher eller Recast räknas bara om det valts för en annan NPC."
+    },
     "Favorites.MakeAvailable": {
       "en": "Make Available",
       "tr": "Gör tillgängligt"

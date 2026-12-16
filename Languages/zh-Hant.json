@@ -2128,6 +2128,14 @@
       "en": "Visible",
       "tr": "可見"
     },
+    "Favorites.HideUsedFaces": {
+      "en": "Hide Used Faces",
+      "tr": "隱藏使用中的面孔"
+    },
+    "Favorites.HideUsedFacesTooltip": {
+      "en": "Hide faces selected for their original NPC or another NPC. Sharing alone doesn’t count. A SkyPatcher or Recast surrogate’s face only counts when selected for another NPC.",
+      "tr": "隱藏已為原 NPC 或其他 NPC 選用的面孔。僅共享不算使用。SkyPatcher 或 Recast 替身 NPC 的面孔只有在被其他 NPC 選用時才算使用。"
+    },
     "Favorites.MakeAvailable": {
       "en": "Make Available",
       "tr": "設為可用"

@@ -2128,6 +2128,14 @@
       "en": "Visible",
       "tr": "Visibles"
     },
+    "Favorites.HideUsedFaces": {
+      "en": "Hide Used Faces",
+      "tr": "Masquer les visages utilisés"
+    },
+    "Favorites.HideUsedFacesTooltip": {
+      "en": "Hide faces selected for their original NPC or another NPC. Sharing alone doesn’t count. A SkyPatcher or Recast surrogate’s face only counts when selected for another NPC.",
+      "tr": "Masque les visages choisis pour leur PNJ d’origine ou un autre PNJ. Le partage seul ne suffit pas. Le visage d’un PNJ de substitution de SkyPatcher ou Recast ne compte que s’il est choisi pour un autre PNJ."
+    },
     "Favorites.MakeAvailable": {
       "en": "Make Available",
       "tr": "Rendre disponible"

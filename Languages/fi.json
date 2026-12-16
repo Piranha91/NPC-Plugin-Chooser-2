@@ -2128,6 +2128,14 @@
       "en": "Visible",
       "tr": "Näkyvät"
     },
+    "Favorites.HideUsedFaces": {
+      "en": "Hide Used Faces",
+      "tr": "Piilota käytössä olevat kasvot"
+    },
+    "Favorites.HideUsedFacesTooltip": {
+      "en": "Hide faces selected for their original NPC or another NPC. Sharing alone doesn’t count. A SkyPatcher or Recast surrogate’s face only counts when selected for another NPC.",
+      "tr": "Piilota alkuperäiselle tai toiselle NPC:lle valitut kasvot. Pelkkä jakaminen ei riitä. SkyPatcherin tai Recastin sijais-NPC:n kasvot lasketaan käytössä oleviksi vain, jos ne on valittu toiselle NPC:lle."
+    },
     "Favorites.MakeAvailable": {
       "en": "Make Available",
       "tr": "Tarjoa vaihtoehdoksi"

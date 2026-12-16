@@ -538,7 +538,7 @@ Groups let you operate on a subset of NPCs (e.g. when patching or making spawn `
 
 Visibility toggles for the NPC list:
 
-* **Single-Option NPCs**: NPCs that only have one appearance source (nothing to choose between). Hide them to focus on the meaningful decisions.
+* **Single-Option NPCs** shows NPCs with just one available appearance, including those whose only face comes from the mod that added them. You can also find them directly in **Share with NPC** even when this box is off. If an NPC is missing from both lists, check **Settings > Mod Import Settings > Rejected NPCs**.
 * **Unloaded NPCs**: NPCs not in your current load order (e.g. ones you only have a mugshot pack for, or that live in your separate appearance-mods folder). Useful when you want to copy their appearance onto an NPC that *is* loaded.
 * **Surrogate NPCs** — Shows the NPCs that supply faces to other NPCs through SkyPatcher or Recast. You can leave them hidden. Search for the mod with **In Appearance Mod**, then select the face on the NPC you want to change.
 * **Hidden Mods**: Reveals mugshots you’ve hidden via the right-click menu (so you can un-hide them).
@@ -833,6 +833,7 @@ The **Favorites** button (under Submenus) opens your library of bookmarked faces
 Once the library gets big, the boxes at the top make it manageable — they’re the same controls as the NPCs tab, adapted to saved faces:
 
 * **Filter**: three configurable search rows combined with **AND (Match All)** or **OR (Match Any)**, plus a **Clear** button (or **Ctrl+Shift+C**, as on the [NPCs tab](#searching--filtering) — the button and the shortcut do the same thing). Each row has the same per-row **Not** checkbox as the [NPC filter](#searching--filtering). The fields are the ones that mean something for a saved face: **Name**, **EditorID**, **FormKey**, **Mod** (with a searchable dropdown of your favorites' source mods), **Race** (with the same editable dropdown and `~` exact-match syntax as the NPC filter), **Gender**, **Uniqueness**, and **Group**.
+* **Hide Used Faces** shows only favorites you haven’t selected for the original NPC or another NPC. Each mod’s version of a face counts separately. **Share** and **Make Available** alone leave the face visible. A SkyPatcher or Recast surrogate’s face stays visible until you select it for another NPC. The list updates as you change selections. The checkbox is off by default and keeps its setting when you clear the search or reopen Favorites.
 * **Favorite Groups**: named groups for your favorites, with **Add**/**Remove Current** and **Add**/**Remove Visible** buttons that work exactly like the [NPC Groups](#npc-groups) box. These are a separate namespace from NPC groups and are keyed per favorite, so the same NPC favorited from two different mods can be grouped independently — handy for sorting a big library into “Nord women I like”, “candidates for bandits”, and so on.
 * **Batch Actions**: **Add**/**Remove All From Mod** opens a small picker listing your installed mods, and favorites (or un-favorites) every appearance that mod provides in one step. Each entry shows how many appearances the mod has and how many are already favorited; the **Remove** picker lists only mods you actually have favorites from. Handy for pulling a whole appearance pack into the library to browse and share from, without clicking every tile.
 

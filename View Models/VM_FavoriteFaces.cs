@@ -95,6 +95,7 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
     [Reactive] public string? SelectedGroupFilter3 { get; set; }
 
     [Reactive] public SearchLogic CurrentSearchLogic { get; set; } = SearchLogic.AND;
+    [Reactive] public bool HideUsedFaces { get; set; }
 
     // Per-row input-control visibility (mirrors NpcsView: the row's text box
     // collapses and the matching combo shows when the selected type needs a picker).
@@ -344,6 +345,16 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
         }
         UpdateAvailableFavoriteGroups();
 
+        // Update the shared settings before the window can close, independently of search throttling.
+        HideUsedFaces = _settings.HideUsedFavoriteFaces;
+        this.WhenAnyValue(x => x.HideUsedFaces).Skip(1)
+            .Subscribe(hide =>
+            {
+                _settings.HideUsedFavoriteFaces = hide;
+                ApplyFilters();
+            })
+            .DisposeWith(_disposables);
+
         // Filter subscription — recompute the filtered set when any row (or the
         // AND/OR logic) changes. Each row bundles its 6 inputs into one Unit stream.
         var filter1Changes = this.WhenAnyValue(
@@ -357,7 +368,12 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
             (_, _, _, _, _, _) => Unit.Default);
         var logicChanges = this.WhenAnyValue(x => x.CurrentSearchLogic).Select(_ => Unit.Default);
 
-        Observable.Merge(filter1Changes, filter2Changes, filter3Changes, logicChanges)
+        // Bulk changes (including Clear All) raise one event per NPC. Filter once per burst.
+        var selectionChanges = _consistencyProvider.NpcSelectionChanged
+            .Where(_ => HideUsedFaces)
+            .Select(_ => Unit.Default);
+
+        Observable.Merge(filter1Changes, filter2Changes, filter3Changes, logicChanges, selectionChanges)
             .Throttle(TimeSpan.FromMilliseconds(150))
             .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(_ => ApplyFilters())
@@ -414,11 +430,31 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
         AddRowPredicate(SearchType3, SearchInversion3, SearchText3, SelectedGenderFilter3, SelectedUniquenessFilter3, SelectedGroupFilter3, predicates);
 
         IEnumerable<VM_SummaryMugshot> results = FavoriteMugshots;
+        if (HideUsedFaces)
+        {
+            // A selection already identifies the source, even for a shared face. Skip only
+            // surrogate self-selections so another NPC can still mark that same face as used.
+            var used = new HashSet<(FormKey Source, string Mod)>(_settings.SelectedAppearanceMods.Count);
+            foreach (var (target, choice) in _settings.SelectedAppearanceMods)
+            {
+                var source = choice.NpcFormKey.IsNull ? target : choice.NpcFormKey;
+                if (source.Equals(target) && _settings.CachedSkyPatcherTemplates.Contains(source)) continue;
+                used.Add((source, choice.ModName));
+            }
+            bool IsUsed(VM_SummaryMugshot m) => used.Contains((m.SourceNpcFormKey, m.ModDisplayName));
+            results = results.Where(m => !IsUsed(m));
+            if (SelectedMugshot is { } selected && IsUsed(selected))
+            {
+                selected.IsSelected = false;
+                SelectedMugshot = null;
+            }
+        }
+
         if (predicates.Count > 0)
         {
             results = CurrentSearchLogic == SearchLogic.AND
-                ? FavoriteMugshots.Where(m => predicates.All(p => p(m)))
-                : FavoriteMugshots.Where(m => predicates.Any(p => p(m)));
+                ? results.Where(m => predicates.All(p => p(m)))
+                : results.Where(m => predicates.Any(p => p(m)));
         }
 
         var shown = results.ToList();

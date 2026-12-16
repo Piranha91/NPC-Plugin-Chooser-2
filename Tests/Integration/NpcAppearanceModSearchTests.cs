@@ -13,6 +13,23 @@ namespace NPC_Plugin_Chooser_2.Tests.Integration;
 public class NpcAppearanceModSearchTests(WpfStaFixture sta)
 {
     [Fact]
+    public Task SingleOptionModAddedNpc_IsAlwaysAvailableAsAShareTarget() => sta.RunOnStaAsync(() =>
+    {
+        var npc = Entry("000801:NewFollower.esp", "New Follower");
+        var bar = MakeBar(new Settings(), npc);
+        Reflect.SetField(bar, "ShowSingleOptionNpcs", false);
+        bar.ApplyFilter(initializing: true);
+        bar.FilteredNpcs.Should().BeEmpty();
+
+        using var picker = new VM_NpcShareTargetSelector(bar.AllNpcs, MutagenFixtures.Fk("000802:Faces.esp"));
+        picker.FilteredNpcs.Should().ContainSingle().Which.Should().BeSameAs(npc);
+
+        Reflect.SetField(bar, "ShowSingleOptionNpcs", true);
+        bar.ApplyFilter(initializing: true);
+        bar.FilteredNpcs.Should().ContainSingle().Which.Should().BeSameAs(npc);
+    });
+
+    [Fact]
     public Task InAppearanceMod_FindsSkyPatcherRecipientWhenSingleOptionDonorIsHidden() => sta.RunOnStaAsync(() =>
     {
         const string modName = "【NPC美化】SOGS-NPCs Overhaul - SkyPatcher";

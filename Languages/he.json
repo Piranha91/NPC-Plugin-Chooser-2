@@ -2128,6 +2128,14 @@
       "en": "Visible",
       "tr": "גלויים"
     },
+    "Favorites.HideUsedFaces": {
+      "en": "Hide Used Faces",
+      "tr": "הסתרת פנים בשימוש"
+    },
+    "Favorites.HideUsedFacesTooltip": {
+      "en": "Hide faces selected for their original NPC or another NPC. Sharing alone doesn’t count. A SkyPatcher or Recast surrogate’s face only counts when selected for another NPC.",
+      "tr": "הסתרת פנים שנבחרו עבור דמות ה־NPC המקורית או עבור דמות אחרת. שיתוף בלבד אינו נחשב לשימוש. פנים של דמות NPC חלופית של SkyPatcher או Recast נחשבות בשימוש רק אם נבחרו עבור דמות אחרת."
+    },
     "Favorites.MakeAvailable": {
       "en": "Make Available",
       "tr": "הפיכה לזמין"

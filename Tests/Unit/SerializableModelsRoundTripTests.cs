@@ -710,7 +710,7 @@ public class SerializableModelsRoundTripTests
     }
 
     [Fact]
-    public void Settings_FavoriteFacesGroupAssignments_SurviveRoundTrip()
+    public void Settings_FavoriteFacesAndGroups_SurviveRoundTrip()
     {
         // The favorites group store is a List<FavoriteFaceGroupAssignment> rather than a
         // Dictionary<(FormKey, string), ...> precisely so it round-trips through Newtonsoft
@@ -718,6 +718,7 @@ public class SerializableModelsRoundTripTests
         // This guards that the persisted favorite groups actually survive a save/load.
         var settings = new Settings
         {
+            HideUsedFavoriteFaces = true,
             FavoriteFaces = new HashSet<(FormKey NpcFormKey, string ModName)>
             {
                 (Npc1, "Pandorable"),
@@ -742,6 +743,7 @@ public class SerializableModelsRoundTripTests
 
         var clone = RoundTrip(settings);
 
+        clone.HideUsedFavoriteFaces.Should().BeTrue();
         // The favorite entries themselves (tuple set) survive.
         clone.FavoriteFaces.Should().Contain((Npc1, "Pandorable"));
         clone.FavoriteFaces.Should().Contain((Npc2, "FoxGlove"));

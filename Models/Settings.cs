@@ -895,6 +895,7 @@ public class Settings
     }
     public HashSet<ModKey> ImportFromLoadOrderExclusions { get; set; } = new();
     public HashSet<(FormKey NpcFormKey, string ModName)> FavoriteFaces { get; set; } = new();
+    public bool HideUsedFavoriteFaces { get; set; }
     // Named groups the user assigns to favorite faces, entirely separate from
     // NpcGroupAssignments (which groups NPCs in the main menu). Keyed per favorite
     // face — the (source NpcFormKey, ModName) pair that identifies a FavoriteFaces

@@ -2128,6 +2128,14 @@
       "en": "Visible",
       "tr": "Sichtbare"
     },
+    "Favorites.HideUsedFaces": {
+      "en": "Hide Used Faces",
+      "tr": "Verwendete Gesichter ausblenden"
+    },
+    "Favorites.HideUsedFacesTooltip": {
+      "en": "Hide faces selected for their original NPC or another NPC. Sharing alone doesn’t count. A SkyPatcher or Recast surrogate’s face only counts when selected for another NPC.",
+      "tr": "Blendet Gesichter aus, die für den ursprünglichen oder einen anderen NPC ausgewählt sind. Teilen allein zählt nicht. Das Gesicht eines Platzhalter-NPCs von SkyPatcher oder Recast zählt nur, wenn es für einen anderen NPC ausgewählt ist."
+    },
     "Favorites.MakeAvailable": {
       "en": "Make Available",
       "tr": "Verfügbar machen"
