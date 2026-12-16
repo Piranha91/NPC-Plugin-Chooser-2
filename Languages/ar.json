@@ -6325,12 +6325,12 @@
       "tr": "إذا لم يكن محددًا، تُخفى NPC التي ليس لها سوى مظهر متاح واحد."
     },
     "Npcs.Show.SkyPatcherTemplates": {
-      "en": "SkyPatcher Templates",
-      "tr": "قوالب SkyPatcher"
+      "en": "Surrogate NPCs",
+      "tr": "شخصيات NPC البديلة"
     },
     "Npcs.Show.SkyPatcherTemplatesTooltip": {
-      "en": "If unchecked, hides dummy NPCs used by SkyPatcher NPC Replacers. You should not select an appearance for these dummy NPCs.",
-      "tr": "إذا لم يكن محددًا، تُخفى NPC الوهمية التي تستخدمها مودات استبدال NPC عبر SkyPatcher. لا ينبغي تحديد مظهر لهذه NPC الوهمية."
+      "en": "SkyPatcher and Recast use these NPCs as face donors. You can leave them hidden and still choose their faces for the NPCs you want to change.",
+      "tr": "ينسخ SkyPatcher وRecast الوجوه من هذه الشخصيات. يمكنك إبقاؤها مخفية واختيار وجوهها للشخصيات التي تريد تغيير مظهرها."
     },
     "Npcs.Show.UninstalledMods": {
       "en": "Uninstalled Mods",

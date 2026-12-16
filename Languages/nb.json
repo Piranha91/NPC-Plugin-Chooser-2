@@ -6325,12 +6325,12 @@
       "tr": "Hvis dette ikke er avmerket, skjules NPC-er som bare har ett tilgjengelig utseende."
     },
     "Npcs.Show.SkyPatcherTemplates": {
-      "en": "SkyPatcher Templates",
-      "tr": "SkyPatcher-maler"
+      "en": "Surrogate NPCs",
+      "tr": "Stedfortreder-NPC-er"
     },
     "Npcs.Show.SkyPatcherTemplatesTooltip": {
-      "en": "If unchecked, hides dummy NPCs used by SkyPatcher NPC Replacers. You should not select an appearance for these dummy NPCs.",
-      "tr": "Hvis dette ikke er avmerket, skjules dummy-NPC-er som brukes av SkyPatcher NPC Replacers. Du bør ikke velge et utseende for disse dummy-NPC-ene."
+      "en": "SkyPatcher and Recast use these NPCs as face donors. You can leave them hidden and still choose their faces for the NPCs you want to change.",
+      "tr": "SkyPatcher og Recast kopierer ansikter fra disse NPC-ene. Du kan la dem være skjult og likevel velge ansiktene deres for NPC-ene du vil endre."
     },
     "Npcs.Show.UninstalledMods": {
       "en": "Uninstalled Mods",

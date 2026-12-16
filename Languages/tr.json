@@ -6325,12 +6325,12 @@
       "tr": "İşaretli değilse, yalnızca bir kullanılabilir görünümü olan NPC'leri gizler."
     },
     "Npcs.Show.SkyPatcherTemplates": {
-      "en": "SkyPatcher Templates",
-      "tr": "SkyPatcher şablonları"
+      "en": "Surrogate NPCs",
+      "tr": "Vekil NPC'ler"
     },
     "Npcs.Show.SkyPatcherTemplatesTooltip": {
-      "en": "If unchecked, hides dummy NPCs used by SkyPatcher NPC Replacers. You should not select an appearance for these dummy NPCs.",
-      "tr": "İşaretli değilse, SkyPatcher NPC Replacer'larının kullandığı kukla NPC'leri gizler. Bu kukla NPC'ler için görünüm seçmemelisiniz."
+      "en": "SkyPatcher and Recast use these NPCs as face donors. You can leave them hidden and still choose their faces for the NPCs you want to change.",
+      "tr": "SkyPatcher ve Recast bu NPC'lerin yüzlerini kopyalar. Bu NPC'leri gizli tutsanız bile yüzlerini, görünümünü değiştirmek istediğiniz NPC'ler için seçebilirsiniz."
     },
     "Npcs.Show.UninstalledMods": {
       "en": "Uninstalled Mods",

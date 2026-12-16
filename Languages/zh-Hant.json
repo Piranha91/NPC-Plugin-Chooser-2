@@ -6325,12 +6325,12 @@
       "tr": "未勾選時，隱藏只有一個可用外觀的 NPC。"
     },
     "Npcs.Show.SkyPatcherTemplates": {
-      "en": "SkyPatcher Templates",
-      "tr": "SkyPatcher 模板"
+      "en": "Surrogate NPCs",
+      "tr": "替身 NPC"
     },
     "Npcs.Show.SkyPatcherTemplatesTooltip": {
-      "en": "If unchecked, hides dummy NPCs used by SkyPatcher NPC Replacers. You should not select an appearance for these dummy NPCs.",
-      "tr": "未勾選時，隱藏 SkyPatcher NPC 替換模組使用的虛設 NPC。不應為這些虛設 NPC 選擇外觀。"
+      "en": "SkyPatcher and Recast use these NPCs as face donors. You can leave them hidden and still choose their faces for the NPCs you want to change.",
+      "tr": "SkyPatcher 和 Recast 會將這些 NPC 的臉複製給其他 NPC。即使隱藏替身 NPC，您仍可為想要變更外觀的 NPC 選擇這些臉。"
     },
     "Npcs.Show.UninstalledMods": {
       "en": "Uninstalled Mods",

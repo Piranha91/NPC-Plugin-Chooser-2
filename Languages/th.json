@@ -6325,12 +6325,12 @@
       "tr": "หากไม่เลือก จะซ่อน NPC ที่มีรูปลักษณ์ให้ใช้เพียงแบบเดียว"
     },
     "Npcs.Show.SkyPatcherTemplates": {
-      "en": "SkyPatcher Templates",
-      "tr": "เทมเพลต SkyPatcher"
+      "en": "Surrogate NPCs",
+      "tr": "NPC ตัวแทน"
     },
     "Npcs.Show.SkyPatcherTemplatesTooltip": {
-      "en": "If unchecked, hides dummy NPCs used by SkyPatcher NPC Replacers. You should not select an appearance for these dummy NPCs.",
-      "tr": "หากไม่เลือก จะซ่อน NPC จำลองที่ใช้โดย SkyPatcher NPC Replacer ไม่ควรเลือกรูปลักษณ์ให้ NPC จำลองเหล่านี้"
+      "en": "SkyPatcher and Recast use these NPCs as face donors. You can leave them hidden and still choose their faces for the NPCs you want to change.",
+      "tr": "SkyPatcher และ Recast คัดลอกใบหน้าจาก NPC เหล่านี้ แม้จะซ่อน NPC ตัวแทนไว้ คุณก็ยังเลือกใบหน้าของพวกเขาให้กับ NPC ที่ต้องการเปลี่ยนรูปลักษณ์ได้"
     },
     "Npcs.Show.UninstalledMods": {
       "en": "Uninstalled Mods",

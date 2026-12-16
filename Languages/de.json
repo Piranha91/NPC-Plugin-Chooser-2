@@ -6325,12 +6325,12 @@
       "tr": "Wenn nicht aktiviert, werden NPCs ausgeblendet, die nur ein verfügbares Aussehen haben."
     },
     "Npcs.Show.SkyPatcherTemplates": {
-      "en": "SkyPatcher Templates",
-      "tr": "SkyPatcher-Vorlagen"
+      "en": "Surrogate NPCs",
+      "tr": "Platzhalter-NPCs"
     },
     "Npcs.Show.SkyPatcherTemplatesTooltip": {
-      "en": "If unchecked, hides dummy NPCs used by SkyPatcher NPC Replacers. You should not select an appearance for these dummy NPCs.",
-      "tr": "Wenn nicht aktiviert, werden Platzhalter-NPCs ausgeblendet, die von SkyPatcher-NPC-Replacern verwendet werden. Für diese Platzhalter-NPCs sollten Sie kein Aussehen auswählen."
+      "en": "SkyPatcher and Recast use these NPCs as face donors. You can leave them hidden and still choose their faces for the NPCs you want to change.",
+      "tr": "SkyPatcher und Recast kopieren die Gesichter dieser NPCs. Auch wenn Sie sie ausgeblendet lassen, können Sie ihre Gesichter für die NPCs auswählen, die Sie ändern möchten."
     },
     "Npcs.Show.UninstalledMods": {
       "en": "Uninstalled Mods",

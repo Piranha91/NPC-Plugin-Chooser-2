@@ -6325,12 +6325,12 @@
       "tr": "כשלא מסומן, מוסתרים NPC שיש להם רק מראה זמין אחד."
     },
     "Npcs.Show.SkyPatcherTemplates": {
-      "en": "SkyPatcher Templates",
-      "tr": "תבניות SkyPatcher"
+      "en": "Surrogate NPCs",
+      "tr": "דמויות NPC חלופיות"
     },
     "Npcs.Show.SkyPatcherTemplatesTooltip": {
-      "en": "If unchecked, hides dummy NPCs used by SkyPatcher NPC Replacers. You should not select an appearance for these dummy NPCs.",
-      "tr": "כשלא מסומן, מוסתרים NPC דמה שמשמשים את מחליפי ה-NPC של SkyPatcher. אין לבחור מראה ל-NPC הדמה האלה."
+      "en": "SkyPatcher and Recast use these NPCs as face donors. You can leave them hidden and still choose their faces for the NPCs you want to change.",
+      "tr": "SkyPatcher ו-Recast מעתיקים את הפנים של הדמויות האלה. גם כשהן מוסתרות, אפשר לבחור את הפנים שלהן עבור דמויות ה-NPC שרוצים לשנות."
     },
     "Npcs.Show.UninstalledMods": {
       "en": "Uninstalled Mods",

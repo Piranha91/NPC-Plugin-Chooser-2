@@ -3872,6 +3872,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         _lazyModsVm.Value.AllModSettings
             .Where(mod => mod.NpcFormKeysToDisplayName.Count > 0)
             .Select(mod => mod.DisplayName)
+            .Concat(_settings.GuestAppearances.Values.SelectMany(guests => guests.Select(guest => guest.ModName)))
             .Concat(_downloadedMugshotData.Values.SelectMany(mugshots => mugshots.Select(mugshot => mugshot.ModName)));
 
     private Func<VM_NpcsMenuSelection, bool>? BuildTextPredicate(NpcSearchType type, string searchText)
@@ -3893,8 +3894,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                     npc.NpcData?.EditorID?.Contains(searchText, StringComparison.OrdinalIgnoreCase) ?? false;
             case NpcSearchType.InAppearanceMod:
                 return npc =>
-                    npc.AppearanceMods.Any(m =>
-                        m.DisplayName.Contains(searchText, StringComparison.OrdinalIgnoreCase)) ||
+                    LocalAppearanceSources(npc).Any(source =>
+                        source.ModName.Contains(searchText, StringComparison.OrdinalIgnoreCase)) ||
                     (_downloadedMugshotData.TryGetValue(npc.NpcFormKey, out var mugshots) &&
                      mugshots.Any(m => m.ModName.Contains(searchText, StringComparison.OrdinalIgnoreCase)));
             case NpcSearchType.ChosenInMod:

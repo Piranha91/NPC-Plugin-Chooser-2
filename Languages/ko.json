@@ -6325,12 +6325,12 @@
       "tr": "체크를 해제하면 사용 가능한 외형이 하나뿐인 NPC를 숨깁니다."
     },
     "Npcs.Show.SkyPatcherTemplates": {
-      "en": "SkyPatcher Templates",
-      "tr": "SkyPatcher 템플릿"
+      "en": "Surrogate NPCs",
+      "tr": "대리 NPC"
     },
     "Npcs.Show.SkyPatcherTemplatesTooltip": {
-      "en": "If unchecked, hides dummy NPCs used by SkyPatcher NPC Replacers. You should not select an appearance for these dummy NPCs.",
-      "tr": "체크를 해제하면 SkyPatcher NPC 리플레이서가 사용하는 더미 NPC를 숨깁니다. 이 더미 NPC에는 외형을 선택하지 마세요."
+      "en": "SkyPatcher and Recast use these NPCs as face donors. You can leave them hidden and still choose their faces for the NPCs you want to change.",
+      "tr": "SkyPatcher와 Recast는 이 NPC들의 얼굴을 다른 NPC에게 복사합니다. 대리 NPC를 숨겨 두어도 외형을 바꾸려는 NPC에 이들의 얼굴을 선택할 수 있습니다."
     },
     "Npcs.Show.UninstalledMods": {
       "en": "Uninstalled Mods",

@@ -6325,12 +6325,12 @@
       "tr": "Если флажок снят, NPC только с одним доступным вариантом внешности скрываются."
     },
     "Npcs.Show.SkyPatcherTemplates": {
-      "en": "SkyPatcher Templates",
-      "tr": "Шаблоны SkyPatcher"
+      "en": "Surrogate NPCs",
+      "tr": "NPC-доноры"
     },
     "Npcs.Show.SkyPatcherTemplatesTooltip": {
-      "en": "If unchecked, hides dummy NPCs used by SkyPatcher NPC Replacers. You should not select an appearance for these dummy NPCs.",
-      "tr": "Если флажок снят, скрываются фиктивные NPC, используемые заменителями NPC через SkyPatcher. Не выбирайте внешность для этих фиктивных NPC."
+      "en": "SkyPatcher and Recast use these NPCs as face donors. You can leave them hidden and still choose their faces for the NPCs you want to change.",
+      "tr": "SkyPatcher и Recast копируют лица этих NPC. Даже если оставить доноров скрытыми, вы сможете выбрать их лица для NPC, внешность которых хотите изменить."
     },
     "Npcs.Show.UninstalledMods": {
       "en": "Uninstalled Mods",

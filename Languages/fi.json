@@ -6325,12 +6325,12 @@
       "tr": "Jos ei valittu, piilottaa NPC:t, joilla on vain yksi saatavilla oleva ulkonäkö."
     },
     "Npcs.Show.SkyPatcherTemplates": {
-      "en": "SkyPatcher Templates",
-      "tr": "SkyPatcher-mallit"
+      "en": "Surrogate NPCs",
+      "tr": "Sijais-NPC:t"
     },
     "Npcs.Show.SkyPatcherTemplatesTooltip": {
-      "en": "If unchecked, hides dummy NPCs used by SkyPatcher NPC Replacers. You should not select an appearance for these dummy NPCs.",
-      "tr": "Jos ei valittu, piilottaa SkyPatcher-pohjaisten NPC-korvaajien käyttämät tynkä-NPC:t. Näille tynkä-NPC:ille ei pidä valita ulkonäköä."
+      "en": "SkyPatcher and Recast use these NPCs as face donors. You can leave them hidden and still choose their faces for the NPCs you want to change.",
+      "tr": "SkyPatcher ja Recast kopioivat näiden NPC:iden kasvot. Voit pitää ne piilossa ja silti valita niiden kasvot niille NPC:ille, joiden ulkonäköä haluat muuttaa."
     },
     "Npcs.Show.UninstalledMods": {
       "en": "Uninstalled Mods",

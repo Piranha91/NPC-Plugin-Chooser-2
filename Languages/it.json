@@ -6325,12 +6325,12 @@
       "tr": "Se deselezionato, nasconde gli NPC che hanno un solo aspetto disponibile."
     },
     "Npcs.Show.SkyPatcherTemplates": {
-      "en": "SkyPatcher Templates",
-      "tr": "Template di SkyPatcher"
+      "en": "Surrogate NPCs",
+      "tr": "NPC sostitutivi"
     },
     "Npcs.Show.SkyPatcherTemplatesTooltip": {
-      "en": "If unchecked, hides dummy NPCs used by SkyPatcher NPC Replacers. You should not select an appearance for these dummy NPCs.",
-      "tr": "Se deselezionato, nasconde gli NPC fittizi usati dagli NPC Replacer di SkyPatcher. Non selezionare un aspetto per questi NPC fittizi."
+      "en": "SkyPatcher and Recast use these NPCs as face donors. You can leave them hidden and still choose their faces for the NPCs you want to change.",
+      "tr": "SkyPatcher e Recast copiano i volti di questi NPC. Anche se li lasci nascosti, puoi scegliere i loro volti per gli NPC di cui vuoi cambiare l'aspetto."
     },
     "Npcs.Show.UninstalledMods": {
       "en": "Uninstalled Mods",

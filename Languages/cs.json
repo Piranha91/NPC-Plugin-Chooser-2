@@ -6325,12 +6325,12 @@
       "tr": "Pokud není zaškrtnuto, skryjí se NPC, které mají jen jeden dostupný vzhled."
     },
     "Npcs.Show.SkyPatcherTemplates": {
-      "en": "SkyPatcher Templates",
-      "tr": "Šablony SkyPatcheru"
+      "en": "Surrogate NPCs",
+      "tr": "Zástupná NPC"
     },
     "Npcs.Show.SkyPatcherTemplatesTooltip": {
-      "en": "If unchecked, hides dummy NPCs used by SkyPatcher NPC Replacers. You should not select an appearance for these dummy NPCs.",
-      "tr": "Pokud není zaškrtnuto, skryjí se zástupné NPC používané náhradami NPC pro SkyPatcher. Pro tyto zástupné NPC byste neměli vybírat vzhled."
+      "en": "SkyPatcher and Recast use these NPCs as face donors. You can leave them hidden and still choose their faces for the NPCs you want to change.",
+      "tr": "SkyPatcher a Recast kopírují obličeje těchto NPC. I když je necháte skrytá, můžete jejich obličeje vybrat pro NPC, jejichž vzhled chcete změnit."
     },
     "Npcs.Show.UninstalledMods": {
       "en": "Uninstalled Mods",

@@ -540,7 +540,7 @@ Visibility toggles for the NPC list:
 
 * **Single-Option NPCs**: NPCs that only have one appearance source (nothing to choose between). Hide them to focus on the meaningful decisions.
 * **Unloaded NPCs**: NPCs not in your current load order (e.g. ones you only have a mugshot pack for, or that live in your separate appearance-mods folder). Useful when you want to copy their appearance onto an NPC that *is* loaded.
-* **SkyPatcher Templates**: Shows NPCs that exist as SkyPatcher template targets.
+* **Surrogate NPCs** — Shows the NPCs that supply faces to other NPCs through SkyPatcher or Recast. You can leave them hidden. Search for the mod with **In Appearance Mod**, then select the face on the NPC you want to change.
 * **Hidden Mods**: Reveals mugshots you’ve hidden via the right-click menu (so you can un-hide them).
 * **Uninstalled Mods**: Shows mugshots for mods you don’t currently have installed (selectable as placeholders).
 * **NPC Descriptions**: Toggles the short lore description shown at the bottom for the selected NPC (sourced from UESP / the Elder Scrolls Wiki — requires an internet connection). For non-vanilla NPCs you can supply your own descriptions via `.json` files in the `DescriptionOverrides` folder (see `ExampleOverride.json`).
@@ -585,7 +585,7 @@ Currently this group holds a single button, **Favorites**, which opens the [Favo
 The filter rows above the NPC list let you narrow down which NPCs are shown. Each row has a dropdown picking *what* to match on, plus a value box, and a **Not** checkbox in front of the dropdown that inverts just that row (so `Not` + `In Appearance Mod` + `Bijin` keeps the NPCs that mod *doesn't* provide). Ticking **Not** on a row that isn't filtering anything — an empty value box, or **Group** left on *All NPCs* — still does nothing; inverting "no filter" is "no filter". You can combine two rows with **AND (Match All)** or **OR (Match Any)**, and **Sort By** / **Reverse** to order the list. The match fields include:
 
 * **Name** / **EditorID** / **FormKey** / **FormID** — identifiers for the NPC.
-* **In Appearance Mod** — NPCs provided by a given mod.
+* **In Appearance Mod** — NPCs with an appearance available from a matching mod, including guest appearances. Searching for a SkyPatcher or Recast replacer finds the NPCs receiving its faces even when **Surrogate NPCs** is unchecked.
 * **Chosen In Mod** — NPCs for which you’ve selected a given mod.
 * **From Plugin** — the plugin the NPC is defined in.
 * **Selection State** — whether or not you’ve made a choice.
@@ -751,7 +751,7 @@ Mugshots can carry small icons in their corners that flag special states. Hover 
 
 ![Shared-with tooltip](docs/Screenshots/NPCs/Share_Icon_Blue_Tooltip_SharedWith.png)
 
-Sharing also works for NPCs handled via SkyPatcher templates — the tooltip spells out which appearance is being applied to whom:
+For SkyPatcher and Recast replacers, the sharing tooltip identifies the surrogate NPC supplying the face and the NPC receiving it.
 
 ![SkyPatcher shared tooltip](docs/Screenshots/NPCs/NPC_From_Skypatcher_Tooltip_As_Shared.png)
 

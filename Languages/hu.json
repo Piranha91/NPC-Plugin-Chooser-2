@@ -6325,12 +6325,12 @@
       "tr": "Bejelöletlen állapotban elrejti azokat az NPC-ket, amelyeknek csak egy elérhető kinézetük van."
     },
     "Npcs.Show.SkyPatcherTemplates": {
-      "en": "SkyPatcher Templates",
-      "tr": "SkyPatcher-sablonok"
+      "en": "Surrogate NPCs",
+      "tr": "Helyettesítő NPC-k"
     },
     "Npcs.Show.SkyPatcherTemplatesTooltip": {
-      "en": "If unchecked, hides dummy NPCs used by SkyPatcher NPC Replacers. You should not select an appearance for these dummy NPCs.",
-      "tr": "Bejelöletlen állapotban elrejti a SkyPatcher NPC Replacer modok által használt helyettesítő (dummy) NPC-ket. Ezekhez a dummy NPC-khez ne válasszon kinézetet."
+      "en": "SkyPatcher and Recast use these NPCs as face donors. You can leave them hidden and still choose their faces for the NPCs you want to change.",
+      "tr": "A SkyPatcher és a Recast ezeknek az NPC-knek az arcát másolja át. Akkor is kiválaszthatja az arcukat a módosítani kívánt NPC-k számára, ha rejtve hagyja őket."
     },
     "Npcs.Show.UninstalledMods": {
       "en": "Uninstalled Mods",

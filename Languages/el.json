@@ -6325,12 +6325,12 @@
       "tr": "Αν δεν είναι επιλεγμένο, αποκρύπτονται τα NPC που έχουν μόνο μία διαθέσιμη εμφάνιση."
     },
     "Npcs.Show.SkyPatcherTemplates": {
-      "en": "SkyPatcher Templates",
-      "tr": "Πρότυπα SkyPatcher"
+      "en": "Surrogate NPCs",
+      "tr": "Εικονικά NPC"
     },
     "Npcs.Show.SkyPatcherTemplatesTooltip": {
-      "en": "If unchecked, hides dummy NPCs used by SkyPatcher NPC Replacers. You should not select an appearance for these dummy NPCs.",
-      "tr": "Αν δεν είναι επιλεγμένο, αποκρύπτονται τα εικονικά NPC που χρησιμοποιούν τα SkyPatcher NPC Replacers. Δεν πρέπει να επιλέξετε εμφάνιση για αυτά τα εικονικά NPC."
+      "en": "SkyPatcher and Recast use these NPCs as face donors. You can leave them hidden and still choose their faces for the NPCs you want to change.",
+      "tr": "Το SkyPatcher και το Recast αντιγράφουν τα πρόσωπα αυτών των NPC. Ακόμη κι αν τα αφήσετε κρυφά, μπορείτε να επιλέξετε τα πρόσωπά τους για τα NPC που θέλετε να αλλάξετε."
     },
     "Npcs.Show.UninstalledMods": {
       "en": "Uninstalled Mods",

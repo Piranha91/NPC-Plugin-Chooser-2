@@ -6325,12 +6325,12 @@
       "tr": "Якщо знято, приховує NPC, які мають лише одну доступну зовнішність."
     },
     "Npcs.Show.SkyPatcherTemplates": {
-      "en": "SkyPatcher Templates",
-      "tr": "Шаблони SkyPatcher"
+      "en": "Surrogate NPCs",
+      "tr": "NPC-донори"
     },
     "Npcs.Show.SkyPatcherTemplatesTooltip": {
-      "en": "If unchecked, hides dummy NPCs used by SkyPatcher NPC Replacers. You should not select an appearance for these dummy NPCs.",
-      "tr": "Якщо знято, приховує фіктивних NPC, яких використовують замінники NPC на основі SkyPatcher. Не вибирайте зовнішність для цих фіктивних NPC."
+      "en": "SkyPatcher and Recast use these NPCs as face donors. You can leave them hidden and still choose their faces for the NPCs you want to change.",
+      "tr": "SkyPatcher і Recast копіюють обличчя цих NPC. Навіть якщо залишити донорів прихованими, ви зможете вибрати їхні обличчя для NPC, зовнішність яких хочете змінити."
     },
     "Npcs.Show.UninstalledMods": {
       "en": "Uninstalled Mods",
