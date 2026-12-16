@@ -507,6 +507,8 @@ Both provenance logs take effect on the next Run; no restart needed.
 
 All of N.P.C.2’s state — paths, per-mod settings, NPC selections and groups — lives in **`Settings.json`** next to the .exe. Saves are atomic (written to a temporary file, then swapped in), so a crash or power cut mid-save leaves the previous file intact, and the version before the latest save is kept as **`Settings.json.bak`**. If `Settings.json` can’t be read at startup, N.P.C.2 sets the unreadable file aside as `Settings.corrupt-<timestamp>.json` and loads the `.bak` instead.
 
+The first time you launch a newer version, N.P.C.2 copies your original settings to the **`Backups`** folder next to the .exe before applying any updates. For example, upgrading from 2.2.7 to 2.2.8 creates `Backups\Settings-2.2.7-to-2.2.8.json`. Later saves leave this copy alone. Use **Restore Settings...** to load it. If N.P.C.2 can't make the copy, it closes without saving so you can fix the problem and try again.
+
 * **Back Up Settings...**: Saves the current settings and copies them to a file you choose.
 * **Restore Settings...**: Replaces all current settings with a backup file, then closes N.P.C.2; start it again to load them. The settings being replaced are kept as `Settings.json.bak`.
 

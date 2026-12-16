@@ -2370,6 +2370,7 @@
     "Settings.Load.PreservedNote": "The unreadable file was kept as:\n{0}",
     "Settings.Load.RestoredFromBackup.Message": "Error loading settings from {0}:\n{1}\n\nYour settings were restored from the automatic backup ({2}), which holds the version saved before the last one.",
     "Settings.Load.RestoredFromBackup.Title": "Settings Restored From Backup",
+    "Settings.Load.UpdateBackupFailed.Message": "N.P.C.2 couldn't back up your settings before updating. It will close without changing your settings.\n\nCheck that you have space and permission to write to this folder, then start N.P.C.2 again.\n{0}\n\n{1}",
     "Settings.LoadOrderImport.Header": "Load Order Import Settings",
     "Settings.LoadOrderImport.ImportChoicesFromLoadOrder.Label": "Import Choices from Load Order Exclusions:",
     "Settings.LoadOrderImport.ImportChoicesFromLoadOrder.ToolTip": "Select plugins to exclude when using the 'Import Choices from Load Order' feature. Winning override plugins selected here will be ignored, and the next available override will be chosen instead.",

@@ -2126,16 +2126,36 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
     /// </summary>
     public static bool IsFreshInstall { get; private set; }
 
-    public static Settings LoadSettings()
+    // Keep the same file open from the version check through deserialization. Read errors
+    // still allow recovery from .bak. A failed upgrade backup must instead stop startup.
+    internal static Settings? ReadSettingsFile(string path, out string error)
     {
-        string settingsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Settings.json");
+        try
+        {
+            using var source = File.OpenRead(path);
+            UpdateHandler.BackUpSettingsBeforeUpdate(source);
+            source.Position = 0;
+            using var reader = new StreamReader(source);
+            return JSONhandler<Settings>.Deserialize(reader.ReadToEnd(), out _, out error);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            error = ExceptionLogger.GetExceptionStack(ex);
+            return null;
+        }
+    }
+
+    public static Settings LoadSettings() => LoadSettings(SettingsFilePath);
+
+    internal static Settings LoadSettings(string settingsPath)
+    {
         Settings? loadedSettings = null;
         if (File.Exists(settingsPath))
         {
-            loadedSettings = JSONhandler<Settings>.LoadJSONFile(settingsPath, out bool success, out string exception);
-            if (!success || loadedSettings == null) // Add the null check here
+            loadedSettings = ReadSettingsFile(settingsPath, out string exception);
+            if (loadedSettings == null)
             {
-                if (success && loadedSettings == null) // Optional: more specific error message
+                if (string.IsNullOrEmpty(exception))
                 {
                     exception = L.T("Settings.Load.EmptyOrInvalid");
                 }
@@ -2149,9 +2169,8 @@ public class VM_Settings : ReactiveObject, IDisposable, IActivatableViewModel
                     : string.Empty;
 
                 string backupPath = settingsPath + ".bak";
-                var backup = File.Exists(backupPath)
-                    ? JSONhandler<Settings>.LoadJSONFile(backupPath, out bool backupOk, out _)
-                    : null;
+                // The next save rotates the unreadable primary over this recovery file.
+                var backup = File.Exists(backupPath) ? ReadSettingsFile(backupPath, out _) : null;
                 if (backup != null)
                 {
                     ScrollableMessageBox.ShowWarning(

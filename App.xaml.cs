@@ -97,7 +97,6 @@ namespace NPC_Plugin_Chooser_2
             using (ContextualPerformanceTracer.Trace("App.OnStartup"))
             {
                 base.OnStartup(e);
-                this.Exit += OnApplicationExit;
 
                 // ReactiveUI 20+ no longer auto-registers its WPF platform services on assembly
                 // load — they must be set up via the RxAppBuilder before the first IViewFor is
@@ -119,6 +118,17 @@ namespace NPC_Plugin_Chooser_2
                 try
                 {
                     _container = await InitializeCoreApplicationAsync(splashVM);
+                    this.Exit += OnApplicationExit;
+                }
+                catch (UpdateHandler.SettingsBackupException ex)
+                {
+                    // Stop before creating a settings VM or registering the exit save.
+                    StartupLogger.Log(ex.Message, "ERROR");
+                    ScrollableMessageBox.ShowError(
+                        L.F("Settings.Load.UpdateBackupFailed.Message", ex.Folder, ex.InnerException?.Message),
+                        L.T("Settings.Backup.BackupFailed.Title"));
+                    Shutdown(1);
+                    return;
                 }
                 catch (Exception ex)
                 {

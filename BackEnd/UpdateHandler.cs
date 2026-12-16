@@ -2,12 +2,14 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO;
 using System.Reactive.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Media;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
+using Newtonsoft.Json;
 using NPC_Plugin_Chooser_2.Models;
 using NPC_Plugin_Chooser_2.View_Models;
 using NPC_Plugin_Chooser_2.Views;
@@ -33,6 +35,92 @@ public class UpdateHandler
             CharacterViewerHost.BsaAssetMode.ExtractionCacheFolder,
             CharacterViewerHost.BsaAssetMode.LegacyExtractionCacheFolder,
         };
+    }
+
+    // Distinct from a read error, which lets the settings loader try the rolling .bak.
+    internal sealed class SettingsBackupException(string folder, Exception cause)
+        : Exception($"Could not back up settings in {folder}: {cause.Message}", cause)
+    {
+        public string Folder { get; } = folder;
+    }
+
+    // Read only as far as the top-level ProgramVersion (normally the first field).
+    // A change that breaks deserialization of a later field must not cost us the original.
+    private static string? ReadSettingsVersion(Stream source)
+    {
+        using var text = new StreamReader(source, leaveOpen: true);
+        using var json = new JsonTextReader(text);
+        try
+        {
+            while (json.Read())
+            {
+                if (json.Depth == 1 && json.TokenType == JsonToken.PropertyName &&
+                    string.Equals((string?)json.Value, nameof(Settings.ProgramVersion), StringComparison.OrdinalIgnoreCase))
+                    return json.ReadAsString();
+            }
+        }
+        catch (JsonException)
+        {
+            // No readable version. Leave the existing corrupt-file recovery path in charge.
+        }
+        return null;
+    }
+
+    /// <summary>Preserve the exact file before loading settings, running migrations or enabling saves.</summary>
+    internal static void BackUpSettingsBeforeUpdate(FileStream source)
+    {
+        string? version = ReadSettingsVersion(source);
+        if (string.IsNullOrWhiteSpace(version)) return;
+
+        string folder = Path.Combine(Path.GetDirectoryName(source.Name)!, "Backups");
+        try
+        {
+            ProgramVersion savedVersion = version;
+            if (savedVersion >= App.ProgramVersion) return;
+
+            Directory.CreateDirectory(folder);
+            string stem = Path.Combine(folder, $"Settings-{savedVersion}-to-{App.ProgramVersion}");
+            string destination = stem + ".json";
+            // Startup may be retried before a save stamps the new version. Reuse an identical
+            // backup, but keep both files if a different profile from that version was restored.
+            for (int n = 2; File.Exists(destination); n++)
+            {
+                using var existing = File.OpenRead(destination);
+                source.Position = 0;
+                if (source.Length == existing.Length && SHA256.HashData(source).SequenceEqual(SHA256.HashData(existing)))
+                    return;
+                destination = $"{stem}-{n}.json";
+            }
+
+            WriteBackup(source, destination);
+            StartupLogger.Log($"Saved pre-update settings to {destination}");
+        }
+        catch (Exception ex)
+        {
+            throw new SettingsBackupException(folder, ex);
+        }
+    }
+
+    // Only publish a complete backup. A failed copy must never count as a successful one.
+    private static void WriteBackup(Stream source, string destination)
+    {
+        string temp = destination + $".{Guid.NewGuid():N}.tmp";
+        var output = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        try
+        {
+            using (output)
+            {
+                source.Position = 0;
+                source.CopyTo(output);
+                output.Flush(flushToDisk: true);
+            }
+            File.Move(temp, destination, overwrite: false);
+        }
+        catch
+        {
+            File.Delete(temp);
+            throw;
+        }
     }
 
     /// <summary>
