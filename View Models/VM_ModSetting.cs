@@ -2432,7 +2432,11 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
         return false;
     }
 
-    public ModStateSnapshot? GenerateSnapshot()
+    public ModStateSnapshot? GenerateSnapshot() => GenerateSnapshot(null);
+
+    // During population the caller also needs the declared masters of the mod's own plugins.
+    // Collect them here to avoid reopening the same files or following the resource plugins' masters.
+    internal ModStateSnapshot? GenerateSnapshot(HashSet<ModKey>? primaryMasters)
     {
         try
         {
@@ -2446,8 +2450,14 @@ public class VM_ModSetting : ReactiveObject, IDisposable, IDropTarget
             // 1. Snapshot Plugins
             foreach (var modKey in this.CorrespondingModKeys)
             {
-                if (_pluginProvider.TryGetPlugin(modKey, allPaths, out _, out var path) && path != null)
+                if (_pluginProvider.TryGetPlugin(modKey, allPaths, out var plugin, out var path) && path != null)
                 {
+                    if (primaryMasters != null && plugin != null && !ResourceOnlyModKeys.Contains(modKey)
+                        && IsPrimaryFolderPath(Path.GetDirectoryName(path)))
+                    {
+                        foreach (var master in plugin.ModHeader.MasterReferences)
+                            primaryMasters.Add(master.Master);
+                    }
                     var info = new FileInfo(path);
                     snapshot.PluginSnapshots.Add(new FileSnapshot
                         { FileName = info.Name, FileSize = info.Length, LastWriteTimeUtc = info.LastWriteTimeUtc });
