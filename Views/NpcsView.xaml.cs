@@ -518,6 +518,7 @@ namespace NPC_Plugin_Chooser_2.Views
             if (ViewModel?.CurrentNpcAppearanceMods == null) return;
 
             var imagesToProcess = ViewModel.CurrentNpcAppearanceMods;
+            var layout = ViewModel.GalleryTiming?.Fork();
             if (!imagesToProcess.Any())
             {
                 return;
@@ -525,8 +526,13 @@ namespace NPC_Plugin_Chooser_2.Views
 
             Dispatcher.BeginInvoke(new Action(() =>
             {
+                layout?.Mark("Wait for gallery layout dispatcher");
                 if (ViewModel == null || ViewModel.CurrentNpcAppearanceMods == null ||
-                    !ImageDisplayScrollViewer.IsLoaded) return;
+                    !ImageDisplayScrollViewer.IsLoaded)
+                {
+                    layout?.Mark("Gallery not loaded");
+                    return;
+                }
 
                 var visibleImages = imagesToProcess
                     .Where(img => img.IsVisible && img.OriginalDipDiagonal > 0)
@@ -540,6 +546,7 @@ namespace NPC_Plugin_Chooser_2.Views
                         img.ImageHeight = 0;
                     }
 
+                    layout?.Mark("No visible images with dimensions");
                     return;
                 }
 
@@ -578,6 +585,7 @@ namespace NPC_Plugin_Chooser_2.Views
                         var imagePacker = Locator.Current.GetService<ImagePacker>();
                         if (imagePacker == null)
                         {
+                            layout?.Mark("Image packer unavailable", error: true);
                             Debug.WriteLine("NpcsView.RefreshImageSizes: ImagePacker service could not be resolved.");
                             return;
                         }
@@ -597,6 +605,25 @@ namespace NPC_Plugin_Chooser_2.Views
                         ViewModel.NpcsViewZoomLevel = packerScaleFactor * 100.0;
                     }
                 }
+
+                if (layout == null) return;
+                layout.Mark("Size gallery images", $"With dimensions={visibleImages.Count}");
+                // Loaded runs after pending binding and layout. Check a real item container
+                // without forcing a synchronous layout pass or assuming it reached the monitor.
+                Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+                {
+                    if (!ReferenceEquals(ViewModel?.CurrentNpcAppearanceMods, imagesToProcess))
+                    {
+                        layout.Mark("Gallery replaced before layout check");
+                        return;
+                    }
+                    var first = imagesToProcess.FirstOrDefault(m => m.IsVisible && m.ImageWidth > 0 && m.ImageHeight > 0);
+                    var item = first == null ? null :
+                        AppearanceModsItemsControl.ItemContainerGenerator.ContainerFromItem(first) as FrameworkElement;
+                    layout.Mark("Gallery layout check",
+                        $"First tile visible and sized={item is { IsVisible: true, ActualWidth: > 0, ActualHeight: > 0 }}, " +
+                        $"loading={imagesToProcess.Count(m => m.IsVisible && m.IsLoading)}");
+                }));
             }), DispatcherPriority.Loaded);
         }
 

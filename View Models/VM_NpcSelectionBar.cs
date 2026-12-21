@@ -46,6 +46,10 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
     // selection timeline can be reconstructed from one filter pass.
     internal static readonly Stopwatch SelectionPerfSw = new();
 
+    private readonly NpcTimingLog? _timingLog = NpcTimingLog.OpenIfEnabled(AppContext.BaseDirectory);
+    // The trace for the collection currently being displayed. New selections can still be in flight.
+    internal NpcSelectionTiming? GalleryTiming { get; private set; }
+
     // --- Define the Factory Delegate ---
     public delegate VM_NpcsMenuMugshot AppearanceModFactory(
         string modName,
@@ -53,7 +57,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         FormKey targetNpcFormKey,
         FormKey sourceNpcFormKey,
         ModKey? overrideModeKey,
-        string? imagePath
+        string? imagePath,
+        NpcSelectionTiming? timing = null
     );
 
     // --- Dependencies ---
@@ -772,14 +777,21 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             .SelectMany(async t =>
             {
                 var selectedNpc = t.Item1;
-                var mugshotVMs = selectedNpc != null
-                    ? await CreateMugShotViewModelsAsync(selectedNpc, _downloadedMugshotData)
+                var timing = selectedNpc == null ? null : _timingLog?.Start(
+                    $"{selectedNpc.DisplayName} [{selectedNpc.NpcFormKey}]",
+                    $"Override={t.Item2}, auto-generate={_settings.UsePortraitCreatorFallback}, " +
+                    $"FaceFinder={_settings.UseFaceFinderFallback}, live tiles={_settings.EnableLiveTilesOnSelection}, " +
+                    $"FaceGen analysis={_settings.EnableFaceGenAnalysis}");
+                var tiles = selectedNpc != null
+                    ? await CreateMugShotViewModelsAsync(selectedNpc, _downloadedMugshotData, timing)
                     : new ObservableCollection<VM_NpcsMenuMugshot>();
-                return mugshotVMs;
+                return (tiles, timing);
             })
             .ObserveOn(RxApp.MainThreadScheduler)
-            .Do(vms =>
+            .Select(result =>
             {
+                var (vms, timing) = result;
+                timing?.Mark("Wait for UI thread");
                 // Before the OAPH swaps in the freshly-built collection, dispose the
                 // tiles from the previously-displayed NPC. Each VM_NpcsMenuMugshot
                 // holds a frozen BitmapImage AND a subscription to the SingleInstance
@@ -797,6 +809,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                         tile.Dispose();
                     }
                 }
+                timing?.Mark("Dispose previous tiles", $"Count={previousTiles?.Count ?? 0}");
                 // The tile set is being swapped — the next generation trigger
                 // must cancel the old batch and mint a fresh token.
                 _generationTilesDirty = true;
@@ -806,12 +819,16 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                 // prewarmer waits for the renderer to go idle). Replaces any pending
                 // prewarm for the previous selection.
                 ScheduleNextNpcPrewarm();
+                timing?.Mark("Schedule next NPC prewarm");
 
                 // Opt-in memory sample, one row per NPC switch (no-op unless LogMemory.txt is present).
                 // Placed after the previous NPC's tiles are disposed so the sample reflects the steady state
                 // for the newly-shown NPC rather than a transient two-NPCs-resident peak.
                 if (MemoryLogger.IsEnabled)
                     MemoryLogger.LogSample(SelectedNpc?.DisplayName ?? "(none)", vms.Count);
+
+                GalleryTiming = timing;
+                return vms;
             })
             .ToPropertyEx(this, x => x.CurrentNpcAppearanceMods)
             .DisposeWith(_disposables);
@@ -841,12 +858,14 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             .DisposeWith(_disposables);
 
         this.WhenAnyValue(x => x.CurrentNpcAppearanceMods)
+            .Do(_ => GalleryTiming?.Mark("Gallery collection changed"))
             // Add a 50ms throttle. This gives the UI thread a moment to complete the
             // layout pass for the newly loaded mugshots before the resize signal is sent.
             .Throttle(TimeSpan.FromMilliseconds(50), RxApp.MainThreadScheduler)
             .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(_ =>
             {
+                GalleryTiming?.Mark("UI wait including 50 ms throttle");
                 ToggleModVisibility();
                 _refreshImageSizesSubject.OnNext(Unit.Default);
                 // Backstop: kick off the priority-loop generation directly. The
@@ -3956,7 +3975,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
     }
 
     private async Task<ObservableCollection<VM_NpcsMenuMugshot>> CreateMugShotViewModelsAsync(VM_NpcsMenuSelection selectionVm,
-        Dictionary<FormKey, List<(string ModName, string ImagePath)>> mugshotData)
+        Dictionary<FormKey, List<(string ModName, string ImagePath)>> mugshotData, NpcSelectionTiming? timing)
     {
         if (selectionVm == null) return new ObservableCollection<VM_NpcsMenuMugshot>();
 
@@ -3977,12 +3996,14 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                 return;
             }
 
+            var tileTiming = timing?.Fork(modName);
             // Find an associated mod setting if it exists. This is optional.
             var modSettingVM = _lazyModsVm.Value.AllModSettings.FirstOrDefault(m => m.DisplayName.Equals(modName, StringComparison.OrdinalIgnoreCase));
             _eventLogger.Log($"Adding: '{modName}' via [{sourceCategory}]", "MUGSHOT");
             
             string? imagePath = GetImagePathForNpc(modSettingVM, sourceNpcKey, mugshotData, targetNpcFormKey);
             var specificPluginKey = GetPluginKeyForNpc(modSettingVM, sourceNpcKey);
+            tileTiming?.Mark("Look up mod, image and plugin", $"{sourceCategory}, source={sourceNpcKey}, image={imagePath != null}");
 
             var appearanceVM = _appearanceModFactory(
                 modName,
@@ -3990,7 +4011,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                 targetNpcFormKey,
                 sourceNpcKey,
                 specificPluginKey,
-                imagePath
+                imagePath,
+                tileTiming
             );
             
             // Add issue notifications if the mod setting exists and has them.
@@ -4053,6 +4075,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             }
 
             finalModVMs.Add(vmKey, appearanceVM);
+            tileTiming?.Mark("Finish tile and issue checks", appearanceVM.HasNoData ? "Uninstalled" : "Installed");
         }
 
         // --- Sources 1 and 2: standard appearances from the NPC's game data, then guest
@@ -4067,6 +4090,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         }
         _eventLogger.Log($"Found {source1Count} saved appearance mods.", "SOURCE 1");
         _eventLogger.Log($"Found {source2Count} guest appearance assignments.", "SOURCE 2");
+        timing?.Mark("Build local choices", $"Saved={source1Count}, guests={source2Count}");
 
         // --- Source 3: All other mugshots from the cache for this NPC ---
         // This corrected section ensures mugshot-only mods are always included.
@@ -4097,6 +4121,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             }
         }
         _eventLogger.Log($"Scanned {source3Count} directory mugshots (some may have been native matches).", "SOURCE 3");
+        timing?.Mark("Match mugshot folders", $"Matches={source3Count}, choices so far={finalModVMs.Count}");
         
         // --- NEW: Source 4: FaceFinder fallback ---
         if (_settings.UseFaceFinderFallback)
@@ -4120,7 +4145,9 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
 
             // Uses the v2 search endpoint by default; drops back to the v1 amalgamation hack when
             // FaceFinderSearchFallback.txt is present next to the exe (see SearchFacesForNpcAsync).
+            timing?.Mark("Begin FaceFinder request");
             var faceFinderResults = await _faceFinderClient.SearchFacesForNpcAsync(targetNpcFormKey);
+            timing?.Mark("Wait for FaceFinder", $"Results={faceFinderResults.Count}");
 
             var preLogging = faceFinderResults.Select(x => x.ModName + ": " + x.ImageUrl).ToList();
             string indexedList = String.Empty;
@@ -4166,6 +4193,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                 }
             }
             _eventLogger.Log($"Added {ffCount} new options via FaceFinder.", "SOURCE 4");
+            timing?.Mark("Add FaceFinder choices", $"Added={ffCount}");
         }
         else
         {
@@ -4208,7 +4236,10 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
 
         Debug.WriteLine($"[NpcPerf] T+{SelectionPerfSw.ElapsedMilliseconds}ms CreateMugShotViewModelsAsync EXIT (count={sortedVMs.Count})");
 
-        return new ObservableCollection<VM_NpcsMenuMugshot>(sortedVMs);
+        var tiles = new ObservableCollection<VM_NpcsMenuMugshot>(sortedVMs);
+        timing?.Mark("Sort and prepare choices", $"Total={tiles.Count}, installed={tiles.Count(m => !m.HasNoData)}, " +
+            $"uninstalled={tiles.Count(m => m.HasNoData)}");
+        return tiles;
     }
 
     /// <summary>
@@ -4634,6 +4665,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
 
     private void TriggerAsyncMugshotGeneration()
     {
+        var queueTiming = GalleryTiming?.Fork();
         // Only cancel the in-flight batch when the tile collection has actually
         // been swapped since the last kick (NPC switch / rebuild). This trigger
         // fires repeatedly for the SAME tiles — the 50ms collection backstop,
@@ -4698,6 +4730,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             _ = Task.Run(() => vmCapture.GenerateMugshotAsync(token));
             kicked++;
         }
+        queueTiming?.Mark("Source checks queued",
+            $"Queued={kicked}, ready/live={skippedHasMugshot}, hidden={skippedInvisible}, busy={skippedInFlight}");
         Debug.WriteLine($"[NpcPerf] T+{SelectionPerfSw.ElapsedMilliseconds}ms TriggerAsyncMugshotGeneration kicked={kicked} skipped-hasMugshot={skippedHasMugshot} skipped-invisible={skippedInvisible} skipped-inFlight={skippedInFlight}");
     }
 
@@ -6115,6 +6149,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
     public void ToggleModVisibility()
     {
         if (CurrentNpcAppearanceMods == null || !CurrentNpcAppearanceMods.Any()) return;
+        var visibility = GalleryTiming?.Fork();
 
         bool needsRefresh = false;
         var npcSpecificHidden =
@@ -6134,6 +6169,9 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             }
         }
 
+        visibility?.Mark("Apply visibility filters",
+            $"Visible={CurrentNpcAppearanceMods.Count(m => m.IsVisible)}/{CurrentNpcAppearanceMods.Count}, " +
+            $"show uninstalled={ShowUninstalledMods}, show hidden={ShowHiddenMods}");
         if (needsRefresh)
         {
             _refreshImageSizesSubject.OnNext(Unit.Default);
@@ -7201,6 +7239,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             ThemeManager.ThemeChanged -= _themeChangedHandler;
         }
         _disposables.Dispose();
+        _timingLog?.Dispose();
         ClearAppearanceModViewModels();
     }
 
