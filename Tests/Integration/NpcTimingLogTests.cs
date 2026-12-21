@@ -97,15 +97,21 @@ public class NpcTimingLogTests(WpfStaFixture sta)
             npc.AppearanceMods.Add(installed);
             npc.AppearanceMods.Add(pack);
 
-            // Keep startup filter notifications from clearing a synthetic selection.
+            // Let the throttled filter populate the real list before binding the view.
+            // A pending Clear() would otherwise reset the ListBox's two-way selection
+            // while the gallery is measuring its first tile.
             bar.IsProgrammaticNavigationInProgress = true;
-            bar.AllNpcs.Add(npc);
-            bar.FilteredNpcs.Add(npc);
             await Dispatcher.CurrentDispatcher.InvokeAsync(() => { }, DispatcherPriority.ContextIdle);
+            bar.AllNpcs.Add(npc);
+            bar.IsSortReversed = !bar.IsSortReversed;
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+            while (!bar.FilteredNpcs.Contains(npc))
+                await Task.Delay(20, timeout.Token);
+            bar.IsProgrammaticNavigationInProgress = false;
+
             var tiles = (await harness.SelectAndWaitAsync(npc))!;
             var report = dir.Combine("NpcTimings.html");
             tiles.Should().HaveCount(2);
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));
             while (tiles.Any(t => t.MugshotSource == null) || tiles.Count(t => t.IsVisible) != 1 ||
                    (enabled && !ReadLiveReport(report).Contains("Apply visibility filters")))
                 await Task.Delay(20, timeout.Token);
