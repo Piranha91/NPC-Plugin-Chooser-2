@@ -1410,7 +1410,10 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         StartupLogger.LogPhase("Mod Population - Phase 0: FaceGen Caching");
         splashReporter?.UpdateStep(L.T("Mods.Splash.PrecacheAssetPaths"));
         StartupLogger.Log("Starting FaceGen path caching");
-        var faceGenCache = await CacheFaceGenPathsOnLoadAsync(null, splashReporter); // pass null to force full scan of mods folder
+        // Include resource packs even if they were cached as non-appearance mods. The full
+        // FaceGen pass already lists their plugins, before the mod scan skips those folders.
+        var masterFolders = new MasterFolderIndex(_environmentStateProvider.SkyrimVersion);
+        var faceGenCache = await CacheFaceGenPathsOnLoadAsync(null, splashReporter, masterFolders);
         StartupLogger.Log("FaceGen path caching complete");
 
         // Phase 1: Initialize and load data from disk
@@ -1429,7 +1432,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         using (DiscoveryMetrics.Time(DiscoveryMetrics.Phase.ModFolderScan))
         {
             await ScanForModsInModFolderAsync(tempList, vmsFromMugshotsOnly, loadedDisplayNames, faceGenCache.allFaceGenLooseFiles, faceGenCache.allFaceGenBsaFiles, claimedMugshotPaths,
-                splashReporter, warnings);
+                splashReporter, warnings, masterFolders);
         }
         StartupLogger.Log("Mod folder scan complete");
 
@@ -1448,7 +1451,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         try
         {
             var analysisPhase = DiscoveryMetrics.Time(DiscoveryMetrics.Phase.Analysis);
-            var analysisFailedVms = await AnalyzeModSettingsAsync(splashReporter, faceGenCache, warnings);
+            var analysisFailedVms = await AnalyzeModSettingsAsync(splashReporter, faceGenCache, warnings, masterFolders);
             analysisPhase.Dispose();
 
             PruneEmptyNewlyCreatedAppearanceMods(splashReporter, analysisFailedVms);
@@ -1581,7 +1584,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         {
             var allModDirectories = Directory.EnumerateDirectories(_settings.ModsFolder).ToList();
             var warnings = new ConcurrentBag<InitializationWarning>(); // Warnings will be logged to debug output.
-            FindAndAddMissingMasters(vmToRefresh, allModDirectories, warnings);
+            FindAndAddMissingMasters(vmToRefresh, _ => allModDirectories, warnings);
             if (warnings.Any())
             {
                 Debug.WriteLine(
@@ -2110,7 +2113,8 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
     private async Task ScanForModsInModFolderAsync(List<VM_ModSetting> tempList,
         List<VM_ModSetting> vmsFromMugshotsOnly, HashSet<string> loadedDisplayNames,
         Dictionary<string, HashSet<string>> allFaceGenLooseFiles, Dictionary<string, HashSet<string>> allFaceGenBsaFiles,
-        HashSet<string> claimedMugshotPaths, VM_SplashScreen? splashReporter, List<string> warnings)
+        HashSet<string> claimedMugshotPaths, VM_SplashScreen? splashReporter, List<string> warnings,
+        MasterFolderIndex masterFolders)
     {
         if (string.IsNullOrWhiteSpace(_settings.ModsFolder) || !Directory.Exists(_settings.ModsFolder)) return;
 
@@ -2171,7 +2175,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                 // This helper is called to create a new VM if warranted.
                 var newVmResult =
                     await ProcessNewModFolderForParallelScanAsync(modFolderPath, modKeysInFolder, claimedMugshotPaths,
-                        allFaceGenLooseFiles, allFaceGenBsaFiles, splashReporter, modDirectories);
+                        allFaceGenLooseFiles, allFaceGenBsaFiles, splashReporter, masterFolders);
                 if (newVmResult != null)
                 {
                     scanResults.Add(newVmResult);
@@ -2307,7 +2311,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
     private async Task<ModFolderScanResult?> ProcessNewModFolderForParallelScanAsync(string modFolderPath,
         List<ModKey> modKeysInFolder, ICollection<string> claimedMugshotPaths, Dictionary<string, HashSet<string>> allFaceGenLooseFiles, 
         Dictionary<string, HashSet<string>> allFaceGenBsaFiles, VM_SplashScreen? splashReporter,
-        IReadOnlyCollection<string> allModDirectories)
+        MasterFolderIndex masterFolders)
     {
         // This VM will be discarded and never touches the UI.
         string modFolderName = Path.GetFileName(modFolderPath);
@@ -2358,7 +2362,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         var warnings = new ConcurrentBag<InitializationWarning>();
         using (DiscoveryMetrics.Work(DiscoveryMetrics.WorkStep.ScanFindMissingMasters))
         {
-            FindAndAddMissingMasters(tempVmForAnalysis, allModDirectories, warnings);
+            FindAndAddMissingMasters(tempVmForAnalysis, masterFolders.FoldersFor, warnings);
         }
         if (splashReporter != null && !warnings.IsEmpty)
         {
@@ -2606,7 +2610,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
     /// </returns>
     private async Task<HashSet<VM_ModSetting>> AnalyzeModSettingsAsync(VM_SplashScreen? splashReporter,
         (Dictionary<string,HashSet<string>> allFaceGenLooseFiles, Dictionary<string, HashSet<string>> allFaceGenBsaFiles) faceGenCache,
-        List<string> warnings)
+        List<string> warnings, MasterFolderIndex masterFolders)
     {
         var maxParallelism = Environment.ProcessorCount;
         var semaphore = new SemaphoreSlim(maxParallelism);
@@ -2634,6 +2638,33 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         var analyzedCount = 0;
         splashReporter?.UpdateStep(L.F("Mods.Splash.PreparingAnalysis", modSettingsToLogCount));
 
+        var activeKeys = _environmentStateProvider.LoadOrderModKeys.ToHashSet();
+        var masterWarnings = new ConcurrentBag<InitializationWarning>();
+
+        // A matching mugshot folder or saved entry goes through UpgradeVmWithPathAndPlugins,
+        // bypassing new-folder master discovery. A pack can be installed or disabled without
+        // changing the requesting plugin, so check even on a potential analysis cache hit.
+        ModStateSnapshot? SnapshotWithResources(VM_ModSetting vm)
+        {
+            if (vm.IsAutoGenerated || vm.CorrespondingModKeys.Count == 0 ||
+                _environmentStateProvider.Status != EnvironmentStateProvider.EnvironmentStatus.Valid)
+                return vm.GenerateSnapshot();
+
+            var missing = new HashSet<ModKey>();
+            var snapshot = vm.GenerateSnapshot(missing);
+            if (snapshot == null) return null;
+
+            missing.RemoveWhere(key => activeKeys.Contains(key) || !masterFolders.Contains(key));
+            missing.ExceptWith(vm.CorrespondingModKeys);
+            if (missing.Count == 0) return snapshot;
+
+            // Never introduce an output token into a saved entry: it would be evicted on restart.
+            var changed = AddMasterFolders(vm, missing, Array.Empty<ModKey>(),
+                key => masterFolders.FoldersFor(key).Where(folder => !File.Exists(Path.Combine(folder, tokenFileName))),
+                masterWarnings, masterFolders.IsResourceOnly);
+            return changed ? vm.GenerateSnapshot() : snapshot;
+        }
+
         // --- CACHING LOGIC ---
         using (ContextualPerformanceTracer.Trace("AnalyzeModSettings.CacheValidation"))
         {
@@ -2647,7 +2678,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                     continue;
                 }
 
-                var currentSnapshot = vm.GenerateSnapshot();
+                var currentSnapshot = SnapshotWithResources(vm);
                 // Mods never scanned for override needs, or scanned under an older rule, are not
                 // forced to miss here: UpdateHandler.RescanStaleOverrideNeeds runs only that scan on them.
                 if (currentSnapshot != null && vm.LastKnownState != null && currentSnapshot.Equals(vm.LastKnownState))
@@ -2666,6 +2697,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                 }
             }
         }
+        foreach (var warning in masterWarnings) splashReporter?.ReportWarning(warning);
         // --- END CACHING LOGIC ---
 
         StartupLogger.Log($"Analyzing {vmsToAnalyze.Count} mods (cache misses), {allVMs.Count - vmsToAnalyze.Count} cache hits, parallelism: {maxParallelism}");
@@ -2975,12 +3007,13 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
     
     private async Task<(Dictionary<string, HashSet<string>> allFaceGenLooseFiles, Dictionary<string, HashSet<string>>
             allFaceGenBsaFiles)>
-        CacheFaceGenPathsOnLoadAsync(IEnumerable<VM_ModSetting>? vmsToProcess, VM_SplashScreen? splashReporter)
+        CacheFaceGenPathsOnLoadAsync(IEnumerable<VM_ModSetting>? vmsToProcess, VM_SplashScreen? splashReporter,
+            MasterFolderIndex? masterFolders = null)
     {
         using var _ = DiscoveryMetrics.Time(DiscoveryMetrics.Phase.FaceGenCacheTotal);
         if (FaceGenDiscovery.UseLegacyImplementation)
         {
-            return await CacheFaceGenPathsOnLoadLegacyAsync(vmsToProcess, splashReporter);
+            return await CacheFaceGenPathsOnLoadLegacyAsync(vmsToProcess, splashReporter, masterFolders);
         }
 
         var vmsToProcessList = vmsToProcess?.ToList();
@@ -2990,7 +3023,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         List<DiscoveryCandidate> candidates;
         using (DiscoveryMetrics.Time(DiscoveryMetrics.Phase.PreliminaryCandidates))
         {
-            candidates = fullScan ? BuildFullScanDiscoveryCandidates() : vmsToProcessList!.Select(vm =>
+            candidates = fullScan ? BuildFullScanDiscoveryCandidates(masterFolders) : vmsToProcessList!.Select(vm =>
                 new DiscoveryCandidate(vm.DisplayName, vm.CorrespondingFolderPaths.ToList(),
                     vm.CorrespondingModKeys.ToList(), vm.IsAutoGenerated)).ToList();
             DiscoveryMetrics.Add(DiscoveryMetrics.Counter.PreliminaryCandidates, candidates.Count);
@@ -3088,7 +3121,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
     /// plugins found in it) plus the synthetic Base Game and Creation Club entries — as plain data. This is
     /// what the original implementation built a temporary <see cref="VM_ModSetting"/> per folder to obtain.
     /// </summary>
-    private List<DiscoveryCandidate> BuildFullScanDiscoveryCandidates()
+    private List<DiscoveryCandidate> BuildFullScanDiscoveryCandidates(MasterFolderIndex? masterFolders)
     {
         var candidates = new List<DiscoveryCandidate>();
         List<string> modDirectories;
@@ -3104,8 +3137,10 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
 
         foreach (var modDir in modDirectories)
         {
+            var modKeys = _aux.GetModKeysInDirectory(modDir, new(), false);
+            masterFolders?.AddFolder(modDir, modKeys);
             candidates.Add(new DiscoveryCandidate(Path.GetFileName(modDir) ?? "Invalid Path", new[] { modDir },
-                _aux.GetModKeysInDirectory(modDir, new(), false), IsAutoGenerated: false));
+                modKeys, IsAutoGenerated: false));
         }
 
         var baseGameModKeys = _environmentStateProvider.BaseGamePlugins ?? new();
@@ -3134,7 +3169,8 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
     /// </summary>
     private async Task<(Dictionary<string, HashSet<string>> allFaceGenLooseFiles, Dictionary<string, HashSet<string>>
             allFaceGenBsaFiles)>
-        CacheFaceGenPathsOnLoadLegacyAsync(IEnumerable<VM_ModSetting>? vmsToProcess, VM_SplashScreen? splashReporter)
+        CacheFaceGenPathsOnLoadLegacyAsync(IEnumerable<VM_ModSetting>? vmsToProcess, VM_SplashScreen? splashReporter,
+            MasterFolderIndex? masterFolders)
     {
         var vmsToProcessList = vmsToProcess?.ToList();
 
@@ -3230,6 +3266,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                 foreach (var modDir in GetModDirectories())
                 {
                     var modKeys = _aux.GetModKeysInDirectory(modDir, new(), false);
+                    masterFolders?.AddFolder(modDir, modKeys);
                     tempVmsForFullScan.Add(_modSettingFromModFolderFactory(modDir, modKeys, this));
                 }
 
@@ -3423,7 +3460,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
 
     private void FindAndAddMissingMasters(
         VM_ModSetting vm,
-        IReadOnlyCollection<string> allModDirectories,
+        Func<ModKey, IEnumerable<string>> foldersFor,
         ConcurrentBag<InitializationWarning> warnings,
         bool excludeNpcSourcePlugins = true)
     {
@@ -3528,8 +3565,15 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         StartupLogger.Log($"{LogTag} '{vm.DisplayName}' appearanceMastersToAttach=[{string.Join(", ", appearanceMastersToAttach.Select(k => k.FileName.String))}]");
         CleanupTrace(vm, $"  appearanceMastersToAttach=[{string.Join(", ", appearanceMastersToAttach.Select(k => k.FileName.String))}]");
 
-        // Step 2: Find potential source folders for the missing masters.
-        var foldersToSearch = allModDirectories.Where(d => !currentFoldersInVm.Contains(d)).ToList();
+        AddMasterFolders(vm, missingMastersToFind, appearanceMastersToAttach, foldersFor, warnings);
+    }
+
+    private bool AddMasterFolders(VM_ModSetting vm, IEnumerable<ModKey> missingMastersToFind,
+        IEnumerable<ModKey> appearanceMastersToAttach, Func<ModKey, IEnumerable<string>> foldersFor,
+        ConcurrentBag<InitializationWarning> warnings, Func<string, bool>? acceptWinner = null)
+    {
+        const string LogTag = "[FindAndAddMissingMasters]";
+        var currentFoldersInVm = vm.CorrespondingFolderPaths.ToHashSet(StringComparer.OrdinalIgnoreCase);
         var newResourceFoldersToAdd = new Dictionary<string, List<ModKey>>(StringComparer.OrdinalIgnoreCase);
 
         // Shared per-master folder search. reportUnresolvedIfMissing distinguishes genuinely-missing masters
@@ -3538,8 +3582,9 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         void SearchAndStageMaster(ModKey master, bool reportUnresolvedIfMissing)
         {
             var candidates = new List<(string Path, DateTime LastWrite)>();
-            foreach (var folder in foldersToSearch)
+            foreach (var folder in foldersFor(master))
             {
+                if (currentFoldersInVm.Contains(folder)) continue;
                 string pluginPath = Path.Combine(folder, master.FileName.String);
                 if (File.Exists(pluginPath))
                 {
@@ -3550,6 +3595,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
             if (candidates.Any())
             {
                 var winner = candidates.OrderByDescending(c => c.LastWrite).First();
+                if (acceptWinner != null && !acceptWinner(Path.Combine(winner.Path, master.FileName.String))) return;
                 StartupLogger.Log($"{LogTag} '{vm.DisplayName}'   master '{master.FileName}' -> chose folder '{Path.GetFileName(winner.Path)}' from {candidates.Count} candidate(s): [{string.Join(", ", candidates.Select(c => Path.GetFileName(c.Path)))}]");
                 CleanupTrace(vm, $"    master '{master.FileName}' candidates ({candidates.Count})=[{string.Join(", ", candidates.Select(c => $"{Path.GetFileName(c.Path)}@{c.LastWrite:o}"))}], winner='{Path.GetFileName(winner.Path)}'");
                 if (candidates.Count > 1)
@@ -3602,9 +3648,11 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
 
                 foreach (var pluginKey in pluginsInFolder)
                 {
-                    vm.ResourceOnlyModKeys.Add(pluginKey);
+                    // A lower-priority folder can ship a copy of the primary plugin. Keep the
+                    // existing role of any plugin the mod already owns.
                     if (!vm.CorrespondingModKeys.Contains(pluginKey))
                     {
+                        vm.ResourceOnlyModKeys.Add(pluginKey);
                         vm.CorrespondingModKeys.Insert(0, pluginKey);
                     }
                 }
@@ -3616,6 +3664,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         {
             StartupLogger.Log($"{LogTag} '{vm.DisplayName}' no resource folders to add.");
         }
+        return newResourceFoldersToAdd.Count > 0;
     }
 
     /// <summary>
@@ -3699,7 +3748,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
             // Re-add only what the current detector says is genuinely needed.
             var allModDirectories = Directory.EnumerateDirectories(_settings.ModsFolder).ToList();
             var localWarnings = warnings ?? new ConcurrentBag<InitializationWarning>();
-            FindAndAddMissingMasters(vm, allModDirectories, localWarnings, true);
+            FindAndAddMissingMasters(vm, _ => allModDirectories, localWarnings, true);
 
             // Pin the user's locked folders back into the rebuilt list. Must run before the final
             // UpdateCorrespondingModKeys so any plugins a locked folder does carry are picked up.

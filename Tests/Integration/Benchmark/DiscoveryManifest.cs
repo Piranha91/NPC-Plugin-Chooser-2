@@ -35,7 +35,7 @@ internal static class DiscoveryManifest
     {
         var mods = harness.ModsVm;
         var task = Reflect.Invoke<Task<(Dictionary<string, HashSet<string>> loose, Dictionary<string, HashSet<string>> bsa)>>(
-            mods, "CacheFaceGenPathsOnLoadAsync", null, null)!;
+            mods, "CacheFaceGenPathsOnLoadAsync", null, null, null)!;
         var (loose, bsa) = await task;
 
         var root = new JObject

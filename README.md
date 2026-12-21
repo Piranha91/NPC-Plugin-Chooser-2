@@ -913,7 +913,9 @@ Like **Merge Dependencies** and **Handle Injected Records**, N.P.C.2’s import 
 
 ### Resource Folder Detection
 
-N.P.C.2 auto-detects most of a mod’s resource folders by reading its plugins: when a mod’s plugin lists plugins from *other* mods as masters, N.P.C.2 automatically pulls those mods in as **Corresponding Mod Folder Paths**. Often that catches everything the mod needs:
+N.P.C.2 reads each plugin’s list of masters to find **Corresponding Mod Folder Paths**. It also checks for missing resource plugins when a mod already has a matching mugshot folder or a saved entry. If an installed master contains no NPCs and is inactive, N.P.C.2 can add its folder and mark the plugin as resource-only without enabling it in your load order.
+
+For example, *Children of the First* and *Children of the Green* list `CoDB_Resources.esp` from *Children of Dawn’s Beauty* as a master. If batch selection reports an unresolved head part from that plugin, check that the resource pack is installed under your Mods folder and click **Refresh** on the affected overhaul. On 2.2.8, use the individual mod’s **Refresh** button because **Refresh All** can miss the pack when a mugshot folder matches the overhaul’s name.
 
 ![Autodetected resource folders](docs/Screenshots/Mods/Mod_With_Autodetected_Resource_Folders.png)
 
