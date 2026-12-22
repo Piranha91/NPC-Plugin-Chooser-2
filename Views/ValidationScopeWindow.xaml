@@ -31,11 +31,11 @@
 
         <TextBlock Grid.Row="0" Text="{Binding SummaryText}" Margin="0,0,0,10" FontWeight="SemiBold"/>
 
-        <RadioButton Grid.Row="1" GroupName="Scope"
+        <RadioButton Grid.Row="1"
                      Content="{loc:T Validate.Scope.All}"
                      IsChecked="{Binding ScopeAllSelected, Mode=TwoWay}"
                      Margin="0,0,0,4"/>
-        <RadioButton Grid.Row="2" GroupName="Scope"
+        <RadioButton Grid.Row="2"
                      Content="{loc:T Validate.Scope.Subset}"
                      IsChecked="{Binding ScopeSubset, Mode=TwoWay}"
                      Margin="0,0,0,8"/>

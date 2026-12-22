@@ -129,38 +129,31 @@
 
           <RadioButton x:Name="NpcsRadioButton"
                        Style="{StaticResource TabToggleButtonStyle}"
-                       Content="{loc:T Main.Tab.Npcs}"
-                       GroupName="MainTabs" />
+                       Content="{loc:T Main.Tab.Npcs}" />
 
           <RadioButton x:Name="ModsRadioButton"
                        Style="{StaticResource TabToggleButtonStyle}"
-                       Content="{loc:T Main.Tab.Mods}"
-                       GroupName="MainTabs" />
+                       Content="{loc:T Main.Tab.Mods}" />
 
           <RadioButton x:Name="ModIssuesRadioButton"
                        Style="{StaticResource TabToggleButtonStyle}"
-                       Content="{loc:T Main.Tab.ModIssues}"
-                       GroupName="MainTabs" />
+                       Content="{loc:T Main.Tab.ModIssues}" />
 
           <RadioButton x:Name="SummaryRadioButton"
                        Style="{StaticResource TabToggleButtonStyle}"
-                       Content="{loc:T Main.Tab.Summary}"
-                       GroupName="MainTabs" />
+                       Content="{loc:T Main.Tab.Summary}" />
 
           <RadioButton x:Name="SettingsRadioButton"
                        Style="{StaticResource TabToggleButtonStyle}"
-                       Content="{loc:T Main.Tab.Settings}"
-                       GroupName="MainTabs" />
+                       Content="{loc:T Main.Tab.Settings}" />
 
           <RadioButton x:Name="RunRadioButton"
                        Style="{StaticResource TabToggleButtonStyle}"
-                       Content="{loc:T Main.Tab.Run}"
-                       GroupName="MainTabs" />
+                       Content="{loc:T Main.Tab.Run}" />
 
           <RadioButton x:Name="ValidateRadioButton"
                        Style="{StaticResource TabToggleButtonStyle}"
-                       Content="{loc:T Main.Tab.Validate}"
-                       GroupName="MainTabs" />
+                       Content="{loc:T Main.Tab.Validate}" />
 
         </StackPanel>
         </Border>

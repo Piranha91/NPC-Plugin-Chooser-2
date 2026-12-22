@@ -14,6 +14,7 @@
              d:DataContext="{d:DesignInstance Type=vm:VM_InternalMugshotPreview}">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+        <local:EnumMatchToBooleanConverter x:Key="EnumMatchToBooleanConverter"/>
     </UserControl.Resources>
     <Grid>
         <Grid.RowDefinitions>
@@ -117,17 +118,17 @@
                                  and Foreground="White" on the button alone is not enough: the themes'
                                  application-wide TextBlock style gives the text the button generates
                                  the theme's text colour, which is black in a light theme. -->
-                            <RadioButton GroupName="WigTintMode" VerticalContentAlignment="Center"
+                            <RadioButton VerticalContentAlignment="Center"
                                          IsChecked="{Binding IsAuto}"
                                          ToolTip="{loc:T Preview.WigTint.AutoTooltip}">
                                 <TextBlock Text="{loc:T Preview.WigTint.Auto}" Foreground="White"/>
                             </RadioButton>
-                            <RadioButton GroupName="WigTintMode" VerticalContentAlignment="Center" Margin="10,0,0,0"
+                            <RadioButton VerticalContentAlignment="Center" Margin="10,0,0,0"
                                          IsChecked="{Binding IsOn}"
                                          ToolTip="{loc:T Preview.WigTint.OnTooltip}">
                                 <TextBlock Text="{loc:T Preview.WigTint.On}" Foreground="White"/>
                             </RadioButton>
-                            <RadioButton GroupName="WigTintMode" VerticalContentAlignment="Center" Margin="10,0,0,0"
+                            <RadioButton VerticalContentAlignment="Center" Margin="10,0,0,0"
                                          IsChecked="{Binding IsOff}"
                                          ToolTip="{loc:T Preview.WigTint.OffTooltip}">
                                 <TextBlock Text="{loc:T Preview.WigTint.Off}" Foreground="White"/>
@@ -358,14 +359,14 @@
                                     Command="{Binding ApplyAntlerRemedyCommand}" CommandParameter="Skin"
                                     ToolTip="{loc:T Preview.AntlerRemedy.SkinTooltip}"/>
                         </WrapPanel>
-                        <WrapPanel Margin="0,2,0,0" IsEnabled="{Binding CanApplyAntlerRemedy}">
+                        <!-- Reopening Settings can leave two previews bound to the same VM.
+                             Let the panel group its own radios. Only a check writes the scope. -->
+                        <WrapPanel x:Name="AntlerRemedyScopePanel" Margin="0,2,0,0" IsEnabled="{Binding CanApplyAntlerRemedy}">
                             <RadioButton Content="{loc:T Preview.AntlerRemedy.ThisNpc}" Foreground="White" Margin="0,0,10,0"
-                                         GroupName="AntlerRemedyScope"
-                                         IsChecked="{Binding AntlerRemedyThisNpc, Mode=TwoWay}"
+                                         IsChecked="{Binding RemedyScope, Mode=TwoWay, Converter={StaticResource EnumMatchToBooleanConverter}, ConverterParameter={x:Static vm:AntlerRemedyScope.ThisNpc}}"
                                          ToolTip="{loc:T Preview.AntlerRemedy.ThisNpcTooltip}"/>
                             <RadioButton Content="{loc:T Preview.AntlerRemedy.WholeMod}" Foreground="White"
-                                         GroupName="AntlerRemedyScope"
-                                         IsChecked="{Binding AntlerRemedyWholeMod, Mode=TwoWay}"
+                                         IsChecked="{Binding RemedyScope, Mode=TwoWay, Converter={StaticResource EnumMatchToBooleanConverter}, ConverterParameter={x:Static vm:AntlerRemedyScope.WholeMod}}"
                                          ToolTip="{loc:T Preview.AntlerRemedy.WholeModTooltip}"/>
                         </WrapPanel>
                     </StackPanel>

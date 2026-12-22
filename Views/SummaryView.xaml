@@ -26,10 +26,10 @@
         <Border Grid.Row="0" BorderBrush="Gray" BorderThickness="0,0,0,1" Padding="5">
             <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock Text="{loc:T Summary.ViewMode}" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                <RadioButton Content="{loc:T Summary.ViewMode.Gallery}" GroupName="ViewMode" VerticalAlignment="Center" Margin="0,0,5,0"
+                <RadioButton Content="{loc:T Summary.ViewMode.Gallery}" VerticalAlignment="Center" Margin="0,0,5,0"
                              IsChecked="{Binding ViewMode, Converter={StaticResource EnumMatchToBooleanConverter}, ConverterParameter=Gallery}"/>
             
-                <RadioButton Content="{loc:T Summary.ViewMode.List}" GroupName="ViewMode" VerticalAlignment="Center" Margin="0,0,15,0"
+                <RadioButton Content="{loc:T Summary.ViewMode.List}" VerticalAlignment="Center" Margin="0,0,15,0"
                              IsChecked="{Binding ViewMode, Converter={StaticResource EnumMatchToBooleanConverter}, ConverterParameter=List}"/>
 
                 <TextBlock Text="{loc:T Summary.NpcGroup}" VerticalAlignment="Center" Margin="0,0,5,0"/>

@@ -346,8 +346,7 @@ public class WigHairTintUiRenderTests
     /// <summary>
     /// The panel's markup, copied from UC_InternalMugshotPreview.xaml (its WigTintPanel) without
     /// the visibility binding and the tooltips: the same controls and the same bindings, so
-    /// parsing it here also checks that the bindings reach the view model. {0} is the radio
-    /// group's name (two panels share one picture).
+    /// parsing it here also checks that the bindings reach the view model.
     /// </summary>
     private const string TogglePanelXaml = @"
 <Border xmlns=""http://schemas.microsoft.com/winfx/2006/xaml/presentation""
@@ -356,26 +355,26 @@ public class WigHairTintUiRenderTests
     <StackPanel Orientation=""Vertical"">
         <TextBlock Text=""Converted wig hair color"" Foreground=""White""/>
         <StackPanel Orientation=""Horizontal"" Margin=""0,4,0,0"">
-            <RadioButton GroupName=""{0}"" VerticalContentAlignment=""Center"" IsChecked=""{{Binding IsAuto}}"">
+            <RadioButton VerticalContentAlignment=""Center"" IsChecked=""{Binding IsAuto}"">
                 <TextBlock Text=""Auto"" Foreground=""White""/>
             </RadioButton>
-            <RadioButton GroupName=""{0}"" VerticalContentAlignment=""Center"" Margin=""10,0,0,0"" IsChecked=""{{Binding IsOn}}"">
+            <RadioButton VerticalContentAlignment=""Center"" Margin=""10,0,0,0"" IsChecked=""{Binding IsOn}"">
                 <TextBlock Text=""On"" Foreground=""White""/>
             </RadioButton>
-            <RadioButton GroupName=""{0}"" VerticalContentAlignment=""Center"" Margin=""10,0,0,0"" IsChecked=""{{Binding IsOff}}"">
+            <RadioButton VerticalContentAlignment=""Center"" Margin=""10,0,0,0"" IsChecked=""{Binding IsOff}"">
                 <TextBlock Text=""Off"" Foreground=""White""/>
             </RadioButton>
         </StackPanel>
-        <TextBlock Text=""{{Binding AutoCaption}}"" Foreground=""#CCCCCC"" FontSize=""11"" Margin=""0,4,0,0""/>
-        <CheckBox Margin=""0,4,0,0"" IsChecked=""{{Binding Keep}}"">
+        <TextBlock Text=""{Binding AutoCaption}"" Foreground=""#CCCCCC"" FontSize=""11"" Margin=""0,4,0,0""/>
+        <CheckBox Margin=""0,4,0,0"" IsChecked=""{Binding Keep}"">
             <TextBlock Text=""Keep for this NPC"" Foreground=""White""/>
         </CheckBox>
     </StackPanel>
 </Border>";
 
-    private static Border BuildTogglePanel(VM_WigHairTintPreview vm, string groupName)
+    private static Border BuildTogglePanel(VM_WigHairTintPreview vm)
     {
-        var panel = (Border)System.Windows.Markup.XamlReader.Parse(string.Format(TogglePanelXaml, groupName));
+        var panel = (Border)System.Windows.Markup.XamlReader.Parse(TogglePanelXaml);
         panel.DataContext = vm;
         return panel;
     }
@@ -432,8 +431,8 @@ public class WigHairTintUiRenderTests
             opened.AutoCaption.Should().Be("Auto: not tinted, RaceMenu not found");
             kept.AutoCaption.Should().Be("Auto: tinted, RaceMenu found");
 
-            var openedPanel = BuildTogglePanel(opened, "a");
-            var keptPanel = BuildTogglePanel(kept, "b");
+            var openedPanel = BuildTogglePanel(opened);
+            var keptPanel = BuildTogglePanel(kept);
 
             StackPanel Captioned(string caption, Border panel)
             {
@@ -485,6 +484,7 @@ public class WigHairTintUiRenderTests
             DoEvents();
             kept.Mode.Should().Be(WigHairTintMode.Always, "checking 'On' flips the view model");
             keptButtons.Select(b => b.IsChecked).Should().Equal(new bool?[] { false, true, false });
+            openedButtons.Select(b => b.IsChecked).Should().Equal(true, false, false);
             keptSettings.NpcWigHairTintModes.Should().BeEmpty("a flip without Keep stores nothing");
 
             Descendants<CheckBox>(keptPanel).Single().SetCurrentValue(ToggleButton.IsCheckedProperty, true); // tick Keep

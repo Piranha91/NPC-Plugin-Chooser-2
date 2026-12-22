@@ -50,9 +50,9 @@ public class MainWindowTabActivationTests
 
     private sealed class TabWindow : ReactiveWindow<TabVm>
     {
-        public RadioButton A { get; } = new() { GroupName = "TestTabs", Content = "A" };
-        public RadioButton B { get; } = new() { GroupName = "TestTabs", Content = "B" };
-        public RadioButton C { get; } = new() { GroupName = "TestTabs", Content = "C" };
+        public RadioButton A { get; } = new() { Content = "A" };
+        public RadioButton B { get; } = new() { Content = "B" };
+        public RadioButton C { get; } = new() { Content = "C" };
 
         public bool Activated;
         public Exception? ActivationError;

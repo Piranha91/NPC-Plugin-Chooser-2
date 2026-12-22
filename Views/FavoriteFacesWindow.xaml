@@ -216,10 +216,10 @@
                     <WrapPanel Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center">
                         <CheckBox Content="{loc:T Favorites.HideUsedFaces}" Margin="0,0,20,0" VerticalAlignment="Center"
                                   IsChecked="{Binding HideUsedFaces, Mode=TwoWay}" ToolTip="{loc:T Favorites.HideUsedFacesTooltip}"/>
-                        <RadioButton Content="{loc:T Favorites.Search.MatchAll}" GroupName="FavSearchLogic" VerticalAlignment="Center" Margin="0,0,10,0"
+                        <RadioButton Content="{loc:T Favorites.Search.MatchAll}" VerticalAlignment="Center" Margin="0,0,10,0"
                                      ToolTip="{loc:T Favorites.Search.MatchAllTooltip}"
                                      IsChecked="{Binding CurrentSearchLogic, Mode=TwoWay, Converter={StaticResource EnumMatchToBooleanConverter}, ConverterParameter={x:Static vm:SearchLogic.AND}}"/>
-                        <RadioButton Content="{loc:T Favorites.Search.MatchAny}" GroupName="FavSearchLogic" VerticalAlignment="Center"
+                        <RadioButton Content="{loc:T Favorites.Search.MatchAny}" VerticalAlignment="Center"
                                      ToolTip="{loc:T Favorites.Search.MatchAnyTooltip}"
                                      IsChecked="{Binding CurrentSearchLogic, Mode=TwoWay, Converter={StaticResource EnumMatchToBooleanConverter}, ConverterParameter={x:Static vm:SearchLogic.OR}}"/>
                     </WrapPanel>

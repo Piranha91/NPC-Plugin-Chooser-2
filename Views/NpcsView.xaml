@@ -462,10 +462,10 @@
                              </Grid>
                          </Grid>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                            <RadioButton Content="{loc:T Npcs.Search.LogicAnd}" GroupName="SearchLogic" VerticalAlignment="Center" Margin="0,0,10,0" 
+                            <RadioButton Content="{loc:T Npcs.Search.LogicAnd}" VerticalAlignment="Center" Margin="0,0,10,0"
                                          ToolTip="{loc:T Npcs.Search.LogicAndTooltip}"
                                          IsChecked="{Binding CurrentSearchLogic, Mode=TwoWay, Converter={StaticResource EnumMatchToBooleanConverter}, ConverterParameter={x:Static vm:SearchLogic.AND}}"/>
-                            <RadioButton Content="{loc:T Npcs.Search.LogicOr}" GroupName="SearchLogic" VerticalAlignment="Center" 
+                            <RadioButton Content="{loc:T Npcs.Search.LogicOr}" VerticalAlignment="Center"
                                          ToolTip="{loc:T Npcs.Search.LogicOrTooltip}"
                                          IsChecked="{Binding CurrentSearchLogic, Mode=TwoWay, Converter={StaticResource EnumMatchToBooleanConverter}, ConverterParameter={x:Static vm:SearchLogic.OR}}"/>
                         </StackPanel>
@@ -1685,7 +1685,7 @@
                     </StackPanel.Style>
                     <TextBlock Text="{loc:T Npcs.SourceOverride.Label}" VerticalAlignment="Center" Margin="0,0,5,0"
                                Foreground="{DynamicResource PrimaryForeground}"/>
-                    <RadioButton Content="{loc:T Npcs.SourceOverride.ManualDownloadShort}" GroupName="MugshotSourceOverride" Margin="2,0" VerticalAlignment="Center"
+                    <RadioButton Content="{loc:T Npcs.SourceOverride.ManualDownloadShort}" Margin="2,0" VerticalAlignment="Center"
                                  IsEnabled="{Binding IsManualDownloadSourceAvailable}"
                                  ToolTipService.ShowOnDisabled="True"
                                  Command="{Binding ToggleMugshotSourceOverrideCommand}"
@@ -1704,7 +1704,7 @@
                             </Style>
                         </RadioButton.Style>
                     </RadioButton>
-                    <RadioButton Content="{loc:T Npcs.SourceOverride.FaceFinderShort}" GroupName="MugshotSourceOverride" Margin="2,0" VerticalAlignment="Center"
+                    <RadioButton Content="{loc:T Npcs.SourceOverride.FaceFinderShort}" Margin="2,0" VerticalAlignment="Center"
                                  IsEnabled="{Binding IsFaceFinderSourceAvailable}"
                                  ToolTipService.ShowOnDisabled="True"
                                  Command="{Binding ToggleMugshotSourceOverrideCommand}"
@@ -1723,7 +1723,7 @@
                             </Style>
                         </RadioButton.Style>
                     </RadioButton>
-                    <RadioButton Content="{loc:T Npcs.SourceOverride.AutoGenShort}" GroupName="MugshotSourceOverride" Margin="2,0" VerticalAlignment="Center"
+                    <RadioButton Content="{loc:T Npcs.SourceOverride.AutoGenShort}" Margin="2,0" VerticalAlignment="Center"
                                  IsEnabled="{Binding IsAutoGenSourceAvailable}"
                                  ToolTipService.ShowOnDisabled="True"
                                  Command="{Binding ToggleMugshotSourceOverrideCommand}"

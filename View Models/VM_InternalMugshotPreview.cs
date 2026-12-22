@@ -20,6 +20,8 @@ using Splat;
 
 namespace NPC_Plugin_Chooser_2.View_Models;
 
+public enum AntlerRemedyScope { ThisNpc, WholeMod }
+
 /// <summary>
 /// Wraps a transient <see cref="VM_CharacterViewer"/> for the Settings panel's
 /// live mugshot preview. Owns the FormKey-of-NPC-being-previewed, loads it on
@@ -96,17 +98,8 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
     [Reactive] public string AntlerLostNoticeText { get; private set; } = string.Empty;
 
     // --- Antler remedy (the Remedy row under the "Antlers lost in game" banner) ---
-    /// <summary>Scope of the Remedy buttons: false = This NPC (a stored
-    /// <see cref="RuntimeOutfitAntlerChoice"/> for the patch target), true = Whole Mod (the
-    /// mod's Antler Handling Mode).</summary>
-    [Reactive] public bool AntlerRemedyWholeMod { get; set; }
-    /// <summary>Two-way partner of <see cref="AntlerRemedyWholeMod"/> for the "This NPC"
-    /// radio button.</summary>
-    public bool AntlerRemedyThisNpc
-    {
-        get => !AntlerRemedyWholeMod;
-        set => AntlerRemedyWholeMod = !value;
-    }
+    /// <summary>Apply the remedy to the patch target alone or change the mod's Antler Handling Mode.</summary>
+    [Reactive] public AntlerRemedyScope RemedyScope { get; set; } = AntlerRemedyScope.ThisNpc;
     /// <summary>False in plain Create output, which cannot run antler handling at all.</summary>
     [Reactive] public bool CanApplyAntlerRemedy { get; private set; }
     [Reactive] public bool HasAntlerRemedyApplied { get; private set; }
@@ -332,9 +325,6 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
         ApplyAntlerRemedyCommand = ReactiveCommand.CreateFromTask<string>(ApplyAntlerRemedyAsync)
             .DisposeWith(_disposables);
         UndoAntlerRemedyCommand = ReactiveCommand.CreateFromTask(UndoAntlerRemedyAsync)
-            .DisposeWith(_disposables);
-        this.WhenAnyValue(x => x.AntlerRemedyWholeMod)
-            .Subscribe(_ => this.RaisePropertyChanged(nameof(AntlerRemedyThisNpc)))
             .DisposeWith(_disposables);
 
         // When the host UC's GL context is reset (WPF recreated the UC; see
@@ -924,7 +914,7 @@ public class VM_InternalMugshotPreview : ReactiveObject, IDisposable
         if (mod == null || _antlerRemedyTarget.IsNull || !_settings.WigHandlingActiveForOutputMode) return;
         bool convert = string.Equals(kind, "Convert", StringComparison.OrdinalIgnoreCase);
 
-        if (AntlerRemedyWholeMod)
+        if (RemedyScope == AntlerRemedyScope.WholeMod)
         {
             var mode = convert ? AntlerHandlingMode.ConvertToHeadParts : AntlerHandlingMode.ForwardToSkin;
             var modRow = Locator.Current.GetService<VM_Mods>()?.AllModSettings
