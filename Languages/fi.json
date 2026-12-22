@@ -3804,9 +3804,25 @@
       "en": "'{0}' ships no face mesh for this NPC and neither does the mod that originally added it, so the mesh installed by {1} is being used.",
       "tr": "'{0}' ei sisällä kasvomeshiä tälle NPC:lle, eikä myöskään NPC:n alun perin lisännyt modi, joten käytetään lähteen {1} asentamaa meshiä."
     },
+    "Mods.Filter.Complete": {
+      "en": "Complete",
+      "tr": "Täydelliset"
+    },
+    "Mods.Filter.DataOnly": {
+      "en": "Data Only",
+      "tr": "Vain tiedot"
+    },
+    "Mods.Filter.Incomplete": {
+      "en": "Incomplete",
+      "tr": "Puutteelliset"
+    },
     "Mods.Filter.LoadingNpcData": {
       "en": "Loading NPC data...",
       "tr": "Ladataan NPC-tietoja..."
+    },
+    "Mods.Filter.MugshotOnly": {
+      "en": "Mugshot Only",
+      "tr": "Vain muotokuvat"
     },
     "Mods.Filter.Name": {
       "en": "Filter Name:",
@@ -3840,13 +3856,9 @@
       "en": "Filter the mod list by the plugins each mod owns\nCtrl+Shift+C clears all search filters",
       "tr": "Suodata modiluetteloa kunkin modin omistamien pluginien mukaan\nCtrl+Shift+C tyhjentää kaikki hakusuodattimet"
     },
-    "Mods.Filter.ShowMugshotOnly": {
-      "en": "Show Mugshot-Only Mods",
-      "tr": "Näytä pelkät muotokuvamodit"
-    },
-    "Mods.Filter.ShowMugshotOnlyToolTip": {
-      "en": "If unchecked, mods that contain only images (no plugins or data folders) will be hidden from the list.",
-      "tr": "Jos ei valittuna, modit, jotka sisältävät vain kuvia (ei plugineja eikä datakansioita), piilotetaan luettelosta."
+    "Mods.Filter.Visibility": {
+      "en": "Visibility",
+      "tr": "Näkyvyys"
     },
     "Mods.FolderLock.Locked": {
       "en": "Locked. This folder is kept, at this position, every time the mod is refreshed — use this for \"silent\" dependency mods that supply meshes or textures but no plugin. Click to unlock.",

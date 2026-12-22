@@ -3804,9 +3804,25 @@
       "en": "'{0}' ships no face mesh for this NPC and neither does the mod that originally added it, so the mesh installed by {1} is being used.",
       "tr": "'{0}'에도, 이 NPC를 처음 추가한 모드에도 이 NPC의 얼굴 메쉬가 없으므로 {1}이(가) 설치한 메쉬를 사용합니다."
     },
+    "Mods.Filter.Complete": {
+      "en": "Complete",
+      "tr": "완전함"
+    },
+    "Mods.Filter.DataOnly": {
+      "en": "Data Only",
+      "tr": "데이터만"
+    },
+    "Mods.Filter.Incomplete": {
+      "en": "Incomplete",
+      "tr": "불완전함"
+    },
     "Mods.Filter.LoadingNpcData": {
       "en": "Loading NPC data...",
       "tr": "NPC 데이터 불러오는 중..."
+    },
+    "Mods.Filter.MugshotOnly": {
+      "en": "Mugshot Only",
+      "tr": "머그샷만"
     },
     "Mods.Filter.Name": {
       "en": "Filter Name:",
@@ -3840,13 +3856,9 @@
       "en": "Filter the mod list by the plugins each mod owns\nCtrl+Shift+C clears all search filters",
       "tr": "각 모드가 소유한 플러그인으로 모드 목록 필터링\nCtrl+Shift+C로 모든 검색 필터 지우기"
     },
-    "Mods.Filter.ShowMugshotOnly": {
-      "en": "Show Mugshot-Only Mods",
-      "tr": "머그샷 전용 모드 표시"
-    },
-    "Mods.Filter.ShowMugshotOnlyToolTip": {
-      "en": "If unchecked, mods that contain only images (no plugins or data folders) will be hidden from the list.",
-      "tr": "선택 해제하면 이미지만 있는 모드(플러그인이나 데이터 폴더 없음)를 목록에서 숨깁니다."
+    "Mods.Filter.Visibility": {
+      "en": "Visibility",
+      "tr": "표시 여부"
     },
     "Mods.FolderLock.Locked": {
       "en": "Locked. This folder is kept, at this position, every time the mod is refreshed — use this for \"silent\" dependency mods that supply meshes or textures but no plugin. Click to unlock.",

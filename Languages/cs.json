@@ -3804,9 +3804,25 @@
       "en": "'{0}' ships no face mesh for this NPC and neither does the mod that originally added it, so the mesh installed by {1} is being used.",
       "tr": "'{0}' nedodává pro tuto postavu NPC žádný mesh tváře a mod, který ji původně přidal, také ne, takže se použije mesh nainstalovaný modem {1}."
     },
+    "Mods.Filter.Complete": {
+      "en": "Complete",
+      "tr": "Úplné"
+    },
+    "Mods.Filter.DataOnly": {
+      "en": "Data Only",
+      "tr": "Jen data"
+    },
+    "Mods.Filter.Incomplete": {
+      "en": "Incomplete",
+      "tr": "Neúplné"
+    },
     "Mods.Filter.LoadingNpcData": {
       "en": "Loading NPC data...",
       "tr": "Načítání dat NPC..."
+    },
+    "Mods.Filter.MugshotOnly": {
+      "en": "Mugshot Only",
+      "tr": "Jen portréty"
     },
     "Mods.Filter.Name": {
       "en": "Filter Name:",
@@ -3840,13 +3856,9 @@
       "en": "Filter the mod list by the plugins each mod owns\nCtrl+Shift+C clears all search filters",
       "tr": "Filtrovat seznam modů podle pluginů, které jednotlivé mody vlastní\nCtrl+Shift+C vymaže všechny vyhledávací filtry"
     },
-    "Mods.Filter.ShowMugshotOnly": {
-      "en": "Show Mugshot-Only Mods",
-      "tr": "Zobrazit mody jen s portréty"
-    },
-    "Mods.Filter.ShowMugshotOnlyToolTip": {
-      "en": "If unchecked, mods that contain only images (no plugins or data folders) will be hidden from the list.",
-      "tr": "Pokud není zaškrtnuto, mody obsahující jen obrázky (bez pluginů a datových složek) se v seznamu skryjí."
+    "Mods.Filter.Visibility": {
+      "en": "Visibility",
+      "tr": "Viditelnost"
     },
     "Mods.FolderLock.Locked": {
       "en": "Locked. This folder is kept, at this position, every time the mod is refreshed — use this for \"silent\" dependency mods that supply meshes or textures but no plugin. Click to unlock.",

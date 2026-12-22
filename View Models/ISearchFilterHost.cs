@@ -11,7 +11,7 @@ public interface ISearchFilterHost
     /// Returns every search row to an inactive state, so the unfiltered list is shown again.
     ///
     /// Implementations deliberately touch ONLY the search criteria. Display toggles
-    /// (Show Hidden Mods, Show Single Option NPCs, Show Mugshot-Only Mods, ...), sort
+    /// (Show Hidden Mods, Show Single Option NPCs, mod status visibility, ...), sort
     /// order, zoom and the per-row Is / Is Not inversion are user preferences rather
     /// than filters, and are left as the user set them.
     ///

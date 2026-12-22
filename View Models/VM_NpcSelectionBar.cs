@@ -2798,14 +2798,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
 
             RxApp.MainThreadScheduler.Schedule(TimeSpan.FromMilliseconds(100), () =>
             {
-                if (!modsVm.ModSettingsList.Contains(targetModSetting))
-                {
-                    Debug.WriteLine(
-                        $"VM_NpcSelectionBar.JumpToMod: Target mod {targetModSetting.DisplayName} not in filtered list. Clearing filters.");
-                    modsVm.NameFilterText = string.Empty;
-                    modsVm.PluginFilterText = string.Empty;
-                    modsVm.NpcSearchText = string.Empty;
-                }
+                modsVm.RevealMod(targetModSetting);
 
                 modsVm.ShowMugshotsCommand.Execute(targetModSetting)
                     .ObserveOn(RxApp.MainThreadScheduler)

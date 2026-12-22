@@ -863,12 +863,12 @@ The Mods tab lists every selectable appearance “mod” with batch settings, an
 
 ### Color Coding
 
-The colored left-border of each mod entry indicates its status:
+Each mod’s border matches a button in the **Visibility** group.
 
-* **Green** — mod data is available and mugshots are linked. Ready to use.
-* **Purple** — mugshots exist but the mod data isn’t available (selectable as a placeholder; the patcher will skip NPCs you select it for until you install it). This matches the purple selection border in the NPCs menu, which likewise means "you have a mugshot, but the mod isn’t installed."
-* **Orange** — data is available but you don’t have mugshots for it (still fully usable for patching; you just won’t see a face preview, unless you turn on [mugshot auto-generation](#auto-generation-built-in-3d-renderer)).
-* **Grey** — no data and no mugshots. A red **Delete** button appears so you can remove the orphaned entry.
+* **Complete** (green) — mod data is available and a mugshot folder is linked.
+* **Data Only** (orange) — mod data is available without a linked mugshot folder. You can still patch these mods and use [mugshot auto-generation](#auto-generation-built-in-3d-renderer) for previews.
+* **Mugshot Only** (purple) — a mugshot folder is linked but the mod data is missing. You can select a face as a placeholder. The patcher skips it until you install the mod.
+* **Incomplete** (gray) — no mod data or mugshot folder is linked. A red **Delete** button lets you remove the orphaned entry.
 
 The two synthetic entries **Base Game** and **Creation Club** appear here too. They represent vanilla and Creation Club content, have a reduced set of controls, and are always treated as having their data available.
 
@@ -880,9 +880,9 @@ Click a mod’s **name** to load its NPCs’ mugshots in the right panel (this c
 
 * **Filter Name** / **Filter Plugin** — narrow the list by mod display name or plugin filename.
 * **Filter NPC** — show only mods that provide a particular NPC.
-* **Show Mugshot-Only Mods** — include mods that supply only mugshots (no resource folders).
+* **Visibility** — click a button to show or hide mods with that border color. All four start checked. For example, leave only **Data Only** (orange) checked to find installed mods without a linked mugshot folder. You can still search within the visible mods.
 
-**Ctrl+Shift+C** empties all three filter boxes at once, exactly as it does on the [NPCs tab](#searching--filtering).
+**Ctrl+Shift+C** clears all three search boxes and keeps your visibility choices. Jumping to a hidden mod from **NPCs** or **Mod Issues** turns its status back on.
 
 ### Per-Mod Settings
 

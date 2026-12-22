@@ -3804,9 +3804,25 @@
       "en": "'{0}' ships no face mesh for this NPC and neither does the mod that originally added it, so the mesh installed by {1} is being used.",
       "tr": "'{0}' levererar ingen ansiktsmesh för den här NPC:n och det gör inte heller modden som ursprungligen lade till den, så meshen som installerats av {1} används."
     },
+    "Mods.Filter.Complete": {
+      "en": "Complete",
+      "tr": "Kompletta"
+    },
+    "Mods.Filter.DataOnly": {
+      "en": "Data Only",
+      "tr": "Endast data"
+    },
+    "Mods.Filter.Incomplete": {
+      "en": "Incomplete",
+      "tr": "Ofullständiga"
+    },
     "Mods.Filter.LoadingNpcData": {
       "en": "Loading NPC data...",
       "tr": "Läser in NPC-data..."
+    },
+    "Mods.Filter.MugshotOnly": {
+      "en": "Mugshot Only",
+      "tr": "Endast porträtt"
     },
     "Mods.Filter.Name": {
       "en": "Filter Name:",
@@ -3840,13 +3856,9 @@
       "en": "Filter the mod list by the plugins each mod owns\nCtrl+Shift+C clears all search filters",
       "tr": "Filtrera modlistan efter de plugin som varje mod äger\nCtrl+Shift+C rensar alla sökfilter"
     },
-    "Mods.Filter.ShowMugshotOnly": {
-      "en": "Show Mugshot-Only Mods",
-      "tr": "Visa moddar med enbart porträtt"
-    },
-    "Mods.Filter.ShowMugshotOnlyToolTip": {
-      "en": "If unchecked, mods that contain only images (no plugins or data folders) will be hidden from the list.",
-      "tr": "Om det inte är markerat döljs moddar som bara innehåller bilder (inga plugin eller datamappar) i listan."
+    "Mods.Filter.Visibility": {
+      "en": "Visibility",
+      "tr": "Synlighet"
     },
     "Mods.FolderLock.Locked": {
       "en": "Locked. This folder is kept, at this position, every time the mod is refreshed — use this for \"silent\" dependency mods that supply meshes or textures but no plugin. Click to unlock.",

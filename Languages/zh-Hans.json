@@ -3804,9 +3804,25 @@
       "en": "'{0}' ships no face mesh for this NPC and neither does the mod that originally added it, so the mesh installed by {1} is being used.",
       "tr": "「{0}」没有为此 NPC 附带面部网格，最初添加此 NPC 的模组也没有，因此使用 {1} 安装的网格。"
     },
+    "Mods.Filter.Complete": {
+      "en": "Complete",
+      "tr": "完整"
+    },
+    "Mods.Filter.DataOnly": {
+      "en": "Data Only",
+      "tr": "仅数据"
+    },
+    "Mods.Filter.Incomplete": {
+      "en": "Incomplete",
+      "tr": "不完整"
+    },
     "Mods.Filter.LoadingNpcData": {
       "en": "Loading NPC data...",
       "tr": "正在加载 NPC 数据..."
+    },
+    "Mods.Filter.MugshotOnly": {
+      "en": "Mugshot Only",
+      "tr": "仅头像"
     },
     "Mods.Filter.Name": {
       "en": "Filter Name:",
@@ -3840,13 +3856,9 @@
       "en": "Filter the mod list by the plugins each mod owns\nCtrl+Shift+C clears all search filters",
       "tr": "按每个模组拥有的插件筛选模组列表\nCtrl+Shift+C 清除所有搜索筛选"
     },
-    "Mods.Filter.ShowMugshotOnly": {
-      "en": "Show Mugshot-Only Mods",
-      "tr": "显示仅含头像的模组"
-    },
-    "Mods.Filter.ShowMugshotOnlyToolTip": {
-      "en": "If unchecked, mods that contain only images (no plugins or data folders) will be hidden from the list.",
-      "tr": "不勾选时，只包含图片（没有插件或数据文件夹）的模组将从列表中隐藏。"
+    "Mods.Filter.Visibility": {
+      "en": "Visibility",
+      "tr": "可见性"
     },
     "Mods.FolderLock.Locked": {
       "en": "Locked. This folder is kept, at this position, every time the mod is refreshed — use this for \"silent\" dependency mods that supply meshes or textures but no plugin. Click to unlock.",

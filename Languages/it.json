@@ -3804,9 +3804,25 @@
       "en": "'{0}' ships no face mesh for this NPC and neither does the mod that originally added it, so the mesh installed by {1} is being used.",
       "tr": "'{0}' non include una mesh del volto per questo NPC e nemmeno la mod che lo ha aggiunto originariamente, quindi viene usata la mesh installata da {1}."
     },
+    "Mods.Filter.Complete": {
+      "en": "Complete",
+      "tr": "Complete"
+    },
+    "Mods.Filter.DataOnly": {
+      "en": "Data Only",
+      "tr": "Solo dati"
+    },
+    "Mods.Filter.Incomplete": {
+      "en": "Incomplete",
+      "tr": "Incomplete"
+    },
     "Mods.Filter.LoadingNpcData": {
       "en": "Loading NPC data...",
       "tr": "Caricamento dei dati degli NPC..."
+    },
+    "Mods.Filter.MugshotOnly": {
+      "en": "Mugshot Only",
+      "tr": "Solo ritratti"
     },
     "Mods.Filter.Name": {
       "en": "Filter Name:",
@@ -3840,13 +3856,9 @@
       "en": "Filter the mod list by the plugins each mod owns\nCtrl+Shift+C clears all search filters",
       "tr": "Filtra l'elenco delle mod in base ai plugin di ciascuna mod\nCtrl+Maiusc+C cancella tutti i filtri di ricerca"
     },
-    "Mods.Filter.ShowMugshotOnly": {
-      "en": "Show Mugshot-Only Mods",
-      "tr": "Mostra mod solo ritratti"
-    },
-    "Mods.Filter.ShowMugshotOnlyToolTip": {
-      "en": "If unchecked, mods that contain only images (no plugins or data folders) will be hidden from the list.",
-      "tr": "Se non selezionato, le mod che contengono solo immagini (senza plugin né cartelle di dati) vengono nascoste dall'elenco."
+    "Mods.Filter.Visibility": {
+      "en": "Visibility",
+      "tr": "Visibilità"
     },
     "Mods.FolderLock.Locked": {
       "en": "Locked. This folder is kept, at this position, every time the mod is refreshed — use this for \"silent\" dependency mods that supply meshes or textures but no plugin. Click to unlock.",

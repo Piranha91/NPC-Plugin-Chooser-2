@@ -82,7 +82,10 @@ public class VM_Mods : ReactiveObject, ISearchFilterHost
     [Reactive] public ModNpcSearchType SelectedNpcSearchType { get; set; } = ModNpcSearchType.Name;
     [Reactive] public string NpcSearchText { get; set; } = string.Empty;
     public Array AvailableNpcSearchTypes => Enum.GetValues(typeof(ModNpcSearchType));
+    [Reactive] public bool ShowCompleteMods { get; set; } = true;
+    [Reactive] public bool ShowDataOnlyMods { get; set; } = true;
     [Reactive] public bool ShowMugshotOnlyMods { get; set; } = true;
+    [Reactive] public bool ShowIncompleteMods { get; set; } = true;
     [Reactive] public bool IsLoadingNpcData { get; private set; }
 
     // --- Data Lists (Left Panel) ---
@@ -446,7 +449,7 @@ public class VM_Mods : ReactiveObject, ISearchFilterHost
         // typed strings would otherwise trigger renders for partial matches
         // that the final filter result discards.
         this.WhenAnyValue(x => x.NameFilterText, x => x.PluginFilterText, x => x.NpcSearchText,
-                x => x.SelectedNpcSearchType, x => x.ShowMugshotOnlyMods)
+                x => x.SelectedNpcSearchType)
             .Throttle(_ => Observable.Timer(
                 _settings.UsePortraitCreatorFallback
                     ? TimeSpan.FromMilliseconds(500)
@@ -456,17 +459,11 @@ public class VM_Mods : ReactiveObject, ISearchFilterHost
             .Subscribe(_ => ApplyFilters())
             .DisposeWith(_disposables);
 
-        this.WhenAnyValue(x => x.NameFilterText, x => x.PluginFilterText, x => x.NpcSearchText,
-                x => x.SelectedNpcSearchType)
-            .ObserveOn(RxApp.MainThreadScheduler)
-            .Subscribe(_ =>
-            {
-                if (SelectedModForMugshots != null && !ModSettingsList.Contains(SelectedModForMugshots))
-                {
-                    SelectedModForMugshots = null;
-                    DisposeAndClearMugshots();
-                }
-            })
+        // Button clicks can update the list immediately, without waiting for the typing delay.
+        this.WhenAnyValue(x => x.ShowCompleteMods, x => x.ShowDataOnlyMods,
+                x => x.ShowMugshotOnlyMods, x => x.ShowIncompleteMods)
+            .Skip(1)
+            .Subscribe(_ => ApplyFilters())
             .DisposeWith(_disposables);
 
         // --- NEW: Persist Zoom Settings and Trigger Refresh ---
@@ -3909,8 +3906,8 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
     /// Ctrl+Shift+C — blanks all three filter boxes. See
     /// <see cref="ISearchFilterHost.ClearSearchFilters"/> for what is deliberately left alone;
     /// here that is <see cref="SelectedNpcSearchType"/> (the field the NPC box searches, which
-    /// filters nothing on its own once the box is empty) and <see cref="ShowMugshotOnlyMods"/>
-    /// (a display toggle). The setters feed the throttled pipeline in the constructor, so this
+    /// filters nothing on its own once the box is empty) and the status visibility buttons.
+    /// The setters feed the throttled pipeline in the constructor, so this
     /// coalesces into one <see cref="ApplyFilters"/> pass.
     /// </summary>
     public void ClearSearchFilters()
@@ -3918,6 +3915,23 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         NameFilterText = string.Empty;
         PluginFilterText = string.Empty;
         NpcSearchText = string.Empty;
+    }
+
+    private bool IsStatusVisible(ModStatus status) => status switch
+    {
+        ModStatus.Complete => ShowCompleteMods,
+        ModStatus.DataOnly => ShowDataOnlyMods,
+        ModStatus.MugshotOnly => ShowMugshotOnlyMods,
+        ModStatus.Incomplete => ShowIncompleteMods,
+        _ => throw new ArgumentOutOfRangeException(nameof(status))
+    };
+
+    internal void OnModStatusChanged(ModStatus previous, ModStatus current)
+    {
+        // Population applies filters once at the end. For individual folder edits, wait
+        // until the collection change has finished before potentially removing its row.
+        if (!IsLoadingNpcData && IsStatusVisible(previous) != IsStatusVisible(current))
+            RxApp.MainThreadScheduler.Schedule(ApplyFilters);
     }
 
     // Filtering Logic (Left Panel)
@@ -3931,12 +3945,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
             return;
         }
 
-        IEnumerable<VM_ModSetting> filtered = _allModSettingsInternal;
-        
-        if (!ShowMugshotOnlyMods)
-        {
-            filtered = filtered.Where(vm => !vm.IsMugshotOnlyEntry);
-        }
+        var filtered = _allModSettingsInternal.Where(vm => IsStatusVisible(vm.Status));
 
         if (!string.IsNullOrWhiteSpace(NameFilterText))
         {
@@ -3993,7 +4002,9 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         // Check if the previously selected item for mugshots is still in the filtered list
         if (previouslySelectedMod != null && !filteredList.Contains(previouslySelectedMod))
         {
-            // It was filtered out, clear the right panel
+            // A pending load must not repopulate the right panel after its row is hidden.
+            _mugshotLoadingCts?.Cancel();
+            IsLoadingMugshots = false;
             SelectedModForMugshots = null;
             DisposeAndClearMugshots();
         }
@@ -4802,16 +4813,32 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         // matching NavigateToNpc's scheduling approach.
         RxApp.MainThreadScheduler.Schedule(TimeSpan.FromMilliseconds(100), () =>
         {
-            if (!ModSettingsList.Contains(modSetting))
-            {
-                // Filtered out — clear the search filters so it can be shown.
-                ClearSearchFilters();
-                ApplyFilters();
-            }
+            RevealMod(modSetting);
 
             ShowMugshotsCommand.Execute(modSetting).Subscribe().DisposeWith(_disposables);
             SignalScrollToMod(modSetting);
         });
+    }
+
+    // Navigation from NPCs and Mod Issues should only turn on the target's status.
+    internal void RevealMod(VM_ModSetting modSetting)
+    {
+        if (!IsStatusVisible(modSetting.Status))
+        {
+            switch (modSetting.Status)
+            {
+                case ModStatus.Complete: ShowCompleteMods = true; break;
+                case ModStatus.DataOnly: ShowDataOnlyMods = true; break;
+                case ModStatus.MugshotOnly: ShowMugshotOnlyMods = true; break;
+                case ModStatus.Incomplete: ShowIncompleteMods = true; break;
+            }
+        }
+
+        if (!ModSettingsList.Contains(modSetting))
+        {
+            ClearSearchFilters();
+            ApplyFilters();
+        }
     }
 
     public void SignalScrollToMod(VM_ModSetting? modSetting)

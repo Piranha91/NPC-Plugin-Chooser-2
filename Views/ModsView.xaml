@@ -34,6 +34,51 @@
         <local:FolderLockStateConverter x:Key="FolderLockStateConverter"/>
         <local:NonPrimaryFolderVisibilityConverter x:Key="NonPrimaryFolderVisibilityConverter"/>
 
+        <!-- The buttons and the mod borders share the same four colors. -->
+        <SolidColorBrush x:Key="CompleteBrush" Color="Green"/>
+        <SolidColorBrush x:Key="DataOnlyBrush" Color="Orange"/>
+        <SolidColorBrush x:Key="MugshotOnlyBrush" Color="Purple"/>
+        <SolidColorBrush x:Key="IncompleteBrush" Color="DarkGray"/>
+
+        <Style x:Key="ModVisibilityButton" TargetType="ToggleButton">
+            <Setter Property="MinWidth" Value="104"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="ButtonFace" CornerRadius="3" Padding="5,3"
+                                BorderThickness="1" BorderBrush="{TemplateBinding Background}"
+                                Background="{TemplateBinding Background}">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Path x:Name="Check" Data="M0,4 L3,7 L10,0" StrokeThickness="2"
+                                      Stroke="{TemplateBinding Foreground}" StrokeLineJoin="Round"
+                                      VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                <TextBlock x:Name="Label" Text="{TemplateBinding Content}"
+                                           Foreground="{TemplateBinding Foreground}"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="False">
+                                <Setter TargetName="ButtonFace" Property="Background" Value="Transparent"/>
+                                <Setter TargetName="Check" Property="Visibility" Value="Hidden"/>
+                                <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource PrimaryForeground}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="ButtonFace" Property="BorderBrush" Value="{DynamicResource PrimaryForeground}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonFace" Property="BorderBrush" Value="{DynamicResource PrimaryForeground}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonFace" Property="Opacity" Value="0.75"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Padlock drawn as vector geometry rather than a bitmap so it stays crisp at the ~11px it is
              rendered at, and so it can take its colour from the active theme. The body is shared; only
              the shackle swaps between closed and open, which keeps the two states visually aligned.
@@ -194,12 +239,32 @@
                                      IsEnabled="{Binding IsLoadingNpcData, Converter={StaticResource BooleanNegationConverter}}"
                                      ToolTip="{loc:T Mods.Filter.NpcTermToolTip}"/>
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,2,15,2" VerticalAlignment="Center">
-                            <CheckBox IsChecked="{Binding ShowMugshotOnlyMods, Mode=TwoWay}" 
-                                      Content="{loc:T Mods.Filter.ShowMugshotOnly}"
-                                      ToolTip="{loc:T Mods.Filter.ShowMugshotOnlyToolTip}"
-                                      VerticalAlignment="Center"/>
-                        </StackPanel>
+                        <GroupBox Header="{loc:T Mods.Filter.Visibility}" Foreground="{DynamicResource PrimaryForeground}"
+                                  Margin="0,2,0,0" Padding="2">
+                            <WrapPanel x:Name="StatusButtons">
+                                <!-- Keep each pair together when the splitter narrows the Mods panel. -->
+                                <WrapPanel>
+                                    <ToggleButton Style="{StaticResource ModVisibilityButton}"
+                                                  Content="{loc:T Mods.Filter.Complete}" ToolTip="{loc:T Mods.Status.Ok}"
+                                                  Background="{StaticResource CompleteBrush}" Foreground="White"
+                                                  IsChecked="{Binding ShowCompleteMods, Mode=TwoWay}"/>
+                                    <ToggleButton Style="{StaticResource ModVisibilityButton}"
+                                                  Content="{loc:T Mods.Filter.DataOnly}" ToolTip="{loc:T Mods.Status.PartialNoMugshot}"
+                                                  Background="{StaticResource DataOnlyBrush}" Foreground="Black"
+                                                  IsChecked="{Binding ShowDataOnlyMods, Mode=TwoWay}"/>
+                                </WrapPanel>
+                                <WrapPanel>
+                                    <ToggleButton Style="{StaticResource ModVisibilityButton}"
+                                                  Content="{loc:T Mods.Filter.MugshotOnly}" ToolTip="{loc:T Mods.Status.PartialNoData}"
+                                                  Background="{StaticResource MugshotOnlyBrush}" Foreground="White"
+                                                  IsChecked="{Binding ShowMugshotOnlyMods, Mode=TwoWay}"/>
+                                    <ToggleButton Style="{StaticResource ModVisibilityButton}"
+                                                  Content="{loc:T Mods.Filter.Incomplete}" ToolTip="{loc:T Mods.Status.Incomplete}"
+                                                  Background="{StaticResource IncompleteBrush}" Foreground="Black"
+                                                  IsChecked="{Binding ShowIncompleteMods, Mode=TwoWay}"/>
+                                </WrapPanel>
+                            </WrapPanel>
+                        </GroupBox>
                         <TextBlock Text="{loc:T Mods.Filter.LoadingNpcData}" FontStyle="Italic"
                                    Margin="15,0,0,0" VerticalAlignment="Center"
                                    Visibility="{Binding IsLoadingNpcData, Converter={StaticResource BooleanToVisibilityConverter}}"/>
@@ -265,52 +330,33 @@
                              <Border BorderThickness="1" Margin="0,5" Padding="10" CornerRadius="3">
                                  <Border.Style>
                                      <Style TargetType="Border">
-                                         <Setter Property="BorderBrush" Value="DarkGray"/>
+                                         <Setter Property="BorderBrush" Value="{StaticResource IncompleteBrush}"/>
                                          <Setter Property="ToolTip" Value="{loc:T Mods.Status.Incomplete}"/>
                                          <Style.Triggers>
-                                             <MultiDataTrigger>
-                                                 <MultiDataTrigger.Conditions>
-                                                     <Condition Binding="{Binding HasMugshotPathAssigned}" Value="True"/>
-                                                     <Condition Binding="{Binding HasModPathsAssigned}" Value="True"/>
-                                                 </MultiDataTrigger.Conditions>
-                                                 <Setter Property="BorderBrush" Value="Green"/>
+                                             <DataTrigger Binding="{Binding Status}" Value="{x:Static vm:ModStatus.Complete}">
+                                                 <Setter Property="BorderBrush" Value="{StaticResource CompleteBrush}"/>
                                                  <Setter Property="ToolTip" Value="{loc:T Mods.Status.Ok}"/>
-                                             </MultiDataTrigger>
-                                             <MultiDataTrigger>
-                                                 <MultiDataTrigger.Conditions>
-                                                     <Condition Binding="{Binding HasMugshotPathAssigned}" Value="False"/>
-                                                     <Condition Binding="{Binding HasModPathsAssigned}" Value="True"/>
-                                                 </MultiDataTrigger.Conditions>
-                                                 <Setter Property="BorderBrush" Value="Orange"/>
+                                             </DataTrigger>
+                                             <DataTrigger Binding="{Binding Status}" Value="{x:Static vm:ModStatus.DataOnly}">
+                                                 <Setter Property="BorderBrush" Value="{StaticResource DataOnlyBrush}"/>
                                                  <Setter Property="ToolTip" Value="{loc:T Mods.Status.PartialNoMugshot}"/>
-                                             </MultiDataTrigger>
-                                             <MultiDataTrigger>
-                                                 <MultiDataTrigger.Conditions>
-                                                     <Condition Binding="{Binding HasMugshotPathAssigned}" Value="True"/>
-                                                     <Condition Binding="{Binding HasModPathsAssigned}" Value="False"/>
-                                                 </MultiDataTrigger.Conditions>
-                                                 <Setter Property="BorderBrush" Value="Purple"/>
+                                             </DataTrigger>
+                                             <DataTrigger Binding="{Binding Status}" Value="{x:Static vm:ModStatus.MugshotOnly}">
+                                                 <Setter Property="BorderBrush" Value="{StaticResource MugshotOnlyBrush}"/>
                                                  <Setter Property="ToolTip" Value="{loc:T Mods.Status.PartialNoData}"/>
-                                             </MultiDataTrigger>
-                                             <!-- Auto-generated synthetic entries (Base Game / Creation Club) always have
-                                                  data: their assets come from the game's BSA archives rather than from
-                                                  Corresponding Mod Folder Paths. Treat them as "has data" so they never show
-                                                  the purple "mugshot-only" status. Declared after the generic triggers above
-                                                  so they win for auto-generated entries. -->
+                                             </DataTrigger>
                                              <MultiDataTrigger>
                                                  <MultiDataTrigger.Conditions>
-                                                     <Condition Binding="{Binding HasMugshotPathAssigned}" Value="True"/>
+                                                     <Condition Binding="{Binding Status}" Value="{x:Static vm:ModStatus.Complete}"/>
                                                      <Condition Binding="{Binding IsAutoGenerated}" Value="True"/>
                                                  </MultiDataTrigger.Conditions>
-                                                 <Setter Property="BorderBrush" Value="Green"/>
                                                  <Setter Property="ToolTip" Value="{loc:T Mods.Status.OkAutoGenerated}"/>
                                              </MultiDataTrigger>
                                              <MultiDataTrigger>
                                                  <MultiDataTrigger.Conditions>
-                                                     <Condition Binding="{Binding HasMugshotPathAssigned}" Value="False"/>
+                                                     <Condition Binding="{Binding Status}" Value="{x:Static vm:ModStatus.DataOnly}"/>
                                                      <Condition Binding="{Binding IsAutoGenerated}" Value="True"/>
                                                  </MultiDataTrigger.Conditions>
-                                                 <Setter Property="BorderBrush" Value="Orange"/>
                                                  <Setter Property="ToolTip" Value="{loc:T Mods.Status.PartialAutoGenerated}"/>
                                              </MultiDataTrigger>
                                               <DataTrigger Binding="{Binding IsMugshotOnlyEntry}" Value="True">

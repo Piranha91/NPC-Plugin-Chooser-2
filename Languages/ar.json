@@ -3804,9 +3804,25 @@
       "en": "'{0}' ships no face mesh for this NPC and neither does the mod that originally added it, so the mesh installed by {1} is being used.",
       "tr": "لا يوفر '{0}' شبكة وجه لهذه NPC ولا يوفرها المود الذي أضافها في الأصل، لذا تُستخدم الشبكة التي ثبّتها {1}."
     },
+    "Mods.Filter.Complete": {
+      "en": "Complete",
+      "tr": "مكتمل"
+    },
+    "Mods.Filter.DataOnly": {
+      "en": "Data Only",
+      "tr": "بيانات فقط"
+    },
+    "Mods.Filter.Incomplete": {
+      "en": "Incomplete",
+      "tr": "غير مكتمل"
+    },
     "Mods.Filter.LoadingNpcData": {
       "en": "Loading NPC data...",
       "tr": "جارٍ تحميل بيانات NPC..."
+    },
+    "Mods.Filter.MugshotOnly": {
+      "en": "Mugshot Only",
+      "tr": "صور الوجوه فقط"
     },
     "Mods.Filter.Name": {
       "en": "Filter Name:",
@@ -3840,13 +3856,9 @@
       "en": "Filter the mod list by the plugins each mod owns\nCtrl+Shift+C clears all search filters",
       "tr": "تصفية قائمة المودات حسب الملحقات التي يملكها كل مود\nCtrl+Shift+C يمسح كل مرشحات البحث"
     },
-    "Mods.Filter.ShowMugshotOnly": {
-      "en": "Show Mugshot-Only Mods",
-      "tr": "إظهار مودات صور الوجوه فقط"
-    },
-    "Mods.Filter.ShowMugshotOnlyToolTip": {
-      "en": "If unchecked, mods that contain only images (no plugins or data folders) will be hidden from the list.",
-      "tr": "عند إلغاء التحديد، تُخفى من القائمة المودات التي لا تحتوي إلا صورًا (بلا ملحقات أو مجلدات بيانات)."
+    "Mods.Filter.Visibility": {
+      "en": "Visibility",
+      "tr": "الظهور"
     },
     "Mods.FolderLock.Locked": {
       "en": "Locked. This folder is kept, at this position, every time the mod is refreshed — use this for \"silent\" dependency mods that supply meshes or textures but no plugin. Click to unlock.",
