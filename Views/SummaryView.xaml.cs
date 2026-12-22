@@ -1,13 +1,13 @@
 ﻿// Views/SummaryView.xaml.cs
+using DynamicData;
+using DynamicData.Binding;
 using NPC_Plugin_Chooser_2.View_Models;
 using ReactiveUI;
 using Splat;
 using System;
 using System.Collections.ObjectModel;
-using System.Diagnostics;
-using System.Globalization;
 using System.Linq;
-using System.Reactive.Disposables;
+using System.Reactive;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Windows;
@@ -22,6 +22,7 @@ namespace NPC_Plugin_Chooser_2.Views
         private const double _minZoomPercentage = 1.0;
         private const double _maxZoomPercentage = 1000.0;
         private const double _zoomStepPercentage = 2.5;
+        private DispatcherOperation? _pendingResize;
 
         public SummaryView()
         {
@@ -40,20 +41,19 @@ namespace NPC_Plugin_Chooser_2.Views
             {
                 if (ViewModel == null) return;
 
-                // --- BINDINGS ---
-                // These bindings connect your XAML controls to the ViewModel properties.
-                // Replace "SummaryItemsControl" and "ZoomPercentageTextBox" with the
-                // actual x:Name of your controls in SummaryView.xaml.
-
-                // Binds the zoom level to the TextBox for display and editing.
                 this.Bind(ViewModel,
                         vm => vm.SummaryViewZoomLevel,
                         v => v.ZoomPercentageTextBox.Text)
                     .DisposeWith(d);
 
-                // --- SUBSCRIPTIONS ---
-                // Your existing subscription to refresh image sizes now lives here.
+                // Decodes can finish after the page's first fit. Watch only the current
+                // tiles' readiness, since fitting can itself replace the bitmap.
+                var imageReady = ViewModel.GalleryItems.ToObservableChangeSet()
+                    .WhenValueChanged(tile => tile.IsInitialImageLoaded, notifyOnInitialValue: true)
+                    .Where(loaded => loaded)
+                    .Select(_ => Unit.Default);
                 ViewModel.RefreshImageSizesObservable
+                    .Merge(imageReady)
                     .ObserveOn(RxApp.MainThreadScheduler)
                     .Subscribe(_ => RefreshMugshotImageSizes())
                     .DisposeWith(d);
@@ -100,21 +100,20 @@ namespace NPC_Plugin_Chooser_2.Views
 
         private void RefreshMugshotImageSizes()
         {
-            if (ViewModel?.GalleryItems == null || ViewModel.ViewMode != VM_Summary.SummaryViewMode.Gallery) return;
-
-            var imagesToProcess = ViewModel.GalleryItems.OfType<IHasMugshotImage>().ToList();
-            if (!imagesToProcess.Any()) return;
-
-            Dispatcher.BeginInvoke(new Action(() =>
+            // Coalesce a burst of decodes and read the current page when the fit runs.
+            if (_pendingResize?.Status == DispatcherOperationStatus.Pending) return;
+            _pendingResize = Dispatcher.BeginInvoke(new Action(() =>
             {
-                if (ViewModel == null || !MugshotScrollViewer.IsLoaded) return;
+                if (ViewModel?.ViewMode != VM_Summary.SummaryViewMode.Gallery || !MugshotScrollViewer.IsLoaded) return;
+
+                var imagesToProcess = ViewModel.GalleryItems
+                    .Where(i => i.IsInitialImageLoaded && i.OriginalDipDiagonal > 0)
+                    .ToList();
+                if (imagesToProcess.Count == 0) return;
 
                 if (ViewModel.SummaryViewIsZoomLocked || ViewModel.SummaryViewHasUserManuallyZoomed)
                 {
-                    // Direct scaling logic remains the same
-                    double averageDiagonal = imagesToProcess.Where(i => i.OriginalDipDiagonal > 0)
-                        .Average(i => i.OriginalDipDiagonal);
-                    if (averageDiagonal <= 0) averageDiagonal = 100.0;
+                    double averageDiagonal = imagesToProcess.Average(i => i.OriginalDipDiagonal);
                     double userZoomFactor = ViewModel.SummaryViewZoomLevel / 100.0;
 
                     foreach (var img in imagesToProcess)
@@ -126,26 +125,21 @@ namespace NPC_Plugin_Chooser_2.Views
                 }
                 else
                 {
-                    // Packer scaling logic is updated
                     var packer = Locator.Current.GetService<ImagePacker>();
-                    if (packer != null && MugshotScrollViewer.ViewportWidth > 0)
+                    if (packer != null && MugshotScrollViewer.ViewportWidth > 0 && MugshotScrollViewer.ViewportHeight > 0)
                     {
-                        var items =
-                            new System.Collections.ObjectModel.ObservableCollection<IHasMugshotImage>(imagesToProcess);
-
-                        // THE FIX: Replace 9999 with the property from the ViewModel
                         double scaleFactor = packer.FitOriginalImagesToContainer(
-                            items,
+                            new ObservableCollection<IHasMugshotImage>(imagesToProcess),
                             MugshotScrollViewer.ViewportHeight,
                             MugshotScrollViewer.ViewportWidth,
                             5,
                             true,
-                            ViewModel.MaxMugshotsToFit); // <-- Changed here
+                            ViewModel.MaxMugshotsToFit);
 
                         ViewModel.SummaryViewZoomLevel = scaleFactor * 100.0;
                     }
                 }
-            }), DispatcherPriority.Background);
+            }), DispatcherPriority.Render);
         }
     }
 }
