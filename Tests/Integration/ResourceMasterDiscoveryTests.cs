@@ -4,6 +4,7 @@ using FluentAssertions;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Order;
 using Mutagen.Bethesda.Skyrim;
+using NPC_Plugin_Chooser_2.BackEnd;
 using NPC_Plugin_Chooser_2.Models;
 using NPC_Plugin_Chooser_2.Tests.Integration.Memory;
 using NPC_Plugin_Chooser_2.Tests.TestSupport;
@@ -20,9 +21,11 @@ namespace NPC_Plugin_Chooser_2.Tests.Integration;
 public class ResourceMasterDiscoveryTests(WpfStaFixture sta)
 {
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public Task MatchingPictures_ResolveDisabledMaster_EvenAfterACachedImport(bool installLater) =>
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public Task MatchingPictures_ResolveDisabledMaster_EvenAfterACachedImport(bool installLater, bool upgrade) =>
         sta.RunOnStaAsync(async () =>
         {
             using var guard = new StaticStateGuard(immediateSchedulers: false);
@@ -51,6 +54,15 @@ public class ResourceMasterDiscoveryTests(WpfStaFixture sta)
             void Install() => master.WriteToBinary(Path.Combine(resources, master.ModKey.FileName));
             if (!installLater) Install();
 
+            if (upgrade && !installLater)
+            {
+                // 2.2.8 rejected the overhaul before the user installed its missing resource pack.
+                settings.ProgramVersion = "2.2.8";
+                settings.CachedNonAppearanceMods[primary] = "Missing master";
+                settings.CachedMissingMasterMods[primary] = new() { master.ModKey.FileName.String };
+                await new UpdateHandler(settings).InitialCheckForUpdatesAndPatch();
+            }
+
             var env = NpcChooserTestEnvironment.Invalid();
             using var harness = new FrontendVmHarness(env, settings);
             harness.Container.Resolve<VM_Settings>();
@@ -69,6 +81,16 @@ public class ResourceMasterDiscoveryTests(WpfStaFixture sta)
                 Resolves().Should().BeFalse("a missing master must still fail batch screening");
                 mods.SaveModSettingsToModel();
                 Install();
+                if (upgrade)
+                {
+                    // 2.2.8 saved the mod but missed its resource. The unchanged analysis snapshot
+                    // must not prevent startup from finding the resource without a manual refresh.
+                    settings.ProgramVersion = "2.2.8";
+                    var saved = settings.ModSettings.Single(m => m.DisplayName == "Elves");
+                    saved.CopyAssets = false;
+                    await new UpdateHandler(settings).InitialCheckForUpdatesAndPatch();
+                    saved.LastKnownState.Should().NotBeNull();
+                }
                 await mods.PopulateModSettingsAsync(null);
             }
 
@@ -76,6 +98,7 @@ public class ResourceMasterDiscoveryTests(WpfStaFixture sta)
             {
                 var vm = Entry();
                 vm.MugShotFolderPaths.Should().Equal(pictures);
+                if (upgrade && installLater) vm.CopyAssets.Should().BeFalse();
                 vm.CorrespondingFolderPaths.Should().Equal(resources, primary);
                 vm.CorrespondingModKeys.Should().Equal(master.ModKey, elves.ModKey);
                 vm.ResourceOnlyModKeys.Should().BeEquivalentTo(new[] { master.ModKey });

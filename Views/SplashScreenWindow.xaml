@@ -26,7 +26,7 @@
 
             <StackPanel Grid.Row="2" Margin="20,0,20,5">
                 <TextBlock Text="{Binding StepText, Mode=OneWay}" Foreground="WhiteSmoke" 
-                           HorizontalAlignment="Center" FontSize="13" Margin="0,0,0,3">
+                           TextAlignment="Center" TextWrapping="Wrap" FontSize="13" Margin="0,0,0,3">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
                             <Setter Property="Visibility" Value="Visible"/>
@@ -42,7 +42,8 @@
                     </TextBlock.Style>
                 </TextBlock>
                 <ProgressBar Value="{Binding ProgressValue, Mode=OneWay}" Height="15" Minimum="0" Maximum="100" />
-                <TextBlock Text="{Binding OperationText, Mode=OneWay}" Foreground="LightGray" HorizontalAlignment="Center" FontSize="12" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding OperationText, Mode=OneWay}" Foreground="LightGray"
+                           TextAlignment="Center" TextWrapping="Wrap" FontSize="12" Margin="0,2,0,0"/>
             </StackPanel>
             
             <Grid Grid.Row="3" Margin="10,0,10,5">

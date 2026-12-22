@@ -105,16 +105,16 @@
       "tr": "Oppsettsveiviser"
     },
     "App.Startup.BuildingContainer": {
-      "en": "Building DI container...",
-      "tr": "Bygger DI-container..."
+      "en": "Building DI container",
+      "tr": "Bygger DI-container"
     },
     "App.Startup.CheckingSettingUpdates": {
-      "en": "Checking for setting updates...",
-      "tr": "Ser etter oppdateringer av innstillinger..."
+      "en": "Checking for setting updates",
+      "tr": "Ser etter oppdateringer av innstillinger"
     },
     "App.Startup.ConfiguringTypeDescriptors": {
-      "en": "Configuring type descriptors...",
-      "tr": "Konfigurerer typebeskrivelser..."
+      "en": "Configuring type descriptors",
+      "tr": "Konfigurerer typebeskrivelser"
     },
     "App.Startup.CoreInitComplete": {
       "en": "Core initialization complete.",
@@ -125,64 +125,64 @@
       "tr": "Det oppstod en feil under oppstart: "
     },
     "App.Startup.Initializing": {
-      "en": "Initializing application...",
-      "tr": "Initialiserer programmet..."
+      "en": "Initializing application",
+      "tr": "Initialiserer programmet"
     },
     "App.Startup.InitializingReactiveUI": {
-      "en": "Initializing ReactiveUI and Splat...",
-      "tr": "Initialiserer ReactiveUI og Splat..."
+      "en": "Initializing ReactiveUI and Splat",
+      "tr": "Initialiserer ReactiveUI og Splat"
     },
     "App.Startup.InitializingServices": {
-      "en": "Initializing main application services...",
-      "tr": "Initialiserer programmets hovedtjenester..."
+      "en": "Initializing main application services",
+      "tr": "Initialiserer programmets hovedtjenester"
     },
     "App.Startup.Loaded": {
       "en": "Application loaded.",
       "tr": "Programmet er lastet inn."
     },
     "App.Startup.LoadingMainWindow": {
-      "en": "Loading main window...",
-      "tr": "Laster inn hovedvinduet..."
+      "en": "Loading main window",
+      "tr": "Laster inn hovedvinduet"
     },
     "App.Startup.LoadingSettings": {
-      "en": "Loading settings model...",
-      "tr": "Laster inn innstillingsmodellen..."
+      "en": "Loading settings model",
+      "tr": "Laster inn innstillingsmodellen"
     },
     "App.Startup.MainWindowError": {
       "en": "Error resolving main window: {0}",
       "tr": "Feil ved oppløsning av hovedvinduet: {0}"
     },
     "App.Startup.RegisteringCoreComponents": {
-      "en": "Registering core components...",
-      "tr": "Registrerer kjernekomponenter..."
+      "en": "Registering core components",
+      "tr": "Registrerer kjernekomponenter"
     },
     "App.Startup.RegisteringViewFactories": {
-      "en": "Registering View Factories with Splat...",
-      "tr": "Registrerer visningsfabrikker i Splat..."
+      "en": "Registering View Factories with Splat",
+      "tr": "Registrerer visningsfabrikker i Splat"
     },
     "App.Startup.RegisteringViewModels": {
-      "en": "Registering ViewModels...",
-      "tr": "Registrerer ViewModels..."
+      "en": "Registering ViewModels",
+      "tr": "Registrerer ViewModels"
     },
     "App.Startup.RegisteringViews": {
-      "en": "Registering Views with DI...",
-      "tr": "Registrerer visninger i DI..."
+      "en": "Registering Views with DI",
+      "tr": "Registrerer visninger i DI"
     },
     "App.Startup.RunningAuditScan": {
-      "en": "Running audit scan...",
-      "tr": "Kjører kontrollskanning..."
+      "en": "Running audit scan",
+      "tr": "Kjører kontrollskanning"
     },
     "App.Startup.RunningPatchVerification": {
-      "en": "Running patch verification...",
-      "tr": "Kjører patchverifisering..."
+      "en": "Running patch verification",
+      "tr": "Kjører patchverifisering"
     },
     "App.Startup.RunningRenderHarness": {
-      "en": "Running render harness...",
-      "tr": "Kjører renderingstest..."
+      "en": "Running render harness",
+      "tr": "Kjører renderingstest"
     },
     "App.Startup.SettingUpHttp": {
-      "en": "Setting up HTTP services...",
-      "tr": "Setter opp HTTP-tjenester..."
+      "en": "Setting up HTTP services",
+      "tr": "Setter opp HTTP-tjenester"
     },
     "App.Update.ArchiveAssets.Current": {
       "en": "You currently have {0:N0} extracted files using {1} of disk space in:",
@@ -201,8 +201,8 @@
       "tr": "Vil du slette disse filene og bytte til den nye standarden? Hvis du velger Nei, fortsetter NPC2 å pakke ut filer som før."
     },
     "App.Update.ArchiveAssets.Step": {
-      "en": "Updating to 2.2.6: deleting extracted renderer files...",
-      "tr": "Oppdaterer til 2.2.6: sletter utpakkede rendermotorfiler..."
+      "en": "Updating to 2.2.6: deleting extracted renderer files",
+      "tr": "Oppdaterer til 2.2.6: sletter utpakkede rendermotorfiler"
     },
     "App.Update.ArchiveAssets.SwitchBack": {
       "en": "You can switch back later under Mugshot Settings > \"Read archive files in memory\".",
@@ -273,8 +273,8 @@
       "tr": "Fra og med 2.1.7 ligger FaceFinder-nedlastinger og automatisk genererte portretter i egne mapper i stedet for å dele den kuraterte portrettmappen du har satt opp. Dermed kan du bytte mellom kuraterte, FaceFinder- og automatisk genererte bilder per NPC uten at kildene overskriver hverandre.\n\nStandarder:\n  • FaceFinder-cache → <installasjonsmappe>\\FaceFinder Cache\n  • Automatisk genererte → <installasjonsmappe>\\AutoGen Mugshots\n  • Kuraterte portretter blir liggende der du har satt dem.\n\nVil du at NPC2 skal flytte de eksisterende FaceFinder- og automatisk genererte portrettene ut av den kuraterte mappen og til de nye plasseringene nå? (Anbefalt)"
     },
     "App.Update.MugshotSplit.Step": {
-      "en": "Moving legacy FaceFinder and auto-generated mugshots to their new folders...",
-      "tr": "Flytter eldre FaceFinder- og automatisk genererte portretter til de nye mappene..."
+      "en": "Moving legacy FaceFinder and auto-generated mugshots to their new folders",
+      "tr": "Flytter eldre FaceFinder- og automatisk genererte portretter til de nye mappene"
     },
     "App.Update.MugshotSplit.Title": {
       "en": "2.1.7 Update: Mugshot Folder Split",
@@ -293,44 +293,44 @@
       "tr": "Skannet: {0}"
     },
     "App.Update.Progress.Scanning": {
-      "en": "Scanning {0}...",
-      "tr": "Skanner {0}..."
+      "en": "Scanning {0}",
+      "tr": "Skanner {0}"
     },
     "App.Update.Progress.UpdatingModEntry": {
-      "en": "Updating mod entry: {0}...",
-      "tr": "Oppdaterer modoppføring: {0}..."
+      "en": "Updating mod entry: {0}",
+      "tr": "Oppdaterer modoppføring: {0}"
     },
     "App.Update.Step.FromVersion": {
       "en": "Updating settings from version {0} to {1}",
       "tr": "Oppdaterer innstillinger fra versjon {0} til {1}"
     },
     "App.Update.Step.OverrideNeeds": {
-      "en": "Checking mods for edits their NPCs depend on...",
-      "tr": "Ser etter endringer i moddene som NPC-ene deres er avhengige av..."
+      "en": "Checking mods for edits their NPCs depend on",
+      "tr": "Ser etter endringer i moddene som NPC-ene deres er avhengige av"
     },
     "App.Update.Step.Reanalyzing": {
-      "en": "Re-analyzing '{0}'...",
-      "tr": "Analyserer '{0}' på nytt..."
+      "en": "Re-analyzing '{0}'",
+      "tr": "Analyserer '{0}' på nytt"
     },
     "App.Update.Step.V216Cleanup": {
-      "en": "Updating to 2.1.6: cleaning up resource-only plugins and stale folders...",
-      "tr": "Oppdaterer til 2.1.6: rydder opp i plugins som bare har ressurser, og utdaterte mapper..."
+      "en": "Updating to 2.1.6: cleaning up resource-only plugins and stale folders",
+      "tr": "Oppdaterer til 2.1.6: rydder opp i plugins som bare har ressurser, og utdaterte mapper"
     },
     "App.Update.Step.V217Corruption": {
-      "en": "Checking for mods left in a corrupted resource-only state...",
-      "tr": "Ser etter modder som står igjen i en ødelagt tilstand med bare ressurser..."
+      "en": "Checking for mods left in a corrupted resource-only state",
+      "tr": "Ser etter modder som står igjen i en ødelagt tilstand med bare ressurser"
     },
     "App.Update.Step.V222Overlaps": {
-      "en": "Updating to 2.2.2: scanning mods for base game asset overlaps...",
-      "tr": "Oppdaterer til 2.2.2: skanner modder for overlapp med assets fra grunnspillet..."
+      "en": "Updating to 2.2.2: scanning mods for base game asset overlaps",
+      "tr": "Oppdaterer til 2.2.2: skanner modder for overlapp med assets fra grunnspillet"
     },
     "App.Update.V204.Message": {
       "en": "In previous versions, the \"Include Outfits\" option was erroneously defaulted to \"Enabled\". \nChanging outfits on an existing save can be problematic because it causes NPCs with \nmodified outfits to unequip their clothes. \n\nIf you would like to disable this option, there is now a batch option in the Mods Menu \nto enable/disable outfits for all mods.",
       "tr": "I tidligere versjoner var alternativet «Ta med antrekk» ved en feil satt til «Aktivert» som standard. \nÅ endre antrekk i en eksisterende lagring kan gi problemer, fordi NPC-er med \nendrede antrekk da tar av seg klærne. \n\nHvis du vil deaktivere dette alternativet, finnes det nå et massealternativ i Modder-menyen \nsom aktiverer/deaktiverer antrekk for alle modder."
     },
     "App.Update.V204.Step": {
-      "en": "Updating to 2.0.4: Scanning mods for injected records...",
-      "tr": "Oppdaterer til 2.0.4: skanner modder for injiserte poster..."
+      "en": "Updating to 2.0.4: Scanning mods for injected records",
+      "tr": "Oppdaterer til 2.0.4: skanner modder for injiserte poster"
     },
     "App.Update.V204.Title": {
       "en": "Updating to 2.0.4",
@@ -349,24 +349,24 @@
       "tr": "Tidligere versjoner av NPC Plugin Chooser lot deg velge utseende for NPC-er med ugyldige maler via massehandlingen Velg alle fra mod. Det kunne gi feilaktig utseende i spillet for disse NPC-ene. Vil du skanne og automatisk fjerne valgene for disse NPC-ene?"
     },
     "App.Update.V207Selections.Step": {
-      "en": "Validating existing NPC selections...",
-      "tr": "Kontrollerer eksisterende NPC-valg..."
+      "en": "Validating existing NPC selections",
+      "tr": "Kontrollerer eksisterende NPC-valg"
     },
     "App.Update.V207Selections.Title": {
       "en": "2.0.7 Update",
       "tr": "Oppdatering 2.0.7"
     },
     "App.Update.V211.Step": {
-      "en": "Caching SkyPatcher Templates...",
-      "tr": "Bufrer SkyPatcher-maler..."
+      "en": "Caching SkyPatcher Templates",
+      "tr": "Bufrer SkyPatcher-maler"
     },
     "App.Update.V213.RemovingStep": {
-      "en": "Updating to 2.1.3: Removing invalid NPCs...",
-      "tr": "Oppdaterer til 2.1.3: fjerner ugyldige NPC-er..."
+      "en": "Updating to 2.1.3: Removing invalid NPCs",
+      "tr": "Oppdaterer til 2.1.3: fjerner ugyldige NPC-er"
     },
     "App.Update.V213.Step": {
-      "en": "Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains...",
-      "tr": "Oppdaterer til 2.1.3: fjerner ugyldige NPC-er med mal og malkjeder som ender i en leveled NPC..."
+      "en": "Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains",
+      "tr": "Oppdaterer til 2.1.3: fjerner ugyldige NPC-er med mal og malkjeder som ender i en leveled NPC"
     },
     "App.Update.V213Backup.Message": {
       "en": "2.1.3 has updated its NPC loader to exclude non-humanoid template NPCs and NPCs whose template chain terminates in a Leveled NPC, which previously had been erroneously included in the NPC list. You have made a selection for the following NPCs which are slated for removal. Would you like to make a backup of your selections now so that if any of the removals are erroneous, you can restore them by re-importing your list?",
@@ -397,8 +397,8 @@
       "tr": "Vil du BEHOLDE disse valgene?"
     },
     "App.Update.V223.Step": {
-      "en": "Updating to 2.2.3: reconciling selections with the new NPC filter...",
-      "tr": "Oppdaterer til 2.2.3: avstemmer valg med det nye NPC-filteret..."
+      "en": "Updating to 2.2.3: reconciling selections with the new NPC filter",
+      "tr": "Oppdaterer til 2.2.3: avstemmer valg med det nye NPC-filteret"
     },
     "App.Update.V223.Title": {
       "en": "NPC Filter Updated in 2.2.3",
@@ -421,8 +421,8 @@
       "tr": "Tilbake"
     },
     "Common.Browse": {
-      "en": "Browse...",
-      "tr": "Bla gjennom..."
+      "en": "Browse",
+      "tr": "Bla gjennom"
     },
     "Common.Cancel": {
       "en": "Cancel",
@@ -869,12 +869,12 @@
       "tr": "Feil ved lagring av fil"
     },
     "Dialogs.EasyNpcTransfer.SaveExport.Title": {
-      "en": "Save EasyNPC / NEXT Profile As...",
-      "tr": "Lagre EasyNPC-/NEXT-profil som..."
+      "en": "Save EasyNPC / NEXT Profile As",
+      "tr": "Lagre EasyNPC-/NEXT-profil som"
     },
     "Dialogs.EasyNpcTransfer.SaveUpdated.Title": {
-      "en": "Save Updated EasyNPC / NEXT Profile As...",
-      "tr": "Lagre oppdatert EasyNPC-/NEXT-profil som..."
+      "en": "Save Updated EasyNPC / NEXT Profile As",
+      "tr": "Lagre oppdatert EasyNPC-/NEXT-profil som"
     },
     "Dialogs.EasyNpcTransfer.Saved.Message": {
       "en": "{0}\n{1}",
@@ -1205,8 +1205,8 @@
       "tr": "Analyser mastere – resultater"
     },
     "Dialogs.MasterAnalysis.SaveCsv": {
-      "en": "Save CSV...",
-      "tr": "Lagre CSV..."
+      "en": "Save CSV",
+      "tr": "Lagre CSV"
     },
     "Dialogs.MasterAnalysis.SaveCsv.Filter": {
       "en": "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
@@ -3317,12 +3317,12 @@
       "tr": "Advarsel under initialisering"
     },
     "Main.Splash.Initializing": {
-      "en": "Initializing...",
-      "tr": "Initialiserer..."
+      "en": "Initializing",
+      "tr": "Initialiserer"
     },
     "Main.Splash.PleaseWait": {
-      "en": "Please wait...",
-      "tr": "Vent litt..."
+      "en": "Please wait",
+      "tr": "Vent litt"
     },
     "Main.Splash.WindowTitle": {
       "en": "Initializing.",
@@ -3369,8 +3369,8 @@
       "tr": "Velkommen til NPC Plugin Chooser 2"
     },
     "Main.Welcome.Import": {
-      "en": "Import an existing Settings.json...",
-      "tr": "Importer en eksisterende Settings.json..."
+      "en": "Import an existing Settings.json",
+      "tr": "Importer en eksisterende Settings.json"
     },
     "Main.Welcome.Intro": {
       "en": "Before you can pick appearances, N.P.C.2 needs to know where your game, your mods and your mugshots are. The Setup Wizard walks you through each setting one page at a time and checks it for the problems users run into most often.",
@@ -4501,48 +4501,48 @@
       "tr": "Analyserer assets: {0}"
     },
     "Mods.Splash.CachingAssetContents": {
-      "en": "Caching asset contents...",
-      "tr": "Bufrer innholdet i assets..."
+      "en": "Caching asset contents",
+      "tr": "Bufrer innholdet i assets"
     },
     "Mods.Splash.Cleaning": {
-      "en": "Cleaning {0}...",
-      "tr": "Rydder {0}..."
+      "en": "Cleaning {0}",
+      "tr": "Rydder {0}"
     },
     "Mods.Splash.EnvironmentInvalid": {
       "en": "Mods Menu: InitializePopulation: Environment is not valid. Cannot accurately link plugins. You should only see this message if you launch this program and you don't have Skyrim SE/AE installed in your SteamApps directory. Go to your settings and point them at your correct Data folder and Game version.",
       "tr": "Modder-menyen: InitializePopulation: Miljøet er ikke gyldig. Kan ikke koble plugins nøyaktig. Du skal bare se denne meldingen hvis du starter dette programmet uten å ha Skyrim SE/AE installert i SteamApps-mappen. Gå til innstillingene og pek dem til riktig Data-mappe og spillversjon."
     },
     "Mods.Splash.FinalizingAssetCache": {
-      "en": "Finalizing asset cache...",
-      "tr": "Fullfører asset-cachen..."
+      "en": "Finalizing asset cache",
+      "tr": "Fullfører asset-cachen"
     },
     "Mods.Splash.FinalizingModSettings": {
-      "en": "Finalizing mod settings...",
-      "tr": "Fullfører modinnstillingene..."
+      "en": "Finalizing mod settings",
+      "tr": "Fullfører modinnstillingene"
     },
     "Mods.Splash.ModSettingsPopulated": {
       "en": "Mod settings populated.",
       "tr": "Modinnstillingene er fylt ut."
     },
     "Mods.Splash.PrecacheAssetPaths": {
-      "en": "Pre-caching asset file paths...",
-      "tr": "Forhåndsbufrer stier til assetfiler..."
+      "en": "Pre-caching asset file paths",
+      "tr": "Forhåndsbufrer stier til assetfiler"
     },
     "Mods.Splash.PrecacheBsaPaths": {
-      "en": "Pre-caching BSA file paths...",
-      "tr": "Forhåndsbufrer BSA-filstier..."
+      "en": "Pre-caching BSA file paths",
+      "tr": "Forhåndsbufrer BSA-filstier"
     },
     "Mods.Splash.PreparingAnalysis": {
-      "en": "Preparing to analyze data for {0} Mods...",
-      "tr": "Forbereder analyse av data for modder ({0})..."
+      "en": "Preparing to analyze data for {0} Mods",
+      "tr": "Forbereder analyse av data for modder ({0})"
     },
     "Mods.Splash.ProcessingModSettings": {
-      "en": "Processing configured mod settings...",
-      "tr": "Behandler konfigurerte modinnstillinger..."
+      "en": "Processing configured mod settings",
+      "tr": "Behandler konfigurerte modinnstillinger"
     },
     "Mods.Splash.PruningFolders": {
-      "en": "Pruning stale corresponding folders for {0} new mod(s)...",
-      "tr": "Rydder bort utdaterte tilsvarende mapper for nye modder ({0})..."
+      "en": "Pruning stale corresponding folders for {0} new mod(s)",
+      "tr": "Rydder bort utdaterte tilsvarende mapper for nye modder ({0})"
     },
     "Mods.Splash.Refresh.BackingUp": {
       "en": "Backing up current settings...",
@@ -5537,8 +5537,8 @@
       "tr": "Fant ingen utseendealternativer for den valgte NPC-en."
     },
     "Npcs.Display.SelectAnNpc": {
-      "en": "Select an NPC...",
-      "tr": "Velg en NPC..."
+      "en": "Select an NPC",
+      "tr": "Velg en NPC"
     },
     "Npcs.Display.SelectAnNpcHint": {
       "en": "Select an NPC from the list on the left to see appearance options.",
@@ -5897,12 +5897,12 @@
       "tr": "Legger til løse portretter"
     },
     "Npcs.Init.AnalyzingNpcData": {
-      "en": "Analyzing NPC data...",
-      "tr": "Analyserer NPC-data..."
+      "en": "Analyzing NPC data",
+      "tr": "Analyserer NPC-data"
     },
     "Npcs.Init.BuildingTemplateIndex": {
-      "en": "Building template index...",
-      "tr": "Bygger malindeks..."
+      "en": "Building template index",
+      "tr": "Bygger malindeks"
     },
     "Npcs.Init.CreatingNpcList": {
       "en": "Creating NPC list",
@@ -5917,8 +5917,8 @@
       "tr": "NPC-felt: InitializeAsync: Miljøet er ikke gyldig. Du skal bare se denne meldingen hvis du starter programmet uten at Skyrim SE/AE er installert i SteamApps-mappen. Gå til innstillingene og pek dem mot riktig Data-mappe og spillversjon."
     },
     "Npcs.Init.FinalizingNpcList": {
-      "en": "Finalizing NPC List...",
-      "tr": "Fullfører NPC-listen..."
+      "en": "Finalizing NPC List",
+      "tr": "Fullfører NPC-listen"
     },
     "Npcs.Init.FinishedScanningMugshots": {
       "en": "Finished scanning {0} Mugshots.",
@@ -5933,8 +5933,8 @@
       "tr": "Løser opp NPC-poster"
     },
     "Npcs.Init.ScanningMugshotDirectory": {
-      "en": "Scanning mugshot directory...",
-      "tr": "Skanner portrettmappen..."
+      "en": "Scanning mugshot directory",
+      "tr": "Skanner portrettmappen"
     },
     "Npcs.Init.ScanningMugshotFiles": {
       "en": "Scanning mugshot files: {0} / {1}",
@@ -9181,8 +9181,8 @@
       "tr": "Sikkerhetskopier NPC2-innstillinger"
     },
     "Settings.Backup.BackUpSettings.Label": {
-      "en": "Back Up Settings...",
-      "tr": "Sikkerhetskopier innstillinger..."
+      "en": "Back Up Settings",
+      "tr": "Sikkerhetskopier innstillinger"
     },
     "Settings.Backup.BackUpSettings.ToolTip": {
       "en": "Saves the current settings, then copies Settings.json to a file you choose.\n\nSettings.json holds all of N.P.C.2's state: paths, mod settings, NPC selections and groups. N.P.C.2 keeps the previous version as Settings.json.bak and falls back to it automatically if Settings.json can't be read; a backup here is a copy you control.",
@@ -9237,8 +9237,8 @@
       "tr": "Gjenopprettingen mislyktes"
     },
     "Settings.Backup.RestoreSettings.Label": {
-      "en": "Restore Settings...",
-      "tr": "Gjenopprett innstillinger..."
+      "en": "Restore Settings",
+      "tr": "Gjenopprett innstillinger"
     },
     "Settings.Backup.RestoreSettings.ToolTip": {
       "en": "Replaces all current settings with a backup file. N.P.C.2 closes afterwards; start it again to load the restored settings. The settings being replaced are kept as Settings.json.bak.",
@@ -9257,8 +9257,8 @@
       "tr": "Bare bestemte NPC-er"
     },
     "Settings.ChangeColor.Label": {
-      "en": "Change...",
-      "tr": "Endre..."
+      "en": "Change",
+      "tr": "Endre"
     },
     "Settings.DiskSpace.FreeSpace": {
       "en": " ({0} free)",
@@ -9653,8 +9653,8 @@
       "tr": "Lasterekkefølgen din inneholder bare plugins fra grunnspillet og Creation Club. Start N.P.C.2 på nytt gjennom modbehandleren din, og kontroller at Sti til Skyrims Data-mappe ovenfor samsvarer med stien som er angitt i innstillingene i modbehandleren."
     },
     "Settings.General.SetupWizard.Label": {
-      "en": "Setup Wizard...",
-      "tr": "Oppsettsveiviser..."
+      "en": "Setup Wizard",
+      "tr": "Oppsettsveiviser"
     },
     "Settings.General.SetupWizard.ToolTip": {
       "en": "Walk through the essential settings one page at a time, with checks for common setup problems.",
@@ -9905,8 +9905,8 @@
       "tr": "Velg modmappe (f.eks. MO2-modmappen)"
     },
     "Settings.ModImport.AddFolders.Label": {
-      "en": "Add Folder(s)...",
-      "tr": "Legg til mappe(r)..."
+      "en": "Add Folder(s)",
+      "tr": "Legg til mappe(r)"
     },
     "Settings.ModImport.AddFolders.ToolTip": {
       "en": "Select folder(s) to ignore during mod import.\n\nMods added here will be skipped during import. If a mod is already loaded, it will be removed.\nRemove a mod from this list to allow it to be imported again.",
@@ -11161,24 +11161,24 @@
       "tr": "Det oppstod en feil under initialiseringen: "
     },
     "Settings.Startup.InitializingNpcSelectionBar": {
-      "en": "Initializing NPC selection bar...",
-      "tr": "Initialiserer NPC-valglinjen..."
+      "en": "Initializing NPC selection bar",
+      "tr": "Initialiserer NPC-valglinjen"
     },
     "Settings.Startup.PopulatingModList": {
-      "en": "Populating mod list...",
-      "tr": "Fyller modlisten..."
+      "en": "Populating mod list",
+      "tr": "Fyller modlisten"
     },
     "Settings.Startup.Step1": {
-      "en": "Step 1 of {0}: Populating mod list...",
-      "tr": "Trinn 1 av {0}: Fyller modlisten..."
+      "en": "Step 1 of {0}: Populating mod list",
+      "tr": "Trinn 1 av {0}: Fyller modlisten"
     },
     "Settings.Startup.Step2": {
-      "en": "Step 2 of {0}: Initializing NPC selection bar...",
-      "tr": "Trinn 2 av {0}: Initialiserer NPC-valglinjen..."
+      "en": "Step 2 of {0}: Initializing NPC selection bar",
+      "tr": "Trinn 2 av {0}: Initialiserer NPC-valglinjen"
     },
     "Settings.Startup.Step3": {
-      "en": "Step 3 of {0}: Applying default settings...",
-      "tr": "Trinn 3 av {0}: Bruker standardinnstillinger..."
+      "en": "Step 3 of {0}: Applying default settings",
+      "tr": "Trinn 3 av {0}: Bruker standardinnstillinger"
     },
     "Settings.StatusReport.AutoEslIfy": {
       "en": "AutoEslIfy: {0}",
@@ -11497,8 +11497,8 @@
       "tr": "Ingen problemer funnet."
     },
     "Validate.Results.SaveCsv": {
-      "en": "Save CSV...",
-      "tr": "Lagre CSV..."
+      "en": "Save CSV",
+      "tr": "Lagre CSV"
     },
     "Validate.Results.SaveDialog.Filter": {
       "en": "CSV files (*.csv)|*.csv|All files (*.*)|*.*",

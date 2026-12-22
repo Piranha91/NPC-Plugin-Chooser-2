@@ -390,6 +390,28 @@ public class UpdateHandlerMigrationTests
         s.GuestAppearances.Should().ContainKey(NpcA, "the 2.2.3 gate is closed at 2.2.3");
     }
 
+    [Theory]
+    [InlineData("2.2.7", true)]
+    [InlineData("2.2.8", true)]
+    [InlineData("2.2.9", false)]
+    [InlineData("2.2.10", false)]
+    [InlineData("", false)]
+    public async Task InitialCheck_RetriesOnlyMissingMasterRejectionsOnUpgradeTo229(string version, bool retry)
+    {
+        var settings = new Settings { ProgramVersion = version };
+        settings.CachedNonAppearanceMods["Elves"] = "Missing master";
+        settings.CachedMissingMasterMods["Elves"] = new() { "Shared.esp" };
+        settings.CachedNonAppearanceMods["Music"] = "No FaceGen files";
+        settings.IgnoredMods.Add("Ignored");
+
+        await Make(settings).InitialCheckForUpdatesAndPatch();
+
+        settings.CachedNonAppearanceMods.ContainsKey("Elves").Should().Be(!retry);
+        settings.CachedMissingMasterMods.ContainsKey("Elves").Should().Be(!retry);
+        settings.CachedNonAppearanceMods.Should().ContainKey("Music");
+        settings.IgnoredMods.Should().ContainSingle().Which.Should().Be("Ignored");
+    }
+
     // ---- InitialCheckForUpdatesAndPatch : new-user early return ----------------------
 
     [Theory]

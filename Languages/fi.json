@@ -105,16 +105,16 @@
       "tr": "Ohjattu määritys"
     },
     "App.Startup.BuildingContainer": {
-      "en": "Building DI container...",
-      "tr": "Rakennetaan DI-säiliötä..."
+      "en": "Building DI container",
+      "tr": "Rakennetaan DI-säiliötä"
     },
     "App.Startup.CheckingSettingUpdates": {
-      "en": "Checking for setting updates...",
-      "tr": "Tarkistetaan asetusten päivityksiä..."
+      "en": "Checking for setting updates",
+      "tr": "Tarkistetaan asetusten päivityksiä"
     },
     "App.Startup.ConfiguringTypeDescriptors": {
-      "en": "Configuring type descriptors...",
-      "tr": "Määritetään tyyppikuvaajia..."
+      "en": "Configuring type descriptors",
+      "tr": "Määritetään tyyppikuvaajia"
     },
     "App.Startup.CoreInitComplete": {
       "en": "Core initialization complete.",
@@ -125,64 +125,64 @@
       "tr": "Käynnistyksen aikana tapahtui virhe: "
     },
     "App.Startup.Initializing": {
-      "en": "Initializing application...",
-      "tr": "Alustetaan sovellusta..."
+      "en": "Initializing application",
+      "tr": "Alustetaan sovellusta"
     },
     "App.Startup.InitializingReactiveUI": {
-      "en": "Initializing ReactiveUI and Splat...",
-      "tr": "Alustetaan ReactiveUI:ta ja Splatia..."
+      "en": "Initializing ReactiveUI and Splat",
+      "tr": "Alustetaan ReactiveUI:ta ja Splatia"
     },
     "App.Startup.InitializingServices": {
-      "en": "Initializing main application services...",
-      "tr": "Alustetaan sovelluksen pääpalveluita..."
+      "en": "Initializing main application services",
+      "tr": "Alustetaan sovelluksen pääpalveluita"
     },
     "App.Startup.Loaded": {
       "en": "Application loaded.",
       "tr": "Sovellus ladattu."
     },
     "App.Startup.LoadingMainWindow": {
-      "en": "Loading main window...",
-      "tr": "Ladataan pääikkunaa..."
+      "en": "Loading main window",
+      "tr": "Ladataan pääikkunaa"
     },
     "App.Startup.LoadingSettings": {
-      "en": "Loading settings model...",
-      "tr": "Ladataan asetusmallia..."
+      "en": "Loading settings model",
+      "tr": "Ladataan asetusmallia"
     },
     "App.Startup.MainWindowError": {
       "en": "Error resolving main window: {0}",
       "tr": "Virhe pääikkunan selvittämisessä: {0}"
     },
     "App.Startup.RegisteringCoreComponents": {
-      "en": "Registering core components...",
-      "tr": "Rekisteröidään ydinkomponentteja..."
+      "en": "Registering core components",
+      "tr": "Rekisteröidään ydinkomponentteja"
     },
     "App.Startup.RegisteringViewFactories": {
-      "en": "Registering View Factories with Splat...",
-      "tr": "Rekisteröidään näkymätehtaita Splatiin..."
+      "en": "Registering View Factories with Splat",
+      "tr": "Rekisteröidään näkymätehtaita Splatiin"
     },
     "App.Startup.RegisteringViewModels": {
-      "en": "Registering ViewModels...",
-      "tr": "Rekisteröidään näkymämalleja..."
+      "en": "Registering ViewModels",
+      "tr": "Rekisteröidään näkymämalleja"
     },
     "App.Startup.RegisteringViews": {
-      "en": "Registering Views with DI...",
-      "tr": "Rekisteröidään näkymiä DI-säiliöön..."
+      "en": "Registering Views with DI",
+      "tr": "Rekisteröidään näkymiä DI-säiliöön"
     },
     "App.Startup.RunningAuditScan": {
-      "en": "Running audit scan...",
-      "tr": "Suoritetaan auditointiskannausta..."
+      "en": "Running audit scan",
+      "tr": "Suoritetaan auditointiskannausta"
     },
     "App.Startup.RunningPatchVerification": {
-      "en": "Running patch verification...",
-      "tr": "Suoritetaan patchin varmennusta..."
+      "en": "Running patch verification",
+      "tr": "Suoritetaan patchin varmennusta"
     },
     "App.Startup.RunningRenderHarness": {
-      "en": "Running render harness...",
-      "tr": "Suoritetaan renderöintitestiä..."
+      "en": "Running render harness",
+      "tr": "Suoritetaan renderöintitestiä"
     },
     "App.Startup.SettingUpHttp": {
-      "en": "Setting up HTTP services...",
-      "tr": "Määritetään HTTP-palveluita..."
+      "en": "Setting up HTTP services",
+      "tr": "Määritetään HTTP-palveluita"
     },
     "App.Update.ArchiveAssets.Current": {
       "en": "You currently have {0:N0} extracted files using {1} of disk space in:",
@@ -201,8 +201,8 @@
       "tr": "Haluatko poistaa nämä tiedostot ja siirtyä uuteen oletukseen? Jos valitset Ei, NPC2 jatkaa tiedostojen purkamista kuten ennenkin."
     },
     "App.Update.ArchiveAssets.Step": {
-      "en": "Updating to 2.2.6: deleting extracted renderer files...",
-      "tr": "Päivitetään versioon 2.2.6: poistetaan purettuja renderöijän tiedostoja..."
+      "en": "Updating to 2.2.6: deleting extracted renderer files",
+      "tr": "Päivitetään versioon 2.2.6: poistetaan purettuja renderöijän tiedostoja"
     },
     "App.Update.ArchiveAssets.SwitchBack": {
       "en": "You can switch back later under Mugshot Settings > \"Read archive files in memory\".",
@@ -273,8 +273,8 @@
       "tr": "Versiosta 2.1.7 alkaen FaceFinder-lataukset ja automaattisesti luodut muotokuvat ovat omissa kansioissaan sen sijaan, että ne jakaisivat määrittämäsi itse kootun muotokuvakansion. Näin voit vaihtaa NPC-kohtaisesti itse kootun, FaceFinder- ja automaattisesti luodun kuvan välillä ilman, että lähteet korvaavat toisiaan.\n\nOletukset:\n  • FaceFinder-välimuisti → <asennuskansio>\\FaceFinder Cache\n  • Automaattisesti luodut → <asennuskansio>\\AutoGen Mugshots\n  • Itse kootut muotokuvat pysyvät siellä, minne ne määritit.\n\nHaluatko, että NPC2 siirtää nyt olemassa olevat FaceFinder- ja automaattisesti luodut muotokuvat pois itse kootusta kansiosta näihin uusiin sijainteihin? (Suositeltu)"
     },
     "App.Update.MugshotSplit.Step": {
-      "en": "Moving legacy FaceFinder and auto-generated mugshots to their new folders...",
-      "tr": "Siirretään vanhoja FaceFinder- ja automaattisesti luotuja muotokuvia uusiin kansioihin..."
+      "en": "Moving legacy FaceFinder and auto-generated mugshots to their new folders",
+      "tr": "Siirretään vanhoja FaceFinder- ja automaattisesti luotuja muotokuvia uusiin kansioihin"
     },
     "App.Update.MugshotSplit.Title": {
       "en": "2.1.7 Update: Mugshot Folder Split",
@@ -293,44 +293,44 @@
       "tr": "Skannattu: {0}"
     },
     "App.Update.Progress.Scanning": {
-      "en": "Scanning {0}...",
-      "tr": "Skannataan: {0}..."
+      "en": "Scanning {0}",
+      "tr": "Skannataan: {0}"
     },
     "App.Update.Progress.UpdatingModEntry": {
-      "en": "Updating mod entry: {0}...",
-      "tr": "Päivitetään modimerkintää: {0}..."
+      "en": "Updating mod entry: {0}",
+      "tr": "Päivitetään modimerkintää: {0}"
     },
     "App.Update.Step.FromVersion": {
       "en": "Updating settings from version {0} to {1}",
       "tr": "Päivitetään asetuksia versiosta {0} versioon {1}"
     },
     "App.Update.Step.OverrideNeeds": {
-      "en": "Checking mods for edits their NPCs depend on...",
-      "tr": "Tarkistetaan, mistä muokkauksista modien NPC:t riippuvat..."
+      "en": "Checking mods for edits their NPCs depend on",
+      "tr": "Tarkistetaan, mistä muokkauksista modien NPC:t riippuvat"
     },
     "App.Update.Step.Reanalyzing": {
-      "en": "Re-analyzing '{0}'...",
-      "tr": "Analysoidaan uudelleen: '{0}'..."
+      "en": "Re-analyzing '{0}'",
+      "tr": "Analysoidaan uudelleen: '{0}'"
     },
     "App.Update.Step.V216Cleanup": {
-      "en": "Updating to 2.1.6: cleaning up resource-only plugins and stale folders...",
-      "tr": "Päivitetään versioon 2.1.6: siivotaan pelkkiä resursseja sisältäviä plugineja ja vanhentuneita kansioita..."
+      "en": "Updating to 2.1.6: cleaning up resource-only plugins and stale folders",
+      "tr": "Päivitetään versioon 2.1.6: siivotaan pelkkiä resursseja sisältäviä plugineja ja vanhentuneita kansioita"
     },
     "App.Update.Step.V217Corruption": {
-      "en": "Checking for mods left in a corrupted resource-only state...",
-      "tr": "Tarkistetaan, onko modeja jäänyt vioittuneeseen pelkkien resurssien tilaan..."
+      "en": "Checking for mods left in a corrupted resource-only state",
+      "tr": "Tarkistetaan, onko modeja jäänyt vioittuneeseen pelkkien resurssien tilaan"
     },
     "App.Update.Step.V222Overlaps": {
-      "en": "Updating to 2.2.2: scanning mods for base game asset overlaps...",
-      "tr": "Päivitetään versioon 2.2.2: skannataan modeja peruspelin resurssien päällekkäisyyksien varalta..."
+      "en": "Updating to 2.2.2: scanning mods for base game asset overlaps",
+      "tr": "Päivitetään versioon 2.2.2: skannataan modeja peruspelin resurssien päällekkäisyyksien varalta"
     },
     "App.Update.V204.Message": {
       "en": "In previous versions, the \"Include Outfits\" option was erroneously defaulted to \"Enabled\". \nChanging outfits on an existing save can be problematic because it causes NPCs with \nmodified outfits to unequip their clothes. \n\nIf you would like to disable this option, there is now a batch option in the Mods Menu \nto enable/disable outfits for all mods.",
       "tr": "Aiemmissa versioissa ”Sisällytä asut” -asetuksen oletus oli virheellisesti \"Käytössä\". \nAsujen muuttaminen olemassa olevassa tallennuksessa voi olla ongelmallista, koska NPC:t, \njoiden asua on muutettu, riisuvat vaatteensa. \n\nJos haluat poistaa tämän asetuksen käytöstä, Modit-valikossa on nyt erätoiminto, \njolla asut voi ottaa käyttöön tai poistaa käytöstä kaikille modeille."
     },
     "App.Update.V204.Step": {
-      "en": "Updating to 2.0.4: Scanning mods for injected records...",
-      "tr": "Päivitetään versioon 2.0.4: skannataan modeja injektoitujen tietueiden varalta..."
+      "en": "Updating to 2.0.4: Scanning mods for injected records",
+      "tr": "Päivitetään versioon 2.0.4: skannataan modeja injektoitujen tietueiden varalta"
     },
     "App.Update.V204.Title": {
       "en": "Updating to 2.0.4",
@@ -349,24 +349,24 @@
       "tr": "NPC Plugin Chooserin aiemmat versiot sallivat ulkonäön valitsemisen NPC:ille, joilla on virheellinen malli, Valitse kaikki modista -erätoiminnolla. Tämä saattoi aiheuttaa näille NPC:ille virheellisen ulkonäön pelissä. Haluatko skannata ja poistaa näiden NPC:iden valinnat automaattisesti?"
     },
     "App.Update.V207Selections.Step": {
-      "en": "Validating existing NPC selections...",
-      "tr": "Tarkistetaan olemassa olevia NPC-valintoja..."
+      "en": "Validating existing NPC selections",
+      "tr": "Tarkistetaan olemassa olevia NPC-valintoja"
     },
     "App.Update.V207Selections.Title": {
       "en": "2.0.7 Update",
       "tr": "Päivitys 2.0.7"
     },
     "App.Update.V211.Step": {
-      "en": "Caching SkyPatcher Templates...",
-      "tr": "Tallennetaan SkyPatcher-malleja välimuistiin..."
+      "en": "Caching SkyPatcher Templates",
+      "tr": "Tallennetaan SkyPatcher-malleja välimuistiin"
     },
     "App.Update.V213.RemovingStep": {
-      "en": "Updating to 2.1.3: Removing invalid NPCs...",
-      "tr": "Päivitetään versioon 2.1.3: poistetaan virheellisiä NPC:itä..."
+      "en": "Updating to 2.1.3: Removing invalid NPCs",
+      "tr": "Päivitetään versioon 2.1.3: poistetaan virheellisiä NPC:itä"
     },
     "App.Update.V213.Step": {
-      "en": "Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains...",
-      "tr": "Päivitetään versioon 2.1.3: karsitaan virheellisiä mallipohjaisia NPC:itä ja leveled NPC -mallien ketjuja..."
+      "en": "Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains",
+      "tr": "Päivitetään versioon 2.1.3: karsitaan virheellisiä mallipohjaisia NPC:itä ja leveled NPC -mallien ketjuja"
     },
     "App.Update.V213Backup.Message": {
       "en": "2.1.3 has updated its NPC loader to exclude non-humanoid template NPCs and NPCs whose template chain terminates in a Leveled NPC, which previously had been erroneously included in the NPC list. You have made a selection for the following NPCs which are slated for removal. Would you like to make a backup of your selections now so that if any of the removals are erroneous, you can restore them by re-importing your list?",
@@ -397,8 +397,8 @@
       "tr": "Haluatko SÄILYTTÄÄ nämä valinnat?"
     },
     "App.Update.V223.Step": {
-      "en": "Updating to 2.2.3: reconciling selections with the new NPC filter...",
-      "tr": "Päivitetään versioon 2.2.3: sovitetaan valinnat uuteen NPC-suodattimeen..."
+      "en": "Updating to 2.2.3: reconciling selections with the new NPC filter",
+      "tr": "Päivitetään versioon 2.2.3: sovitetaan valinnat uuteen NPC-suodattimeen"
     },
     "App.Update.V223.Title": {
       "en": "NPC Filter Updated in 2.2.3",
@@ -421,8 +421,8 @@
       "tr": "Edellinen"
     },
     "Common.Browse": {
-      "en": "Browse...",
-      "tr": "Selaa..."
+      "en": "Browse",
+      "tr": "Selaa"
     },
     "Common.Cancel": {
       "en": "Cancel",
@@ -869,12 +869,12 @@
       "tr": "Tiedoston tallentaminen epäonnistui"
     },
     "Dialogs.EasyNpcTransfer.SaveExport.Title": {
-      "en": "Save EasyNPC / NEXT Profile As...",
-      "tr": "Tallenna EasyNPC/NEXT-profiili nimellä..."
+      "en": "Save EasyNPC / NEXT Profile As",
+      "tr": "Tallenna EasyNPC/NEXT-profiili nimellä"
     },
     "Dialogs.EasyNpcTransfer.SaveUpdated.Title": {
-      "en": "Save Updated EasyNPC / NEXT Profile As...",
-      "tr": "Tallenna päivitetty EasyNPC/NEXT-profiili nimellä..."
+      "en": "Save Updated EasyNPC / NEXT Profile As",
+      "tr": "Tallenna päivitetty EasyNPC/NEXT-profiili nimellä"
     },
     "Dialogs.EasyNpcTransfer.Saved.Message": {
       "en": "{0}\n{1}",
@@ -1205,8 +1205,8 @@
       "tr": "Analysoi masterit – tulokset"
     },
     "Dialogs.MasterAnalysis.SaveCsv": {
-      "en": "Save CSV...",
-      "tr": "Tallenna CSV..."
+      "en": "Save CSV",
+      "tr": "Tallenna CSV"
     },
     "Dialogs.MasterAnalysis.SaveCsv.Filter": {
       "en": "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
@@ -3317,12 +3317,12 @@
       "tr": "Alustusvaroitus"
     },
     "Main.Splash.Initializing": {
-      "en": "Initializing...",
-      "tr": "Alustetaan..."
+      "en": "Initializing",
+      "tr": "Alustetaan"
     },
     "Main.Splash.PleaseWait": {
-      "en": "Please wait...",
-      "tr": "Odota..."
+      "en": "Please wait",
+      "tr": "Odota"
     },
     "Main.Splash.WindowTitle": {
       "en": "Initializing.",
@@ -3369,8 +3369,8 @@
       "tr": "Tervetuloa käyttämään NPC Plugin Chooser 2:ta"
     },
     "Main.Welcome.Import": {
-      "en": "Import an existing Settings.json...",
-      "tr": "Tuo olemassa oleva Settings.json..."
+      "en": "Import an existing Settings.json",
+      "tr": "Tuo olemassa oleva Settings.json"
     },
     "Main.Welcome.Intro": {
       "en": "Before you can pick appearances, N.P.C.2 needs to know where your game, your mods and your mugshots are. The Setup Wizard walks you through each setting one page at a time and checks it for the problems users run into most often.",
@@ -4501,48 +4501,48 @@
       "tr": "Analysoidaan resursseja: {0}"
     },
     "Mods.Splash.CachingAssetContents": {
-      "en": "Caching asset contents...",
-      "tr": "Tallennetaan resurssien sisältöä välimuistiin..."
+      "en": "Caching asset contents",
+      "tr": "Tallennetaan resurssien sisältöä välimuistiin"
     },
     "Mods.Splash.Cleaning": {
-      "en": "Cleaning {0}...",
-      "tr": "Siivotaan: {0}..."
+      "en": "Cleaning {0}",
+      "tr": "Siivotaan: {0}"
     },
     "Mods.Splash.EnvironmentInvalid": {
       "en": "Mods Menu: InitializePopulation: Environment is not valid. Cannot accurately link plugins. You should only see this message if you launch this program and you don't have Skyrim SE/AE installed in your SteamApps directory. Go to your settings and point them at your correct Data folder and Game version.",
       "tr": "Modit-valikko: InitializePopulation: Ympäristö ei ole kelvollinen. Pluginien linkittäminen ei onnistu luotettavasti. Tämän viestin pitäisi näkyä vain, jos käynnistät ohjelman eikä Skyrim SE/AE ole asennettuna SteamApps-kansioosi. Avaa asetukset ja osoita niissä oikea Data-kansio ja peliversio."
     },
     "Mods.Splash.FinalizingAssetCache": {
-      "en": "Finalizing asset cache...",
-      "tr": "Viimeistellään resurssivälimuistia..."
+      "en": "Finalizing asset cache",
+      "tr": "Viimeistellään resurssivälimuistia"
     },
     "Mods.Splash.FinalizingModSettings": {
-      "en": "Finalizing mod settings...",
-      "tr": "Viimeistellään modiasetuksia..."
+      "en": "Finalizing mod settings",
+      "tr": "Viimeistellään modiasetuksia"
     },
     "Mods.Splash.ModSettingsPopulated": {
       "en": "Mod settings populated.",
       "tr": "Modiasetukset täytetty."
     },
     "Mods.Splash.PrecacheAssetPaths": {
-      "en": "Pre-caching asset file paths...",
-      "tr": "Tallennetaan resurssitiedostojen polkuja välimuistiin..."
+      "en": "Pre-caching asset file paths",
+      "tr": "Tallennetaan resurssitiedostojen polkuja välimuistiin"
     },
     "Mods.Splash.PrecacheBsaPaths": {
-      "en": "Pre-caching BSA file paths...",
-      "tr": "Tallennetaan BSA-tiedostojen polkuja välimuistiin..."
+      "en": "Pre-caching BSA file paths",
+      "tr": "Tallennetaan BSA-tiedostojen polkuja välimuistiin"
     },
     "Mods.Splash.PreparingAnalysis": {
-      "en": "Preparing to analyze data for {0} Mods...",
-      "tr": "Valmistellaan modien tietojen analysointia ({0})..."
+      "en": "Preparing to analyze data for {0} Mods",
+      "tr": "Valmistellaan modien tietojen analysointia ({0})"
     },
     "Mods.Splash.ProcessingModSettings": {
-      "en": "Processing configured mod settings...",
-      "tr": "Käsitellään määritettyjä modiasetuksia..."
+      "en": "Processing configured mod settings",
+      "tr": "Käsitellään määritettyjä modiasetuksia"
     },
     "Mods.Splash.PruningFolders": {
-      "en": "Pruning stale corresponding folders for {0} new mod(s)...",
-      "tr": "Karsitaan vanhentuneita vastaavia kansioita uusilta modeilta ({0})..."
+      "en": "Pruning stale corresponding folders for {0} new mod(s)",
+      "tr": "Karsitaan vanhentuneita vastaavia kansioita uusilta modeilta ({0})"
     },
     "Mods.Splash.Refresh.BackingUp": {
       "en": "Backing up current settings...",
@@ -5537,8 +5537,8 @@
       "tr": "Valitulle NPC:lle ei löytynyt ulkonäkövaihtoehtoja."
     },
     "Npcs.Display.SelectAnNpc": {
-      "en": "Select an NPC...",
-      "tr": "Valitse NPC..."
+      "en": "Select an NPC",
+      "tr": "Valitse NPC"
     },
     "Npcs.Display.SelectAnNpcHint": {
       "en": "Select an NPC from the list on the left to see appearance options.",
@@ -5897,12 +5897,12 @@
       "tr": "Lisätään irrallisia muotokuvia"
     },
     "Npcs.Init.AnalyzingNpcData": {
-      "en": "Analyzing NPC data...",
-      "tr": "Analysoidaan NPC-tietoja..."
+      "en": "Analyzing NPC data",
+      "tr": "Analysoidaan NPC-tietoja"
     },
     "Npcs.Init.BuildingTemplateIndex": {
-      "en": "Building template index...",
-      "tr": "Rakennetaan malli-indeksiä..."
+      "en": "Building template index",
+      "tr": "Rakennetaan malli-indeksiä"
     },
     "Npcs.Init.CreatingNpcList": {
       "en": "Creating NPC list",
@@ -5917,8 +5917,8 @@
       "tr": "NPC-palkki: InitializeAsync: Ympäristö ei ole kelvollinen. Tämän viestin pitäisi näkyä vain, jos käynnistät ohjelman eikä Skyrim SE/AE ole asennettuna SteamApps-kansioosi. Avaa asetukset ja osoita ne oikeaan Data-kansioon ja pelin versioon."
     },
     "Npcs.Init.FinalizingNpcList": {
-      "en": "Finalizing NPC List...",
-      "tr": "Viimeistellään NPC-luetteloa..."
+      "en": "Finalizing NPC List",
+      "tr": "Viimeistellään NPC-luetteloa"
     },
     "Npcs.Init.FinishedScanningMugshots": {
       "en": "Finished scanning {0} Mugshots.",
@@ -5933,8 +5933,8 @@
       "tr": "Selvitetään NPC-tietueita"
     },
     "Npcs.Init.ScanningMugshotDirectory": {
-      "en": "Scanning mugshot directory...",
-      "tr": "Skannataan muotokuvakansiota..."
+      "en": "Scanning mugshot directory",
+      "tr": "Skannataan muotokuvakansiota"
     },
     "Npcs.Init.ScanningMugshotFiles": {
       "en": "Scanning mugshot files: {0} / {1}",
@@ -9181,8 +9181,8 @@
       "tr": "Varmuuskopioi NPC2:n asetukset"
     },
     "Settings.Backup.BackUpSettings.Label": {
-      "en": "Back Up Settings...",
-      "tr": "Varmuuskopioi asetukset..."
+      "en": "Back Up Settings",
+      "tr": "Varmuuskopioi asetukset"
     },
     "Settings.Backup.BackUpSettings.ToolTip": {
       "en": "Saves the current settings, then copies Settings.json to a file you choose.\n\nSettings.json holds all of N.P.C.2's state: paths, mod settings, NPC selections and groups. N.P.C.2 keeps the previous version as Settings.json.bak and falls back to it automatically if Settings.json can't be read; a backup here is a copy you control.",
@@ -9237,8 +9237,8 @@
       "tr": "Palautus epäonnistui"
     },
     "Settings.Backup.RestoreSettings.Label": {
-      "en": "Restore Settings...",
-      "tr": "Palauta asetukset..."
+      "en": "Restore Settings",
+      "tr": "Palauta asetukset"
     },
     "Settings.Backup.RestoreSettings.ToolTip": {
       "en": "Replaces all current settings with a backup file. N.P.C.2 closes afterwards; start it again to load the restored settings. The settings being replaced are kept as Settings.json.bak.",
@@ -9257,8 +9257,8 @@
       "tr": "Vain tietyt NPC:t"
     },
     "Settings.ChangeColor.Label": {
-      "en": "Change...",
-      "tr": "Muuta..."
+      "en": "Change",
+      "tr": "Muuta"
     },
     "Settings.DiskSpace.FreeSpace": {
       "en": " ({0} free)",
@@ -9653,8 +9653,8 @@
       "tr": "Latausjärjestyksesi sisältää vain peruspelin ja Creation Clubin plugineja. Käynnistä N.P.C.2 uudelleen modienhallintaohjelmasi kautta ja tarkista, että yllä oleva Skyrimin pelin Data-polku vastaa modienhallintaohjelmasi asetuksissa määritettyä."
     },
     "Settings.General.SetupWizard.Label": {
-      "en": "Setup Wizard...",
-      "tr": "Ohjattu määritys..."
+      "en": "Setup Wizard",
+      "tr": "Ohjattu määritys"
     },
     "Settings.General.SetupWizard.ToolTip": {
       "en": "Walk through the essential settings one page at a time, with checks for common setup problems.",
@@ -9905,8 +9905,8 @@
       "tr": "Valitse modikansio (esim. MO2:n mods-polku)"
     },
     "Settings.ModImport.AddFolders.Label": {
-      "en": "Add Folder(s)...",
-      "tr": "Lisää kansio(t)..."
+      "en": "Add Folder(s)",
+      "tr": "Lisää kansio(t)"
     },
     "Settings.ModImport.AddFolders.ToolTip": {
       "en": "Select folder(s) to ignore during mod import.\n\nMods added here will be skipped during import. If a mod is already loaded, it will be removed.\nRemove a mod from this list to allow it to be imported again.",
@@ -11161,24 +11161,24 @@
       "tr": "Alustuksen aikana tapahtui virhe: "
     },
     "Settings.Startup.InitializingNpcSelectionBar": {
-      "en": "Initializing NPC selection bar...",
-      "tr": "Alustetaan NPC-valintapalkkia..."
+      "en": "Initializing NPC selection bar",
+      "tr": "Alustetaan NPC-valintapalkkia"
     },
     "Settings.Startup.PopulatingModList": {
-      "en": "Populating mod list...",
-      "tr": "Täytetään modiluetteloa..."
+      "en": "Populating mod list",
+      "tr": "Täytetään modiluetteloa"
     },
     "Settings.Startup.Step1": {
-      "en": "Step 1 of {0}: Populating mod list...",
-      "tr": "Vaihe 1/{0}: Täytetään modiluetteloa..."
+      "en": "Step 1 of {0}: Populating mod list",
+      "tr": "Vaihe 1/{0}: Täytetään modiluetteloa"
     },
     "Settings.Startup.Step2": {
-      "en": "Step 2 of {0}: Initializing NPC selection bar...",
-      "tr": "Vaihe 2/{0}: Alustetaan NPC-valintapalkkia..."
+      "en": "Step 2 of {0}: Initializing NPC selection bar",
+      "tr": "Vaihe 2/{0}: Alustetaan NPC-valintapalkkia"
     },
     "Settings.Startup.Step3": {
-      "en": "Step 3 of {0}: Applying default settings...",
-      "tr": "Vaihe 3/{0}: Otetaan oletusasetuksia käyttöön..."
+      "en": "Step 3 of {0}: Applying default settings",
+      "tr": "Vaihe 3/{0}: Otetaan oletusasetuksia käyttöön"
     },
     "Settings.StatusReport.AutoEslIfy": {
       "en": "AutoEslIfy: {0}",
@@ -11497,8 +11497,8 @@
       "tr": "Ongelmia ei löytynyt."
     },
     "Validate.Results.SaveCsv": {
-      "en": "Save CSV...",
-      "tr": "Tallenna CSV..."
+      "en": "Save CSV",
+      "tr": "Tallenna CSV"
     },
     "Validate.Results.SaveDialog.Filter": {
       "en": "CSV files (*.csv)|*.csv|All files (*.*)|*.*",

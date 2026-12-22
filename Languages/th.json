@@ -105,16 +105,16 @@
       "tr": "ตัวช่วยตั้งค่า"
     },
     "App.Startup.BuildingContainer": {
-      "en": "Building DI container...",
-      "tr": "กำลังสร้าง DI container..."
+      "en": "Building DI container",
+      "tr": "กำลังสร้าง DI container"
     },
     "App.Startup.CheckingSettingUpdates": {
-      "en": "Checking for setting updates...",
-      "tr": "กำลังตรวจสอบการอัปเดตการตั้งค่า..."
+      "en": "Checking for setting updates",
+      "tr": "กำลังตรวจสอบการอัปเดตการตั้งค่า"
     },
     "App.Startup.ConfiguringTypeDescriptors": {
-      "en": "Configuring type descriptors...",
-      "tr": "กำลังกำหนดค่า type descriptor..."
+      "en": "Configuring type descriptors",
+      "tr": "กำลังกำหนดค่า type descriptor"
     },
     "App.Startup.CoreInitComplete": {
       "en": "Core initialization complete.",
@@ -125,64 +125,64 @@
       "tr": "เกิดข้อผิดพลาดระหว่างการเริ่มต้นโปรแกรม: "
     },
     "App.Startup.Initializing": {
-      "en": "Initializing application...",
-      "tr": "กำลังเริ่มต้นแอปพลิเคชัน..."
+      "en": "Initializing application",
+      "tr": "กำลังเริ่มต้นแอปพลิเคชัน"
     },
     "App.Startup.InitializingReactiveUI": {
-      "en": "Initializing ReactiveUI and Splat...",
-      "tr": "กำลังเริ่มต้น ReactiveUI และ Splat..."
+      "en": "Initializing ReactiveUI and Splat",
+      "tr": "กำลังเริ่มต้น ReactiveUI และ Splat"
     },
     "App.Startup.InitializingServices": {
-      "en": "Initializing main application services...",
-      "tr": "กำลังเริ่มต้นบริการหลักของแอปพลิเคชัน..."
+      "en": "Initializing main application services",
+      "tr": "กำลังเริ่มต้นบริการหลักของแอปพลิเคชัน"
     },
     "App.Startup.Loaded": {
       "en": "Application loaded.",
       "tr": "โหลดแอปพลิเคชันแล้ว"
     },
     "App.Startup.LoadingMainWindow": {
-      "en": "Loading main window...",
-      "tr": "กำลังโหลดหน้าต่างหลัก..."
+      "en": "Loading main window",
+      "tr": "กำลังโหลดหน้าต่างหลัก"
     },
     "App.Startup.LoadingSettings": {
-      "en": "Loading settings model...",
-      "tr": "กำลังโหลดโมเดลการตั้งค่า..."
+      "en": "Loading settings model",
+      "tr": "กำลังโหลดโมเดลการตั้งค่า"
     },
     "App.Startup.MainWindowError": {
       "en": "Error resolving main window: {0}",
       "tr": "ข้อผิดพลาด - สร้างหน้าต่างหลักไม่สำเร็จ: {0}"
     },
     "App.Startup.RegisteringCoreComponents": {
-      "en": "Registering core components...",
-      "tr": "กำลังลงทะเบียนคอมโพเนนต์หลัก..."
+      "en": "Registering core components",
+      "tr": "กำลังลงทะเบียนคอมโพเนนต์หลัก"
     },
     "App.Startup.RegisteringViewFactories": {
-      "en": "Registering View Factories with Splat...",
-      "tr": "กำลังลงทะเบียน View Factory กับ Splat..."
+      "en": "Registering View Factories with Splat",
+      "tr": "กำลังลงทะเบียน View Factory กับ Splat"
     },
     "App.Startup.RegisteringViewModels": {
-      "en": "Registering ViewModels...",
-      "tr": "กำลังลงทะเบียน ViewModel..."
+      "en": "Registering ViewModels",
+      "tr": "กำลังลงทะเบียน ViewModel"
     },
     "App.Startup.RegisteringViews": {
-      "en": "Registering Views with DI...",
-      "tr": "กำลังลงทะเบียน View กับ DI..."
+      "en": "Registering Views with DI",
+      "tr": "กำลังลงทะเบียน View กับ DI"
     },
     "App.Startup.RunningAuditScan": {
-      "en": "Running audit scan...",
-      "tr": "กำลังเรียกใช้การสแกนตรวจสอบ..."
+      "en": "Running audit scan",
+      "tr": "กำลังเรียกใช้การสแกนตรวจสอบ"
     },
     "App.Startup.RunningPatchVerification": {
-      "en": "Running patch verification...",
-      "tr": "กำลังเรียกใช้การตรวจยืนยันแพตช์..."
+      "en": "Running patch verification",
+      "tr": "กำลังเรียกใช้การตรวจยืนยันแพตช์"
     },
     "App.Startup.RunningRenderHarness": {
-      "en": "Running render harness...",
-      "tr": "กำลังเรียกใช้ชุดทดสอบการเรนเดอร์..."
+      "en": "Running render harness",
+      "tr": "กำลังเรียกใช้ชุดทดสอบการเรนเดอร์"
     },
     "App.Startup.SettingUpHttp": {
-      "en": "Setting up HTTP services...",
-      "tr": "กำลังตั้งค่าบริการ HTTP..."
+      "en": "Setting up HTTP services",
+      "tr": "กำลังตั้งค่าบริการ HTTP"
     },
     "App.Update.ArchiveAssets.Current": {
       "en": "You currently have {0:N0} extracted files using {1} of disk space in:",
@@ -201,8 +201,8 @@
       "tr": "ต้องการลบไฟล์เหล่านี้และเปลี่ยนไปใช้ค่าเริ่มต้นใหม่หรือไม่? หากเลือก ไม่ใช่ NPC2 จะยังคงแตกไฟล์เหมือนเดิม"
     },
     "App.Update.ArchiveAssets.Step": {
-      "en": "Updating to 2.2.6: deleting extracted renderer files...",
-      "tr": "กำลังอัปเดตเป็น 2.2.6: กำลังลบไฟล์ตัวเรนเดอร์ที่แตกออกมา..."
+      "en": "Updating to 2.2.6: deleting extracted renderer files",
+      "tr": "กำลังอัปเดตเป็น 2.2.6: กำลังลบไฟล์ตัวเรนเดอร์ที่แตกออกมา"
     },
     "App.Update.ArchiveAssets.SwitchBack": {
       "en": "You can switch back later under Mugshot Settings > \"Read archive files in memory\".",
@@ -273,8 +273,8 @@
       "tr": "ตั้งแต่ 2.1.7 เป็นต้นไป ภาพที่ดาวน์โหลดจาก FaceFinder และภาพใบหน้าที่สร้างอัตโนมัติจะอยู่ในโฟลเดอร์เฉพาะของตัวเอง แทนที่จะใช้โฟลเดอร์ภาพใบหน้าที่คัดสรรไว้ซึ่งตั้งค่าไว้ร่วมกัน วิธีนี้ช่วยให้สลับระหว่างภาพที่คัดสรรไว้ ภาพจาก FaceFinder และภาพที่สร้างอัตโนมัติได้ทีละ NPC โดยแหล่งเหล่านั้นไม่เขียนทับกัน\n\nค่าเริ่มต้น:\n  • แคช FaceFinder → <install dir>\\FaceFinder Cache\n  • สร้างอัตโนมัติ   → <install dir>\\AutoGen Mugshots\n  • ภาพใบหน้าที่คัดสรรไว้ยังคงอยู่ในตำแหน่งที่ตั้งไว้\n\nต้องการให้ NPC2 ย้ายภาพใบหน้าจาก FaceFinder และภาพที่สร้างอัตโนมัติที่มีอยู่ออกจากโฟลเดอร์ที่คัดสรรไว้ไปยังตำแหน่งใหม่เหล่านี้ตอนนี้หรือไม่? (แนะนำ)"
     },
     "App.Update.MugshotSplit.Step": {
-      "en": "Moving legacy FaceFinder and auto-generated mugshots to their new folders...",
-      "tr": "กำลังย้ายภาพใบหน้าเดิมจาก FaceFinder และภาพที่สร้างอัตโนมัติไปยังโฟลเดอร์ใหม่..."
+      "en": "Moving legacy FaceFinder and auto-generated mugshots to their new folders",
+      "tr": "กำลังย้ายภาพใบหน้าเดิมจาก FaceFinder และภาพที่สร้างอัตโนมัติไปยังโฟลเดอร์ใหม่"
     },
     "App.Update.MugshotSplit.Title": {
       "en": "2.1.7 Update: Mugshot Folder Split",
@@ -293,44 +293,44 @@
       "tr": "สแกนแล้ว: {0}"
     },
     "App.Update.Progress.Scanning": {
-      "en": "Scanning {0}...",
-      "tr": "กำลังสแกน {0}..."
+      "en": "Scanning {0}",
+      "tr": "กำลังสแกน {0}"
     },
     "App.Update.Progress.UpdatingModEntry": {
-      "en": "Updating mod entry: {0}...",
-      "tr": "กำลังอัปเดตรายการม็อด: {0}..."
+      "en": "Updating mod entry: {0}",
+      "tr": "กำลังอัปเดตรายการม็อด: {0}"
     },
     "App.Update.Step.FromVersion": {
       "en": "Updating settings from version {0} to {1}",
       "tr": "กำลังอัปเดตการตั้งค่าจากเวอร์ชัน {0} เป็น {1}"
     },
     "App.Update.Step.OverrideNeeds": {
-      "en": "Checking mods for edits their NPCs depend on...",
-      "tr": "กำลังตรวจสอบม็อดเพื่อหาการแก้ไขที่ NPC ของม็อดต้องพึ่งพา..."
+      "en": "Checking mods for edits their NPCs depend on",
+      "tr": "กำลังตรวจสอบม็อดเพื่อหาการแก้ไขที่ NPC ของม็อดต้องพึ่งพา"
     },
     "App.Update.Step.Reanalyzing": {
-      "en": "Re-analyzing '{0}'...",
-      "tr": "กำลังวิเคราะห์ '{0}' ใหม่..."
+      "en": "Re-analyzing '{0}'",
+      "tr": "กำลังวิเคราะห์ '{0}' ใหม่"
     },
     "App.Update.Step.V216Cleanup": {
-      "en": "Updating to 2.1.6: cleaning up resource-only plugins and stale folders...",
-      "tr": "กำลังอัปเดตเป็น 2.1.6: กำลังล้างปลั๊กอินที่มีเฉพาะทรัพยากรและโฟลเดอร์ที่ค้างอยู่..."
+      "en": "Updating to 2.1.6: cleaning up resource-only plugins and stale folders",
+      "tr": "กำลังอัปเดตเป็น 2.1.6: กำลังล้างปลั๊กอินที่มีเฉพาะทรัพยากรและโฟลเดอร์ที่ค้างอยู่"
     },
     "App.Update.Step.V217Corruption": {
-      "en": "Checking for mods left in a corrupted resource-only state...",
-      "tr": "กำลังตรวจหาม็อดที่ค้างอยู่ในสถานะมีเฉพาะทรัพยากรที่เสียหาย..."
+      "en": "Checking for mods left in a corrupted resource-only state",
+      "tr": "กำลังตรวจหาม็อดที่ค้างอยู่ในสถานะมีเฉพาะทรัพยากรที่เสียหาย"
     },
     "App.Update.Step.V222Overlaps": {
-      "en": "Updating to 2.2.2: scanning mods for base game asset overlaps...",
-      "tr": "กำลังอัปเดตเป็น 2.2.2: กำลังสแกนม็อดหาแอสเซตที่ซ้อนทับกับเกมหลัก..."
+      "en": "Updating to 2.2.2: scanning mods for base game asset overlaps",
+      "tr": "กำลังอัปเดตเป็น 2.2.2: กำลังสแกนม็อดหาแอสเซตที่ซ้อนทับกับเกมหลัก"
     },
     "App.Update.V204.Message": {
       "en": "In previous versions, the \"Include Outfits\" option was erroneously defaulted to \"Enabled\". \nChanging outfits on an existing save can be problematic because it causes NPCs with \nmodified outfits to unequip their clothes. \n\nIf you would like to disable this option, there is now a batch option in the Mods Menu \nto enable/disable outfits for all mods.",
       "tr": "ในเวอร์ชันก่อนหน้า ตัวเลือก \"รวมชุดเครื่องแต่งกาย\" ถูกตั้งค่าเริ่มต้นเป็น \"เปิดใช้\" โดยผิดพลาด \nการเปลี่ยนชุดในเซฟที่มีอยู่อาจทำให้เกิดปัญหา เนื่องจาก NPC ที่มี \nชุดที่ถูกแก้ไขจะถอดเสื้อผ้าออก \n\nหากต้องการปิดตัวเลือกนี้ ขณะนี้มีตัวเลือกแบบกลุ่มในเมนูม็อด \nสำหรับเปิด/ปิดชุดเครื่องแต่งกายของม็อดทั้งหมด"
     },
     "App.Update.V204.Step": {
-      "en": "Updating to 2.0.4: Scanning mods for injected records...",
-      "tr": "กำลังอัปเดตเป็น 2.0.4: กำลังสแกนม็อดหาเรคคอร์ดที่ถูกฉีด..."
+      "en": "Updating to 2.0.4: Scanning mods for injected records",
+      "tr": "กำลังอัปเดตเป็น 2.0.4: กำลังสแกนม็อดหาเรคคอร์ดที่ถูกฉีด"
     },
     "App.Update.V204.Title": {
       "en": "Updating to 2.0.4",
@@ -349,24 +349,24 @@
       "tr": "NPC Plugin Chooser เวอร์ชันก่อนหน้าอนุญาตให้เลือกรูปลักษณ์ให้ NPC ที่มีเทมเพลตไม่ถูกต้องผ่านคำสั่งแบบกลุ่ม \"เลือกทั้งหมดจากม็อด\" ซึ่งอาจทำให้ NPC เหล่านั้นมีรูปลักษณ์ผิดปกติในเกม ต้องการสแกนและยกเลิกการเลือก NPC เหล่านี้โดยอัตโนมัติหรือไม่?"
     },
     "App.Update.V207Selections.Step": {
-      "en": "Validating existing NPC selections...",
-      "tr": "กำลังตรวจสอบการเลือก NPC ที่มีอยู่..."
+      "en": "Validating existing NPC selections",
+      "tr": "กำลังตรวจสอบการเลือก NPC ที่มีอยู่"
     },
     "App.Update.V207Selections.Title": {
       "en": "2.0.7 Update",
       "tr": "อัปเดต 2.0.7"
     },
     "App.Update.V211.Step": {
-      "en": "Caching SkyPatcher Templates...",
-      "tr": "กำลังแคชเทมเพลต SkyPatcher..."
+      "en": "Caching SkyPatcher Templates",
+      "tr": "กำลังแคชเทมเพลต SkyPatcher"
     },
     "App.Update.V213.RemovingStep": {
-      "en": "Updating to 2.1.3: Removing invalid NPCs...",
-      "tr": "กำลังอัปเดตเป็น 2.1.3: กำลังนำ NPC ที่ไม่ถูกต้องออก..."
+      "en": "Updating to 2.1.3: Removing invalid NPCs",
+      "tr": "กำลังอัปเดตเป็น 2.1.3: กำลังนำ NPC ที่ไม่ถูกต้องออก"
     },
     "App.Update.V213.Step": {
-      "en": "Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains...",
-      "tr": "กำลังอัปเดตเป็น 2.1.3: กำลังตัด NPC ที่ใช้เทมเพลตที่ไม่ถูกต้องและสายเทมเพลตของ Leveled NPC ออก..."
+      "en": "Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains",
+      "tr": "กำลังอัปเดตเป็น 2.1.3: กำลังตัด NPC ที่ใช้เทมเพลตที่ไม่ถูกต้องและสายเทมเพลตของ Leveled NPC ออก"
     },
     "App.Update.V213Backup.Message": {
       "en": "2.1.3 has updated its NPC loader to exclude non-humanoid template NPCs and NPCs whose template chain terminates in a Leveled NPC, which previously had been erroneously included in the NPC list. You have made a selection for the following NPCs which are slated for removal. Would you like to make a backup of your selections now so that if any of the removals are erroneous, you can restore them by re-importing your list?",
@@ -397,8 +397,8 @@
       "tr": "ต้องการเก็บการเลือกเหล่านี้ไว้หรือไม่?"
     },
     "App.Update.V223.Step": {
-      "en": "Updating to 2.2.3: reconciling selections with the new NPC filter...",
-      "tr": "กำลังอัปเดตเป็น 2.2.3: กำลังปรับการเลือกให้ตรงกับตัวกรอง NPC ใหม่..."
+      "en": "Updating to 2.2.3: reconciling selections with the new NPC filter",
+      "tr": "กำลังอัปเดตเป็น 2.2.3: กำลังปรับการเลือกให้ตรงกับตัวกรอง NPC ใหม่"
     },
     "App.Update.V223.Title": {
       "en": "NPC Filter Updated in 2.2.3",
@@ -421,8 +421,8 @@
       "tr": "ย้อนกลับ"
     },
     "Common.Browse": {
-      "en": "Browse...",
-      "tr": "เรียกดู..."
+      "en": "Browse",
+      "tr": "เรียกดู"
     },
     "Common.Cancel": {
       "en": "Cancel",
@@ -869,12 +869,12 @@
       "tr": "ข้อผิดพลาดในการบันทึกไฟล์"
     },
     "Dialogs.EasyNpcTransfer.SaveExport.Title": {
-      "en": "Save EasyNPC / NEXT Profile As...",
-      "tr": "บันทึกโปรไฟล์ EasyNPC / NEXT เป็น..."
+      "en": "Save EasyNPC / NEXT Profile As",
+      "tr": "บันทึกโปรไฟล์ EasyNPC / NEXT เป็น"
     },
     "Dialogs.EasyNpcTransfer.SaveUpdated.Title": {
-      "en": "Save Updated EasyNPC / NEXT Profile As...",
-      "tr": "บันทึกโปรไฟล์ EasyNPC / NEXT ที่อัปเดตแล้วเป็น..."
+      "en": "Save Updated EasyNPC / NEXT Profile As",
+      "tr": "บันทึกโปรไฟล์ EasyNPC / NEXT ที่อัปเดตแล้วเป็น"
     },
     "Dialogs.EasyNpcTransfer.Saved.Message": {
       "en": "{0}\n{1}",
@@ -1205,8 +1205,8 @@
       "tr": "วิเคราะห์ไฟล์มาสเตอร์ — ผลลัพธ์"
     },
     "Dialogs.MasterAnalysis.SaveCsv": {
-      "en": "Save CSV...",
-      "tr": "บันทึก CSV..."
+      "en": "Save CSV",
+      "tr": "บันทึก CSV"
     },
     "Dialogs.MasterAnalysis.SaveCsv.Filter": {
       "en": "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
@@ -3317,12 +3317,12 @@
       "tr": "คำเตือนระหว่างการเริ่มต้น"
     },
     "Main.Splash.Initializing": {
-      "en": "Initializing...",
-      "tr": "กำลังเริ่มต้น..."
+      "en": "Initializing",
+      "tr": "กำลังเริ่มต้น"
     },
     "Main.Splash.PleaseWait": {
-      "en": "Please wait...",
-      "tr": "โปรดรอสักครู่..."
+      "en": "Please wait",
+      "tr": "โปรดรอสักครู่"
     },
     "Main.Splash.WindowTitle": {
       "en": "Initializing.",
@@ -3369,8 +3369,8 @@
       "tr": "ยินดีต้อนรับสู่ NPC Plugin Chooser 2"
     },
     "Main.Welcome.Import": {
-      "en": "Import an existing Settings.json...",
-      "tr": "นำเข้า Settings.json ที่มีอยู่..."
+      "en": "Import an existing Settings.json",
+      "tr": "นำเข้า Settings.json ที่มีอยู่"
     },
     "Main.Welcome.Intro": {
       "en": "Before you can pick appearances, N.P.C.2 needs to know where your game, your mods and your mugshots are. The Setup Wizard walks you through each setting one page at a time and checks it for the problems users run into most often.",
@@ -4501,48 +4501,48 @@
       "tr": "กำลังวิเคราะห์แอสเซต: {0}"
     },
     "Mods.Splash.CachingAssetContents": {
-      "en": "Caching asset contents...",
-      "tr": "กำลังแคชเนื้อหาแอสเซต..."
+      "en": "Caching asset contents",
+      "tr": "กำลังแคชเนื้อหาแอสเซต"
     },
     "Mods.Splash.Cleaning": {
-      "en": "Cleaning {0}...",
-      "tr": "กำลังล้าง {0}..."
+      "en": "Cleaning {0}",
+      "tr": "กำลังล้าง {0}"
     },
     "Mods.Splash.EnvironmentInvalid": {
       "en": "Mods Menu: InitializePopulation: Environment is not valid. Cannot accurately link plugins. You should only see this message if you launch this program and you don't have Skyrim SE/AE installed in your SteamApps directory. Go to your settings and point them at your correct Data folder and Game version.",
       "tr": "เมนูม็อด: InitializePopulation: สภาพแวดล้อมไม่ถูกต้อง ไม่สามารถลิงก์ปลั๊กอินได้อย่างแม่นยำ ข้อความนี้ควรปรากฏเฉพาะเมื่อเปิดโปรแกรมนี้โดยไม่มี Skyrim SE/AE ติดตั้งในโฟลเดอร์ SteamApps ไปที่การตั้งค่าแล้วกำหนดโฟลเดอร์ Data และเวอร์ชันเกมให้ถูกต้อง"
     },
     "Mods.Splash.FinalizingAssetCache": {
-      "en": "Finalizing asset cache...",
-      "tr": "กำลังเสร็จสิ้นแคชแอสเซต..."
+      "en": "Finalizing asset cache",
+      "tr": "กำลังเสร็จสิ้นแคชแอสเซต"
     },
     "Mods.Splash.FinalizingModSettings": {
-      "en": "Finalizing mod settings...",
-      "tr": "กำลังเสร็จสิ้นการตั้งค่าม็อด..."
+      "en": "Finalizing mod settings",
+      "tr": "กำลังเสร็จสิ้นการตั้งค่าม็อด"
     },
     "Mods.Splash.ModSettingsPopulated": {
       "en": "Mod settings populated.",
       "tr": "เตรียมการตั้งค่าม็อดเสร็จแล้ว"
     },
     "Mods.Splash.PrecacheAssetPaths": {
-      "en": "Pre-caching asset file paths...",
-      "tr": "กำลังแคชเส้นทางไฟล์แอสเซตล่วงหน้า..."
+      "en": "Pre-caching asset file paths",
+      "tr": "กำลังแคชเส้นทางไฟล์แอสเซตล่วงหน้า"
     },
     "Mods.Splash.PrecacheBsaPaths": {
-      "en": "Pre-caching BSA file paths...",
-      "tr": "กำลังแคชเส้นทางไฟล์ BSA ล่วงหน้า..."
+      "en": "Pre-caching BSA file paths",
+      "tr": "กำลังแคชเส้นทางไฟล์ BSA ล่วงหน้า"
     },
     "Mods.Splash.PreparingAnalysis": {
-      "en": "Preparing to analyze data for {0} Mods...",
-      "tr": "กำลังเตรียมวิเคราะห์ข้อมูลของม็อด {0} รายการ..."
+      "en": "Preparing to analyze data for {0} Mods",
+      "tr": "กำลังเตรียมวิเคราะห์ข้อมูลของม็อด {0} รายการ"
     },
     "Mods.Splash.ProcessingModSettings": {
-      "en": "Processing configured mod settings...",
-      "tr": "กำลังประมวลผลการตั้งค่าม็อดที่กำหนดไว้..."
+      "en": "Processing configured mod settings",
+      "tr": "กำลังประมวลผลการตั้งค่าม็อดที่กำหนดไว้"
     },
     "Mods.Splash.PruningFolders": {
-      "en": "Pruning stale corresponding folders for {0} new mod(s)...",
-      "tr": "กำลังล้างโฟลเดอร์ที่เกี่ยวข้องที่ล้าสมัยสำหรับม็อดใหม่ {0} รายการ..."
+      "en": "Pruning stale corresponding folders for {0} new mod(s)",
+      "tr": "กำลังล้างโฟลเดอร์ที่เกี่ยวข้องที่ล้าสมัยสำหรับม็อดใหม่ {0} รายการ"
     },
     "Mods.Splash.Refresh.BackingUp": {
       "en": "Backing up current settings...",
@@ -5537,8 +5537,8 @@
       "tr": "ไม่พบตัวเลือกรูปลักษณ์สำหรับ NPC ที่เลือก"
     },
     "Npcs.Display.SelectAnNpc": {
-      "en": "Select an NPC...",
-      "tr": "เลือก NPC..."
+      "en": "Select an NPC",
+      "tr": "เลือก NPC"
     },
     "Npcs.Display.SelectAnNpcHint": {
       "en": "Select an NPC from the list on the left to see appearance options.",
@@ -5897,12 +5897,12 @@
       "tr": "กำลังเพิ่มภาพใบหน้าแบบไฟล์แยก"
     },
     "Npcs.Init.AnalyzingNpcData": {
-      "en": "Analyzing NPC data...",
-      "tr": "กำลังวิเคราะห์ข้อมูล NPC..."
+      "en": "Analyzing NPC data",
+      "tr": "กำลังวิเคราะห์ข้อมูล NPC"
     },
     "Npcs.Init.BuildingTemplateIndex": {
-      "en": "Building template index...",
-      "tr": "กำลังสร้างดัชนีเทมเพลต..."
+      "en": "Building template index",
+      "tr": "กำลังสร้างดัชนีเทมเพลต"
     },
     "Npcs.Init.CreatingNpcList": {
       "en": "Creating NPC list",
@@ -5917,8 +5917,8 @@
       "tr": "NPC Bar: InitializeAsync: สภาพแวดล้อมไม่ถูกต้อง ข้อความนี้ควรแสดงเฉพาะเมื่อเปิดโปรแกรมนี้โดยไม่มี Skyrim SE/AE ติดตั้งในไดเรกทอรี SteamApps ไปที่การตั้งค่าแล้วกำหนดโฟลเดอร์ Data และเวอร์ชันเกมที่ถูกต้อง"
     },
     "Npcs.Init.FinalizingNpcList": {
-      "en": "Finalizing NPC List...",
-      "tr": "กำลังจัดทำรายการ NPC ให้เสร็จสมบูรณ์..."
+      "en": "Finalizing NPC List",
+      "tr": "กำลังจัดทำรายการ NPC ให้เสร็จสมบูรณ์"
     },
     "Npcs.Init.FinishedScanningMugshots": {
       "en": "Finished scanning {0} Mugshots.",
@@ -5933,8 +5933,8 @@
       "tr": "กำลังค้นหาเรคคอร์ด NPC"
     },
     "Npcs.Init.ScanningMugshotDirectory": {
-      "en": "Scanning mugshot directory...",
-      "tr": "กำลังสแกนไดเรกทอรีภาพใบหน้า..."
+      "en": "Scanning mugshot directory",
+      "tr": "กำลังสแกนไดเรกทอรีภาพใบหน้า"
     },
     "Npcs.Init.ScanningMugshotFiles": {
       "en": "Scanning mugshot files: {0} / {1}",
@@ -9181,8 +9181,8 @@
       "tr": "สำรองการตั้งค่า NPC2"
     },
     "Settings.Backup.BackUpSettings.Label": {
-      "en": "Back Up Settings...",
-      "tr": "สำรองการตั้งค่า..."
+      "en": "Back Up Settings",
+      "tr": "สำรองการตั้งค่า"
     },
     "Settings.Backup.BackUpSettings.ToolTip": {
       "en": "Saves the current settings, then copies Settings.json to a file you choose.\n\nSettings.json holds all of N.P.C.2's state: paths, mod settings, NPC selections and groups. N.P.C.2 keeps the previous version as Settings.json.bak and falls back to it automatically if Settings.json can't be read; a backup here is a copy you control.",
@@ -9237,8 +9237,8 @@
       "tr": "การคืนค่าล้มเหลว"
     },
     "Settings.Backup.RestoreSettings.Label": {
-      "en": "Restore Settings...",
-      "tr": "คืนค่าการตั้งค่า..."
+      "en": "Restore Settings",
+      "tr": "คืนค่าการตั้งค่า"
     },
     "Settings.Backup.RestoreSettings.ToolTip": {
       "en": "Replaces all current settings with a backup file. N.P.C.2 closes afterwards; start it again to load the restored settings. The settings being replaced are kept as Settings.json.bak.",
@@ -9257,8 +9257,8 @@
       "tr": "เฉพาะ NPC ที่ระบุ"
     },
     "Settings.ChangeColor.Label": {
-      "en": "Change...",
-      "tr": "เปลี่ยน..."
+      "en": "Change",
+      "tr": "เปลี่ยน"
     },
     "Settings.DiskSpace.FreeSpace": {
       "en": " ({0} free)",
@@ -9653,8 +9653,8 @@
       "tr": "ลำดับการโหลดของคุณมีเฉพาะปลั๊กอินของเกมหลักและ Creation Club เปิด N.P.C.2 ใหม่ผ่านตัวจัดการม็อด และตรวจสอบว่าพาธ Data ของเกม Skyrim ด้านบนตรงกับที่ตั้งไว้ในการตั้งค่าของตัวจัดการม็อด"
     },
     "Settings.General.SetupWizard.Label": {
-      "en": "Setup Wizard...",
-      "tr": "ตัวช่วยตั้งค่า..."
+      "en": "Setup Wizard",
+      "tr": "ตัวช่วยตั้งค่า"
     },
     "Settings.General.SetupWizard.ToolTip": {
       "en": "Walk through the essential settings one page at a time, with checks for common setup problems.",
@@ -9905,8 +9905,8 @@
       "tr": "เลือกโฟลเดอร์ม็อด (เช่น พาธ Mods ของ MO2)"
     },
     "Settings.ModImport.AddFolders.Label": {
-      "en": "Add Folder(s)...",
-      "tr": "เพิ่มโฟลเดอร์..."
+      "en": "Add Folder(s)",
+      "tr": "เพิ่มโฟลเดอร์"
     },
     "Settings.ModImport.AddFolders.ToolTip": {
       "en": "Select folder(s) to ignore during mod import.\n\nMods added here will be skipped during import. If a mod is already loaded, it will be removed.\nRemove a mod from this list to allow it to be imported again.",
@@ -11161,24 +11161,24 @@
       "tr": "เกิดข้อผิดพลาดระหว่างการเตรียมใช้งาน: "
     },
     "Settings.Startup.InitializingNpcSelectionBar": {
-      "en": "Initializing NPC selection bar...",
-      "tr": "กำลังเตรียมแถบการเลือก NPC..."
+      "en": "Initializing NPC selection bar",
+      "tr": "กำลังเตรียมแถบการเลือก NPC"
     },
     "Settings.Startup.PopulatingModList": {
-      "en": "Populating mod list...",
-      "tr": "กำลังสร้างรายการม็อด..."
+      "en": "Populating mod list",
+      "tr": "กำลังสร้างรายการม็อด"
     },
     "Settings.Startup.Step1": {
-      "en": "Step 1 of {0}: Populating mod list...",
-      "tr": "ขั้นตอนที่ 1 จาก {0}: กำลังสร้างรายการม็อด..."
+      "en": "Step 1 of {0}: Populating mod list",
+      "tr": "ขั้นตอนที่ 1 จาก {0}: กำลังสร้างรายการม็อด"
     },
     "Settings.Startup.Step2": {
-      "en": "Step 2 of {0}: Initializing NPC selection bar...",
-      "tr": "ขั้นตอนที่ 2 จาก {0}: กำลังเตรียมแถบการเลือก NPC..."
+      "en": "Step 2 of {0}: Initializing NPC selection bar",
+      "tr": "ขั้นตอนที่ 2 จาก {0}: กำลังเตรียมแถบการเลือก NPC"
     },
     "Settings.Startup.Step3": {
-      "en": "Step 3 of {0}: Applying default settings...",
-      "tr": "ขั้นตอนที่ 3 จาก {0}: กำลังใช้การตั้งค่าเริ่มต้น..."
+      "en": "Step 3 of {0}: Applying default settings",
+      "tr": "ขั้นตอนที่ 3 จาก {0}: กำลังใช้การตั้งค่าเริ่มต้น"
     },
     "Settings.StatusReport.AutoEslIfy": {
       "en": "AutoEslIfy: {0}",
@@ -11497,8 +11497,8 @@
       "tr": "ไม่พบปัญหา"
     },
     "Validate.Results.SaveCsv": {
-      "en": "Save CSV...",
-      "tr": "บันทึก CSV..."
+      "en": "Save CSV",
+      "tr": "บันทึก CSV"
     },
     "Validate.Results.SaveDialog.Filter": {
       "en": "CSV files (*.csv)|*.csv|All files (*.*)|*.*",

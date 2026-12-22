@@ -65,7 +65,7 @@ Install like you would any other similar utility such as EasyNPC. Extract the co
 
 ## Setup Wizard
 
-The first time you launch N.P.C.2 (when there is no `Settings.json` next to the exe yet), a welcome window offers three choices: **Launch Setup Wizard**, **Enter settings manually**, or **Import an existing Settings.json** (for example from a previous N.P.C.2 folder). You can run the wizard again at any time with the **Setup Wizard...** button at the top of the Settings tab.
+The first time you launch N.P.C.2 (when there is no `Settings.json` next to the exe yet), a welcome window offers three choices: **Launch Setup Wizard**, **Enter settings manually**, or **Import an existing Settings.json** (for example from a previous N.P.C.2 folder). You can run the wizard again at any time with the **Setup Wizard** button at the top of the Settings tab.
 
 The wizard asks for one setting per page and checks each answer for the problems users most often run into before going on:
 
@@ -126,7 +126,7 @@ Every section on this page is collapsible — click a section's header to fold i
 
 These settings tell the program how your Skyrim installation is set up.
 
-* **Skyrim Game Data Path**: Leave this blank for a standard Steam install — N.P.C.2 will auto-detect it. If your game is in a non-standard location (Stock Game, Root Builder, etc.), point the **Browse...** button at your `Data` folder.
+* **Skyrim Game Data Path**: Leave this blank for a standard Steam install — N.P.C.2 will auto-detect it. If your game is in a non-standard location (Stock Game, Root Builder, etc.), point the **Browse** button at your `Data` folder.
 * **Skyrim Version**: Pick the edition you’re patching (e.g. SkyrimSE, SkyrimVR). Make sure this matches the game version you’re modding.
 * **Environment Status**: A live readout confirming that N.P.C.2 found a valid environment — the number of plugins in your load order, your data folder, your `plugins.txt`, and how many Creation Club plugins were detected. If something is wrong here, fix it before doing anything else.
 
@@ -336,7 +336,7 @@ Click **Show Preview** to open a live preview of the renderer using the NPC you 
 
 The remaining controls along the top adjust how the render *looks*. None of them touch the underlying mod — they only shape the generated image:
 
-* **Light Layout** — a preset arrangement of the scene’s lights (where each one sits and how bright it is). Pick a built-in preset, or save your own with **Save…**.
+* **Light Layout** — a preset arrangement of the scene’s lights (where each one sits and how bright it is). Pick a built-in preset, or save your own with **Save**.
 * **Color Scheme** — the color/warmth of the lights (e.g. warm vs. cool). Mixes freely with any layout.
 * **Ambient** — the level of soft, even light filling the whole scene. Raise it to brighten the shadows, lower it for a moodier look.
 * **FOV** — the camera “lens.” Lower values flatten the face for a flattering portrait look; higher values widen it toward a more in-game feel.
@@ -471,7 +471,7 @@ Import, export and update all open a report table before anything is applied or 
 Two lists that control N.P.C.2’s analysis of your mod folder, plus a viewer for the NPCs that analysis threw away.
 
 * **Non-Appearance Mods**: Mods that N.P.C.2 decided don’t add or change any NPC appearances. Mouse over an entry to see *why* it was excluded. If N.P.C.2 got it wrong (or a mod updated and now does provide NPCs), click the entry’s re-scan icon or the **X** to remove it so it gets re-analyzed on the next launch.
-* **Ignored Mods**: A list you control of mod folders to skip entirely during import. Use **Add Folder(s)...** to add them; remove a mod from the list to allow it back in.
+* **Ignored Mods**: A list you control of mod folders to skip entirely during import. Use **Add Folder(s)** to add them; remove a mod from the list to allow it back in.
 * **Rejected NPCs**: Individual NPCs that *were* found in your mods but didn’t make it into the NPCs menu — no FaceGen, a template chain ending in a Leveled NPC, a race that isn’t a playable-style NPC race, and so on. Expand this panel for a Mod → NPC tree; click a mod to see the breakdown of reasons for that mod, or an NPC to see its exact reason plus its EditorID / FormKey. The filter box searches mod names, NPC names, EditorIDs, FormKeys, and reason text, so you can answer “why isn’t *this* NPC in the list?” directly. This reads the **`Rejected NPCs`** folder next to the .exe, which is rewritten when your mods are analyzed — after a re-scan, click **Refresh**.
 
 ![Rejected NPCs viewer](docs/Screenshots/Settings/Rejected_NPCs_Viewer.png)
@@ -510,10 +510,10 @@ Both provenance logs take effect on the next Run; no restart needed.
 
 All of N.P.C.2’s state — paths, per-mod settings, NPC selections and groups — lives in **`Settings.json`** next to the .exe. Saves are atomic (written to a temporary file, then swapped in), so a crash or power cut mid-save leaves the previous file intact, and the version before the latest save is kept as **`Settings.json.bak`**. If `Settings.json` can’t be read at startup, N.P.C.2 sets the unreadable file aside as `Settings.corrupt-<timestamp>.json` and loads the `.bak` instead.
 
-The first time you launch a newer version, N.P.C.2 copies your original settings to the **`Backups`** folder next to the .exe before applying any updates. For example, upgrading from 2.2.7 to 2.2.8 creates `Backups\Settings-2.2.7-to-2.2.8.json`. Later saves leave this copy alone. Use **Restore Settings...** to load it. If N.P.C.2 can't make the copy, it closes without saving so you can fix the problem and try again.
+The first time you launch a newer version, N.P.C.2 copies your original settings to the **`Backups`** folder next to the .exe before applying any updates. For example, upgrading from 2.2.7 to 2.2.8 creates `Backups\Settings-2.2.7-to-2.2.8.json`. Later saves leave this copy alone. Use **Restore Settings** to load it. If N.P.C.2 can't make the copy, it closes without saving so you can fix the problem and try again.
 
-* **Back Up Settings...**: Saves the current settings and copies them to a file you choose.
-* **Restore Settings...**: Replaces all current settings with a backup file, then closes N.P.C.2; start it again to load them. The settings being replaced are kept as `Settings.json.bak`.
+* **Back Up Settings**: Saves the current settings and copies them to a file you choose.
+* **Restore Settings**: Replaces all current settings with a backup file, then closes N.P.C.2; start it again to load them. The settings being replaced are kept as `Settings.json.bak`.
 
 
 ## NPCs Menu
@@ -891,7 +891,7 @@ Click a mod’s **name** to load its NPCs’ mugshots in the right panel (this c
 Each mod entry exposes:
 
 * **Mugshot Folders** — folder(s) of preview images for this mod. (You can also set this by drag-and-drop, below.)
-* **Corresponding Mod Folder Paths** — the folder(s) where this mod’s actual resources (plugins, meshes, textures) live. By default this is just the mod’s own folder. **Add** more folders when a separate mod is needed as a resource and you want it merged in rather than left as a master (e.g. High Poly Head, Better Argonian Horns). Use **Browse...** to change a path and **X** to remove one. Each folder past the first also has a small **padlock** toggle: a locked folder survives a **Refresh** instead of being dropped when N.P.C.2 rebuilds the list from the mod's masters. Folders you add by hand start out locked, since a manual add is by definition something the automatic detection didn't find — so the silent dependencies described under [Resource Folder Detection](#resource-folder-detection) now stay put. (The mod's own primary folder has no toggle; the rebuild is anchored on it, so it's never at risk.)
+* **Corresponding Mod Folder Paths** — the folder(s) where this mod’s actual resources (plugins, meshes, textures) live. By default this is just the mod’s own folder. **Add** more folders when a separate mod is needed as a resource and you want it merged in rather than left as a master (e.g. High Poly Head, Better Argonian Horns). Use **Browse** to change a path and **X** to remove one. Each folder past the first also has a small **padlock** toggle: a locked folder survives a **Refresh** instead of being dropped when N.P.C.2 rebuilds the list from the mod's masters. Folders you add by hand start out locked, since a manual add is by definition something the automatic detection didn't find — so the silent dependencies described under [Resource Folder Detection](#resource-folder-detection) now stay put. (The mod's own primary folder has no toggle; the rebuild is anchored on it, so it's never at risk.)
 * **Merge Dependencies** — whether records referenced by the NPC are merged into the output plugin. Leave it **unchecked** for a mod that merely *defines* an NPC you want to forward (e.g. forwarding an NPC’s original look from Legacy of the Dragonborn) — otherwise the patcher tries to merge a huge chunk of that mod and may crash. Pure appearance replacers are fine to merge.
 * **Copy Assets** — whether this mod’s non-plugin resources (textures, meshes, and the like *other than* FaceGen, which is always copied) are forwarded into the output folder. If you uncheck it, the mod’s assets must keep coming from your live setup instead, and N.P.C.2 tracks that for you: any referenced asset that lives inside a **BSA archive** gets that archive’s plugin added as a **master of the output plugin** (so the game itself refuses to run without it — the run log lists every master added this way), while referenced **loose files** are recorded in the run’s ledger and **Validate Output** warns if they later go missing. The same protection applies with Copy Assets *on* for assets a mod references from **outside its own folders** (e.g. a hair mod reusing the original KS Hairdos texture paths): they aren’t copied, so their supplying archive’s plugin is mastered in instead. The character previews resolve assets the same way, so what you see is what the game will load.
 * **Include Outfits** — whether this mod’s NPC outfits are carried into the output (can also be set per-NPC from the NPCs tab). Note that a SkyPatcher or SPID config in your load order can still override an included outfit at runtime — the character previews simulate this and flag it with an orange ⚠ badge when it happens (see [Which outfit does the preview wear?](#which-outfit-does-the-preview-wear)).
@@ -923,7 +923,7 @@ Like **Merge Dependencies** and **Handle Injected Records**, N.P.C.2’s import 
 
 N.P.C.2 reads each plugin’s list of masters to find **Corresponding Mod Folder Paths**. It also checks for missing resource plugins when a mod already has a matching mugshot folder or a saved entry. If an installed master contains no NPCs and is inactive, N.P.C.2 can add its folder and mark the plugin as resource-only without enabling it in your load order.
 
-For example, *Children of the First* and *Children of the Green* list `CoDB_Resources.esp` from *Children of Dawn’s Beauty* as a master. If batch selection reports an unresolved head part from that plugin, check that the resource pack is installed under your Mods folder and click **Refresh** on the affected overhaul. On 2.2.8, use the individual mod’s **Refresh** button because **Refresh All** can miss the pack when a mugshot folder matches the overhaul’s name.
+For example, *Children of the First* and *Children of the Green* list `CoDB_Resources.esp` from *Children of Dawn’s Beauty* as a master. If you already have the resource pack installed under your Mods folder, N.P.C.2 picks it up automatically when you upgrade to 2.2.9. This update also retries folders previously skipped because a master was missing. If you install the pack later, click **Refresh** on the affected overhaul.
 
 ![Autodetected resource folders](docs/Screenshots/Mods/Mod_With_Autodetected_Resource_Folders.png)
 

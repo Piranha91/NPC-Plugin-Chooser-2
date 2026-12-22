@@ -105,16 +105,16 @@
       "tr": "אשף ההגדרה"
     },
     "App.Startup.BuildingContainer": {
-      "en": "Building DI container...",
-      "tr": "בונה מכל DI..."
+      "en": "Building DI container",
+      "tr": "בונה מכל DI"
     },
     "App.Startup.CheckingSettingUpdates": {
-      "en": "Checking for setting updates...",
-      "tr": "בודק עדכוני הגדרות..."
+      "en": "Checking for setting updates",
+      "tr": "בודק עדכוני הגדרות"
     },
     "App.Startup.ConfiguringTypeDescriptors": {
-      "en": "Configuring type descriptors...",
-      "tr": "מגדיר מתארי טיפוסים..."
+      "en": "Configuring type descriptors",
+      "tr": "מגדיר מתארי טיפוסים"
     },
     "App.Startup.CoreInitComplete": {
       "en": "Core initialization complete.",
@@ -125,64 +125,64 @@
       "tr": "אירעה שגיאה במהלך ההפעלה: "
     },
     "App.Startup.Initializing": {
-      "en": "Initializing application...",
-      "tr": "מאתחל את היישום..."
+      "en": "Initializing application",
+      "tr": "מאתחל את היישום"
     },
     "App.Startup.InitializingReactiveUI": {
-      "en": "Initializing ReactiveUI and Splat...",
-      "tr": "מאתחל את ReactiveUI ו-Splat..."
+      "en": "Initializing ReactiveUI and Splat",
+      "tr": "מאתחל את ReactiveUI ו-Splat"
     },
     "App.Startup.InitializingServices": {
-      "en": "Initializing main application services...",
-      "tr": "מאתחל את שירותי היישום הראשיים..."
+      "en": "Initializing main application services",
+      "tr": "מאתחל את שירותי היישום הראשיים"
     },
     "App.Startup.Loaded": {
       "en": "Application loaded.",
       "tr": "היישום נטען."
     },
     "App.Startup.LoadingMainWindow": {
-      "en": "Loading main window...",
-      "tr": "טוען את החלון הראשי..."
+      "en": "Loading main window",
+      "tr": "טוען את החלון הראשי"
     },
     "App.Startup.LoadingSettings": {
-      "en": "Loading settings model...",
-      "tr": "טוען את מודל ההגדרות..."
+      "en": "Loading settings model",
+      "tr": "טוען את מודל ההגדרות"
     },
     "App.Startup.MainWindowError": {
       "en": "Error resolving main window: {0}",
       "tr": "שגיאה בטעינת החלון הראשי: {0}"
     },
     "App.Startup.RegisteringCoreComponents": {
-      "en": "Registering core components...",
-      "tr": "רושם רכיבי ליבה..."
+      "en": "Registering core components",
+      "tr": "רושם רכיבי ליבה"
     },
     "App.Startup.RegisteringViewFactories": {
-      "en": "Registering View Factories with Splat...",
-      "tr": "רושם View Factories ב-Splat..."
+      "en": "Registering View Factories with Splat",
+      "tr": "רושם View Factories ב-Splat"
     },
     "App.Startup.RegisteringViewModels": {
-      "en": "Registering ViewModels...",
-      "tr": "רושם ViewModels..."
+      "en": "Registering ViewModels",
+      "tr": "רושם ViewModels"
     },
     "App.Startup.RegisteringViews": {
-      "en": "Registering Views with DI...",
-      "tr": "רושם Views ב-DI..."
+      "en": "Registering Views with DI",
+      "tr": "רושם Views ב-DI"
     },
     "App.Startup.RunningAuditScan": {
-      "en": "Running audit scan...",
-      "tr": "מריץ סריקת ביקורת..."
+      "en": "Running audit scan",
+      "tr": "מריץ סריקת ביקורת"
     },
     "App.Startup.RunningPatchVerification": {
-      "en": "Running patch verification...",
-      "tr": "מריץ אימות פאץ׳..."
+      "en": "Running patch verification",
+      "tr": "מריץ אימות פאץ׳"
     },
     "App.Startup.RunningRenderHarness": {
-      "en": "Running render harness...",
-      "tr": "מריץ את רתמת הרינדור..."
+      "en": "Running render harness",
+      "tr": "מריץ את רתמת הרינדור"
     },
     "App.Startup.SettingUpHttp": {
-      "en": "Setting up HTTP services...",
-      "tr": "מגדיר שירותי HTTP..."
+      "en": "Setting up HTTP services",
+      "tr": "מגדיר שירותי HTTP"
     },
     "App.Update.ArchiveAssets.Current": {
       "en": "You currently have {0:N0} extracted files using {1} of disk space in:",
@@ -201,8 +201,8 @@
       "tr": "למחוק את הקבצים האלה ולעבור לברירת המחדל החדשה? בבחירה ב\"לא\", NPC2 ימשיך לחלץ קבצים כמו קודם."
     },
     "App.Update.ArchiveAssets.Step": {
-      "en": "Updating to 2.2.6: deleting extracted renderer files...",
-      "tr": "עדכון ל-2.2.6: מוחק את קובצי מנוע הרינדור שחולצו..."
+      "en": "Updating to 2.2.6: deleting extracted renderer files",
+      "tr": "עדכון ל-2.2.6: מוחק את קובצי מנוע הרינדור שחולצו"
     },
     "App.Update.ArchiveAssets.SwitchBack": {
       "en": "You can switch back later under Mugshot Settings > \"Read archive files in memory\".",
@@ -273,8 +273,8 @@
       "tr": "החל מגרסה 2.1.7, דיוקנאות שהורדו מ-FaceFinder ודיוקנאות שנוצרו אוטומטית נשמרים בתיקיות ייעודיות משלהם, במקום לחלוק את תיקיית הדיוקנאות המותאמת שהוגדרה. כך ניתן לעבור בין תמונות מותאמות, תמונות FaceFinder ותמונות שנוצרו אוטומטית לכל NPC בלי שהמקורות ידרסו זה את זה.\n\nברירות מחדל:\n  • מטמון FaceFinder ← <install dir>\\FaceFinder Cache\n  • שנוצרו אוטומטית   ← <install dir>\\AutoGen Mugshots\n  • דיוקנאות מותאמים נשארים במקום שבו הוגדרו.\n\nלהעביר עכשיו את דיוקנאות FaceFinder והדיוקנאות שנוצרו אוטומטית מהתיקייה המותאמת למיקומים החדשים? (מומלץ)"
     },
     "App.Update.MugshotSplit.Step": {
-      "en": "Moving legacy FaceFinder and auto-generated mugshots to their new folders...",
-      "tr": "מעביר דיוקנאות FaceFinder ודיוקנאות שנוצרו אוטומטית מהגרסה הקודמת לתיקיות החדשות..."
+      "en": "Moving legacy FaceFinder and auto-generated mugshots to their new folders",
+      "tr": "מעביר דיוקנאות FaceFinder ודיוקנאות שנוצרו אוטומטית מהגרסה הקודמת לתיקיות החדשות"
     },
     "App.Update.MugshotSplit.Title": {
       "en": "2.1.7 Update: Mugshot Folder Split",
@@ -293,44 +293,44 @@
       "tr": "נסרקו: {0}"
     },
     "App.Update.Progress.Scanning": {
-      "en": "Scanning {0}...",
-      "tr": "סורק את {0}..."
+      "en": "Scanning {0}",
+      "tr": "סורק את {0}"
     },
     "App.Update.Progress.UpdatingModEntry": {
-      "en": "Updating mod entry: {0}...",
-      "tr": "מעדכן את רשומת המוד: {0}..."
+      "en": "Updating mod entry: {0}",
+      "tr": "מעדכן את רשומת המוד: {0}"
     },
     "App.Update.Step.FromVersion": {
       "en": "Updating settings from version {0} to {1}",
       "tr": "מעדכן הגדרות מגרסה {0} לגרסה {1}"
     },
     "App.Update.Step.OverrideNeeds": {
-      "en": "Checking mods for edits their NPCs depend on...",
-      "tr": "בודק במודים עריכות שה-NPC שלהם תלויים בהן..."
+      "en": "Checking mods for edits their NPCs depend on",
+      "tr": "בודק במודים עריכות שה-NPC שלהם תלויים בהן"
     },
     "App.Update.Step.Reanalyzing": {
-      "en": "Re-analyzing '{0}'...",
-      "tr": "מנתח מחדש את '{0}'..."
+      "en": "Re-analyzing '{0}'",
+      "tr": "מנתח מחדש את '{0}'"
     },
     "App.Update.Step.V216Cleanup": {
-      "en": "Updating to 2.1.6: cleaning up resource-only plugins and stale folders...",
-      "tr": "עדכון ל-2.1.6: מנקה תוספים של משאבים בלבד ותיקיות ישנות..."
+      "en": "Updating to 2.1.6: cleaning up resource-only plugins and stale folders",
+      "tr": "עדכון ל-2.1.6: מנקה תוספים של משאבים בלבד ותיקיות ישנות"
     },
     "App.Update.Step.V217Corruption": {
-      "en": "Checking for mods left in a corrupted resource-only state...",
-      "tr": "בודק מודים שנותרו במצב פגום של משאבים בלבד..."
+      "en": "Checking for mods left in a corrupted resource-only state",
+      "tr": "בודק מודים שנותרו במצב פגום של משאבים בלבד"
     },
     "App.Update.Step.V222Overlaps": {
-      "en": "Updating to 2.2.2: scanning mods for base game asset overlaps...",
-      "tr": "עדכון ל-2.2.2: סורק מודים לאיתור חפיפות עם משאבי המשחק הבסיסי..."
+      "en": "Updating to 2.2.2: scanning mods for base game asset overlaps",
+      "tr": "עדכון ל-2.2.2: סורק מודים לאיתור חפיפות עם משאבי המשחק הבסיסי"
     },
     "App.Update.V204.Message": {
       "en": "In previous versions, the \"Include Outfits\" option was erroneously defaulted to \"Enabled\". \nChanging outfits on an existing save can be problematic because it causes NPCs with \nmodified outfits to unequip their clothes. \n\nIf you would like to disable this option, there is now a batch option in the Mods Menu \nto enable/disable outfits for all mods.",
       "tr": "בגרסאות קודמות, האפשרות \"הכללת תלבושות\" הוגדרה בטעות כ\"מופעלת\" כברירת מחדל. \nשינוי תלבושות בשמירה קיימת עלול לגרום לבעיות, כי NPC עם \nתלבושות ששונו מסירים את הבגדים שלהם. \n\nלביטול האפשרות, יש כעת פעולת אצווה בתפריט המודים \nשמפעילה/מבטלת תלבושות עבור כל המודים."
     },
     "App.Update.V204.Step": {
-      "en": "Updating to 2.0.4: Scanning mods for injected records...",
-      "tr": "עדכון ל-2.0.4: סורק מודים לאיתור רשומות מוזרקות..."
+      "en": "Updating to 2.0.4: Scanning mods for injected records",
+      "tr": "עדכון ל-2.0.4: סורק מודים לאיתור רשומות מוזרקות"
     },
     "App.Update.V204.Title": {
       "en": "Updating to 2.0.4",
@@ -349,24 +349,24 @@
       "tr": "גרסאות קודמות של NPC Plugin Chooser אפשרו לבחור מראה עבור NPC עם תבניות לא תקינות באמצעות פעולת האצווה \"בחירת הכול מהמוד\". הדבר עלול לגרום למראה פגום במשחק עבור NPC אלה. לסרוק ולבטל אוטומטית את הבחירה ב-NPC אלה?"
     },
     "App.Update.V207Selections.Step": {
-      "en": "Validating existing NPC selections...",
-      "tr": "מאמת את בחירות ה-NPC הקיימות..."
+      "en": "Validating existing NPC selections",
+      "tr": "מאמת את בחירות ה-NPC הקיימות"
     },
     "App.Update.V207Selections.Title": {
       "en": "2.0.7 Update",
       "tr": "עדכון 2.0.7"
     },
     "App.Update.V211.Step": {
-      "en": "Caching SkyPatcher Templates...",
-      "tr": "שומר תבניות SkyPatcher במטמון..."
+      "en": "Caching SkyPatcher Templates",
+      "tr": "שומר תבניות SkyPatcher במטמון"
     },
     "App.Update.V213.RemovingStep": {
-      "en": "Updating to 2.1.3: Removing invalid NPCs...",
-      "tr": "עדכון ל-2.1.3: מסיר NPC לא תקינים..."
+      "en": "Updating to 2.1.3: Removing invalid NPCs",
+      "tr": "עדכון ל-2.1.3: מסיר NPC לא תקינים"
     },
     "App.Update.V213.Step": {
-      "en": "Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains...",
-      "tr": "עדכון ל-2.1.3: מסיר NPC עם תבנית לא תקינים ושרשראות תבניות של Leveled NPC..."
+      "en": "Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains",
+      "tr": "עדכון ל-2.1.3: מסיר NPC עם תבנית לא תקינים ושרשראות תבניות של Leveled NPC"
     },
     "App.Update.V213Backup.Message": {
       "en": "2.1.3 has updated its NPC loader to exclude non-humanoid template NPCs and NPCs whose template chain terminates in a Leveled NPC, which previously had been erroneously included in the NPC list. You have made a selection for the following NPCs which are slated for removal. Would you like to make a backup of your selections now so that if any of the removals are erroneous, you can restore them by re-importing your list?",
@@ -397,8 +397,8 @@
       "tr": "לשמור את הבחירות האלה?"
     },
     "App.Update.V223.Step": {
-      "en": "Updating to 2.2.3: reconciling selections with the new NPC filter...",
-      "tr": "עדכון ל-2.2.3: מתאים את הבחירות למסנן ה-NPC החדש..."
+      "en": "Updating to 2.2.3: reconciling selections with the new NPC filter",
+      "tr": "עדכון ל-2.2.3: מתאים את הבחירות למסנן ה-NPC החדש"
     },
     "App.Update.V223.Title": {
       "en": "NPC Filter Updated in 2.2.3",
@@ -421,8 +421,8 @@
       "tr": "הקודם"
     },
     "Common.Browse": {
-      "en": "Browse...",
-      "tr": "עיון..."
+      "en": "Browse",
+      "tr": "עיון"
     },
     "Common.Cancel": {
       "en": "Cancel",
@@ -869,12 +869,12 @@
       "tr": "שגיאה בשמירת הקובץ"
     },
     "Dialogs.EasyNpcTransfer.SaveExport.Title": {
-      "en": "Save EasyNPC / NEXT Profile As...",
-      "tr": "שמירת פרופיל EasyNPC / NEXT בשם..."
+      "en": "Save EasyNPC / NEXT Profile As",
+      "tr": "שמירת פרופיל EasyNPC / NEXT בשם"
     },
     "Dialogs.EasyNpcTransfer.SaveUpdated.Title": {
-      "en": "Save Updated EasyNPC / NEXT Profile As...",
-      "tr": "שמירת פרופיל EasyNPC / NEXT המעודכן בשם..."
+      "en": "Save Updated EasyNPC / NEXT Profile As",
+      "tr": "שמירת פרופיל EasyNPC / NEXT המעודכן בשם"
     },
     "Dialogs.EasyNpcTransfer.Saved.Message": {
       "en": "{0}\n{1}",
@@ -1205,8 +1205,8 @@
       "tr": "ניתוח קבצי מאסטר – תוצאות"
     },
     "Dialogs.MasterAnalysis.SaveCsv": {
-      "en": "Save CSV...",
-      "tr": "שמירת CSV..."
+      "en": "Save CSV",
+      "tr": "שמירת CSV"
     },
     "Dialogs.MasterAnalysis.SaveCsv.Filter": {
       "en": "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
@@ -3317,12 +3317,12 @@
       "tr": "אזהרת אתחול"
     },
     "Main.Splash.Initializing": {
-      "en": "Initializing...",
-      "tr": "מאתחל..."
+      "en": "Initializing",
+      "tr": "מאתחל"
     },
     "Main.Splash.PleaseWait": {
-      "en": "Please wait...",
-      "tr": "נא להמתין..."
+      "en": "Please wait",
+      "tr": "נא להמתין"
     },
     "Main.Splash.WindowTitle": {
       "en": "Initializing.",
@@ -3369,8 +3369,8 @@
       "tr": "ברוכים הבאים ל-NPC Plugin Chooser 2"
     },
     "Main.Welcome.Import": {
-      "en": "Import an existing Settings.json...",
-      "tr": "ייבוא קובץ Settings.json קיים..."
+      "en": "Import an existing Settings.json",
+      "tr": "ייבוא קובץ Settings.json קיים"
     },
     "Main.Welcome.Intro": {
       "en": "Before you can pick appearances, N.P.C.2 needs to know where your game, your mods and your mugshots are. The Setup Wizard walks you through each setting one page at a time and checks it for the problems users run into most often.",
@@ -4501,48 +4501,48 @@
       "tr": "מנתח משאבים: {0}"
     },
     "Mods.Splash.CachingAssetContents": {
-      "en": "Caching asset contents...",
-      "tr": "שומר את תוכן המשאבים במטמון..."
+      "en": "Caching asset contents",
+      "tr": "שומר את תוכן המשאבים במטמון"
     },
     "Mods.Splash.Cleaning": {
-      "en": "Cleaning {0}...",
-      "tr": "מנקה את {0}..."
+      "en": "Cleaning {0}",
+      "tr": "מנקה את {0}"
     },
     "Mods.Splash.EnvironmentInvalid": {
       "en": "Mods Menu: InitializePopulation: Environment is not valid. Cannot accurately link plugins. You should only see this message if you launch this program and you don't have Skyrim SE/AE installed in your SteamApps directory. Go to your settings and point them at your correct Data folder and Game version.",
       "tr": "תפריט מודים: InitializePopulation: הסביבה אינה תקינה. לא ניתן לקשר תוספים באופן מדויק. הודעה זו אמורה להופיע רק אם התוכנה מופעלת בלי ש-Skyrim SE/AE מותקן בתיקיית SteamApps. יש לפתוח את ההגדרות ולהפנות אותן לתיקיית Data ולגרסת המשחק הנכונות."
     },
     "Mods.Splash.FinalizingAssetCache": {
-      "en": "Finalizing asset cache...",
-      "tr": "משלים את מטמון המשאבים..."
+      "en": "Finalizing asset cache",
+      "tr": "משלים את מטמון המשאבים"
     },
     "Mods.Splash.FinalizingModSettings": {
-      "en": "Finalizing mod settings...",
-      "tr": "משלים את הגדרות המודים..."
+      "en": "Finalizing mod settings",
+      "tr": "משלים את הגדרות המודים"
     },
     "Mods.Splash.ModSettingsPopulated": {
       "en": "Mod settings populated.",
       "tr": "הגדרות המודים אוכלסו."
     },
     "Mods.Splash.PrecacheAssetPaths": {
-      "en": "Pre-caching asset file paths...",
-      "tr": "שומר מראש במטמון את נתיבי קובצי המשאבים..."
+      "en": "Pre-caching asset file paths",
+      "tr": "שומר מראש במטמון את נתיבי קובצי המשאבים"
     },
     "Mods.Splash.PrecacheBsaPaths": {
-      "en": "Pre-caching BSA file paths...",
-      "tr": "שומר מראש במטמון את נתיבי קובצי ה-BSA..."
+      "en": "Pre-caching BSA file paths",
+      "tr": "שומר מראש במטמון את נתיבי קובצי ה-BSA"
     },
     "Mods.Splash.PreparingAnalysis": {
-      "en": "Preparing to analyze data for {0} Mods...",
-      "tr": "מתכונן לניתוח נתונים של מודים: {0}..."
+      "en": "Preparing to analyze data for {0} Mods",
+      "tr": "מתכונן לניתוח נתונים של מודים: {0}"
     },
     "Mods.Splash.ProcessingModSettings": {
-      "en": "Processing configured mod settings...",
-      "tr": "מעבד את הגדרות המודים שהוגדרו..."
+      "en": "Processing configured mod settings",
+      "tr": "מעבד את הגדרות המודים שהוגדרו"
     },
     "Mods.Splash.PruningFolders": {
-      "en": "Pruning stale corresponding folders for {0} new mod(s)...",
-      "tr": "מסיר תיקיות מתאימות מיושנות עבור מודים חדשים: {0}..."
+      "en": "Pruning stale corresponding folders for {0} new mod(s)",
+      "tr": "מסיר תיקיות מתאימות מיושנות עבור מודים חדשים: {0}"
     },
     "Mods.Splash.Refresh.BackingUp": {
       "en": "Backing up current settings...",
@@ -5537,8 +5537,8 @@
       "tr": "לא נמצאו אפשרויות מראה עבור ה-NPC שנבחר."
     },
     "Npcs.Display.SelectAnNpc": {
-      "en": "Select an NPC...",
-      "tr": "בחירת NPC..."
+      "en": "Select an NPC",
+      "tr": "בחירת NPC"
     },
     "Npcs.Display.SelectAnNpcHint": {
       "en": "Select an NPC from the list on the left to see appearance options.",
@@ -5897,12 +5897,12 @@
       "tr": "הוספת דיוקנאות חופשיים"
     },
     "Npcs.Init.AnalyzingNpcData": {
-      "en": "Analyzing NPC data...",
-      "tr": "מנתח נתוני NPC..."
+      "en": "Analyzing NPC data",
+      "tr": "מנתח נתוני NPC"
     },
     "Npcs.Init.BuildingTemplateIndex": {
-      "en": "Building template index...",
-      "tr": "בונה אינדקס תבניות..."
+      "en": "Building template index",
+      "tr": "בונה אינדקס תבניות"
     },
     "Npcs.Init.CreatingNpcList": {
       "en": "Creating NPC list",
@@ -5917,8 +5917,8 @@
       "tr": "NPC Bar: InitializeAsync: הסביבה אינה תקינה. הודעה זו אמורה להופיע רק אם התוכנה מופעלת ו-Skyrim SE/AE אינו מותקן בתיקיית SteamApps. יש לפתוח את ההגדרות ולהפנות אותן לתיקיית ה-Data ולגרסת המשחק הנכונות."
     },
     "Npcs.Init.FinalizingNpcList": {
-      "en": "Finalizing NPC List...",
-      "tr": "משלים את רשימת ה-NPC..."
+      "en": "Finalizing NPC List",
+      "tr": "משלים את רשימת ה-NPC"
     },
     "Npcs.Init.FinishedScanningMugshots": {
       "en": "Finished scanning {0} Mugshots.",
@@ -5933,8 +5933,8 @@
       "tr": "איתור רשומות NPC"
     },
     "Npcs.Init.ScanningMugshotDirectory": {
-      "en": "Scanning mugshot directory...",
-      "tr": "סורק את תיקיית הדיוקנאות..."
+      "en": "Scanning mugshot directory",
+      "tr": "סורק את תיקיית הדיוקנאות"
     },
     "Npcs.Init.ScanningMugshotFiles": {
       "en": "Scanning mugshot files: {0} / {1}",
@@ -9181,8 +9181,8 @@
       "tr": "גיבוי הגדרות NPC2"
     },
     "Settings.Backup.BackUpSettings.Label": {
-      "en": "Back Up Settings...",
-      "tr": "גיבוי הגדרות..."
+      "en": "Back Up Settings",
+      "tr": "גיבוי הגדרות"
     },
     "Settings.Backup.BackUpSettings.ToolTip": {
       "en": "Saves the current settings, then copies Settings.json to a file you choose.\n\nSettings.json holds all of N.P.C.2's state: paths, mod settings, NPC selections and groups. N.P.C.2 keeps the previous version as Settings.json.bak and falls back to it automatically if Settings.json can't be read; a backup here is a copy you control.",
@@ -9237,8 +9237,8 @@
       "tr": "השחזור נכשל"
     },
     "Settings.Backup.RestoreSettings.Label": {
-      "en": "Restore Settings...",
-      "tr": "שחזור הגדרות..."
+      "en": "Restore Settings",
+      "tr": "שחזור הגדרות"
     },
     "Settings.Backup.RestoreSettings.ToolTip": {
       "en": "Replaces all current settings with a backup file. N.P.C.2 closes afterwards; start it again to load the restored settings. The settings being replaced are kept as Settings.json.bak.",
@@ -9257,8 +9257,8 @@
       "tr": "NPC מסוימים בלבד"
     },
     "Settings.ChangeColor.Label": {
-      "en": "Change...",
-      "tr": "שינוי..."
+      "en": "Change",
+      "tr": "שינוי"
     },
     "Settings.DiskSpace.FreeSpace": {
       "en": " ({0} free)",
@@ -9653,8 +9653,8 @@
       "tr": "סדר הטעינה מכיל רק תוספים של המשחק הבסיסי ושל Creation Club. יש להפעיל מחדש את N.P.C.2 דרך מנהל המודים, ולוודא שנתיב נתוני המשחק Skyrim שלמעלה תואם לנתיב שמוגדר בהגדרות של מנהל המודים."
     },
     "Settings.General.SetupWizard.Label": {
-      "en": "Setup Wizard...",
-      "tr": "אשף ההגדרה..."
+      "en": "Setup Wizard",
+      "tr": "אשף ההגדרה"
     },
     "Settings.General.SetupWizard.ToolTip": {
       "en": "Walk through the essential settings one page at a time, with checks for common setup problems.",
@@ -9905,8 +9905,8 @@
       "tr": "בחירת תיקיית המודים (לדוגמה, נתיב המודים של MO2)"
     },
     "Settings.ModImport.AddFolders.Label": {
-      "en": "Add Folder(s)...",
-      "tr": "הוספת תיקיות..."
+      "en": "Add Folder(s)",
+      "tr": "הוספת תיקיות"
     },
     "Settings.ModImport.AddFolders.ToolTip": {
       "en": "Select folder(s) to ignore during mod import.\n\nMods added here will be skipped during import. If a mod is already loaded, it will be removed.\nRemove a mod from this list to allow it to be imported again.",
@@ -11161,24 +11161,24 @@
       "tr": "אירעה שגיאה במהלך האתחול: "
     },
     "Settings.Startup.InitializingNpcSelectionBar": {
-      "en": "Initializing NPC selection bar...",
-      "tr": "מאתחל את סרגל בחירת ה-NPC..."
+      "en": "Initializing NPC selection bar",
+      "tr": "מאתחל את סרגל בחירת ה-NPC"
     },
     "Settings.Startup.PopulatingModList": {
-      "en": "Populating mod list...",
-      "tr": "ממלא את רשימת המודים..."
+      "en": "Populating mod list",
+      "tr": "ממלא את רשימת המודים"
     },
     "Settings.Startup.Step1": {
-      "en": "Step 1 of {0}: Populating mod list...",
-      "tr": "שלב 1 מתוך {0}: ממלא את רשימת המודים..."
+      "en": "Step 1 of {0}: Populating mod list",
+      "tr": "שלב 1 מתוך {0}: ממלא את רשימת המודים"
     },
     "Settings.Startup.Step2": {
-      "en": "Step 2 of {0}: Initializing NPC selection bar...",
-      "tr": "שלב 2 מתוך {0}: מאתחל את סרגל בחירת ה-NPC..."
+      "en": "Step 2 of {0}: Initializing NPC selection bar",
+      "tr": "שלב 2 מתוך {0}: מאתחל את סרגל בחירת ה-NPC"
     },
     "Settings.Startup.Step3": {
-      "en": "Step 3 of {0}: Applying default settings...",
-      "tr": "שלב 3 מתוך {0}: מחיל הגדרות ברירת מחדל..."
+      "en": "Step 3 of {0}: Applying default settings",
+      "tr": "שלב 3 מתוך {0}: מחיל הגדרות ברירת מחדל"
     },
     "Settings.StatusReport.AutoEslIfy": {
       "en": "AutoEslIfy: {0}",
@@ -11497,8 +11497,8 @@
       "tr": "לא נמצאו בעיות."
     },
     "Validate.Results.SaveCsv": {
-      "en": "Save CSV...",
-      "tr": "שמירה כ-CSV..."
+      "en": "Save CSV",
+      "tr": "שמירה כ-CSV"
     },
     "Validate.Results.SaveDialog.Filter": {
       "en": "CSV files (*.csv)|*.csv|All files (*.*)|*.*",

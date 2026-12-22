@@ -199,7 +199,28 @@ public class UpdateHandler
             await OfferInMemoryArchiveAssets_Initial(splashReporter);
         }
 
+        if (settingsVersion < "2.2.9")
+        {
+            RetryMissingResourceMasters_Initial();
+        }
+
         Debug.WriteLine("Settings update process complete.");
+    }
+
+    // Population checks missing resource masters even on analysis cache hits. Only folders
+    // previously rejected for a missing master would skip that scan altogether. Let the
+    // normal scan retry them once, before VM_Settings reads the rejection list. A still
+    // missing master can be reported again without repeating this migration next launch.
+    private void RetryMissingResourceMasters_Initial()
+    {
+        foreach (var folder in _settings.CachedMissingMasterMods.Keys)
+        {
+            _settings.CachedNonAppearanceMods.Remove(folder);
+        }
+
+        StartupLogger.Log($"2.2.9: checking saved mods for resource masters at startup, " +
+                          $"including {_settings.CachedMissingMasterMods.Count} previously rejected folder(s).");
+        _settings.CachedMissingMasterMods.Clear();
     }
 
     // <summary>

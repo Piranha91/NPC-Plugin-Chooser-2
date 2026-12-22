@@ -105,16 +105,16 @@
       "tr": "Průvodce nastavením"
     },
     "App.Startup.BuildingContainer": {
-      "en": "Building DI container...",
-      "tr": "Sestavování DI kontejneru..."
+      "en": "Building DI container",
+      "tr": "Sestavování DI kontejneru"
     },
     "App.Startup.CheckingSettingUpdates": {
-      "en": "Checking for setting updates...",
-      "tr": "Kontrola aktualizací nastavení..."
+      "en": "Checking for setting updates",
+      "tr": "Kontrola aktualizací nastavení"
     },
     "App.Startup.ConfiguringTypeDescriptors": {
-      "en": "Configuring type descriptors...",
-      "tr": "Konfigurace popisovačů typů..."
+      "en": "Configuring type descriptors",
+      "tr": "Konfigurace popisovačů typů"
     },
     "App.Startup.CoreInitComplete": {
       "en": "Core initialization complete.",
@@ -125,64 +125,64 @@
       "tr": "Při spouštění došlo k chybě: "
     },
     "App.Startup.Initializing": {
-      "en": "Initializing application...",
-      "tr": "Inicializace aplikace..."
+      "en": "Initializing application",
+      "tr": "Inicializace aplikace"
     },
     "App.Startup.InitializingReactiveUI": {
-      "en": "Initializing ReactiveUI and Splat...",
-      "tr": "Inicializace ReactiveUI a Splat..."
+      "en": "Initializing ReactiveUI and Splat",
+      "tr": "Inicializace ReactiveUI a Splat"
     },
     "App.Startup.InitializingServices": {
-      "en": "Initializing main application services...",
-      "tr": "Inicializace hlavních služeb aplikace..."
+      "en": "Initializing main application services",
+      "tr": "Inicializace hlavních služeb aplikace"
     },
     "App.Startup.Loaded": {
       "en": "Application loaded.",
       "tr": "Aplikace načtena."
     },
     "App.Startup.LoadingMainWindow": {
-      "en": "Loading main window...",
-      "tr": "Načítání hlavního okna..."
+      "en": "Loading main window",
+      "tr": "Načítání hlavního okna"
     },
     "App.Startup.LoadingSettings": {
-      "en": "Loading settings model...",
-      "tr": "Načítání modelu nastavení..."
+      "en": "Loading settings model",
+      "tr": "Načítání modelu nastavení"
     },
     "App.Startup.MainWindowError": {
       "en": "Error resolving main window: {0}",
       "tr": "Chyba při získávání hlavního okna: {0}"
     },
     "App.Startup.RegisteringCoreComponents": {
-      "en": "Registering core components...",
-      "tr": "Registrace základních komponent..."
+      "en": "Registering core components",
+      "tr": "Registrace základních komponent"
     },
     "App.Startup.RegisteringViewFactories": {
-      "en": "Registering View Factories with Splat...",
-      "tr": "Registrace továren zobrazení ve Splat..."
+      "en": "Registering View Factories with Splat",
+      "tr": "Registrace továren zobrazení ve Splat"
     },
     "App.Startup.RegisteringViewModels": {
-      "en": "Registering ViewModels...",
-      "tr": "Registrace ViewModelů..."
+      "en": "Registering ViewModels",
+      "tr": "Registrace ViewModelů"
     },
     "App.Startup.RegisteringViews": {
-      "en": "Registering Views with DI...",
-      "tr": "Registrace zobrazení v DI..."
+      "en": "Registering Views with DI",
+      "tr": "Registrace zobrazení v DI"
     },
     "App.Startup.RunningAuditScan": {
-      "en": "Running audit scan...",
-      "tr": "Probíhá auditní sken..."
+      "en": "Running audit scan",
+      "tr": "Probíhá auditní sken"
     },
     "App.Startup.RunningPatchVerification": {
-      "en": "Running patch verification...",
-      "tr": "Probíhá ověření patche..."
+      "en": "Running patch verification",
+      "tr": "Probíhá ověření patche"
     },
     "App.Startup.RunningRenderHarness": {
-      "en": "Running render harness...",
-      "tr": "Probíhá testovací vykreslování..."
+      "en": "Running render harness",
+      "tr": "Probíhá testovací vykreslování"
     },
     "App.Startup.SettingUpHttp": {
-      "en": "Setting up HTTP services...",
-      "tr": "Nastavování služeb HTTP..."
+      "en": "Setting up HTTP services",
+      "tr": "Nastavování služeb HTTP"
     },
     "App.Update.ArchiveAssets.Current": {
       "en": "You currently have {0:N0} extracted files using {1} of disk space in:",
@@ -201,8 +201,8 @@
       "tr": "Chcete tyto soubory odstranit a přejít na nové výchozí chování? Pokud zvolíte Ne, NPC2 bude soubory extrahovat jako dosud."
     },
     "App.Update.ArchiveAssets.Step": {
-      "en": "Updating to 2.2.6: deleting extracted renderer files...",
-      "tr": "Aktualizace na 2.2.6: odstraňování extrahovaných souborů rendereru..."
+      "en": "Updating to 2.2.6: deleting extracted renderer files",
+      "tr": "Aktualizace na 2.2.6: odstraňování extrahovaných souborů rendereru"
     },
     "App.Update.ArchiveAssets.SwitchBack": {
       "en": "You can switch back later under Mugshot Settings > \"Read archive files in memory\".",
@@ -273,8 +273,8 @@
       "tr": "Od verze 2.1.7 mají portréty stažené z FaceFinderu a automaticky vytvořené portréty vlastní samostatné složky a už nesdílejí vámi nastavenou spravovanou složku portrétů. Díky tomu můžete u každé NPC přepínat mezi spravovanými, FaceFinder a automaticky vytvořenými obrázky, aniž by se tyto zdroje navzájem přepisovaly.\n\nVýchozí umístění:\n  • Cache FaceFinderu → <instalační složka>\\FaceFinder Cache\n  • Automaticky vytvořené → <instalační složka>\\AutoGen Mugshots\n  • Spravované portréty zůstávají tam, kde jste je nastavili.\n\nChcete, aby NPC2 nyní přesunul vaše stávající portréty z FaceFinderu a automaticky vytvořené portréty ze spravované složky do těchto nových umístění? (Doporučeno)"
     },
     "App.Update.MugshotSplit.Step": {
-      "en": "Moving legacy FaceFinder and auto-generated mugshots to their new folders...",
-      "tr": "Přesouvání starších portrétů z FaceFinderu a automaticky vytvořených portrétů do nových složek..."
+      "en": "Moving legacy FaceFinder and auto-generated mugshots to their new folders",
+      "tr": "Přesouvání starších portrétů z FaceFinderu a automaticky vytvořených portrétů do nových složek"
     },
     "App.Update.MugshotSplit.Title": {
       "en": "2.1.7 Update: Mugshot Folder Split",
@@ -293,44 +293,44 @@
       "tr": "Skenováno: {0}"
     },
     "App.Update.Progress.Scanning": {
-      "en": "Scanning {0}...",
-      "tr": "Skenování {0}..."
+      "en": "Scanning {0}",
+      "tr": "Skenování {0}"
     },
     "App.Update.Progress.UpdatingModEntry": {
-      "en": "Updating mod entry: {0}...",
-      "tr": "Aktualizace položky modu: {0}..."
+      "en": "Updating mod entry: {0}",
+      "tr": "Aktualizace položky modu: {0}"
     },
     "App.Update.Step.FromVersion": {
       "en": "Updating settings from version {0} to {1}",
       "tr": "Aktualizace nastavení z verze {0} na {1}"
     },
     "App.Update.Step.OverrideNeeds": {
-      "en": "Checking mods for edits their NPCs depend on...",
-      "tr": "Kontrola úprav, na kterých závisí NPC v modech..."
+      "en": "Checking mods for edits their NPCs depend on",
+      "tr": "Kontrola úprav, na kterých závisí NPC v modech"
     },
     "App.Update.Step.Reanalyzing": {
-      "en": "Re-analyzing '{0}'...",
-      "tr": "Opětovná analýza '{0}'..."
+      "en": "Re-analyzing '{0}'",
+      "tr": "Opětovná analýza '{0}'"
     },
     "App.Update.Step.V216Cleanup": {
-      "en": "Updating to 2.1.6: cleaning up resource-only plugins and stale folders...",
-      "tr": "Aktualizace na 2.1.6: čištění pluginů pouze se zdroji a zastaralých složek..."
+      "en": "Updating to 2.1.6: cleaning up resource-only plugins and stale folders",
+      "tr": "Aktualizace na 2.1.6: čištění pluginů pouze se zdroji a zastaralých složek"
     },
     "App.Update.Step.V217Corruption": {
-      "en": "Checking for mods left in a corrupted resource-only state...",
-      "tr": "Kontrola modů ponechaných v poškozeném stavu „pouze zdroje“..."
+      "en": "Checking for mods left in a corrupted resource-only state",
+      "tr": "Kontrola modů ponechaných v poškozeném stavu „pouze zdroje“"
     },
     "App.Update.Step.V222Overlaps": {
-      "en": "Updating to 2.2.2: scanning mods for base game asset overlaps...",
-      "tr": "Aktualizace na 2.2.2: skenování modů na překryvy s assety základní hry..."
+      "en": "Updating to 2.2.2: scanning mods for base game asset overlaps",
+      "tr": "Aktualizace na 2.2.2: skenování modů na překryvy s assety základní hry"
     },
     "App.Update.V204.Message": {
       "en": "In previous versions, the \"Include Outfits\" option was erroneously defaulted to \"Enabled\". \nChanging outfits on an existing save can be problematic because it causes NPCs with \nmodified outfits to unequip their clothes. \n\nIf you would like to disable this option, there is now a batch option in the Mods Menu \nto enable/disable outfits for all mods.",
       "tr": "V předchozích verzích byla možnost „Zahrnout outfity“ chybně ve výchozím stavu „Povoleno“. \nZměna outfitů v existující uložené hře může být problematická, protože NPC \ns upravenými outfity si svléknou oblečení. \n\nPokud chcete tuto možnost vypnout, v nabídce Mody je nyní hromadná volba \npro povolení/zakázání outfitů u všech modů."
     },
     "App.Update.V204.Step": {
-      "en": "Updating to 2.0.4: Scanning mods for injected records...",
-      "tr": "Aktualizace na 2.0.4: skenování modů na vložené záznamy..."
+      "en": "Updating to 2.0.4: Scanning mods for injected records",
+      "tr": "Aktualizace na 2.0.4: skenování modů na vložené záznamy"
     },
     "App.Update.V204.Title": {
       "en": "Updating to 2.0.4",
@@ -349,24 +349,24 @@
       "tr": "Předchozí verze NPC Plugin Chooser umožňovaly hromadnou akcí „Vybrat vše z modu“ vybrat vzhled i pro NPC s neplatnými šablonami. U těchto NPC to mohlo vést k chybnému vzhledu ve hře. Chcete tyto NPC vyhledat a automaticky u nich výběr zrušit?"
     },
     "App.Update.V207Selections.Step": {
-      "en": "Validating existing NPC selections...",
-      "tr": "Ověřování stávajících výběrů NPC..."
+      "en": "Validating existing NPC selections",
+      "tr": "Ověřování stávajících výběrů NPC"
     },
     "App.Update.V207Selections.Title": {
       "en": "2.0.7 Update",
       "tr": "Aktualizace 2.0.7"
     },
     "App.Update.V211.Step": {
-      "en": "Caching SkyPatcher Templates...",
-      "tr": "Ukládání šablon SkyPatcher do cache..."
+      "en": "Caching SkyPatcher Templates",
+      "tr": "Ukládání šablon SkyPatcher do cache"
     },
     "App.Update.V213.RemovingStep": {
-      "en": "Updating to 2.1.3: Removing invalid NPCs...",
-      "tr": "Aktualizace na 2.1.3: odebírání neplatných NPC..."
+      "en": "Updating to 2.1.3: Removing invalid NPCs",
+      "tr": "Aktualizace na 2.1.3: odebírání neplatných NPC"
     },
     "App.Update.V213.Step": {
-      "en": "Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains...",
-      "tr": "Aktualizace na 2.1.3: odstraňování neplatných NPC se šablonou a řetězců šablon končících v leveled NPC..."
+      "en": "Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains",
+      "tr": "Aktualizace na 2.1.3: odstraňování neplatných NPC se šablonou a řetězců šablon končících v leveled NPC"
     },
     "App.Update.V213Backup.Message": {
       "en": "2.1.3 has updated its NPC loader to exclude non-humanoid template NPCs and NPCs whose template chain terminates in a Leveled NPC, which previously had been erroneously included in the NPC list. You have made a selection for the following NPCs which are slated for removal. Would you like to make a backup of your selections now so that if any of the removals are erroneous, you can restore them by re-importing your list?",
@@ -397,8 +397,8 @@
       "tr": "Chcete tyto výběry PONECHAT?"
     },
     "App.Update.V223.Step": {
-      "en": "Updating to 2.2.3: reconciling selections with the new NPC filter...",
-      "tr": "Aktualizace na 2.2.3: sladění výběrů s novým filtrem NPC..."
+      "en": "Updating to 2.2.3: reconciling selections with the new NPC filter",
+      "tr": "Aktualizace na 2.2.3: sladění výběrů s novým filtrem NPC"
     },
     "App.Update.V223.Title": {
       "en": "NPC Filter Updated in 2.2.3",
@@ -421,8 +421,8 @@
       "tr": "Zpět"
     },
     "Common.Browse": {
-      "en": "Browse...",
-      "tr": "Procházet..."
+      "en": "Browse",
+      "tr": "Procházet"
     },
     "Common.Cancel": {
       "en": "Cancel",
@@ -869,12 +869,12 @@
       "tr": "Chyba při ukládání souboru"
     },
     "Dialogs.EasyNpcTransfer.SaveExport.Title": {
-      "en": "Save EasyNPC / NEXT Profile As...",
-      "tr": "Uložit profil EasyNPC / NEXT jako..."
+      "en": "Save EasyNPC / NEXT Profile As",
+      "tr": "Uložit profil EasyNPC / NEXT jako"
     },
     "Dialogs.EasyNpcTransfer.SaveUpdated.Title": {
-      "en": "Save Updated EasyNPC / NEXT Profile As...",
-      "tr": "Uložit aktualizovaný profil EasyNPC / NEXT jako..."
+      "en": "Save Updated EasyNPC / NEXT Profile As",
+      "tr": "Uložit aktualizovaný profil EasyNPC / NEXT jako"
     },
     "Dialogs.EasyNpcTransfer.Saved.Message": {
       "en": "{0}\n{1}",
@@ -1205,8 +1205,8 @@
       "tr": "Analyzovat mastery – výsledky"
     },
     "Dialogs.MasterAnalysis.SaveCsv": {
-      "en": "Save CSV...",
-      "tr": "Uložit CSV..."
+      "en": "Save CSV",
+      "tr": "Uložit CSV"
     },
     "Dialogs.MasterAnalysis.SaveCsv.Filter": {
       "en": "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
@@ -3317,12 +3317,12 @@
       "tr": "Varování při inicializaci"
     },
     "Main.Splash.Initializing": {
-      "en": "Initializing...",
-      "tr": "Inicializace..."
+      "en": "Initializing",
+      "tr": "Inicializace"
     },
     "Main.Splash.PleaseWait": {
-      "en": "Please wait...",
-      "tr": "Čekejte prosím..."
+      "en": "Please wait",
+      "tr": "Čekejte prosím"
     },
     "Main.Splash.WindowTitle": {
       "en": "Initializing.",
@@ -3369,8 +3369,8 @@
       "tr": "Vítejte v NPC Plugin Chooser 2"
     },
     "Main.Welcome.Import": {
-      "en": "Import an existing Settings.json...",
-      "tr": "Importovat existující Settings.json..."
+      "en": "Import an existing Settings.json",
+      "tr": "Importovat existující Settings.json"
     },
     "Main.Welcome.Intro": {
       "en": "Before you can pick appearances, N.P.C.2 needs to know where your game, your mods and your mugshots are. The Setup Wizard walks you through each setting one page at a time and checks it for the problems users run into most often.",
@@ -4501,48 +4501,48 @@
       "tr": "Analýza assetů: {0}"
     },
     "Mods.Splash.CachingAssetContents": {
-      "en": "Caching asset contents...",
-      "tr": "Ukládání obsahu assetů do cache..."
+      "en": "Caching asset contents",
+      "tr": "Ukládání obsahu assetů do cache"
     },
     "Mods.Splash.Cleaning": {
-      "en": "Cleaning {0}...",
-      "tr": "Čištění {0}..."
+      "en": "Cleaning {0}",
+      "tr": "Čištění {0}"
     },
     "Mods.Splash.EnvironmentInvalid": {
       "en": "Mods Menu: InitializePopulation: Environment is not valid. Cannot accurately link plugins. You should only see this message if you launch this program and you don't have Skyrim SE/AE installed in your SteamApps directory. Go to your settings and point them at your correct Data folder and Game version.",
       "tr": "Mods Menu: InitializePopulation: Prostředí není platné. Pluginy nelze spolehlivě propojit. Tato zpráva by se měla zobrazit jen tehdy, pokud program spustíte a nemáte Skyrim SE/AE nainstalovaný ve složce SteamApps. Přejděte do nastavení a nasměrujte je na správnou složku Data a verzi hry."
     },
     "Mods.Splash.FinalizingAssetCache": {
-      "en": "Finalizing asset cache...",
-      "tr": "Dokončování cache assetů..."
+      "en": "Finalizing asset cache",
+      "tr": "Dokončování cache assetů"
     },
     "Mods.Splash.FinalizingModSettings": {
-      "en": "Finalizing mod settings...",
-      "tr": "Dokončování nastavení modů..."
+      "en": "Finalizing mod settings",
+      "tr": "Dokončování nastavení modů"
     },
     "Mods.Splash.ModSettingsPopulated": {
       "en": "Mod settings populated.",
       "tr": "Nastavení modů načtena."
     },
     "Mods.Splash.PrecacheAssetPaths": {
-      "en": "Pre-caching asset file paths...",
-      "tr": "Předběžné ukládání cest k souborům assetů do cache..."
+      "en": "Pre-caching asset file paths",
+      "tr": "Předběžné ukládání cest k souborům assetů do cache"
     },
     "Mods.Splash.PrecacheBsaPaths": {
-      "en": "Pre-caching BSA file paths...",
-      "tr": "Předběžné ukládání cest k souborům BSA do cache..."
+      "en": "Pre-caching BSA file paths",
+      "tr": "Předběžné ukládání cest k souborům BSA do cache"
     },
     "Mods.Splash.PreparingAnalysis": {
-      "en": "Preparing to analyze data for {0} Mods...",
-      "tr": "Příprava analýzy dat modů (počet: {0})..."
+      "en": "Preparing to analyze data for {0} Mods",
+      "tr": "Příprava analýzy dat modů (počet: {0})"
     },
     "Mods.Splash.ProcessingModSettings": {
-      "en": "Processing configured mod settings...",
-      "tr": "Zpracování nakonfigurovaných nastavení modů..."
+      "en": "Processing configured mod settings",
+      "tr": "Zpracování nakonfigurovaných nastavení modů"
     },
     "Mods.Splash.PruningFolders": {
-      "en": "Pruning stale corresponding folders for {0} new mod(s)...",
-      "tr": "Pročišťování zastaralých odpovídajících složek nových modů (počet: {0})..."
+      "en": "Pruning stale corresponding folders for {0} new mod(s)",
+      "tr": "Pročišťování zastaralých odpovídajících složek nových modů (počet: {0})"
     },
     "Mods.Splash.Refresh.BackingUp": {
       "en": "Backing up current settings...",
@@ -5537,8 +5537,8 @@
       "tr": "Pro vybrané NPC nebyly nalezeny žádné možnosti vzhledu."
     },
     "Npcs.Display.SelectAnNpc": {
-      "en": "Select an NPC...",
-      "tr": "Vyberte NPC..."
+      "en": "Select an NPC",
+      "tr": "Vyberte NPC"
     },
     "Npcs.Display.SelectAnNpcHint": {
       "en": "Select an NPC from the list on the left to see appearance options.",
@@ -5897,12 +5897,12 @@
       "tr": "Přidávání volných portrétů"
     },
     "Npcs.Init.AnalyzingNpcData": {
-      "en": "Analyzing NPC data...",
-      "tr": "Analýza dat NPC..."
+      "en": "Analyzing NPC data",
+      "tr": "Analýza dat NPC"
     },
     "Npcs.Init.BuildingTemplateIndex": {
-      "en": "Building template index...",
-      "tr": "Vytváření indexu šablon..."
+      "en": "Building template index",
+      "tr": "Vytváření indexu šablon"
     },
     "Npcs.Init.CreatingNpcList": {
       "en": "Creating NPC list",
@@ -5917,8 +5917,8 @@
       "tr": "Panel NPC: InitializeAsync: Prostředí není platné. Tuto zprávu byste měli vidět pouze tehdy, pokud program spustíte bez nainstalovaného Skyrimu SE/AE ve složce SteamApps. Otevřete nastavení a nastavte správnou složku Data a verzi hry."
     },
     "Npcs.Init.FinalizingNpcList": {
-      "en": "Finalizing NPC List...",
-      "tr": "Dokončování seznamu NPC..."
+      "en": "Finalizing NPC List",
+      "tr": "Dokončování seznamu NPC"
     },
     "Npcs.Init.FinishedScanningMugshots": {
       "en": "Finished scanning {0} Mugshots.",
@@ -5933,8 +5933,8 @@
       "tr": "Dohledávání záznamů NPC"
     },
     "Npcs.Init.ScanningMugshotDirectory": {
-      "en": "Scanning mugshot directory...",
-      "tr": "Skenování složky portrétů..."
+      "en": "Scanning mugshot directory",
+      "tr": "Skenování složky portrétů"
     },
     "Npcs.Init.ScanningMugshotFiles": {
       "en": "Scanning mugshot files: {0} / {1}",
@@ -9181,8 +9181,8 @@
       "tr": "Zálohovat nastavení NPC2"
     },
     "Settings.Backup.BackUpSettings.Label": {
-      "en": "Back Up Settings...",
-      "tr": "Zálohovat nastavení..."
+      "en": "Back Up Settings",
+      "tr": "Zálohovat nastavení"
     },
     "Settings.Backup.BackUpSettings.ToolTip": {
       "en": "Saves the current settings, then copies Settings.json to a file you choose.\n\nSettings.json holds all of N.P.C.2's state: paths, mod settings, NPC selections and groups. N.P.C.2 keeps the previous version as Settings.json.bak and falls back to it automatically if Settings.json can't be read; a backup here is a copy you control.",
@@ -9237,8 +9237,8 @@
       "tr": "Obnovení se nezdařilo"
     },
     "Settings.Backup.RestoreSettings.Label": {
-      "en": "Restore Settings...",
-      "tr": "Obnovit nastavení..."
+      "en": "Restore Settings",
+      "tr": "Obnovit nastavení"
     },
     "Settings.Backup.RestoreSettings.ToolTip": {
       "en": "Replaces all current settings with a backup file. N.P.C.2 closes afterwards; start it again to load the restored settings. The settings being replaced are kept as Settings.json.bak.",
@@ -9257,8 +9257,8 @@
       "tr": "Pouze určené NPC"
     },
     "Settings.ChangeColor.Label": {
-      "en": "Change...",
-      "tr": "Změnit..."
+      "en": "Change",
+      "tr": "Změnit"
     },
     "Settings.DiskSpace.FreeSpace": {
       "en": " ({0} free)",
@@ -9653,8 +9653,8 @@
       "tr": "Vaše pořadí načítání obsahuje pouze pluginy základní hry a Creation Clubu. Spusťte N.P.C.2 znovu přes správce modů a zkontrolujte, zda výše uvedená cesta k datům hry Skyrim odpovídá cestě nastavené ve správci modů."
     },
     "Settings.General.SetupWizard.Label": {
-      "en": "Setup Wizard...",
-      "tr": "Průvodce nastavením..."
+      "en": "Setup Wizard",
+      "tr": "Průvodce nastavením"
     },
     "Settings.General.SetupWizard.ToolTip": {
       "en": "Walk through the essential settings one page at a time, with checks for common setup problems.",
@@ -9905,8 +9905,8 @@
       "tr": "Vyberte složku modů (např. cestu ke složce mods v MO2)"
     },
     "Settings.ModImport.AddFolders.Label": {
-      "en": "Add Folder(s)...",
-      "tr": "Přidat složky..."
+      "en": "Add Folder(s)",
+      "tr": "Přidat složky"
     },
     "Settings.ModImport.AddFolders.ToolTip": {
       "en": "Select folder(s) to ignore during mod import.\n\nMods added here will be skipped during import. If a mod is already loaded, it will be removed.\nRemove a mod from this list to allow it to be imported again.",
@@ -11161,24 +11161,24 @@
       "tr": "Při inicializaci došlo k chybě: "
     },
     "Settings.Startup.InitializingNpcSelectionBar": {
-      "en": "Initializing NPC selection bar...",
-      "tr": "Inicializace panelu výběru NPC..."
+      "en": "Initializing NPC selection bar",
+      "tr": "Inicializace panelu výběru NPC"
     },
     "Settings.Startup.PopulatingModList": {
-      "en": "Populating mod list...",
-      "tr": "Plnění seznamu modů..."
+      "en": "Populating mod list",
+      "tr": "Plnění seznamu modů"
     },
     "Settings.Startup.Step1": {
-      "en": "Step 1 of {0}: Populating mod list...",
-      "tr": "Krok 1 z {0}: Plnění seznamu modů..."
+      "en": "Step 1 of {0}: Populating mod list",
+      "tr": "Krok 1 z {0}: Plnění seznamu modů"
     },
     "Settings.Startup.Step2": {
-      "en": "Step 2 of {0}: Initializing NPC selection bar...",
-      "tr": "Krok 2 z {0}: Inicializace panelu výběru NPC..."
+      "en": "Step 2 of {0}: Initializing NPC selection bar",
+      "tr": "Krok 2 z {0}: Inicializace panelu výběru NPC"
     },
     "Settings.Startup.Step3": {
-      "en": "Step 3 of {0}: Applying default settings...",
-      "tr": "Krok 3 z {0}: Použití výchozího nastavení..."
+      "en": "Step 3 of {0}: Applying default settings",
+      "tr": "Krok 3 z {0}: Použití výchozího nastavení"
     },
     "Settings.StatusReport.AutoEslIfy": {
       "en": "AutoEslIfy: {0}",
@@ -11497,8 +11497,8 @@
       "tr": "Nebyly nalezeny žádné problémy."
     },
     "Validate.Results.SaveCsv": {
-      "en": "Save CSV...",
-      "tr": "Uložit CSV..."
+      "en": "Save CSV",
+      "tr": "Uložit CSV"
     },
     "Validate.Results.SaveDialog.Filter": {
       "en": "CSV files (*.csv)|*.csv|All files (*.*)|*.*",

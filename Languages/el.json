@@ -105,16 +105,16 @@
       "tr": "Οδηγός ρύθμισης"
     },
     "App.Startup.BuildingContainer": {
-      "en": "Building DI container...",
-      "tr": "Δημιουργία κοντέινερ DI..."
+      "en": "Building DI container",
+      "tr": "Δημιουργία κοντέινερ DI"
     },
     "App.Startup.CheckingSettingUpdates": {
-      "en": "Checking for setting updates...",
-      "tr": "Έλεγχος για ενημερώσεις ρυθμίσεων..."
+      "en": "Checking for setting updates",
+      "tr": "Έλεγχος για ενημερώσεις ρυθμίσεων"
     },
     "App.Startup.ConfiguringTypeDescriptors": {
-      "en": "Configuring type descriptors...",
-      "tr": "Διαμόρφωση περιγραφέων τύπων..."
+      "en": "Configuring type descriptors",
+      "tr": "Διαμόρφωση περιγραφέων τύπων"
     },
     "App.Startup.CoreInitComplete": {
       "en": "Core initialization complete.",
@@ -125,64 +125,64 @@
       "tr": "Παρουσιάστηκε σφάλμα κατά την εκκίνηση: "
     },
     "App.Startup.Initializing": {
-      "en": "Initializing application...",
-      "tr": "Αρχικοποίηση εφαρμογής..."
+      "en": "Initializing application",
+      "tr": "Αρχικοποίηση εφαρμογής"
     },
     "App.Startup.InitializingReactiveUI": {
-      "en": "Initializing ReactiveUI and Splat...",
-      "tr": "Αρχικοποίηση ReactiveUI και Splat..."
+      "en": "Initializing ReactiveUI and Splat",
+      "tr": "Αρχικοποίηση ReactiveUI και Splat"
     },
     "App.Startup.InitializingServices": {
-      "en": "Initializing main application services...",
-      "tr": "Αρχικοποίηση κύριων υπηρεσιών εφαρμογής..."
+      "en": "Initializing main application services",
+      "tr": "Αρχικοποίηση κύριων υπηρεσιών εφαρμογής"
     },
     "App.Startup.Loaded": {
       "en": "Application loaded.",
       "tr": "Η εφαρμογή φορτώθηκε."
     },
     "App.Startup.LoadingMainWindow": {
-      "en": "Loading main window...",
-      "tr": "Φόρτωση κύριου παραθύρου..."
+      "en": "Loading main window",
+      "tr": "Φόρτωση κύριου παραθύρου"
     },
     "App.Startup.LoadingSettings": {
-      "en": "Loading settings model...",
-      "tr": "Φόρτωση μοντέλου ρυθμίσεων..."
+      "en": "Loading settings model",
+      "tr": "Φόρτωση μοντέλου ρυθμίσεων"
     },
     "App.Startup.MainWindowError": {
       "en": "Error resolving main window: {0}",
       "tr": "Σφάλμα κατά τη φόρτωση του κύριου παραθύρου: {0}"
     },
     "App.Startup.RegisteringCoreComponents": {
-      "en": "Registering core components...",
-      "tr": "Καταχώριση βασικών στοιχείων..."
+      "en": "Registering core components",
+      "tr": "Καταχώριση βασικών στοιχείων"
     },
     "App.Startup.RegisteringViewFactories": {
-      "en": "Registering View Factories with Splat...",
-      "tr": "Καταχώριση View Factories στο Splat..."
+      "en": "Registering View Factories with Splat",
+      "tr": "Καταχώριση View Factories στο Splat"
     },
     "App.Startup.RegisteringViewModels": {
-      "en": "Registering ViewModels...",
-      "tr": "Καταχώριση ViewModels..."
+      "en": "Registering ViewModels",
+      "tr": "Καταχώριση ViewModels"
     },
     "App.Startup.RegisteringViews": {
-      "en": "Registering Views with DI...",
-      "tr": "Καταχώριση Views στο DI..."
+      "en": "Registering Views with DI",
+      "tr": "Καταχώριση Views στο DI"
     },
     "App.Startup.RunningAuditScan": {
-      "en": "Running audit scan...",
-      "tr": "Εκτέλεση σάρωσης ελέγχου..."
+      "en": "Running audit scan",
+      "tr": "Εκτέλεση σάρωσης ελέγχου"
     },
     "App.Startup.RunningPatchVerification": {
-      "en": "Running patch verification...",
-      "tr": "Εκτέλεση επαλήθευσης patch..."
+      "en": "Running patch verification",
+      "tr": "Εκτέλεση επαλήθευσης patch"
     },
     "App.Startup.RunningRenderHarness": {
-      "en": "Running render harness...",
-      "tr": "Εκτέλεση δοκιμαστικής απόδοσης..."
+      "en": "Running render harness",
+      "tr": "Εκτέλεση δοκιμαστικής απόδοσης"
     },
     "App.Startup.SettingUpHttp": {
-      "en": "Setting up HTTP services...",
-      "tr": "Ρύθμιση υπηρεσιών HTTP..."
+      "en": "Setting up HTTP services",
+      "tr": "Ρύθμιση υπηρεσιών HTTP"
     },
     "App.Update.ArchiveAssets.Current": {
       "en": "You currently have {0:N0} extracted files using {1} of disk space in:",
@@ -201,8 +201,8 @@
       "tr": "Θέλετε να διαγραφούν αυτά τα αρχεία και να γίνει μετάβαση στη νέα προεπιλογή; Αν επιλέξετε Όχι, το NPC2 συνεχίζει να εξάγει αρχεία όπως πριν."
     },
     "App.Update.ArchiveAssets.Step": {
-      "en": "Updating to 2.2.6: deleting extracted renderer files...",
-      "tr": "Ενημέρωση στην 2.2.6: διαγραφή εξαγμένων αρχείων της μηχανής απόδοσης..."
+      "en": "Updating to 2.2.6: deleting extracted renderer files",
+      "tr": "Ενημέρωση στην 2.2.6: διαγραφή εξαγμένων αρχείων της μηχανής απόδοσης"
     },
     "App.Update.ArchiveAssets.SwitchBack": {
       "en": "You can switch back later under Mugshot Settings > \"Read archive files in memory\".",
@@ -273,8 +273,8 @@
       "tr": "Από την έκδοση 2.1.7, οι λήψεις του FaceFinder και τα αυτόματα πορτρέτα αποθηκεύονται σε δικούς τους φακέλους, αντί να μοιράζονται τον επιμελημένο φάκελο πορτρέτων που ορίσατε. Έτσι μπορείτε να εναλλάσσετε ανά NPC μεταξύ επιμελημένων εικόνων, εικόνων FaceFinder και αυτόματων εικόνων, χωρίς οι πηγές αυτές να αντικαθιστούν η μία την άλλη.\n\nΠροεπιλογές:\n  • Προσωρινή μνήμη FaceFinder → <φάκελος εγκατάστασης>\\FaceFinder Cache\n  • Αυτόματα πορτρέτα          → <φάκελος εγκατάστασης>\\AutoGen Mugshots\n  • Τα επιμελημένα πορτρέτα μένουν εκεί που τα ορίσατε.\n\nΘέλετε το NPC2 να μετακινήσει τώρα τα υπάρχοντα πορτρέτα FaceFinder και τα αυτόματα πορτρέτα από τον επιμελημένο φάκελο σε αυτές τις νέες θέσεις; (Συνιστάται)"
     },
     "App.Update.MugshotSplit.Step": {
-      "en": "Moving legacy FaceFinder and auto-generated mugshots to their new folders...",
-      "tr": "Μετακίνηση παλαιών πορτρέτων FaceFinder και αυτόματων πορτρέτων στους νέους φακέλους τους..."
+      "en": "Moving legacy FaceFinder and auto-generated mugshots to their new folders",
+      "tr": "Μετακίνηση παλαιών πορτρέτων FaceFinder και αυτόματων πορτρέτων στους νέους φακέλους τους"
     },
     "App.Update.MugshotSplit.Title": {
       "en": "2.1.7 Update: Mugshot Folder Split",
@@ -293,44 +293,44 @@
       "tr": "Σαρώθηκαν: {0}"
     },
     "App.Update.Progress.Scanning": {
-      "en": "Scanning {0}...",
-      "tr": "Σάρωση {0}..."
+      "en": "Scanning {0}",
+      "tr": "Σάρωση {0}"
     },
     "App.Update.Progress.UpdatingModEntry": {
-      "en": "Updating mod entry: {0}...",
-      "tr": "Ενημέρωση καταχώρισης mod: {0}..."
+      "en": "Updating mod entry: {0}",
+      "tr": "Ενημέρωση καταχώρισης mod: {0}"
     },
     "App.Update.Step.FromVersion": {
       "en": "Updating settings from version {0} to {1}",
       "tr": "Ενημέρωση ρυθμίσεων από την έκδοση {0} στην {1}"
     },
     "App.Update.Step.OverrideNeeds": {
-      "en": "Checking mods for edits their NPCs depend on...",
-      "tr": "Έλεγχος των mod για επεξεργασίες από τις οποίες εξαρτώνται τα NPC τους..."
+      "en": "Checking mods for edits their NPCs depend on",
+      "tr": "Έλεγχος των mod για επεξεργασίες από τις οποίες εξαρτώνται τα NPC τους"
     },
     "App.Update.Step.Reanalyzing": {
-      "en": "Re-analyzing '{0}'...",
-      "tr": "Νέα ανάλυση του '{0}'..."
+      "en": "Re-analyzing '{0}'",
+      "tr": "Νέα ανάλυση του '{0}'"
     },
     "App.Update.Step.V216Cleanup": {
-      "en": "Updating to 2.1.6: cleaning up resource-only plugins and stale folders...",
-      "tr": "Ενημέρωση στην 2.1.6: εκκαθάριση πρόσθετων μόνο πόρων και παρωχημένων φακέλων..."
+      "en": "Updating to 2.1.6: cleaning up resource-only plugins and stale folders",
+      "tr": "Ενημέρωση στην 2.1.6: εκκαθάριση πρόσθετων μόνο πόρων και παρωχημένων φακέλων"
     },
     "App.Update.Step.V217Corruption": {
-      "en": "Checking for mods left in a corrupted resource-only state...",
-      "tr": "Έλεγχος για mod που έμειναν σε κατεστραμμένη κατάσταση μόνο πόρων..."
+      "en": "Checking for mods left in a corrupted resource-only state",
+      "tr": "Έλεγχος για mod που έμειναν σε κατεστραμμένη κατάσταση μόνο πόρων"
     },
     "App.Update.Step.V222Overlaps": {
-      "en": "Updating to 2.2.2: scanning mods for base game asset overlaps...",
-      "tr": "Ενημέρωση στην 2.2.2: σάρωση των mod για επικαλύψεις με πόρους του βασικού παιχνιδιού..."
+      "en": "Updating to 2.2.2: scanning mods for base game asset overlaps",
+      "tr": "Ενημέρωση στην 2.2.2: σάρωση των mod για επικαλύψεις με πόρους του βασικού παιχνιδιού"
     },
     "App.Update.V204.Message": {
       "en": "In previous versions, the \"Include Outfits\" option was erroneously defaulted to \"Enabled\". \nChanging outfits on an existing save can be problematic because it causes NPCs with \nmodified outfits to unequip their clothes. \n\nIf you would like to disable this option, there is now a batch option in the Mods Menu \nto enable/disable outfits for all mods.",
       "tr": "Σε προηγούμενες εκδόσεις, η επιλογή «Συμπερίληψη ενδυμασιών» είχε κατά λάθος προεπιλογή «Ενεργό». \nΗ αλλαγή ενδυμασιών σε υπάρχουσα αποθήκευση μπορεί να δημιουργήσει προβλήματα, επειδή τα NPC με \nτροποποιημένες ενδυμασίες βγάζουν τα ρούχα τους. \n\nΑν θέλετε να απενεργοποιήσετε αυτή την επιλογή, υπάρχει πλέον μαζική επιλογή στο μενού Mod \nγια ενεργοποίηση/απενεργοποίηση ενδυμασιών για όλα τα mod."
     },
     "App.Update.V204.Step": {
-      "en": "Updating to 2.0.4: Scanning mods for injected records...",
-      "tr": "Ενημέρωση στην 2.0.4: σάρωση των mod για εγχυμένες εγγραφές..."
+      "en": "Updating to 2.0.4: Scanning mods for injected records",
+      "tr": "Ενημέρωση στην 2.0.4: σάρωση των mod για εγχυμένες εγγραφές"
     },
     "App.Update.V204.Title": {
       "en": "Updating to 2.0.4",
@@ -349,24 +349,24 @@
       "tr": "Προηγούμενες εκδόσεις του NPC Plugin Chooser επέτρεπαν την επιλογή εμφάνισης για NPC με μη έγκυρα πρότυπα μέσω της μαζικής ενέργειας «Επιλογή όλων από το mod». Αυτό μπορούσε να προκαλέσει λανθασμένη εμφάνιση στο παιχνίδι για αυτά τα NPC. Θέλετε να γίνει σάρωση και αυτόματη αναίρεση της επιλογής αυτών των NPC;"
     },
     "App.Update.V207Selections.Step": {
-      "en": "Validating existing NPC selections...",
-      "tr": "Έλεγχος των υπαρχουσών επιλογών NPC..."
+      "en": "Validating existing NPC selections",
+      "tr": "Έλεγχος των υπαρχουσών επιλογών NPC"
     },
     "App.Update.V207Selections.Title": {
       "en": "2.0.7 Update",
       "tr": "Ενημέρωση 2.0.7"
     },
     "App.Update.V211.Step": {
-      "en": "Caching SkyPatcher Templates...",
-      "tr": "Αποθήκευση προτύπων SkyPatcher στην προσωρινή μνήμη..."
+      "en": "Caching SkyPatcher Templates",
+      "tr": "Αποθήκευση προτύπων SkyPatcher στην προσωρινή μνήμη"
     },
     "App.Update.V213.RemovingStep": {
-      "en": "Updating to 2.1.3: Removing invalid NPCs...",
-      "tr": "Ενημέρωση στην 2.1.3: αφαίρεση μη έγκυρων NPC..."
+      "en": "Updating to 2.1.3: Removing invalid NPCs",
+      "tr": "Ενημέρωση στην 2.1.3: αφαίρεση μη έγκυρων NPC"
     },
     "App.Update.V213.Step": {
-      "en": "Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains...",
-      "tr": "Ενημέρωση στην 2.1.3: αφαίρεση μη έγκυρων NPC με πρότυπο και αλυσίδων προτύπων leveled NPC..."
+      "en": "Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains",
+      "tr": "Ενημέρωση στην 2.1.3: αφαίρεση μη έγκυρων NPC με πρότυπο και αλυσίδων προτύπων leveled NPC"
     },
     "App.Update.V213Backup.Message": {
       "en": "2.1.3 has updated its NPC loader to exclude non-humanoid template NPCs and NPCs whose template chain terminates in a Leveled NPC, which previously had been erroneously included in the NPC list. You have made a selection for the following NPCs which are slated for removal. Would you like to make a backup of your selections now so that if any of the removals are erroneous, you can restore them by re-importing your list?",
@@ -397,8 +397,8 @@
       "tr": "Θέλετε να ΔΙΑΤΗΡΗΣΕΤΕ αυτές τις επιλογές;"
     },
     "App.Update.V223.Step": {
-      "en": "Updating to 2.2.3: reconciling selections with the new NPC filter...",
-      "tr": "Ενημέρωση στην 2.2.3: εναρμόνιση των επιλογών με το νέο φίλτρο NPC..."
+      "en": "Updating to 2.2.3: reconciling selections with the new NPC filter",
+      "tr": "Ενημέρωση στην 2.2.3: εναρμόνιση των επιλογών με το νέο φίλτρο NPC"
     },
     "App.Update.V223.Title": {
       "en": "NPC Filter Updated in 2.2.3",
@@ -421,8 +421,8 @@
       "tr": "Πίσω"
     },
     "Common.Browse": {
-      "en": "Browse...",
-      "tr": "Περιήγηση..."
+      "en": "Browse",
+      "tr": "Περιήγηση"
     },
     "Common.Cancel": {
       "en": "Cancel",
@@ -869,12 +869,12 @@
       "tr": "Σφάλμα αποθήκευσης αρχείου"
     },
     "Dialogs.EasyNpcTransfer.SaveExport.Title": {
-      "en": "Save EasyNPC / NEXT Profile As...",
-      "tr": "Αποθήκευση προφίλ EasyNPC / NEXT ως..."
+      "en": "Save EasyNPC / NEXT Profile As",
+      "tr": "Αποθήκευση προφίλ EasyNPC / NEXT ως"
     },
     "Dialogs.EasyNpcTransfer.SaveUpdated.Title": {
-      "en": "Save Updated EasyNPC / NEXT Profile As...",
-      "tr": "Αποθήκευση ενημερωμένου προφίλ EasyNPC / NEXT ως..."
+      "en": "Save Updated EasyNPC / NEXT Profile As",
+      "tr": "Αποθήκευση ενημερωμένου προφίλ EasyNPC / NEXT ως"
     },
     "Dialogs.EasyNpcTransfer.Saved.Message": {
       "en": "{0}\n{1}",
@@ -1205,8 +1205,8 @@
       "tr": "Ανάλυση αρχείων master — Αποτελέσματα"
     },
     "Dialogs.MasterAnalysis.SaveCsv": {
-      "en": "Save CSV...",
-      "tr": "Αποθήκευση CSV..."
+      "en": "Save CSV",
+      "tr": "Αποθήκευση CSV"
     },
     "Dialogs.MasterAnalysis.SaveCsv.Filter": {
       "en": "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
@@ -3317,12 +3317,12 @@
       "tr": "Προειδοποίηση αρχικοποίησης"
     },
     "Main.Splash.Initializing": {
-      "en": "Initializing...",
-      "tr": "Αρχικοποίηση..."
+      "en": "Initializing",
+      "tr": "Αρχικοποίηση"
     },
     "Main.Splash.PleaseWait": {
-      "en": "Please wait...",
-      "tr": "Περιμένετε..."
+      "en": "Please wait",
+      "tr": "Περιμένετε"
     },
     "Main.Splash.WindowTitle": {
       "en": "Initializing.",
@@ -3369,8 +3369,8 @@
       "tr": "Καλώς ήρθατε στο NPC Plugin Chooser 2"
     },
     "Main.Welcome.Import": {
-      "en": "Import an existing Settings.json...",
-      "tr": "Εισαγωγή υπάρχοντος Settings.json..."
+      "en": "Import an existing Settings.json",
+      "tr": "Εισαγωγή υπάρχοντος Settings.json"
     },
     "Main.Welcome.Intro": {
       "en": "Before you can pick appearances, N.P.C.2 needs to know where your game, your mods and your mugshots are. The Setup Wizard walks you through each setting one page at a time and checks it for the problems users run into most often.",
@@ -4501,48 +4501,48 @@
       "tr": "Ανάλυση πόρων: {0}"
     },
     "Mods.Splash.CachingAssetContents": {
-      "en": "Caching asset contents...",
-      "tr": "Αποθήκευση περιεχομένων πόρων στην προσωρινή μνήμη..."
+      "en": "Caching asset contents",
+      "tr": "Αποθήκευση περιεχομένων πόρων στην προσωρινή μνήμη"
     },
     "Mods.Splash.Cleaning": {
-      "en": "Cleaning {0}...",
-      "tr": "Καθαρισμός {0}..."
+      "en": "Cleaning {0}",
+      "tr": "Καθαρισμός {0}"
     },
     "Mods.Splash.EnvironmentInvalid": {
       "en": "Mods Menu: InitializePopulation: Environment is not valid. Cannot accurately link plugins. You should only see this message if you launch this program and you don't have Skyrim SE/AE installed in your SteamApps directory. Go to your settings and point them at your correct Data folder and Game version.",
       "tr": "Μενού Mod: InitializePopulation: Το περιβάλλον δεν είναι έγκυρο. Δεν είναι δυνατή η ακριβής σύνδεση των πρόσθετων. Αυτό το μήνυμα θα πρέπει να εμφανίζεται μόνο αν εκκινήσετε το πρόγραμμα χωρίς να έχετε εγκατεστημένο το Skyrim SE/AE στον φάκελο SteamApps. Μεταβείτε στις ρυθμίσεις και ορίστε τον σωστό φάκελο Data και την έκδοση του παιχνιδιού."
     },
     "Mods.Splash.FinalizingAssetCache": {
-      "en": "Finalizing asset cache...",
-      "tr": "Ολοκλήρωση προσωρινής μνήμης πόρων..."
+      "en": "Finalizing asset cache",
+      "tr": "Ολοκλήρωση προσωρινής μνήμης πόρων"
     },
     "Mods.Splash.FinalizingModSettings": {
-      "en": "Finalizing mod settings...",
-      "tr": "Ολοκλήρωση ρυθμίσεων mod..."
+      "en": "Finalizing mod settings",
+      "tr": "Ολοκλήρωση ρυθμίσεων mod"
     },
     "Mods.Splash.ModSettingsPopulated": {
       "en": "Mod settings populated.",
       "tr": "Οι ρυθμίσεις mod συμπληρώθηκαν."
     },
     "Mods.Splash.PrecacheAssetPaths": {
-      "en": "Pre-caching asset file paths...",
-      "tr": "Προφόρτωση διαδρομών αρχείων πόρων στην προσωρινή μνήμη..."
+      "en": "Pre-caching asset file paths",
+      "tr": "Προφόρτωση διαδρομών αρχείων πόρων στην προσωρινή μνήμη"
     },
     "Mods.Splash.PrecacheBsaPaths": {
-      "en": "Pre-caching BSA file paths...",
-      "tr": "Προφόρτωση διαδρομών αρχείων BSA στην προσωρινή μνήμη..."
+      "en": "Pre-caching BSA file paths",
+      "tr": "Προφόρτωση διαδρομών αρχείων BSA στην προσωρινή μνήμη"
     },
     "Mods.Splash.PreparingAnalysis": {
-      "en": "Preparing to analyze data for {0} Mods...",
-      "tr": "Προετοιμασία ανάλυσης δεδομένων για mod: {0}..."
+      "en": "Preparing to analyze data for {0} Mods",
+      "tr": "Προετοιμασία ανάλυσης δεδομένων για mod: {0}"
     },
     "Mods.Splash.ProcessingModSettings": {
-      "en": "Processing configured mod settings...",
-      "tr": "Επεξεργασία ρυθμισμένων ρυθμίσεων mod..."
+      "en": "Processing configured mod settings",
+      "tr": "Επεξεργασία ρυθμισμένων ρυθμίσεων mod"
     },
     "Mods.Splash.PruningFolders": {
-      "en": "Pruning stale corresponding folders for {0} new mod(s)...",
-      "tr": "Αφαίρεση παρωχημένων αντίστοιχων φακέλων για νέα mod: {0}..."
+      "en": "Pruning stale corresponding folders for {0} new mod(s)",
+      "tr": "Αφαίρεση παρωχημένων αντίστοιχων φακέλων για νέα mod: {0}"
     },
     "Mods.Splash.Refresh.BackingUp": {
       "en": "Backing up current settings...",
@@ -5537,8 +5537,8 @@
       "tr": "Δεν βρέθηκαν επιλογές εμφάνισης για το επιλεγμένο NPC."
     },
     "Npcs.Display.SelectAnNpc": {
-      "en": "Select an NPC...",
-      "tr": "Επιλέξτε ένα NPC..."
+      "en": "Select an NPC",
+      "tr": "Επιλέξτε ένα NPC"
     },
     "Npcs.Display.SelectAnNpcHint": {
       "en": "Select an NPC from the list on the left to see appearance options.",
@@ -5897,12 +5897,12 @@
       "tr": "Προσθήκη μεμονωμένων πορτρέτων"
     },
     "Npcs.Init.AnalyzingNpcData": {
-      "en": "Analyzing NPC data...",
-      "tr": "Ανάλυση δεδομένων NPC..."
+      "en": "Analyzing NPC data",
+      "tr": "Ανάλυση δεδομένων NPC"
     },
     "Npcs.Init.BuildingTemplateIndex": {
-      "en": "Building template index...",
-      "tr": "Δημιουργία ευρετηρίου προτύπων..."
+      "en": "Building template index",
+      "tr": "Δημιουργία ευρετηρίου προτύπων"
     },
     "Npcs.Init.CreatingNpcList": {
       "en": "Creating NPC list",
@@ -5917,8 +5917,8 @@
       "tr": "NPC Bar: InitializeAsync: Το περιβάλλον δεν είναι έγκυρο. Αυτό το μήνυμα θα πρέπει να εμφανίζεται μόνο αν εκκινήσετε το πρόγραμμα χωρίς να έχετε εγκατεστημένο το Skyrim SE/AE στον φάκελο SteamApps. Μεταβείτε στις ρυθμίσεις και ορίστε τον σωστό φάκελο Data και την έκδοση του παιχνιδιού."
     },
     "Npcs.Init.FinalizingNpcList": {
-      "en": "Finalizing NPC List...",
-      "tr": "Ολοκλήρωση λίστας NPC..."
+      "en": "Finalizing NPC List",
+      "tr": "Ολοκλήρωση λίστας NPC"
     },
     "Npcs.Init.FinishedScanningMugshots": {
       "en": "Finished scanning {0} Mugshots.",
@@ -5933,8 +5933,8 @@
       "tr": "Εντοπισμός εγγραφών NPC"
     },
     "Npcs.Init.ScanningMugshotDirectory": {
-      "en": "Scanning mugshot directory...",
-      "tr": "Σάρωση φακέλου πορτρέτων..."
+      "en": "Scanning mugshot directory",
+      "tr": "Σάρωση φακέλου πορτρέτων"
     },
     "Npcs.Init.ScanningMugshotFiles": {
       "en": "Scanning mugshot files: {0} / {1}",
@@ -9181,8 +9181,8 @@
       "tr": "Αντίγραφο ασφαλείας ρυθμίσεων NPC2"
     },
     "Settings.Backup.BackUpSettings.Label": {
-      "en": "Back Up Settings...",
-      "tr": "Αντίγραφο ασφαλείας ρυθμίσεων..."
+      "en": "Back Up Settings",
+      "tr": "Αντίγραφο ασφαλείας ρυθμίσεων"
     },
     "Settings.Backup.BackUpSettings.ToolTip": {
       "en": "Saves the current settings, then copies Settings.json to a file you choose.\n\nSettings.json holds all of N.P.C.2's state: paths, mod settings, NPC selections and groups. N.P.C.2 keeps the previous version as Settings.json.bak and falls back to it automatically if Settings.json can't be read; a backup here is a copy you control.",
@@ -9237,8 +9237,8 @@
       "tr": "Αποτυχία επαναφοράς"
     },
     "Settings.Backup.RestoreSettings.Label": {
-      "en": "Restore Settings...",
-      "tr": "Επαναφορά ρυθμίσεων..."
+      "en": "Restore Settings",
+      "tr": "Επαναφορά ρυθμίσεων"
     },
     "Settings.Backup.RestoreSettings.ToolTip": {
       "en": "Replaces all current settings with a backup file. N.P.C.2 closes afterwards; start it again to load the restored settings. The settings being replaced are kept as Settings.json.bak.",
@@ -9257,8 +9257,8 @@
       "tr": "Μόνο συγκεκριμένα NPC"
     },
     "Settings.ChangeColor.Label": {
-      "en": "Change...",
-      "tr": "Αλλαγή..."
+      "en": "Change",
+      "tr": "Αλλαγή"
     },
     "Settings.DiskSpace.FreeSpace": {
       "en": " ({0} free)",
@@ -9653,8 +9653,8 @@
       "tr": "Η σειρά φόρτωσής σας περιέχει μόνο πρόσθετα του βασικού παιχνιδιού και του Creation Club. Εκκινήστε ξανά το N.P.C.2 μέσω του διαχειριστή mod σας και ελέγξτε ότι η παραπάνω Διαδρομή δεδομένων του Skyrim είναι ίδια με αυτήν που έχει οριστεί στις ρυθμίσεις του διαχειριστή mod σας."
     },
     "Settings.General.SetupWizard.Label": {
-      "en": "Setup Wizard...",
-      "tr": "Οδηγός ρύθμισης..."
+      "en": "Setup Wizard",
+      "tr": "Οδηγός ρύθμισης"
     },
     "Settings.General.SetupWizard.ToolTip": {
       "en": "Walk through the essential settings one page at a time, with checks for common setup problems.",
@@ -9905,8 +9905,8 @@
       "tr": "Επιλέξτε φάκελο mod (π.χ. τη διαδρομή mods του MO2)"
     },
     "Settings.ModImport.AddFolders.Label": {
-      "en": "Add Folder(s)...",
-      "tr": "Προσθήκη φακέλων..."
+      "en": "Add Folder(s)",
+      "tr": "Προσθήκη φακέλων"
     },
     "Settings.ModImport.AddFolders.ToolTip": {
       "en": "Select folder(s) to ignore during mod import.\n\nMods added here will be skipped during import. If a mod is already loaded, it will be removed.\nRemove a mod from this list to allow it to be imported again.",
@@ -11161,24 +11161,24 @@
       "tr": "Παρουσιάστηκε σφάλμα κατά την αρχικοποίηση: "
     },
     "Settings.Startup.InitializingNpcSelectionBar": {
-      "en": "Initializing NPC selection bar...",
-      "tr": "Αρχικοποίηση της γραμμής επιλογής NPC..."
+      "en": "Initializing NPC selection bar",
+      "tr": "Αρχικοποίηση της γραμμής επιλογής NPC"
     },
     "Settings.Startup.PopulatingModList": {
-      "en": "Populating mod list...",
-      "tr": "Συμπλήρωση της λίστας mod..."
+      "en": "Populating mod list",
+      "tr": "Συμπλήρωση της λίστας mod"
     },
     "Settings.Startup.Step1": {
-      "en": "Step 1 of {0}: Populating mod list...",
-      "tr": "Βήμα 1 από {0}: Συμπλήρωση της λίστας mod..."
+      "en": "Step 1 of {0}: Populating mod list",
+      "tr": "Βήμα 1 από {0}: Συμπλήρωση της λίστας mod"
     },
     "Settings.Startup.Step2": {
-      "en": "Step 2 of {0}: Initializing NPC selection bar...",
-      "tr": "Βήμα 2 από {0}: Αρχικοποίηση της γραμμής επιλογής NPC..."
+      "en": "Step 2 of {0}: Initializing NPC selection bar",
+      "tr": "Βήμα 2 από {0}: Αρχικοποίηση της γραμμής επιλογής NPC"
     },
     "Settings.Startup.Step3": {
-      "en": "Step 3 of {0}: Applying default settings...",
-      "tr": "Βήμα 3 από {0}: Εφαρμογή προεπιλεγμένων ρυθμίσεων..."
+      "en": "Step 3 of {0}: Applying default settings",
+      "tr": "Βήμα 3 από {0}: Εφαρμογή προεπιλεγμένων ρυθμίσεων"
     },
     "Settings.StatusReport.AutoEslIfy": {
       "en": "AutoEslIfy: {0}",
@@ -11497,8 +11497,8 @@
       "tr": "Δεν βρέθηκαν προβλήματα."
     },
     "Validate.Results.SaveCsv": {
-      "en": "Save CSV...",
-      "tr": "Αποθήκευση CSV..."
+      "en": "Save CSV",
+      "tr": "Αποθήκευση CSV"
     },
     "Validate.Results.SaveDialog.Filter": {
       "en": "CSV files (*.csv)|*.csv|All files (*.*)|*.*",

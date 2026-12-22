@@ -105,16 +105,16 @@
       "tr": "Майстер налаштування"
     },
     "App.Startup.BuildingContainer": {
-      "en": "Building DI container...",
-      "tr": "Створення DI-контейнера..."
+      "en": "Building DI container",
+      "tr": "Створення DI-контейнера"
     },
     "App.Startup.CheckingSettingUpdates": {
-      "en": "Checking for setting updates...",
-      "tr": "Перевірка оновлень налаштувань..."
+      "en": "Checking for setting updates",
+      "tr": "Перевірка оновлень налаштувань"
     },
     "App.Startup.ConfiguringTypeDescriptors": {
-      "en": "Configuring type descriptors...",
-      "tr": "Налаштування дескрипторів типів..."
+      "en": "Configuring type descriptors",
+      "tr": "Налаштування дескрипторів типів"
     },
     "App.Startup.CoreInitComplete": {
       "en": "Core initialization complete.",
@@ -125,64 +125,64 @@
       "tr": "Під час запуску сталася помилка: "
     },
     "App.Startup.Initializing": {
-      "en": "Initializing application...",
-      "tr": "Ініціалізація програми..."
+      "en": "Initializing application",
+      "tr": "Ініціалізація програми"
     },
     "App.Startup.InitializingReactiveUI": {
-      "en": "Initializing ReactiveUI and Splat...",
-      "tr": "Ініціалізація ReactiveUI і Splat..."
+      "en": "Initializing ReactiveUI and Splat",
+      "tr": "Ініціалізація ReactiveUI і Splat"
     },
     "App.Startup.InitializingServices": {
-      "en": "Initializing main application services...",
-      "tr": "Ініціалізація основних служб програми..."
+      "en": "Initializing main application services",
+      "tr": "Ініціалізація основних служб програми"
     },
     "App.Startup.Loaded": {
       "en": "Application loaded.",
       "tr": "Програму завантажено."
     },
     "App.Startup.LoadingMainWindow": {
-      "en": "Loading main window...",
-      "tr": "Завантаження головного вікна..."
+      "en": "Loading main window",
+      "tr": "Завантаження головного вікна"
     },
     "App.Startup.LoadingSettings": {
-      "en": "Loading settings model...",
-      "tr": "Завантаження моделі налаштувань..."
+      "en": "Loading settings model",
+      "tr": "Завантаження моделі налаштувань"
     },
     "App.Startup.MainWindowError": {
       "en": "Error resolving main window: {0}",
       "tr": "Помилка отримання головного вікна: {0}"
     },
     "App.Startup.RegisteringCoreComponents": {
-      "en": "Registering core components...",
-      "tr": "Реєстрація основних компонентів..."
+      "en": "Registering core components",
+      "tr": "Реєстрація основних компонентів"
     },
     "App.Startup.RegisteringViewFactories": {
-      "en": "Registering View Factories with Splat...",
-      "tr": "Реєстрація фабрик представлень у Splat..."
+      "en": "Registering View Factories with Splat",
+      "tr": "Реєстрація фабрик представлень у Splat"
     },
     "App.Startup.RegisteringViewModels": {
-      "en": "Registering ViewModels...",
-      "tr": "Реєстрація ViewModel..."
+      "en": "Registering ViewModels",
+      "tr": "Реєстрація ViewModel"
     },
     "App.Startup.RegisteringViews": {
-      "en": "Registering Views with DI...",
-      "tr": "Реєстрація представлень у DI..."
+      "en": "Registering Views with DI",
+      "tr": "Реєстрація представлень у DI"
     },
     "App.Startup.RunningAuditScan": {
-      "en": "Running audit scan...",
-      "tr": "Виконання перевірочного сканування..."
+      "en": "Running audit scan",
+      "tr": "Виконання перевірочного сканування"
     },
     "App.Startup.RunningPatchVerification": {
-      "en": "Running patch verification...",
-      "tr": "Перевірка патча..."
+      "en": "Running patch verification",
+      "tr": "Перевірка патча"
     },
     "App.Startup.RunningRenderHarness": {
-      "en": "Running render harness...",
-      "tr": "Запуск тестового рендерингу..."
+      "en": "Running render harness",
+      "tr": "Запуск тестового рендерингу"
     },
     "App.Startup.SettingUpHttp": {
-      "en": "Setting up HTTP services...",
-      "tr": "Налаштування HTTP-служб..."
+      "en": "Setting up HTTP services",
+      "tr": "Налаштування HTTP-служб"
     },
     "App.Update.ArchiveAssets.Current": {
       "en": "You currently have {0:N0} extracted files using {1} of disk space in:",
@@ -201,8 +201,8 @@
       "tr": "Видалити ці файли й перейти на новий режим за замовчуванням? Якщо виберете «Ні», NPC2 і далі розпаковуватиме файли, як раніше."
     },
     "App.Update.ArchiveAssets.Step": {
-      "en": "Updating to 2.2.6: deleting extracted renderer files...",
-      "tr": "Оновлення до 2.2.6: видалення розпакованих файлів рендерера..."
+      "en": "Updating to 2.2.6: deleting extracted renderer files",
+      "tr": "Оновлення до 2.2.6: видалення розпакованих файлів рендерера"
     },
     "App.Update.ArchiveAssets.SwitchBack": {
       "en": "You can switch back later under Mugshot Settings > \"Read archive files in memory\".",
@@ -273,8 +273,8 @@
       "tr": "Починаючи з 2.1.7, завантаження FaceFinder і автостворені портрети зберігаються в окремих папках, а не в папці портретів, яку ви налаштували й упорядковуєте. Так ви можете перемикатися між власними, FaceFinder і автоствореними зображеннями для кожного NPC, і ці джерела не перезаписують одне одного.\n\nЗа замовчуванням:\n  • Кеш FaceFinder → <папка встановлення>\\FaceFinder Cache\n  • Автостворені   → <папка встановлення>\\AutoGen Mugshots\n  • Власні портрети залишаються там, де ви їх розмістили.\n\nПеремістити наявні портрети FaceFinder і автостворені портрети з вашої папки в ці нові розташування зараз? (Рекомендовано)"
     },
     "App.Update.MugshotSplit.Step": {
-      "en": "Moving legacy FaceFinder and auto-generated mugshots to their new folders...",
-      "tr": "Переміщення старих портретів FaceFinder і автостворених портретів у нові папки..."
+      "en": "Moving legacy FaceFinder and auto-generated mugshots to their new folders",
+      "tr": "Переміщення старих портретів FaceFinder і автостворених портретів у нові папки"
     },
     "App.Update.MugshotSplit.Title": {
       "en": "2.1.7 Update: Mugshot Folder Split",
@@ -293,44 +293,44 @@
       "tr": "Проскановано: {0}"
     },
     "App.Update.Progress.Scanning": {
-      "en": "Scanning {0}...",
-      "tr": "Сканування {0}..."
+      "en": "Scanning {0}",
+      "tr": "Сканування {0}"
     },
     "App.Update.Progress.UpdatingModEntry": {
-      "en": "Updating mod entry: {0}...",
-      "tr": "Оновлення запису мода: {0}..."
+      "en": "Updating mod entry: {0}",
+      "tr": "Оновлення запису мода: {0}"
     },
     "App.Update.Step.FromVersion": {
       "en": "Updating settings from version {0} to {1}",
       "tr": "Оновлення налаштувань з версії {0} до {1}"
     },
     "App.Update.Step.OverrideNeeds": {
-      "en": "Checking mods for edits their NPCs depend on...",
-      "tr": "Пошук у модах змін, від яких залежать їхні NPC..."
+      "en": "Checking mods for edits their NPCs depend on",
+      "tr": "Пошук у модах змін, від яких залежать їхні NPC"
     },
     "App.Update.Step.Reanalyzing": {
-      "en": "Re-analyzing '{0}'...",
-      "tr": "Повторний аналіз '{0}'..."
+      "en": "Re-analyzing '{0}'",
+      "tr": "Повторний аналіз '{0}'"
     },
     "App.Update.Step.V216Cleanup": {
-      "en": "Updating to 2.1.6: cleaning up resource-only plugins and stale folders...",
-      "tr": "Оновлення до 2.1.6: очищення плагінів лише з ресурсами й застарілих папок..."
+      "en": "Updating to 2.1.6: cleaning up resource-only plugins and stale folders",
+      "tr": "Оновлення до 2.1.6: очищення плагінів лише з ресурсами й застарілих папок"
     },
     "App.Update.Step.V217Corruption": {
-      "en": "Checking for mods left in a corrupted resource-only state...",
-      "tr": "Пошук модів, що залишилися в пошкодженому стані «лише ресурси»..."
+      "en": "Checking for mods left in a corrupted resource-only state",
+      "tr": "Пошук модів, що залишилися в пошкодженому стані «лише ресурси»"
     },
     "App.Update.Step.V222Overlaps": {
-      "en": "Updating to 2.2.2: scanning mods for base game asset overlaps...",
-      "tr": "Оновлення до 2.2.2: пошук у модах ресурсів, що збігаються з ресурсами базової гри..."
+      "en": "Updating to 2.2.2: scanning mods for base game asset overlaps",
+      "tr": "Оновлення до 2.2.2: пошук у модах ресурсів, що збігаються з ресурсами базової гри"
     },
     "App.Update.V204.Message": {
       "en": "In previous versions, the \"Include Outfits\" option was erroneously defaulted to \"Enabled\". \nChanging outfits on an existing save can be problematic because it causes NPCs with \nmodified outfits to unequip their clothes. \n\nIf you would like to disable this option, there is now a batch option in the Mods Menu \nto enable/disable outfits for all mods.",
       "tr": "У попередніх версіях параметр «Включати комплекти одягу» помилково був за замовчуванням «Увімкнено». \nЗміна одягу в наявному збереженні може спричинити проблеми, оскільки NPC зі \nзміненим одягом знімають його. \n\nЯкщо ви хочете вимкнути цей параметр, тепер у меню модів є пакетна дія, \nщо вмикає/вимикає одяг для всіх модів."
     },
     "App.Update.V204.Step": {
-      "en": "Updating to 2.0.4: Scanning mods for injected records...",
-      "tr": "Оновлення до 2.0.4: пошук у модах впроваджених записів..."
+      "en": "Updating to 2.0.4: Scanning mods for injected records",
+      "tr": "Оновлення до 2.0.4: пошук у модах впроваджених записів"
     },
     "App.Update.V204.Title": {
       "en": "Updating to 2.0.4",
@@ -349,24 +349,24 @@
       "tr": "Попередні версії NPC Plugin Chooser дозволяли вибирати зовнішність для NPC з недійсними шаблонами за допомогою пакетної дії «Вибрати все з мода». Це могло призвести до зламаної зовнішності цих NPC у грі. Просканувати й автоматично скасувати вибір для цих NPC?"
     },
     "App.Update.V207Selections.Step": {
-      "en": "Validating existing NPC selections...",
-      "tr": "Перевірка наявних виборів NPC..."
+      "en": "Validating existing NPC selections",
+      "tr": "Перевірка наявних виборів NPC"
     },
     "App.Update.V207Selections.Title": {
       "en": "2.0.7 Update",
       "tr": "Оновлення 2.0.7"
     },
     "App.Update.V211.Step": {
-      "en": "Caching SkyPatcher Templates...",
-      "tr": "Кешування шаблонів SkyPatcher..."
+      "en": "Caching SkyPatcher Templates",
+      "tr": "Кешування шаблонів SkyPatcher"
     },
     "App.Update.V213.RemovingStep": {
-      "en": "Updating to 2.1.3: Removing invalid NPCs...",
-      "tr": "Оновлення до 2.1.3: видалення недійсних NPC..."
+      "en": "Updating to 2.1.3: Removing invalid NPCs",
+      "tr": "Оновлення до 2.1.3: видалення недійсних NPC"
     },
     "App.Update.V213.Step": {
-      "en": "Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains...",
-      "tr": "Оновлення до 2.1.3: вилучення недійсних NPC із шаблоном і ланцюжків шаблонів з рівневими NPC..."
+      "en": "Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains",
+      "tr": "Оновлення до 2.1.3: вилучення недійсних NPC із шаблоном і ланцюжків шаблонів з рівневими NPC"
     },
     "App.Update.V213Backup.Message": {
       "en": "2.1.3 has updated its NPC loader to exclude non-humanoid template NPCs and NPCs whose template chain terminates in a Leveled NPC, which previously had been erroneously included in the NPC list. You have made a selection for the following NPCs which are slated for removal. Would you like to make a backup of your selections now so that if any of the removals are erroneous, you can restore them by re-importing your list?",
@@ -397,8 +397,8 @@
       "tr": "ЗБЕРЕГТИ цей вибір?"
     },
     "App.Update.V223.Step": {
-      "en": "Updating to 2.2.3: reconciling selections with the new NPC filter...",
-      "tr": "Оновлення до 2.2.3: узгодження вибору з новим фільтром NPC..."
+      "en": "Updating to 2.2.3: reconciling selections with the new NPC filter",
+      "tr": "Оновлення до 2.2.3: узгодження вибору з новим фільтром NPC"
     },
     "App.Update.V223.Title": {
       "en": "NPC Filter Updated in 2.2.3",
@@ -421,8 +421,8 @@
       "tr": "Назад"
     },
     "Common.Browse": {
-      "en": "Browse...",
-      "tr": "Огляд..."
+      "en": "Browse",
+      "tr": "Огляд"
     },
     "Common.Cancel": {
       "en": "Cancel",
@@ -869,12 +869,12 @@
       "tr": "Помилка збереження файлу"
     },
     "Dialogs.EasyNpcTransfer.SaveExport.Title": {
-      "en": "Save EasyNPC / NEXT Profile As...",
-      "tr": "Зберегти профіль EasyNPC / NEXT як..."
+      "en": "Save EasyNPC / NEXT Profile As",
+      "tr": "Зберегти профіль EasyNPC / NEXT як"
     },
     "Dialogs.EasyNpcTransfer.SaveUpdated.Title": {
-      "en": "Save Updated EasyNPC / NEXT Profile As...",
-      "tr": "Зберегти оновлений профіль EasyNPC / NEXT як..."
+      "en": "Save Updated EasyNPC / NEXT Profile As",
+      "tr": "Зберегти оновлений профіль EasyNPC / NEXT як"
     },
     "Dialogs.EasyNpcTransfer.Saved.Message": {
       "en": "{0}\n{1}",
@@ -1205,8 +1205,8 @@
       "tr": "Аналіз майстер-файлів — результати"
     },
     "Dialogs.MasterAnalysis.SaveCsv": {
-      "en": "Save CSV...",
-      "tr": "Зберегти CSV..."
+      "en": "Save CSV",
+      "tr": "Зберегти CSV"
     },
     "Dialogs.MasterAnalysis.SaveCsv.Filter": {
       "en": "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
@@ -3317,12 +3317,12 @@
       "tr": "Попередження ініціалізації"
     },
     "Main.Splash.Initializing": {
-      "en": "Initializing...",
-      "tr": "Ініціалізація..."
+      "en": "Initializing",
+      "tr": "Ініціалізація"
     },
     "Main.Splash.PleaseWait": {
-      "en": "Please wait...",
-      "tr": "Зачекайте..."
+      "en": "Please wait",
+      "tr": "Зачекайте"
     },
     "Main.Splash.WindowTitle": {
       "en": "Initializing.",
@@ -3369,8 +3369,8 @@
       "tr": "Ласкаво просимо до NPC Plugin Chooser 2"
     },
     "Main.Welcome.Import": {
-      "en": "Import an existing Settings.json...",
-      "tr": "Імпортувати наявний Settings.json..."
+      "en": "Import an existing Settings.json",
+      "tr": "Імпортувати наявний Settings.json"
     },
     "Main.Welcome.Intro": {
       "en": "Before you can pick appearances, N.P.C.2 needs to know where your game, your mods and your mugshots are. The Setup Wizard walks you through each setting one page at a time and checks it for the problems users run into most often.",
@@ -4501,48 +4501,48 @@
       "tr": "Аналіз ресурсів: {0}"
     },
     "Mods.Splash.CachingAssetContents": {
-      "en": "Caching asset contents...",
-      "tr": "Кешування вмісту ресурсів..."
+      "en": "Caching asset contents",
+      "tr": "Кешування вмісту ресурсів"
     },
     "Mods.Splash.Cleaning": {
-      "en": "Cleaning {0}...",
-      "tr": "Очищення {0}..."
+      "en": "Cleaning {0}",
+      "tr": "Очищення {0}"
     },
     "Mods.Splash.EnvironmentInvalid": {
       "en": "Mods Menu: InitializePopulation: Environment is not valid. Cannot accurately link plugins. You should only see this message if you launch this program and you don't have Skyrim SE/AE installed in your SteamApps directory. Go to your settings and point them at your correct Data folder and Game version.",
       "tr": "Меню модів: InitializePopulation: середовище недійсне. Неможливо точно зв’язати плагіни. Це повідомлення має з’являтися, лише якщо ви запускаєте програму без Skyrim SE/AE, встановленого в папці SteamApps. Відкрийте налаштування й вкажіть правильну папку Data та версію гри."
     },
     "Mods.Splash.FinalizingAssetCache": {
-      "en": "Finalizing asset cache...",
-      "tr": "Завершення кешу ресурсів..."
+      "en": "Finalizing asset cache",
+      "tr": "Завершення кешу ресурсів"
     },
     "Mods.Splash.FinalizingModSettings": {
-      "en": "Finalizing mod settings...",
-      "tr": "Завершення налаштувань модів..."
+      "en": "Finalizing mod settings",
+      "tr": "Завершення налаштувань модів"
     },
     "Mods.Splash.ModSettingsPopulated": {
       "en": "Mod settings populated.",
       "tr": "Налаштування модів заповнено."
     },
     "Mods.Splash.PrecacheAssetPaths": {
-      "en": "Pre-caching asset file paths...",
-      "tr": "Попереднє кешування шляхів файлів ресурсів..."
+      "en": "Pre-caching asset file paths",
+      "tr": "Попереднє кешування шляхів файлів ресурсів"
     },
     "Mods.Splash.PrecacheBsaPaths": {
-      "en": "Pre-caching BSA file paths...",
-      "tr": "Попереднє кешування шляхів файлів BSA..."
+      "en": "Pre-caching BSA file paths",
+      "tr": "Попереднє кешування шляхів файлів BSA"
     },
     "Mods.Splash.PreparingAnalysis": {
-      "en": "Preparing to analyze data for {0} Mods...",
-      "tr": "Підготовка до аналізу даних модів: {0}..."
+      "en": "Preparing to analyze data for {0} Mods",
+      "tr": "Підготовка до аналізу даних модів: {0}"
     },
     "Mods.Splash.ProcessingModSettings": {
-      "en": "Processing configured mod settings...",
-      "tr": "Обробка налаштованих модів..."
+      "en": "Processing configured mod settings",
+      "tr": "Обробка налаштованих модів"
     },
     "Mods.Splash.PruningFolders": {
-      "en": "Pruning stale corresponding folders for {0} new mod(s)...",
-      "tr": "Очищення застарілих відповідних папок для нових модів: {0}..."
+      "en": "Pruning stale corresponding folders for {0} new mod(s)",
+      "tr": "Очищення застарілих відповідних папок для нових модів: {0}"
     },
     "Mods.Splash.Refresh.BackingUp": {
       "en": "Backing up current settings...",
@@ -5537,8 +5537,8 @@
       "tr": "Для вибраного NPC не знайдено варіантів зовнішності."
     },
     "Npcs.Display.SelectAnNpc": {
-      "en": "Select an NPC...",
-      "tr": "Виберіть NPC..."
+      "en": "Select an NPC",
+      "tr": "Виберіть NPC"
     },
     "Npcs.Display.SelectAnNpcHint": {
       "en": "Select an NPC from the list on the left to see appearance options.",
@@ -5897,12 +5897,12 @@
       "tr": "Додавання окремих портретів"
     },
     "Npcs.Init.AnalyzingNpcData": {
-      "en": "Analyzing NPC data...",
-      "tr": "Аналіз даних NPC..."
+      "en": "Analyzing NPC data",
+      "tr": "Аналіз даних NPC"
     },
     "Npcs.Init.BuildingTemplateIndex": {
-      "en": "Building template index...",
-      "tr": "Побудова індексу шаблонів..."
+      "en": "Building template index",
+      "tr": "Побудова індексу шаблонів"
     },
     "Npcs.Init.CreatingNpcList": {
       "en": "Creating NPC list",
@@ -5917,8 +5917,8 @@
       "tr": "Панель NPC: InitializeAsync: середовище недійсне. Це повідомлення має з’являтися, лише якщо ви запускаєте програму без Skyrim SE/AE, встановленого в папці SteamApps. Відкрийте налаштування й укажіть правильну папку Data та версію гри."
     },
     "Npcs.Init.FinalizingNpcList": {
-      "en": "Finalizing NPC List...",
-      "tr": "Завершення списку NPC..."
+      "en": "Finalizing NPC List",
+      "tr": "Завершення списку NPC"
     },
     "Npcs.Init.FinishedScanningMugshots": {
       "en": "Finished scanning {0} Mugshots.",
@@ -5933,8 +5933,8 @@
       "tr": "Пошук записів NPC"
     },
     "Npcs.Init.ScanningMugshotDirectory": {
-      "en": "Scanning mugshot directory...",
-      "tr": "Сканування папки портретів..."
+      "en": "Scanning mugshot directory",
+      "tr": "Сканування папки портретів"
     },
     "Npcs.Init.ScanningMugshotFiles": {
       "en": "Scanning mugshot files: {0} / {1}",
@@ -9181,8 +9181,8 @@
       "tr": "Резервна копія налаштувань NPC2"
     },
     "Settings.Backup.BackUpSettings.Label": {
-      "en": "Back Up Settings...",
-      "tr": "Створити резервну копію..."
+      "en": "Back Up Settings",
+      "tr": "Створити резервну копію"
     },
     "Settings.Backup.BackUpSettings.ToolTip": {
       "en": "Saves the current settings, then copies Settings.json to a file you choose.\n\nSettings.json holds all of N.P.C.2's state: paths, mod settings, NPC selections and groups. N.P.C.2 keeps the previous version as Settings.json.bak and falls back to it automatically if Settings.json can't be read; a backup here is a copy you control.",
@@ -9237,8 +9237,8 @@
       "tr": "Збій відновлення"
     },
     "Settings.Backup.RestoreSettings.Label": {
-      "en": "Restore Settings...",
-      "tr": "Відновити налаштування..."
+      "en": "Restore Settings",
+      "tr": "Відновити налаштування"
     },
     "Settings.Backup.RestoreSettings.ToolTip": {
       "en": "Replaces all current settings with a backup file. N.P.C.2 closes afterwards; start it again to load the restored settings. The settings being replaced are kept as Settings.json.bak.",
@@ -9257,8 +9257,8 @@
       "tr": "Лише вказані NPC"
     },
     "Settings.ChangeColor.Label": {
-      "en": "Change...",
-      "tr": "Змінити..."
+      "en": "Change",
+      "tr": "Змінити"
     },
     "Settings.DiskSpace.FreeSpace": {
       "en": " ({0} free)",
@@ -9653,8 +9653,8 @@
       "tr": "Ваш порядок завантаження містить лише плагіни базової гри та Creation Club. Перезапустіть N.P.C.2 через менеджер модів і перевірте, чи «Шлях до даних гри Skyrim» вище збігається з указаним у налаштуваннях менеджера модів."
     },
     "Settings.General.SetupWizard.Label": {
-      "en": "Setup Wizard...",
-      "tr": "Майстер налаштування..."
+      "en": "Setup Wizard",
+      "tr": "Майстер налаштування"
     },
     "Settings.General.SetupWizard.ToolTip": {
       "en": "Walk through the essential settings one page at a time, with checks for common setup problems.",
@@ -9905,8 +9905,8 @@
       "tr": "Виберіть папку модів (наприклад, папку mods у MO2)"
     },
     "Settings.ModImport.AddFolders.Label": {
-      "en": "Add Folder(s)...",
-      "tr": "Додати папки..."
+      "en": "Add Folder(s)",
+      "tr": "Додати папки"
     },
     "Settings.ModImport.AddFolders.ToolTip": {
       "en": "Select folder(s) to ignore during mod import.\n\nMods added here will be skipped during import. If a mod is already loaded, it will be removed.\nRemove a mod from this list to allow it to be imported again.",
@@ -11161,24 +11161,24 @@
       "tr": "Під час ініціалізації сталася помилка: "
     },
     "Settings.Startup.InitializingNpcSelectionBar": {
-      "en": "Initializing NPC selection bar...",
-      "tr": "Ініціалізація панелі вибору NPC..."
+      "en": "Initializing NPC selection bar",
+      "tr": "Ініціалізація панелі вибору NPC"
     },
     "Settings.Startup.PopulatingModList": {
-      "en": "Populating mod list...",
-      "tr": "Заповнення списку модів..."
+      "en": "Populating mod list",
+      "tr": "Заповнення списку модів"
     },
     "Settings.Startup.Step1": {
-      "en": "Step 1 of {0}: Populating mod list...",
-      "tr": "Крок 1 з {0}: заповнення списку модів..."
+      "en": "Step 1 of {0}: Populating mod list",
+      "tr": "Крок 1 з {0}: заповнення списку модів"
     },
     "Settings.Startup.Step2": {
-      "en": "Step 2 of {0}: Initializing NPC selection bar...",
-      "tr": "Крок 2 з {0}: ініціалізація панелі вибору NPC..."
+      "en": "Step 2 of {0}: Initializing NPC selection bar",
+      "tr": "Крок 2 з {0}: ініціалізація панелі вибору NPC"
     },
     "Settings.Startup.Step3": {
-      "en": "Step 3 of {0}: Applying default settings...",
-      "tr": "Крок 3 з {0}: застосування налаштувань за замовчуванням..."
+      "en": "Step 3 of {0}: Applying default settings",
+      "tr": "Крок 3 з {0}: застосування налаштувань за замовчуванням"
     },
     "Settings.StatusReport.AutoEslIfy": {
       "en": "AutoEslIfy: {0}",
@@ -11497,8 +11497,8 @@
       "tr": "Проблем не знайдено."
     },
     "Validate.Results.SaveCsv": {
-      "en": "Save CSV...",
-      "tr": "Зберегти CSV..."
+      "en": "Save CSV",
+      "tr": "Зберегти CSV"
     },
     "Validate.Results.SaveDialog.Filter": {
       "en": "CSV files (*.csv)|*.csv|All files (*.*)|*.*",

@@ -105,16 +105,16 @@
       "tr": "Kurulum sihirbazı"
     },
     "App.Startup.BuildingContainer": {
-      "en": "Building DI container...",
-      "tr": "DI kapsayıcısı oluşturuluyor..."
+      "en": "Building DI container",
+      "tr": "DI kapsayıcısı oluşturuluyor"
     },
     "App.Startup.CheckingSettingUpdates": {
-      "en": "Checking for setting updates...",
-      "tr": "Ayar güncellemeleri denetleniyor..."
+      "en": "Checking for setting updates",
+      "tr": "Ayar güncellemeleri denetleniyor"
     },
     "App.Startup.ConfiguringTypeDescriptors": {
-      "en": "Configuring type descriptors...",
-      "tr": "Tür tanımlayıcıları yapılandırılıyor..."
+      "en": "Configuring type descriptors",
+      "tr": "Tür tanımlayıcıları yapılandırılıyor"
     },
     "App.Startup.CoreInitComplete": {
       "en": "Core initialization complete.",
@@ -125,64 +125,64 @@
       "tr": "Başlatma sırasında bir hata oluştu: "
     },
     "App.Startup.Initializing": {
-      "en": "Initializing application...",
-      "tr": "Uygulama başlatılıyor..."
+      "en": "Initializing application",
+      "tr": "Uygulama başlatılıyor"
     },
     "App.Startup.InitializingReactiveUI": {
-      "en": "Initializing ReactiveUI and Splat...",
-      "tr": "ReactiveUI ve Splat başlatılıyor..."
+      "en": "Initializing ReactiveUI and Splat",
+      "tr": "ReactiveUI ve Splat başlatılıyor"
     },
     "App.Startup.InitializingServices": {
-      "en": "Initializing main application services...",
-      "tr": "Ana uygulama hizmetleri başlatılıyor..."
+      "en": "Initializing main application services",
+      "tr": "Ana uygulama hizmetleri başlatılıyor"
     },
     "App.Startup.Loaded": {
       "en": "Application loaded.",
       "tr": "Uygulama yüklendi."
     },
     "App.Startup.LoadingMainWindow": {
-      "en": "Loading main window...",
-      "tr": "Ana pencere yükleniyor..."
+      "en": "Loading main window",
+      "tr": "Ana pencere yükleniyor"
     },
     "App.Startup.LoadingSettings": {
-      "en": "Loading settings model...",
-      "tr": "Ayar modeli yükleniyor..."
+      "en": "Loading settings model",
+      "tr": "Ayar modeli yükleniyor"
     },
     "App.Startup.MainWindowError": {
       "en": "Error resolving main window: {0}",
       "tr": "HATA: ana pencere çözümlenemedi: {0}"
     },
     "App.Startup.RegisteringCoreComponents": {
-      "en": "Registering core components...",
-      "tr": "Çekirdek bileşenler kaydediliyor..."
+      "en": "Registering core components",
+      "tr": "Çekirdek bileşenler kaydediliyor"
     },
     "App.Startup.RegisteringViewFactories": {
-      "en": "Registering View Factories with Splat...",
-      "tr": "Görünüm fabrikaları Splat'e kaydediliyor..."
+      "en": "Registering View Factories with Splat",
+      "tr": "Görünüm fabrikaları Splat'e kaydediliyor"
     },
     "App.Startup.RegisteringViewModels": {
-      "en": "Registering ViewModels...",
-      "tr": "ViewModel'ler kaydediliyor..."
+      "en": "Registering ViewModels",
+      "tr": "ViewModel'ler kaydediliyor"
     },
     "App.Startup.RegisteringViews": {
-      "en": "Registering Views with DI...",
-      "tr": "Görünümler DI'ye kaydediliyor..."
+      "en": "Registering Views with DI",
+      "tr": "Görünümler DI'ye kaydediliyor"
     },
     "App.Startup.RunningAuditScan": {
-      "en": "Running audit scan...",
-      "tr": "Denetim taraması çalıştırılıyor..."
+      "en": "Running audit scan",
+      "tr": "Denetim taraması çalıştırılıyor"
     },
     "App.Startup.RunningPatchVerification": {
-      "en": "Running patch verification...",
-      "tr": "Yama doğrulaması çalıştırılıyor..."
+      "en": "Running patch verification",
+      "tr": "Yama doğrulaması çalıştırılıyor"
     },
     "App.Startup.RunningRenderHarness": {
-      "en": "Running render harness...",
-      "tr": "Render test düzeneği çalıştırılıyor..."
+      "en": "Running render harness",
+      "tr": "Render test düzeneği çalıştırılıyor"
     },
     "App.Startup.SettingUpHttp": {
-      "en": "Setting up HTTP services...",
-      "tr": "HTTP hizmetleri ayarlanıyor..."
+      "en": "Setting up HTTP services",
+      "tr": "HTTP hizmetleri ayarlanıyor"
     },
     "App.Update.ArchiveAssets.Current": {
       "en": "You currently have {0:N0} extracted files using {1} of disk space in:",
@@ -201,8 +201,8 @@
       "tr": "Bu dosyaları silip yeni varsayılana geçmek ister misiniz? Hayır'ı seçerseniz NPC2 dosyaları eskisi gibi çıkarmaya devam eder."
     },
     "App.Update.ArchiveAssets.Step": {
-      "en": "Updating to 2.2.6: deleting extracted renderer files...",
-      "tr": "2.2.6 sürümüne güncelleniyor: çıkarılmış render motoru dosyaları siliniyor..."
+      "en": "Updating to 2.2.6: deleting extracted renderer files",
+      "tr": "2.2.6 sürümüne güncelleniyor: çıkarılmış render motoru dosyaları siliniyor"
     },
     "App.Update.ArchiveAssets.SwitchBack": {
       "en": "You can switch back later under Mugshot Settings > \"Read archive files in memory\".",
@@ -273,8 +273,8 @@
       "tr": "2.1.7 sürümünden itibaren FaceFinder indirmeleri ve otomatik oluşturulan portreler, sizin ayarladığınız düzenlenmiş Portre klasörünü paylaşmak yerine kendi ayrı klasörlerinde tutulur. Böylece her NPC için düzenlenmiş, FaceFinder ve otomatik oluşturulan görüntüler arasında, bu kaynaklar birbirinin üzerine yazmadan geçiş yapabilirsiniz.\n\nVarsayılanlar:\n  • FaceFinder önbelleği → <kurulum klasörü>\\FaceFinder Cache\n  • Otomatik oluşturulan → <kurulum klasörü>\\AutoGen Mugshots\n  • Düzenlenmiş portreler ayarladığınız yerde kalır.\n\nNPC2'nin mevcut FaceFinder ve otomatik oluşturulan portrelerinizi düzenlenmiş klasörden bu yeni konumlara şimdi taşımasını ister misiniz? (Önerilir)"
     },
     "App.Update.MugshotSplit.Step": {
-      "en": "Moving legacy FaceFinder and auto-generated mugshots to their new folders...",
-      "tr": "Eski FaceFinder ve otomatik oluşturulan portreler yeni klasörlerine taşınıyor..."
+      "en": "Moving legacy FaceFinder and auto-generated mugshots to their new folders",
+      "tr": "Eski FaceFinder ve otomatik oluşturulan portreler yeni klasörlerine taşınıyor"
     },
     "App.Update.MugshotSplit.Title": {
       "en": "2.1.7 Update: Mugshot Folder Split",
@@ -293,44 +293,44 @@
       "tr": "Taranan: {0}"
     },
     "App.Update.Progress.Scanning": {
-      "en": "Scanning {0}...",
-      "tr": "Taranıyor: {0}..."
+      "en": "Scanning {0}",
+      "tr": "Taranıyor: {0}"
     },
     "App.Update.Progress.UpdatingModEntry": {
-      "en": "Updating mod entry: {0}...",
-      "tr": "Mod girdisi güncelleniyor: {0}..."
+      "en": "Updating mod entry: {0}",
+      "tr": "Mod girdisi güncelleniyor: {0}"
     },
     "App.Update.Step.FromVersion": {
       "en": "Updating settings from version {0} to {1}",
       "tr": "Ayarlar {0} sürümünden {1} sürümüne güncelleniyor"
     },
     "App.Update.Step.OverrideNeeds": {
-      "en": "Checking mods for edits their NPCs depend on...",
-      "tr": "Modlar, NPC'lerinin bağlı olduğu düzenlemeler açısından denetleniyor..."
+      "en": "Checking mods for edits their NPCs depend on",
+      "tr": "Modlar, NPC'lerinin bağlı olduğu düzenlemeler açısından denetleniyor"
     },
     "App.Update.Step.Reanalyzing": {
-      "en": "Re-analyzing '{0}'...",
-      "tr": "Yeniden analiz ediliyor: '{0}'..."
+      "en": "Re-analyzing '{0}'",
+      "tr": "Yeniden analiz ediliyor: '{0}'"
     },
     "App.Update.Step.V216Cleanup": {
-      "en": "Updating to 2.1.6: cleaning up resource-only plugins and stale folders...",
-      "tr": "2.1.6 sürümüne güncelleniyor: yalnızca kaynak içeren eklentiler ve eskimiş klasörler temizleniyor..."
+      "en": "Updating to 2.1.6: cleaning up resource-only plugins and stale folders",
+      "tr": "2.1.6 sürümüne güncelleniyor: yalnızca kaynak içeren eklentiler ve eskimiş klasörler temizleniyor"
     },
     "App.Update.Step.V217Corruption": {
-      "en": "Checking for mods left in a corrupted resource-only state...",
-      "tr": "Bozuk bir 'yalnızca kaynak' durumunda kalmış modlar denetleniyor..."
+      "en": "Checking for mods left in a corrupted resource-only state",
+      "tr": "Bozuk bir 'yalnızca kaynak' durumunda kalmış modlar denetleniyor"
     },
     "App.Update.Step.V222Overlaps": {
-      "en": "Updating to 2.2.2: scanning mods for base game asset overlaps...",
-      "tr": "2.2.2 sürümüne güncelleniyor: modlar temel oyun asset'leriyle çakışmalar açısından taranıyor..."
+      "en": "Updating to 2.2.2: scanning mods for base game asset overlaps",
+      "tr": "2.2.2 sürümüne güncelleniyor: modlar temel oyun asset'leriyle çakışmalar açısından taranıyor"
     },
     "App.Update.V204.Message": {
       "en": "In previous versions, the \"Include Outfits\" option was erroneously defaulted to \"Enabled\". \nChanging outfits on an existing save can be problematic because it causes NPCs with \nmodified outfits to unequip their clothes. \n\nIf you would like to disable this option, there is now a batch option in the Mods Menu \nto enable/disable outfits for all mods.",
       "tr": "Önceki sürümlerde \"Kıyafetleri dahil et\" seçeneği yanlışlıkla varsayılan olarak \"Etkin\" durumdaydı. \nMevcut bir kayıtta kıyafetleri değiştirmek sorun yaratabilir, çünkü kıyafeti değiştirilen \nNPC'lerin giysilerini çıkarmasına neden olur. \n\nBu seçeneği devre dışı bırakmak isterseniz, Modlar menüsünde artık tüm modlar için \nkıyafetleri etkinleştiren/devre dışı bırakan bir toplu işlem seçeneği var."
     },
     "App.Update.V204.Step": {
-      "en": "Updating to 2.0.4: Scanning mods for injected records...",
-      "tr": "2.0.4 sürümüne güncelleniyor: modlar enjekte edilmiş kayıtlar açısından taranıyor..."
+      "en": "Updating to 2.0.4: Scanning mods for injected records",
+      "tr": "2.0.4 sürümüne güncelleniyor: modlar enjekte edilmiş kayıtlar açısından taranıyor"
     },
     "App.Update.V204.Title": {
       "en": "Updating to 2.0.4",
@@ -349,24 +349,24 @@
       "tr": "NPC Plugin Chooser'ın önceki sürümleri, \"Moddan tümünü seç\" toplu işlemiyle geçersiz şablonlara sahip NPC'ler için görünüm seçmenize izin veriyordu. Bu, söz konusu NPC'lerin oyunda hatalı görünmesine yol açabilir. Bu NPC'leri tarayıp seçimlerini otomatik olarak kaldırmak ister misiniz?"
     },
     "App.Update.V207Selections.Step": {
-      "en": "Validating existing NPC selections...",
-      "tr": "Mevcut NPC seçimleri doğrulanıyor..."
+      "en": "Validating existing NPC selections",
+      "tr": "Mevcut NPC seçimleri doğrulanıyor"
     },
     "App.Update.V207Selections.Title": {
       "en": "2.0.7 Update",
       "tr": "2.0.7 güncellemesi"
     },
     "App.Update.V211.Step": {
-      "en": "Caching SkyPatcher Templates...",
-      "tr": "SkyPatcher şablonları önbelleğe alınıyor..."
+      "en": "Caching SkyPatcher Templates",
+      "tr": "SkyPatcher şablonları önbelleğe alınıyor"
     },
     "App.Update.V213.RemovingStep": {
-      "en": "Updating to 2.1.3: Removing invalid NPCs...",
-      "tr": "2.1.3 sürümüne güncelleniyor: geçersiz NPC'ler kaldırılıyor..."
+      "en": "Updating to 2.1.3: Removing invalid NPCs",
+      "tr": "2.1.3 sürümüne güncelleniyor: geçersiz NPC'ler kaldırılıyor"
     },
     "App.Update.V213.Step": {
-      "en": "Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains...",
-      "tr": "2.1.3 sürümüne güncelleniyor: geçersiz şablonlu NPC'ler ve leveled NPC şablon zincirleri ayıklanıyor..."
+      "en": "Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains",
+      "tr": "2.1.3 sürümüne güncelleniyor: geçersiz şablonlu NPC'ler ve leveled NPC şablon zincirleri ayıklanıyor"
     },
     "App.Update.V213Backup.Message": {
       "en": "2.1.3 has updated its NPC loader to exclude non-humanoid template NPCs and NPCs whose template chain terminates in a Leveled NPC, which previously had been erroneously included in the NPC list. You have made a selection for the following NPCs which are slated for removal. Would you like to make a backup of your selections now so that if any of the removals are erroneous, you can restore them by re-importing your list?",
@@ -397,8 +397,8 @@
       "tr": "Bu seçimleri KORUMAK ister misiniz?"
     },
     "App.Update.V223.Step": {
-      "en": "Updating to 2.2.3: reconciling selections with the new NPC filter...",
-      "tr": "2.2.3 sürümüne güncelleniyor: seçimler yeni NPC filtresiyle uzlaştırılıyor..."
+      "en": "Updating to 2.2.3: reconciling selections with the new NPC filter",
+      "tr": "2.2.3 sürümüne güncelleniyor: seçimler yeni NPC filtresiyle uzlaştırılıyor"
     },
     "App.Update.V223.Title": {
       "en": "NPC Filter Updated in 2.2.3",
@@ -421,8 +421,8 @@
       "tr": "Geri"
     },
     "Common.Browse": {
-      "en": "Browse...",
-      "tr": "Gözat..."
+      "en": "Browse",
+      "tr": "Gözat"
     },
     "Common.Cancel": {
       "en": "Cancel",
@@ -869,12 +869,12 @@
       "tr": "Dosya kaydetme hatası"
     },
     "Dialogs.EasyNpcTransfer.SaveExport.Title": {
-      "en": "Save EasyNPC / NEXT Profile As...",
-      "tr": "EasyNPC / NEXT profilini farklı kaydet..."
+      "en": "Save EasyNPC / NEXT Profile As",
+      "tr": "EasyNPC / NEXT profilini farklı kaydet"
     },
     "Dialogs.EasyNpcTransfer.SaveUpdated.Title": {
-      "en": "Save Updated EasyNPC / NEXT Profile As...",
-      "tr": "Güncellenen EasyNPC / NEXT profilini farklı kaydet..."
+      "en": "Save Updated EasyNPC / NEXT Profile As",
+      "tr": "Güncellenen EasyNPC / NEXT profilini farklı kaydet"
     },
     "Dialogs.EasyNpcTransfer.Saved.Message": {
       "en": "{0}\n{1}",
@@ -1205,8 +1205,8 @@
       "tr": "Master'ları analiz et — Sonuçlar"
     },
     "Dialogs.MasterAnalysis.SaveCsv": {
-      "en": "Save CSV...",
-      "tr": "CSV kaydet..."
+      "en": "Save CSV",
+      "tr": "CSV kaydet"
     },
     "Dialogs.MasterAnalysis.SaveCsv.Filter": {
       "en": "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
@@ -3317,12 +3317,12 @@
       "tr": "Başlatma uyarısı"
     },
     "Main.Splash.Initializing": {
-      "en": "Initializing...",
-      "tr": "Başlatılıyor..."
+      "en": "Initializing",
+      "tr": "Başlatılıyor"
     },
     "Main.Splash.PleaseWait": {
-      "en": "Please wait...",
-      "tr": "Lütfen bekleyin..."
+      "en": "Please wait",
+      "tr": "Lütfen bekleyin"
     },
     "Main.Splash.WindowTitle": {
       "en": "Initializing.",
@@ -3369,8 +3369,8 @@
       "tr": "NPC Plugin Chooser 2'ye hoş geldiniz"
     },
     "Main.Welcome.Import": {
-      "en": "Import an existing Settings.json...",
-      "tr": "Mevcut bir Settings.json dosyasını içe aktar..."
+      "en": "Import an existing Settings.json",
+      "tr": "Mevcut bir Settings.json dosyasını içe aktar"
     },
     "Main.Welcome.Intro": {
       "en": "Before you can pick appearances, N.P.C.2 needs to know where your game, your mods and your mugshots are. The Setup Wizard walks you through each setting one page at a time and checks it for the problems users run into most often.",
@@ -4501,48 +4501,48 @@
       "tr": "Asset'ler analiz ediliyor: {0}"
     },
     "Mods.Splash.CachingAssetContents": {
-      "en": "Caching asset contents...",
-      "tr": "Asset içerikleri önbelleğe alınıyor..."
+      "en": "Caching asset contents",
+      "tr": "Asset içerikleri önbelleğe alınıyor"
     },
     "Mods.Splash.Cleaning": {
-      "en": "Cleaning {0}...",
-      "tr": "{0} temizleniyor..."
+      "en": "Cleaning {0}",
+      "tr": "{0} temizleniyor"
     },
     "Mods.Splash.EnvironmentInvalid": {
       "en": "Mods Menu: InitializePopulation: Environment is not valid. Cannot accurately link plugins. You should only see this message if you launch this program and you don't have Skyrim SE/AE installed in your SteamApps directory. Go to your settings and point them at your correct Data folder and Game version.",
       "tr": "Modlar menüsü: InitializePopulation: Ortam geçerli değil. Eklentiler doğru şekilde bağlanamıyor. Bu mesajı yalnızca programı başlattığınızda SteamApps klasörünüzde Skyrim SE/AE yüklü değilse görmelisiniz. Ayarlara gidip doğru Data klasörünü ve oyun sürümünü belirtin."
     },
     "Mods.Splash.FinalizingAssetCache": {
-      "en": "Finalizing asset cache...",
-      "tr": "Asset önbelleği tamamlanıyor..."
+      "en": "Finalizing asset cache",
+      "tr": "Asset önbelleği tamamlanıyor"
     },
     "Mods.Splash.FinalizingModSettings": {
-      "en": "Finalizing mod settings...",
-      "tr": "Mod girişleri tamamlanıyor..."
+      "en": "Finalizing mod settings",
+      "tr": "Mod girişleri tamamlanıyor"
     },
     "Mods.Splash.ModSettingsPopulated": {
       "en": "Mod settings populated.",
       "tr": "Mod girişleri dolduruldu."
     },
     "Mods.Splash.PrecacheAssetPaths": {
-      "en": "Pre-caching asset file paths...",
-      "tr": "Asset dosya yolları önceden önbelleğe alınıyor..."
+      "en": "Pre-caching asset file paths",
+      "tr": "Asset dosya yolları önceden önbelleğe alınıyor"
     },
     "Mods.Splash.PrecacheBsaPaths": {
-      "en": "Pre-caching BSA file paths...",
-      "tr": "BSA dosya yolları önceden önbelleğe alınıyor..."
+      "en": "Pre-caching BSA file paths",
+      "tr": "BSA dosya yolları önceden önbelleğe alınıyor"
     },
     "Mods.Splash.PreparingAnalysis": {
-      "en": "Preparing to analyze data for {0} Mods...",
-      "tr": "{0} modun verileri analiz için hazırlanıyor..."
+      "en": "Preparing to analyze data for {0} Mods",
+      "tr": "{0} modun verileri analiz için hazırlanıyor"
     },
     "Mods.Splash.ProcessingModSettings": {
-      "en": "Processing configured mod settings...",
-      "tr": "Yapılandırılmış mod girişleri işleniyor..."
+      "en": "Processing configured mod settings",
+      "tr": "Yapılandırılmış mod girişleri işleniyor"
     },
     "Mods.Splash.PruningFolders": {
-      "en": "Pruning stale corresponding folders for {0} new mod(s)...",
-      "tr": "{0} yeni mod için eskimiş karşılık gelen klasörler temizleniyor..."
+      "en": "Pruning stale corresponding folders for {0} new mod(s)",
+      "tr": "{0} yeni mod için eskimiş karşılık gelen klasörler temizleniyor"
     },
     "Mods.Splash.Refresh.BackingUp": {
       "en": "Backing up current settings...",
@@ -5537,8 +5537,8 @@
       "tr": "Seçili NPC için görünüm seçeneği bulunamadı."
     },
     "Npcs.Display.SelectAnNpc": {
-      "en": "Select an NPC...",
-      "tr": "Bir NPC seçin..."
+      "en": "Select an NPC",
+      "tr": "Bir NPC seçin"
     },
     "Npcs.Display.SelectAnNpcHint": {
       "en": "Select an NPC from the list on the left to see appearance options.",
@@ -5897,12 +5897,12 @@
       "tr": "Loose portreler ekleniyor"
     },
     "Npcs.Init.AnalyzingNpcData": {
-      "en": "Analyzing NPC data...",
-      "tr": "NPC verileri analiz ediliyor..."
+      "en": "Analyzing NPC data",
+      "tr": "NPC verileri analiz ediliyor"
     },
     "Npcs.Init.BuildingTemplateIndex": {
-      "en": "Building template index...",
-      "tr": "Şablon dizini oluşturuluyor..."
+      "en": "Building template index",
+      "tr": "Şablon dizini oluşturuluyor"
     },
     "Npcs.Init.CreatingNpcList": {
       "en": "Creating NPC list",
@@ -5917,8 +5917,8 @@
       "tr": "NPC Bar: InitializeAsync: Ortam geçerli değil. Bu mesajı yalnızca programı başlattığınızda SteamApps dizininizde Skyrim SE/AE kurulu değilse görmelisiniz. Ayarlarınıza gidin ve onları doğru Data klasörünüze ve oyun sürümünüze yönlendirin."
     },
     "Npcs.Init.FinalizingNpcList": {
-      "en": "Finalizing NPC List...",
-      "tr": "NPC listesi tamamlanıyor..."
+      "en": "Finalizing NPC List",
+      "tr": "NPC listesi tamamlanıyor"
     },
     "Npcs.Init.FinishedScanningMugshots": {
       "en": "Finished scanning {0} Mugshots.",
@@ -5933,8 +5933,8 @@
       "tr": "NPC kayıtları çözümleniyor"
     },
     "Npcs.Init.ScanningMugshotDirectory": {
-      "en": "Scanning mugshot directory...",
-      "tr": "Portre dizini taranıyor..."
+      "en": "Scanning mugshot directory",
+      "tr": "Portre dizini taranıyor"
     },
     "Npcs.Init.ScanningMugshotFiles": {
       "en": "Scanning mugshot files: {0} / {1}",
@@ -9181,8 +9181,8 @@
       "tr": "NPC2 ayarlarını yedekle"
     },
     "Settings.Backup.BackUpSettings.Label": {
-      "en": "Back Up Settings...",
-      "tr": "Ayarları yedekle..."
+      "en": "Back Up Settings",
+      "tr": "Ayarları yedekle"
     },
     "Settings.Backup.BackUpSettings.ToolTip": {
       "en": "Saves the current settings, then copies Settings.json to a file you choose.\n\nSettings.json holds all of N.P.C.2's state: paths, mod settings, NPC selections and groups. N.P.C.2 keeps the previous version as Settings.json.bak and falls back to it automatically if Settings.json can't be read; a backup here is a copy you control.",
@@ -9237,8 +9237,8 @@
       "tr": "Geri yükleme başarısız"
     },
     "Settings.Backup.RestoreSettings.Label": {
-      "en": "Restore Settings...",
-      "tr": "Ayarları geri yükle..."
+      "en": "Restore Settings",
+      "tr": "Ayarları geri yükle"
     },
     "Settings.Backup.RestoreSettings.ToolTip": {
       "en": "Replaces all current settings with a backup file. N.P.C.2 closes afterwards; start it again to load the restored settings. The settings being replaced are kept as Settings.json.bak.",
@@ -9257,8 +9257,8 @@
       "tr": "Yalnızca belirli NPC'ler"
     },
     "Settings.ChangeColor.Label": {
-      "en": "Change...",
-      "tr": "Değiştir..."
+      "en": "Change",
+      "tr": "Değiştir"
     },
     "Settings.DiskSpace.FreeSpace": {
       "en": " ({0} free)",
@@ -9653,8 +9653,8 @@
       "tr": "Yükleme sıranız yalnızca temel oyun ve Creation Club eklentilerini içeriyor. N.P.C.2'yi mod yöneticiniz üzerinden yeniden başlatın ve yukarıdaki Skyrim oyun verisi yolunun mod yöneticinizin ayarlarındakiyle eşleştiğini kontrol edin."
     },
     "Settings.General.SetupWizard.Label": {
-      "en": "Setup Wizard...",
-      "tr": "Kurulum sihirbazı..."
+      "en": "Setup Wizard",
+      "tr": "Kurulum sihirbazı"
     },
     "Settings.General.SetupWizard.ToolTip": {
       "en": "Walk through the essential settings one page at a time, with checks for common setup problems.",
@@ -9905,8 +9905,8 @@
       "tr": "Mod klasörünü seçin (ör. MO2 mods yolu)"
     },
     "Settings.ModImport.AddFolders.Label": {
-      "en": "Add Folder(s)...",
-      "tr": "Klasör ekle..."
+      "en": "Add Folder(s)",
+      "tr": "Klasör ekle"
     },
     "Settings.ModImport.AddFolders.ToolTip": {
       "en": "Select folder(s) to ignore during mod import.\n\nMods added here will be skipped during import. If a mod is already loaded, it will be removed.\nRemove a mod from this list to allow it to be imported again.",
@@ -11161,24 +11161,24 @@
       "tr": "Başlatma sırasında bir hata oluştu: "
     },
     "Settings.Startup.InitializingNpcSelectionBar": {
-      "en": "Initializing NPC selection bar...",
-      "tr": "NPC seçim çubuğu başlatılıyor..."
+      "en": "Initializing NPC selection bar",
+      "tr": "NPC seçim çubuğu başlatılıyor"
     },
     "Settings.Startup.PopulatingModList": {
-      "en": "Populating mod list...",
-      "tr": "Mod listesi dolduruluyor..."
+      "en": "Populating mod list",
+      "tr": "Mod listesi dolduruluyor"
     },
     "Settings.Startup.Step1": {
-      "en": "Step 1 of {0}: Populating mod list...",
-      "tr": "Adım 1 / {0}: Mod listesi dolduruluyor..."
+      "en": "Step 1 of {0}: Populating mod list",
+      "tr": "Adım 1 / {0}: Mod listesi dolduruluyor"
     },
     "Settings.Startup.Step2": {
-      "en": "Step 2 of {0}: Initializing NPC selection bar...",
-      "tr": "Adım 2 / {0}: NPC seçim çubuğu başlatılıyor..."
+      "en": "Step 2 of {0}: Initializing NPC selection bar",
+      "tr": "Adım 2 / {0}: NPC seçim çubuğu başlatılıyor"
     },
     "Settings.Startup.Step3": {
-      "en": "Step 3 of {0}: Applying default settings...",
-      "tr": "Adım 3 / {0}: Varsayılan ayarlar uygulanıyor..."
+      "en": "Step 3 of {0}: Applying default settings",
+      "tr": "Adım 3 / {0}: Varsayılan ayarlar uygulanıyor"
     },
     "Settings.StatusReport.AutoEslIfy": {
       "en": "AutoEslIfy: {0}",
@@ -11497,8 +11497,8 @@
       "tr": "Sorun bulunmadı."
     },
     "Validate.Results.SaveCsv": {
-      "en": "Save CSV...",
-      "tr": "CSV kaydet..."
+      "en": "Save CSV",
+      "tr": "CSV kaydet"
     },
     "Validate.Results.SaveDialog.Filter": {
       "en": "CSV files (*.csv)|*.csv|All files (*.*)|*.*",

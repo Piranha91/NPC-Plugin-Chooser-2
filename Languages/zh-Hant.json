@@ -105,16 +105,16 @@
       "tr": "設定精靈"
     },
     "App.Startup.BuildingContainer": {
-      "en": "Building DI container...",
-      "tr": "正在建置 DI 容器..."
+      "en": "Building DI container",
+      "tr": "正在建置 DI 容器"
     },
     "App.Startup.CheckingSettingUpdates": {
-      "en": "Checking for setting updates...",
-      "tr": "正在檢查設定更新..."
+      "en": "Checking for setting updates",
+      "tr": "正在檢查設定更新"
     },
     "App.Startup.ConfiguringTypeDescriptors": {
-      "en": "Configuring type descriptors...",
-      "tr": "正在設定型別描述元..."
+      "en": "Configuring type descriptors",
+      "tr": "正在設定型別描述元"
     },
     "App.Startup.CoreInitComplete": {
       "en": "Core initialization complete.",
@@ -125,64 +125,64 @@
       "tr": "啟動時發生錯誤： "
     },
     "App.Startup.Initializing": {
-      "en": "Initializing application...",
-      "tr": "正在初始化應用程式..."
+      "en": "Initializing application",
+      "tr": "正在初始化應用程式"
     },
     "App.Startup.InitializingReactiveUI": {
-      "en": "Initializing ReactiveUI and Splat...",
-      "tr": "正在初始化 ReactiveUI 和 Splat..."
+      "en": "Initializing ReactiveUI and Splat",
+      "tr": "正在初始化 ReactiveUI 和 Splat"
     },
     "App.Startup.InitializingServices": {
-      "en": "Initializing main application services...",
-      "tr": "正在初始化主程式服務..."
+      "en": "Initializing main application services",
+      "tr": "正在初始化主程式服務"
     },
     "App.Startup.Loaded": {
       "en": "Application loaded.",
       "tr": "應用程式已載入。"
     },
     "App.Startup.LoadingMainWindow": {
-      "en": "Loading main window...",
-      "tr": "正在載入主視窗..."
+      "en": "Loading main window",
+      "tr": "正在載入主視窗"
     },
     "App.Startup.LoadingSettings": {
-      "en": "Loading settings model...",
-      "tr": "正在載入設定模型..."
+      "en": "Loading settings model",
+      "tr": "正在載入設定模型"
     },
     "App.Startup.MainWindowError": {
       "en": "Error resolving main window: {0}",
       "tr": "解析主視窗時發生錯誤：{0}"
     },
     "App.Startup.RegisteringCoreComponents": {
-      "en": "Registering core components...",
-      "tr": "正在註冊核心元件..."
+      "en": "Registering core components",
+      "tr": "正在註冊核心元件"
     },
     "App.Startup.RegisteringViewFactories": {
-      "en": "Registering View Factories with Splat...",
-      "tr": "正在向 Splat 註冊檢視工廠..."
+      "en": "Registering View Factories with Splat",
+      "tr": "正在向 Splat 註冊檢視工廠"
     },
     "App.Startup.RegisteringViewModels": {
-      "en": "Registering ViewModels...",
-      "tr": "正在註冊 ViewModel..."
+      "en": "Registering ViewModels",
+      "tr": "正在註冊 ViewModel"
     },
     "App.Startup.RegisteringViews": {
-      "en": "Registering Views with DI...",
-      "tr": "正在向 DI 註冊檢視..."
+      "en": "Registering Views with DI",
+      "tr": "正在向 DI 註冊檢視"
     },
     "App.Startup.RunningAuditScan": {
-      "en": "Running audit scan...",
-      "tr": "正在執行稽核掃描..."
+      "en": "Running audit scan",
+      "tr": "正在執行稽核掃描"
     },
     "App.Startup.RunningPatchVerification": {
-      "en": "Running patch verification...",
-      "tr": "正在執行補丁驗證..."
+      "en": "Running patch verification",
+      "tr": "正在執行補丁驗證"
     },
     "App.Startup.RunningRenderHarness": {
-      "en": "Running render harness...",
-      "tr": "正在執行渲染測試工具..."
+      "en": "Running render harness",
+      "tr": "正在執行渲染測試工具"
     },
     "App.Startup.SettingUpHttp": {
-      "en": "Setting up HTTP services...",
-      "tr": "正在設定 HTTP 服務..."
+      "en": "Setting up HTTP services",
+      "tr": "正在設定 HTTP 服務"
     },
     "App.Update.ArchiveAssets.Current": {
       "en": "You currently have {0:N0} extracted files using {1} of disk space in:",
@@ -201,8 +201,8 @@
       "tr": "是否刪除這些檔案並切換到新的預設方式？如果選擇「否」，NPC2 將像以前一樣繼續解壓縮檔案。"
     },
     "App.Update.ArchiveAssets.Step": {
-      "en": "Updating to 2.2.6: deleting extracted renderer files...",
-      "tr": "正在更新到 2.2.6：刪除已解壓縮的渲染器檔案..."
+      "en": "Updating to 2.2.6: deleting extracted renderer files",
+      "tr": "正在更新到 2.2.6：刪除已解壓縮的渲染器檔案"
     },
     "App.Update.ArchiveAssets.SwitchBack": {
       "en": "You can switch back later under Mugshot Settings > \"Read archive files in memory\".",
@@ -273,8 +273,8 @@
       "tr": "從 2.1.7 開始，FaceFinder 下載的頭像和自動產生的頭像各自存放在專用資料夾中，不再與你設定的精選頭像資料夾共用。這樣你就可以為每個 NPC 在精選、FaceFinder 和自動產生的影像之間切換，而這些來源不會互相覆蓋。\n\n預設位置：\n  • FaceFinder 快取 → <安裝目錄>\\FaceFinder Cache\n  • 自動產生     → <安裝目錄>\\AutoGen Mugshots\n  • 精選頭像保留在你設定的位置。\n\n是否現在讓 NPC2 把現有的 FaceFinder 頭像和自動產生的頭像從精選資料夾移動到這些新位置？（建議）"
     },
     "App.Update.MugshotSplit.Step": {
-      "en": "Moving legacy FaceFinder and auto-generated mugshots to their new folders...",
-      "tr": "正在將舊的 FaceFinder 頭像和自動產生的頭像移動到新資料夾..."
+      "en": "Moving legacy FaceFinder and auto-generated mugshots to their new folders",
+      "tr": "正在將舊的 FaceFinder 頭像和自動產生的頭像移動到新資料夾"
     },
     "App.Update.MugshotSplit.Title": {
       "en": "2.1.7 Update: Mugshot Folder Split",
@@ -293,44 +293,44 @@
       "tr": "已掃描：{0}"
     },
     "App.Update.Progress.Scanning": {
-      "en": "Scanning {0}...",
-      "tr": "正在掃描 {0}..."
+      "en": "Scanning {0}",
+      "tr": "正在掃描 {0}"
     },
     "App.Update.Progress.UpdatingModEntry": {
-      "en": "Updating mod entry: {0}...",
-      "tr": "正在更新模組項目：{0}..."
+      "en": "Updating mod entry: {0}",
+      "tr": "正在更新模組項目：{0}"
     },
     "App.Update.Step.FromVersion": {
       "en": "Updating settings from version {0} to {1}",
       "tr": "正在將設定從版本 {0} 更新到 {1}"
     },
     "App.Update.Step.OverrideNeeds": {
-      "en": "Checking mods for edits their NPCs depend on...",
-      "tr": "正在檢查模組中其 NPC 所依賴的編輯..."
+      "en": "Checking mods for edits their NPCs depend on",
+      "tr": "正在檢查模組中其 NPC 所依賴的編輯"
     },
     "App.Update.Step.Reanalyzing": {
-      "en": "Re-analyzing '{0}'...",
-      "tr": "正在重新分析「{0}」..."
+      "en": "Re-analyzing '{0}'",
+      "tr": "正在重新分析「{0}」"
     },
     "App.Update.Step.V216Cleanup": {
-      "en": "Updating to 2.1.6: cleaning up resource-only plugins and stale folders...",
-      "tr": "正在更新到 2.1.6：清理僅含資源的插件和過時的資料夾..."
+      "en": "Updating to 2.1.6: cleaning up resource-only plugins and stale folders",
+      "tr": "正在更新到 2.1.6：清理僅含資源的插件和過時的資料夾"
     },
     "App.Update.Step.V217Corruption": {
-      "en": "Checking for mods left in a corrupted resource-only state...",
-      "tr": "正在檢查處於損壞的「僅資源」狀態的模組..."
+      "en": "Checking for mods left in a corrupted resource-only state",
+      "tr": "正在檢查處於損壞的「僅資源」狀態的模組"
     },
     "App.Update.Step.V222Overlaps": {
-      "en": "Updating to 2.2.2: scanning mods for base game asset overlaps...",
-      "tr": "正在更新到 2.2.2：掃描模組與原版遊戲資源的重疊..."
+      "en": "Updating to 2.2.2: scanning mods for base game asset overlaps",
+      "tr": "正在更新到 2.2.2：掃描模組與原版遊戲資源的重疊"
     },
     "App.Update.V204.Message": {
       "en": "In previous versions, the \"Include Outfits\" option was erroneously defaulted to \"Enabled\". \nChanging outfits on an existing save can be problematic because it causes NPCs with \nmodified outfits to unequip their clothes. \n\nIf you would like to disable this option, there is now a batch option in the Mods Menu \nto enable/disable outfits for all mods.",
       "tr": "在以前的版本中，「包含服裝」選項被錯誤地預設為「啟用」。\n在現有存檔上更換服裝可能會出問題，因為這會導致服裝被修改的 NPC \n脫下他們的衣服。\n\n如果你想停用此選項，現在模組選單中有一個批次選項，\n可以為所有模組啟用/停用服裝。"
     },
     "App.Update.V204.Step": {
-      "en": "Updating to 2.0.4: Scanning mods for injected records...",
-      "tr": "正在更新到 2.0.4：掃描模組中的注入記錄..."
+      "en": "Updating to 2.0.4: Scanning mods for injected records",
+      "tr": "正在更新到 2.0.4：掃描模組中的注入記錄"
     },
     "App.Update.V204.Title": {
       "en": "Updating to 2.0.4",
@@ -349,24 +349,24 @@
       "tr": "以前版本的 NPC Plugin Chooser 允許你透過「從模組全選」批次操作為模板無效的 NPC 選擇外觀。這可能導致這些 NPC 在遊戲中外觀出錯。是否掃描並自動取消選擇這些 NPC？"
     },
     "App.Update.V207Selections.Step": {
-      "en": "Validating existing NPC selections...",
-      "tr": "正在驗證現有的 NPC 選擇..."
+      "en": "Validating existing NPC selections",
+      "tr": "正在驗證現有的 NPC 選擇"
     },
     "App.Update.V207Selections.Title": {
       "en": "2.0.7 Update",
       "tr": "2.0.7 更新"
     },
     "App.Update.V211.Step": {
-      "en": "Caching SkyPatcher Templates...",
-      "tr": "正在快取 SkyPatcher 模板..."
+      "en": "Caching SkyPatcher Templates",
+      "tr": "正在快取 SkyPatcher 模板"
     },
     "App.Update.V213.RemovingStep": {
-      "en": "Updating to 2.1.3: Removing invalid NPCs...",
-      "tr": "正在更新到 2.1.3：移除無效的 NPC..."
+      "en": "Updating to 2.1.3: Removing invalid NPCs",
+      "tr": "正在更新到 2.1.3：移除無效的 NPC"
     },
     "App.Update.V213.Step": {
-      "en": "Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains...",
-      "tr": "正在更新到 2.1.3：清理無效的使用模板的 NPC 以及指向等級 NPC 的模板鏈..."
+      "en": "Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains",
+      "tr": "正在更新到 2.1.3：清理無效的使用模板的 NPC 以及指向等級 NPC 的模板鏈"
     },
     "App.Update.V213Backup.Message": {
       "en": "2.1.3 has updated its NPC loader to exclude non-humanoid template NPCs and NPCs whose template chain terminates in a Leveled NPC, which previously had been erroneously included in the NPC list. You have made a selection for the following NPCs which are slated for removal. Would you like to make a backup of your selections now so that if any of the removals are erroneous, you can restore them by re-importing your list?",
@@ -397,8 +397,8 @@
       "tr": "是否「保留」這些選擇？"
     },
     "App.Update.V223.Step": {
-      "en": "Updating to 2.2.3: reconciling selections with the new NPC filter...",
-      "tr": "正在更新到 2.2.3：根據新的 NPC 篩選規則調整選擇..."
+      "en": "Updating to 2.2.3: reconciling selections with the new NPC filter",
+      "tr": "正在更新到 2.2.3：根據新的 NPC 篩選規則調整選擇"
     },
     "App.Update.V223.Title": {
       "en": "NPC Filter Updated in 2.2.3",
@@ -421,8 +421,8 @@
       "tr": "返回"
     },
     "Common.Browse": {
-      "en": "Browse...",
-      "tr": "瀏覽..."
+      "en": "Browse",
+      "tr": "瀏覽"
     },
     "Common.Cancel": {
       "en": "Cancel",
@@ -869,12 +869,12 @@
       "tr": "檔案儲存錯誤"
     },
     "Dialogs.EasyNpcTransfer.SaveExport.Title": {
-      "en": "Save EasyNPC / NEXT Profile As...",
-      "tr": "將 EasyNPC / NEXT 設定檔另存為..."
+      "en": "Save EasyNPC / NEXT Profile As",
+      "tr": "將 EasyNPC / NEXT 設定檔另存為"
     },
     "Dialogs.EasyNpcTransfer.SaveUpdated.Title": {
-      "en": "Save Updated EasyNPC / NEXT Profile As...",
-      "tr": "將更新後的 EasyNPC / NEXT 設定檔另存為..."
+      "en": "Save Updated EasyNPC / NEXT Profile As",
+      "tr": "將更新後的 EasyNPC / NEXT 設定檔另存為"
     },
     "Dialogs.EasyNpcTransfer.Saved.Message": {
       "en": "{0}\n{1}",
@@ -1205,8 +1205,8 @@
       "tr": "分析主檔案 — 結果"
     },
     "Dialogs.MasterAnalysis.SaveCsv": {
-      "en": "Save CSV...",
-      "tr": "儲存 CSV..."
+      "en": "Save CSV",
+      "tr": "儲存 CSV"
     },
     "Dialogs.MasterAnalysis.SaveCsv.Filter": {
       "en": "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
@@ -3317,12 +3317,12 @@
       "tr": "初始化警告"
     },
     "Main.Splash.Initializing": {
-      "en": "Initializing...",
-      "tr": "正在初始化..."
+      "en": "Initializing",
+      "tr": "正在初始化"
     },
     "Main.Splash.PleaseWait": {
-      "en": "Please wait...",
-      "tr": "請稍候..."
+      "en": "Please wait",
+      "tr": "請稍候"
     },
     "Main.Splash.WindowTitle": {
       "en": "Initializing.",
@@ -3369,8 +3369,8 @@
       "tr": "歡迎使用 NPC Plugin Chooser 2"
     },
     "Main.Welcome.Import": {
-      "en": "Import an existing Settings.json...",
-      "tr": "匯入現有的 Settings.json..."
+      "en": "Import an existing Settings.json",
+      "tr": "匯入現有的 Settings.json"
     },
     "Main.Welcome.Intro": {
       "en": "Before you can pick appearances, N.P.C.2 needs to know where your game, your mods and your mugshots are. The Setup Wizard walks you through each setting one page at a time and checks it for the problems users run into most often.",
@@ -4501,48 +4501,48 @@
       "tr": "正在分析資源：{0}"
     },
     "Mods.Splash.CachingAssetContents": {
-      "en": "Caching asset contents...",
-      "tr": "正在快取資源內容..."
+      "en": "Caching asset contents",
+      "tr": "正在快取資源內容"
     },
     "Mods.Splash.Cleaning": {
-      "en": "Cleaning {0}...",
-      "tr": "正在清理 {0}..."
+      "en": "Cleaning {0}",
+      "tr": "正在清理 {0}"
     },
     "Mods.Splash.EnvironmentInvalid": {
       "en": "Mods Menu: InitializePopulation: Environment is not valid. Cannot accurately link plugins. You should only see this message if you launch this program and you don't have Skyrim SE/AE installed in your SteamApps directory. Go to your settings and point them at your correct Data folder and Game version.",
       "tr": "模組選單：InitializePopulation：遊戲環境無效，無法準確關聯插件。只有在啟動本程式且你的 SteamApps 目錄中未安裝 Skyrim SE/AE 時，才應看到此訊息。請在設定中指定正確的 Data 資料夾和遊戲版本。"
     },
     "Mods.Splash.FinalizingAssetCache": {
-      "en": "Finalizing asset cache...",
-      "tr": "正在完成資源快取..."
+      "en": "Finalizing asset cache",
+      "tr": "正在完成資源快取"
     },
     "Mods.Splash.FinalizingModSettings": {
-      "en": "Finalizing mod settings...",
-      "tr": "正在完成模組設定..."
+      "en": "Finalizing mod settings",
+      "tr": "正在完成模組設定"
     },
     "Mods.Splash.ModSettingsPopulated": {
       "en": "Mod settings populated.",
       "tr": "模組設定已載入。"
     },
     "Mods.Splash.PrecacheAssetPaths": {
-      "en": "Pre-caching asset file paths...",
-      "tr": "正在預快取資源檔案路徑..."
+      "en": "Pre-caching asset file paths",
+      "tr": "正在預快取資源檔案路徑"
     },
     "Mods.Splash.PrecacheBsaPaths": {
-      "en": "Pre-caching BSA file paths...",
-      "tr": "正在預快取 BSA 檔案路徑..."
+      "en": "Pre-caching BSA file paths",
+      "tr": "正在預快取 BSA 檔案路徑"
     },
     "Mods.Splash.PreparingAnalysis": {
-      "en": "Preparing to analyze data for {0} Mods...",
-      "tr": "正在準備分析 {0} 個模組的資料..."
+      "en": "Preparing to analyze data for {0} Mods",
+      "tr": "正在準備分析 {0} 個模組的資料"
     },
     "Mods.Splash.ProcessingModSettings": {
-      "en": "Processing configured mod settings...",
-      "tr": "正在處理已設定的模組設定..."
+      "en": "Processing configured mod settings",
+      "tr": "正在處理已設定的模組設定"
     },
     "Mods.Splash.PruningFolders": {
-      "en": "Pruning stale corresponding folders for {0} new mod(s)...",
-      "tr": "正在為 {0} 個新模組清理過時的對應資料夾..."
+      "en": "Pruning stale corresponding folders for {0} new mod(s)",
+      "tr": "正在為 {0} 個新模組清理過時的對應資料夾"
     },
     "Mods.Splash.Refresh.BackingUp": {
       "en": "Backing up current settings...",
@@ -5537,8 +5537,8 @@
       "tr": "找不到所選 NPC 的外觀選項。"
     },
     "Npcs.Display.SelectAnNpc": {
-      "en": "Select an NPC...",
-      "tr": "選擇一個 NPC..."
+      "en": "Select an NPC",
+      "tr": "選擇一個 NPC"
     },
     "Npcs.Display.SelectAnNpcHint": {
       "en": "Select an NPC from the list on the left to see appearance options.",
@@ -5897,12 +5897,12 @@
       "tr": "正在新增散裝頭像"
     },
     "Npcs.Init.AnalyzingNpcData": {
-      "en": "Analyzing NPC data...",
-      "tr": "正在分析 NPC 資料..."
+      "en": "Analyzing NPC data",
+      "tr": "正在分析 NPC 資料"
     },
     "Npcs.Init.BuildingTemplateIndex": {
-      "en": "Building template index...",
-      "tr": "正在建立模板索引..."
+      "en": "Building template index",
+      "tr": "正在建立模板索引"
     },
     "Npcs.Init.CreatingNpcList": {
       "en": "Creating NPC list",
@@ -5917,8 +5917,8 @@
       "tr": "NPC Bar: InitializeAsync：遊戲環境無效。只有當你啟動本程式、而 SteamApps 目錄中沒有安裝 Skyrim SE/AE 時才會看到此訊息。請前往設定，指定正確的 Data 資料夾和遊戲版本。"
     },
     "Npcs.Init.FinalizingNpcList": {
-      "en": "Finalizing NPC List...",
-      "tr": "正在完成 NPC 清單..."
+      "en": "Finalizing NPC List",
+      "tr": "正在完成 NPC 清單"
     },
     "Npcs.Init.FinishedScanningMugshots": {
       "en": "Finished scanning {0} Mugshots.",
@@ -5933,8 +5933,8 @@
       "tr": "正在解析 NPC 記錄"
     },
     "Npcs.Init.ScanningMugshotDirectory": {
-      "en": "Scanning mugshot directory...",
-      "tr": "正在掃描頭像目錄..."
+      "en": "Scanning mugshot directory",
+      "tr": "正在掃描頭像目錄"
     },
     "Npcs.Init.ScanningMugshotFiles": {
       "en": "Scanning mugshot files: {0} / {1}",
@@ -9181,8 +9181,8 @@
       "tr": "備份 NPC2 設定"
     },
     "Settings.Backup.BackUpSettings.Label": {
-      "en": "Back Up Settings...",
-      "tr": "備份設定..."
+      "en": "Back Up Settings",
+      "tr": "備份設定"
     },
     "Settings.Backup.BackUpSettings.ToolTip": {
       "en": "Saves the current settings, then copies Settings.json to a file you choose.\n\nSettings.json holds all of N.P.C.2's state: paths, mod settings, NPC selections and groups. N.P.C.2 keeps the previous version as Settings.json.bak and falls back to it automatically if Settings.json can't be read; a backup here is a copy you control.",
@@ -9237,8 +9237,8 @@
       "tr": "還原失敗"
     },
     "Settings.Backup.RestoreSettings.Label": {
-      "en": "Restore Settings...",
-      "tr": "還原設定..."
+      "en": "Restore Settings",
+      "tr": "還原設定"
     },
     "Settings.Backup.RestoreSettings.ToolTip": {
       "en": "Replaces all current settings with a backup file. N.P.C.2 closes afterwards; start it again to load the restored settings. The settings being replaced are kept as Settings.json.bak.",
@@ -9257,8 +9257,8 @@
       "tr": "僅指定的 NPC"
     },
     "Settings.ChangeColor.Label": {
-      "en": "Change...",
-      "tr": "更改..."
+      "en": "Change",
+      "tr": "更改"
     },
     "Settings.DiskSpace.FreeSpace": {
       "en": " ({0} free)",
@@ -9653,8 +9653,8 @@
       "tr": "你的載入順序中只有本體遊戲和 Creation Club 插件。請透過你的模組管理器重新啟動 N.P.C.2，並檢查上方的 Skyrim 遊戲 Data 路徑是否與模組管理器設定中的一致。"
     },
     "Settings.General.SetupWizard.Label": {
-      "en": "Setup Wizard...",
-      "tr": "設定精靈..."
+      "en": "Setup Wizard",
+      "tr": "設定精靈"
     },
     "Settings.General.SetupWizard.ToolTip": {
       "en": "Walk through the essential settings one page at a time, with checks for common setup problems.",
@@ -9905,8 +9905,8 @@
       "tr": "選擇模組資料夾（例如 MO2 的 mods 路徑）"
     },
     "Settings.ModImport.AddFolders.Label": {
-      "en": "Add Folder(s)...",
-      "tr": "新增資料夾..."
+      "en": "Add Folder(s)",
+      "tr": "新增資料夾"
     },
     "Settings.ModImport.AddFolders.ToolTip": {
       "en": "Select folder(s) to ignore during mod import.\n\nMods added here will be skipped during import. If a mod is already loaded, it will be removed.\nRemove a mod from this list to allow it to be imported again.",
@@ -11161,24 +11161,24 @@
       "tr": "初始化時發生錯誤： "
     },
     "Settings.Startup.InitializingNpcSelectionBar": {
-      "en": "Initializing NPC selection bar...",
-      "tr": "正在初始化 NPC 選擇欄..."
+      "en": "Initializing NPC selection bar",
+      "tr": "正在初始化 NPC 選擇欄"
     },
     "Settings.Startup.PopulatingModList": {
-      "en": "Populating mod list...",
-      "tr": "正在載入模組清單..."
+      "en": "Populating mod list",
+      "tr": "正在載入模組清單"
     },
     "Settings.Startup.Step1": {
-      "en": "Step 1 of {0}: Populating mod list...",
-      "tr": "第 1 步，共 {0} 步：正在載入模組清單..."
+      "en": "Step 1 of {0}: Populating mod list",
+      "tr": "第 1 步，共 {0} 步：正在載入模組清單"
     },
     "Settings.Startup.Step2": {
-      "en": "Step 2 of {0}: Initializing NPC selection bar...",
-      "tr": "第 2 步，共 {0} 步：正在初始化 NPC 選擇欄..."
+      "en": "Step 2 of {0}: Initializing NPC selection bar",
+      "tr": "第 2 步，共 {0} 步：正在初始化 NPC 選擇欄"
     },
     "Settings.Startup.Step3": {
-      "en": "Step 3 of {0}: Applying default settings...",
-      "tr": "第 3 步，共 {0} 步：正在套用預設設定..."
+      "en": "Step 3 of {0}: Applying default settings",
+      "tr": "第 3 步，共 {0} 步：正在套用預設設定"
     },
     "Settings.StatusReport.AutoEslIfy": {
       "en": "AutoEslIfy: {0}",
@@ -11497,8 +11497,8 @@
       "tr": "未發現問題。"
     },
     "Validate.Results.SaveCsv": {
-      "en": "Save CSV...",
-      "tr": "儲存 CSV..."
+      "en": "Save CSV",
+      "tr": "儲存 CSV"
     },
     "Validate.Results.SaveDialog.Filter": {
       "en": "CSV files (*.csv)|*.csv|All files (*.*)|*.*",

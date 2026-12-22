@@ -105,16 +105,16 @@
       "tr": "Beállítási varázsló"
     },
     "App.Startup.BuildingContainer": {
-      "en": "Building DI container...",
-      "tr": "DI-konténer felépítése..."
+      "en": "Building DI container",
+      "tr": "DI-konténer felépítése"
     },
     "App.Startup.CheckingSettingUpdates": {
-      "en": "Checking for setting updates...",
-      "tr": "Beállításfrissítések keresése..."
+      "en": "Checking for setting updates",
+      "tr": "Beállításfrissítések keresése"
     },
     "App.Startup.ConfiguringTypeDescriptors": {
-      "en": "Configuring type descriptors...",
-      "tr": "Típusleírók konfigurálása..."
+      "en": "Configuring type descriptors",
+      "tr": "Típusleírók konfigurálása"
     },
     "App.Startup.CoreInitComplete": {
       "en": "Core initialization complete.",
@@ -125,64 +125,64 @@
       "tr": "Hiba történt az indításkor: "
     },
     "App.Startup.Initializing": {
-      "en": "Initializing application...",
-      "tr": "Az alkalmazás inicializálása..."
+      "en": "Initializing application",
+      "tr": "Az alkalmazás inicializálása"
     },
     "App.Startup.InitializingReactiveUI": {
-      "en": "Initializing ReactiveUI and Splat...",
-      "tr": "A ReactiveUI és a Splat inicializálása..."
+      "en": "Initializing ReactiveUI and Splat",
+      "tr": "A ReactiveUI és a Splat inicializálása"
     },
     "App.Startup.InitializingServices": {
-      "en": "Initializing main application services...",
-      "tr": "Az alkalmazás fő szolgáltatásainak inicializálása..."
+      "en": "Initializing main application services",
+      "tr": "Az alkalmazás fő szolgáltatásainak inicializálása"
     },
     "App.Startup.Loaded": {
       "en": "Application loaded.",
       "tr": "Az alkalmazás betöltődött."
     },
     "App.Startup.LoadingMainWindow": {
-      "en": "Loading main window...",
-      "tr": "A főablak betöltése..."
+      "en": "Loading main window",
+      "tr": "A főablak betöltése"
     },
     "App.Startup.LoadingSettings": {
-      "en": "Loading settings model...",
-      "tr": "A beállításmodell betöltése..."
+      "en": "Loading settings model",
+      "tr": "A beállításmodell betöltése"
     },
     "App.Startup.MainWindowError": {
       "en": "Error resolving main window: {0}",
       "tr": "Hiba a főablak feloldásakor: {0}"
     },
     "App.Startup.RegisteringCoreComponents": {
-      "en": "Registering core components...",
-      "tr": "Alapkomponensek regisztrálása..."
+      "en": "Registering core components",
+      "tr": "Alapkomponensek regisztrálása"
     },
     "App.Startup.RegisteringViewFactories": {
-      "en": "Registering View Factories with Splat...",
-      "tr": "Nézetgyárak regisztrálása a Splatban..."
+      "en": "Registering View Factories with Splat",
+      "tr": "Nézetgyárak regisztrálása a Splatban"
     },
     "App.Startup.RegisteringViewModels": {
-      "en": "Registering ViewModels...",
-      "tr": "ViewModelek regisztrálása..."
+      "en": "Registering ViewModels",
+      "tr": "ViewModelek regisztrálása"
     },
     "App.Startup.RegisteringViews": {
-      "en": "Registering Views with DI...",
-      "tr": "Nézetek regisztrálása a DI-ban..."
+      "en": "Registering Views with DI",
+      "tr": "Nézetek regisztrálása a DI-ban"
     },
     "App.Startup.RunningAuditScan": {
-      "en": "Running audit scan...",
-      "tr": "Auditvizsgálat futtatása..."
+      "en": "Running audit scan",
+      "tr": "Auditvizsgálat futtatása"
     },
     "App.Startup.RunningPatchVerification": {
-      "en": "Running patch verification...",
-      "tr": "Patch-ellenőrzés futtatása..."
+      "en": "Running patch verification",
+      "tr": "Patch-ellenőrzés futtatása"
     },
     "App.Startup.RunningRenderHarness": {
-      "en": "Running render harness...",
-      "tr": "Renderelési tesztkörnyezet futtatása..."
+      "en": "Running render harness",
+      "tr": "Renderelési tesztkörnyezet futtatása"
     },
     "App.Startup.SettingUpHttp": {
-      "en": "Setting up HTTP services...",
-      "tr": "HTTP-szolgáltatások beállítása..."
+      "en": "Setting up HTTP services",
+      "tr": "HTTP-szolgáltatások beállítása"
     },
     "App.Update.ArchiveAssets.Current": {
       "en": "You currently have {0:N0} extracted files using {1} of disk space in:",
@@ -201,8 +201,8 @@
       "tr": "Törli ezeket a fájlokat, és átvált az új alapértelmezésre? Ha a Nem lehetőséget választja, az NPC2 a korábbiak szerint továbbra is kibontja a fájlokat."
     },
     "App.Update.ArchiveAssets.Step": {
-      "en": "Updating to 2.2.6: deleting extracted renderer files...",
-      "tr": "Frissítés a 2.2.6-os verzióra: a kibontott renderelőfájlok törlése..."
+      "en": "Updating to 2.2.6: deleting extracted renderer files",
+      "tr": "Frissítés a 2.2.6-os verzióra: a kibontott renderelőfájlok törlése"
     },
     "App.Update.ArchiveAssets.SwitchBack": {
       "en": "You can switch back later under Mugshot Settings > \"Read archive files in memory\".",
@@ -273,8 +273,8 @@
       "tr": "A 2.1.7-es verziótól a FaceFinder-letöltések és az automatikusan készített portrék saját, külön mappába kerülnek, ahelyett hogy az Ön által beállított, válogatott portrémappán osztoznának. Így NPC-nként válthat a válogatott, a FaceFinder- és az automatikusan készített képek között anélkül, hogy ezek a források felülírnák egymást.\n\nAlapértelmezések:\n  • FaceFinder-gyorsítótár → <telepítési mappa>\\FaceFinder Cache\n  • Automatikusan készített → <telepítési mappa>\\AutoGen Mugshots\n  • A válogatott portrék ott maradnak, ahová beállította őket.\n\nÁthelyezze most az NPC2 a meglévő FaceFinder- és automatikusan készített portrékat a válogatott mappából ezekre az új helyekre? (Ajánlott)"
     },
     "App.Update.MugshotSplit.Step": {
-      "en": "Moving legacy FaceFinder and auto-generated mugshots to their new folders...",
-      "tr": "A régi FaceFinder- és automatikusan készített portrék áthelyezése az új mappáikba..."
+      "en": "Moving legacy FaceFinder and auto-generated mugshots to their new folders",
+      "tr": "A régi FaceFinder- és automatikusan készített portrék áthelyezése az új mappáikba"
     },
     "App.Update.MugshotSplit.Title": {
       "en": "2.1.7 Update: Mugshot Folder Split",
@@ -293,44 +293,44 @@
       "tr": "Átvizsgálva: {0}"
     },
     "App.Update.Progress.Scanning": {
-      "en": "Scanning {0}...",
-      "tr": "Átvizsgálás: {0}..."
+      "en": "Scanning {0}",
+      "tr": "Átvizsgálás: {0}"
     },
     "App.Update.Progress.UpdatingModEntry": {
-      "en": "Updating mod entry: {0}...",
-      "tr": "Modbejegyzés frissítése: {0}..."
+      "en": "Updating mod entry: {0}",
+      "tr": "Modbejegyzés frissítése: {0}"
     },
     "App.Update.Step.FromVersion": {
       "en": "Updating settings from version {0} to {1}",
       "tr": "Beállítások frissítése – régi verzió: {0}, új verzió: {1}"
     },
     "App.Update.Step.OverrideNeeds": {
-      "en": "Checking mods for edits their NPCs depend on...",
-      "tr": "A modok ellenőrzése: mely szerkesztésektől függenek az NPC-ik..."
+      "en": "Checking mods for edits their NPCs depend on",
+      "tr": "A modok ellenőrzése: mely szerkesztésektől függenek az NPC-ik"
     },
     "App.Update.Step.Reanalyzing": {
-      "en": "Re-analyzing '{0}'...",
-      "tr": "Újraelemzés: '{0}'..."
+      "en": "Re-analyzing '{0}'",
+      "tr": "Újraelemzés: '{0}'"
     },
     "App.Update.Step.V216Cleanup": {
-      "en": "Updating to 2.1.6: cleaning up resource-only plugins and stale folders...",
-      "tr": "Frissítés a 2.1.6-os verzióra: csak erőforrást tartalmazó pluginok és elavult mappák eltávolítása..."
+      "en": "Updating to 2.1.6: cleaning up resource-only plugins and stale folders",
+      "tr": "Frissítés a 2.1.6-os verzióra: csak erőforrást tartalmazó pluginok és elavult mappák eltávolítása"
     },
     "App.Update.Step.V217Corruption": {
-      "en": "Checking for mods left in a corrupted resource-only state...",
-      "tr": "Sérült, csak erőforrást tartalmazó állapotban maradt modok keresése..."
+      "en": "Checking for mods left in a corrupted resource-only state",
+      "tr": "Sérült, csak erőforrást tartalmazó állapotban maradt modok keresése"
     },
     "App.Update.Step.V222Overlaps": {
-      "en": "Updating to 2.2.2: scanning mods for base game asset overlaps...",
-      "tr": "Frissítés a 2.2.2-es verzióra: a modok átvizsgálása az alapjáték assetjeivel való átfedések után..."
+      "en": "Updating to 2.2.2: scanning mods for base game asset overlaps",
+      "tr": "Frissítés a 2.2.2-es verzióra: a modok átvizsgálása az alapjáték assetjeivel való átfedések után"
     },
     "App.Update.V204.Message": {
       "en": "In previous versions, the \"Include Outfits\" option was erroneously defaulted to \"Enabled\". \nChanging outfits on an existing save can be problematic because it causes NPCs with \nmodified outfits to unequip their clothes. \n\nIf you would like to disable this option, there is now a batch option in the Mods Menu \nto enable/disable outfits for all mods.",
       "tr": "A korábbi verziókban az \"Öltözetek belefoglalása\" beállítás tévesen \"Engedélyezve\" volt alapértelmezésként. \nAz öltözetek módosítása egy meglévő mentésen problémás lehet, mert a módosított öltözetű NPC-k \nleveszik a ruhájukat. \n\nHa ki szeretné kapcsolni ezt a beállítást, a Modok menüben már van egy tömeges művelet, \namellyel az összes mod öltözeteit engedélyezheti vagy letilthatja."
     },
     "App.Update.V204.Step": {
-      "en": "Updating to 2.0.4: Scanning mods for injected records...",
-      "tr": "Frissítés a 2.0.4-es verzióra: a modok átvizsgálása injektált rekordok után..."
+      "en": "Updating to 2.0.4: Scanning mods for injected records",
+      "tr": "Frissítés a 2.0.4-es verzióra: a modok átvizsgálása injektált rekordok után"
     },
     "App.Update.V204.Title": {
       "en": "Updating to 2.0.4",
@@ -349,24 +349,24 @@
       "tr": "Az NPC Plugin Chooser korábbi verziói lehetővé tették, hogy az „Összes kijelölése a modból” tömeges művelettel érvénytelen sablonú NPC-khez is kinézetet válasszon. Ez ezeknél az NPC-knél hibás kinézetet okozhatott a játékban. Átvizsgálja és automatikusan visszavonja ezeknek az NPC-knek a kiválasztását?"
     },
     "App.Update.V207Selections.Step": {
-      "en": "Validating existing NPC selections...",
-      "tr": "A meglévő NPC-kiválasztások ellenőrzése..."
+      "en": "Validating existing NPC selections",
+      "tr": "A meglévő NPC-kiválasztások ellenőrzése"
     },
     "App.Update.V207Selections.Title": {
       "en": "2.0.7 Update",
       "tr": "2.0.7-es frissítés"
     },
     "App.Update.V211.Step": {
-      "en": "Caching SkyPatcher Templates...",
-      "tr": "SkyPatcher-sablonok gyorsítótárazása..."
+      "en": "Caching SkyPatcher Templates",
+      "tr": "SkyPatcher-sablonok gyorsítótárazása"
     },
     "App.Update.V213.RemovingStep": {
-      "en": "Updating to 2.1.3: Removing invalid NPCs...",
-      "tr": "Frissítés a 2.1.3-as verzióra: érvénytelen NPC-k eltávolítása..."
+      "en": "Updating to 2.1.3: Removing invalid NPCs",
+      "tr": "Frissítés a 2.1.3-as verzióra: érvénytelen NPC-k eltávolítása"
     },
     "App.Update.V213.Step": {
-      "en": "Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains...",
-      "tr": "Frissítés a 2.1.3-as verzióra: érvénytelen sablonos NPC-k és leveled NPC-sablonláncok eltávolítása..."
+      "en": "Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains",
+      "tr": "Frissítés a 2.1.3-as verzióra: érvénytelen sablonos NPC-k és leveled NPC-sablonláncok eltávolítása"
     },
     "App.Update.V213Backup.Message": {
       "en": "2.1.3 has updated its NPC loader to exclude non-humanoid template NPCs and NPCs whose template chain terminates in a Leveled NPC, which previously had been erroneously included in the NPC list. You have made a selection for the following NPCs which are slated for removal. Would you like to make a backup of your selections now so that if any of the removals are erroneous, you can restore them by re-importing your list?",
@@ -397,8 +397,8 @@
       "tr": "MEGTARTJA ezeket a kiválasztásokat?"
     },
     "App.Update.V223.Step": {
-      "en": "Updating to 2.2.3: reconciling selections with the new NPC filter...",
-      "tr": "Frissítés a 2.2.3-as verzióra: a kiválasztások összehangolása az új NPC-szűrővel..."
+      "en": "Updating to 2.2.3: reconciling selections with the new NPC filter",
+      "tr": "Frissítés a 2.2.3-as verzióra: a kiválasztások összehangolása az új NPC-szűrővel"
     },
     "App.Update.V223.Title": {
       "en": "NPC Filter Updated in 2.2.3",
@@ -421,8 +421,8 @@
       "tr": "Vissza"
     },
     "Common.Browse": {
-      "en": "Browse...",
-      "tr": "Tallózás..."
+      "en": "Browse",
+      "tr": "Tallózás"
     },
     "Common.Cancel": {
       "en": "Cancel",
@@ -869,12 +869,12 @@
       "tr": "Fájlmentési hiba"
     },
     "Dialogs.EasyNpcTransfer.SaveExport.Title": {
-      "en": "Save EasyNPC / NEXT Profile As...",
-      "tr": "EasyNPC / NEXT profil mentése másként..."
+      "en": "Save EasyNPC / NEXT Profile As",
+      "tr": "EasyNPC / NEXT profil mentése másként"
     },
     "Dialogs.EasyNpcTransfer.SaveUpdated.Title": {
-      "en": "Save Updated EasyNPC / NEXT Profile As...",
-      "tr": "A frissített EasyNPC / NEXT profil mentése másként..."
+      "en": "Save Updated EasyNPC / NEXT Profile As",
+      "tr": "A frissített EasyNPC / NEXT profil mentése másként"
     },
     "Dialogs.EasyNpcTransfer.Saved.Message": {
       "en": "{0}\n{1}",
@@ -1205,8 +1205,8 @@
       "tr": "Masterek elemzése – eredmények"
     },
     "Dialogs.MasterAnalysis.SaveCsv": {
-      "en": "Save CSV...",
-      "tr": "CSV mentése..."
+      "en": "Save CSV",
+      "tr": "CSV mentése"
     },
     "Dialogs.MasterAnalysis.SaveCsv.Filter": {
       "en": "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
@@ -3317,12 +3317,12 @@
       "tr": "Figyelmeztetés az inicializáláskor"
     },
     "Main.Splash.Initializing": {
-      "en": "Initializing...",
-      "tr": "Inicializálás..."
+      "en": "Initializing",
+      "tr": "Inicializálás"
     },
     "Main.Splash.PleaseWait": {
-      "en": "Please wait...",
-      "tr": "Kérem, várjon..."
+      "en": "Please wait",
+      "tr": "Kérem, várjon"
     },
     "Main.Splash.WindowTitle": {
       "en": "Initializing.",
@@ -3369,8 +3369,8 @@
       "tr": "Üdvözli az NPC Plugin Chooser 2"
     },
     "Main.Welcome.Import": {
-      "en": "Import an existing Settings.json...",
-      "tr": "Meglévő Settings.json importálása..."
+      "en": "Import an existing Settings.json",
+      "tr": "Meglévő Settings.json importálása"
     },
     "Main.Welcome.Intro": {
       "en": "Before you can pick appearances, N.P.C.2 needs to know where your game, your mods and your mugshots are. The Setup Wizard walks you through each setting one page at a time and checks it for the problems users run into most often.",
@@ -4501,48 +4501,48 @@
       "tr": "Assetek elemzése: {0}"
     },
     "Mods.Splash.CachingAssetContents": {
-      "en": "Caching asset contents...",
-      "tr": "Assettartalmak gyorsítótárazása..."
+      "en": "Caching asset contents",
+      "tr": "Assettartalmak gyorsítótárazása"
     },
     "Mods.Splash.Cleaning": {
-      "en": "Cleaning {0}...",
-      "tr": "Tisztítás: {0}..."
+      "en": "Cleaning {0}",
+      "tr": "Tisztítás: {0}"
     },
     "Mods.Splash.EnvironmentInvalid": {
       "en": "Mods Menu: InitializePopulation: Environment is not valid. Cannot accurately link plugins. You should only see this message if you launch this program and you don't have Skyrim SE/AE installed in your SteamApps directory. Go to your settings and point them at your correct Data folder and Game version.",
       "tr": "Modok menü: InitializePopulation: a környezet érvénytelen. A pluginok nem kapcsolhatók össze pontosan. Ezt az üzenetet csak akkor láthatja, ha a programot úgy indítja el, hogy a Skyrim SE/AE nincs telepítve a SteamApps mappába. Nyissa meg a beállításokat, és adja meg bennük a helyes Data-mappát és játékverziót."
     },
     "Mods.Splash.FinalizingAssetCache": {
-      "en": "Finalizing asset cache...",
-      "tr": "Asset-gyorsítótár véglegesítése..."
+      "en": "Finalizing asset cache",
+      "tr": "Asset-gyorsítótár véglegesítése"
     },
     "Mods.Splash.FinalizingModSettings": {
-      "en": "Finalizing mod settings...",
-      "tr": "Modbeállítások véglegesítése..."
+      "en": "Finalizing mod settings",
+      "tr": "Modbeállítások véglegesítése"
     },
     "Mods.Splash.ModSettingsPopulated": {
       "en": "Mod settings populated.",
       "tr": "Modbeállítások feltöltve."
     },
     "Mods.Splash.PrecacheAssetPaths": {
-      "en": "Pre-caching asset file paths...",
-      "tr": "Assetfájlok elérési útjainak előzetes gyorsítótárazása..."
+      "en": "Pre-caching asset file paths",
+      "tr": "Assetfájlok elérési útjainak előzetes gyorsítótárazása"
     },
     "Mods.Splash.PrecacheBsaPaths": {
-      "en": "Pre-caching BSA file paths...",
-      "tr": "BSA-fájlok elérési útjainak előzetes gyorsítótárazása..."
+      "en": "Pre-caching BSA file paths",
+      "tr": "BSA-fájlok elérési útjainak előzetes gyorsítótárazása"
     },
     "Mods.Splash.PreparingAnalysis": {
-      "en": "Preparing to analyze data for {0} Mods...",
-      "tr": "Felkészülés {0} mod adatainak elemzésére..."
+      "en": "Preparing to analyze data for {0} Mods",
+      "tr": "Felkészülés {0} mod adatainak elemzésére"
     },
     "Mods.Splash.ProcessingModSettings": {
-      "en": "Processing configured mod settings...",
-      "tr": "Beállított modbeállítások feldolgozása..."
+      "en": "Processing configured mod settings",
+      "tr": "Beállított modbeállítások feldolgozása"
     },
     "Mods.Splash.PruningFolders": {
-      "en": "Pruning stale corresponding folders for {0} new mod(s)...",
-      "tr": "Elavult megfelelő mappák eltávolítása {0} új modnál..."
+      "en": "Pruning stale corresponding folders for {0} new mod(s)",
+      "tr": "Elavult megfelelő mappák eltávolítása {0} új modnál"
     },
     "Mods.Splash.Refresh.BackingUp": {
       "en": "Backing up current settings...",
@@ -5537,8 +5537,8 @@
       "tr": "A kiválasztott NPC-hez nem található kinézeti lehetőség."
     },
     "Npcs.Display.SelectAnNpc": {
-      "en": "Select an NPC...",
-      "tr": "Válasszon ki egy NPC-t..."
+      "en": "Select an NPC",
+      "tr": "Válasszon ki egy NPC-t"
     },
     "Npcs.Display.SelectAnNpcHint": {
       "en": "Select an NPC from the list on the left to see appearance options.",
@@ -5897,12 +5897,12 @@
       "tr": "Különálló portrék hozzáadása"
     },
     "Npcs.Init.AnalyzingNpcData": {
-      "en": "Analyzing NPC data...",
-      "tr": "NPC-adatok elemzése..."
+      "en": "Analyzing NPC data",
+      "tr": "NPC-adatok elemzése"
     },
     "Npcs.Init.BuildingTemplateIndex": {
-      "en": "Building template index...",
-      "tr": "Sablonindex felépítése..."
+      "en": "Building template index",
+      "tr": "Sablonindex felépítése"
     },
     "Npcs.Init.CreatingNpcList": {
       "en": "Creating NPC list",
@@ -5917,8 +5917,8 @@
       "tr": "NPC Bar: InitializeAsync: A környezet nem érvényes. Ez az üzenet csak akkor jelenhet meg, ha a programot úgy indítja el, hogy a Skyrim SE/AE nincs telepítve a SteamApps mappában. Nyissa meg a beállításokat, és adja meg a helyes Data-mappát és játékverziót."
     },
     "Npcs.Init.FinalizingNpcList": {
-      "en": "Finalizing NPC List...",
-      "tr": "NPC-lista véglegesítése..."
+      "en": "Finalizing NPC List",
+      "tr": "NPC-lista véglegesítése"
     },
     "Npcs.Init.FinishedScanningMugshots": {
       "en": "Finished scanning {0} Mugshots.",
@@ -5933,8 +5933,8 @@
       "tr": "NPC-rekordok feloldása"
     },
     "Npcs.Init.ScanningMugshotDirectory": {
-      "en": "Scanning mugshot directory...",
-      "tr": "Portrémappa átvizsgálása..."
+      "en": "Scanning mugshot directory",
+      "tr": "Portrémappa átvizsgálása"
     },
     "Npcs.Init.ScanningMugshotFiles": {
       "en": "Scanning mugshot files: {0} / {1}",
@@ -9181,8 +9181,8 @@
       "tr": "NPC2-beállítások biztonsági mentése"
     },
     "Settings.Backup.BackUpSettings.Label": {
-      "en": "Back Up Settings...",
-      "tr": "Beállítások biztonsági mentése..."
+      "en": "Back Up Settings",
+      "tr": "Beállítások biztonsági mentése"
     },
     "Settings.Backup.BackUpSettings.ToolTip": {
       "en": "Saves the current settings, then copies Settings.json to a file you choose.\n\nSettings.json holds all of N.P.C.2's state: paths, mod settings, NPC selections and groups. N.P.C.2 keeps the previous version as Settings.json.bak and falls back to it automatically if Settings.json can't be read; a backup here is a copy you control.",
@@ -9237,8 +9237,8 @@
       "tr": "Sikertelen visszaállítás"
     },
     "Settings.Backup.RestoreSettings.Label": {
-      "en": "Restore Settings...",
-      "tr": "Beállítások visszaállítása..."
+      "en": "Restore Settings",
+      "tr": "Beállítások visszaállítása"
     },
     "Settings.Backup.RestoreSettings.ToolTip": {
       "en": "Replaces all current settings with a backup file. N.P.C.2 closes afterwards; start it again to load the restored settings. The settings being replaced are kept as Settings.json.bak.",
@@ -9257,8 +9257,8 @@
       "tr": "Csak bizonyos NPC-k"
     },
     "Settings.ChangeColor.Label": {
-      "en": "Change...",
-      "tr": "Módosítás..."
+      "en": "Change",
+      "tr": "Módosítás"
     },
     "Settings.DiskSpace.FreeSpace": {
       "en": " ({0} free)",
@@ -9653,8 +9653,8 @@
       "tr": "A betöltési sorrend csak alapjátékbeli és Creation Club-pluginokat tartalmaz. Indítsa újra az N.P.C.2-t a modkezelőn keresztül, és ellenőrizze, hogy a fenti „Skyrim-játékadatok útvonala” megegyezik-e a modkezelő beállításaiban megadottal."
     },
     "Settings.General.SetupWizard.Label": {
-      "en": "Setup Wizard...",
-      "tr": "Beállítási varázsló..."
+      "en": "Setup Wizard",
+      "tr": "Beállítási varázsló"
     },
     "Settings.General.SetupWizard.ToolTip": {
       "en": "Walk through the essential settings one page at a time, with checks for common setup problems.",
@@ -9905,8 +9905,8 @@
       "tr": "Válassza ki a modmappát (pl. az MO2 mods mappáját)"
     },
     "Settings.ModImport.AddFolders.Label": {
-      "en": "Add Folder(s)...",
-      "tr": "Mappák hozzáadása..."
+      "en": "Add Folder(s)",
+      "tr": "Mappák hozzáadása"
     },
     "Settings.ModImport.AddFolders.ToolTip": {
       "en": "Select folder(s) to ignore during mod import.\n\nMods added here will be skipped during import. If a mod is already loaded, it will be removed.\nRemove a mod from this list to allow it to be imported again.",
@@ -11161,24 +11161,24 @@
       "tr": "Hiba történt az inicializálás során: "
     },
     "Settings.Startup.InitializingNpcSelectionBar": {
-      "en": "Initializing NPC selection bar...",
-      "tr": "Az NPC-kiválasztó sáv inicializálása..."
+      "en": "Initializing NPC selection bar",
+      "tr": "Az NPC-kiválasztó sáv inicializálása"
     },
     "Settings.Startup.PopulatingModList": {
-      "en": "Populating mod list...",
-      "tr": "A modlista feltöltése..."
+      "en": "Populating mod list",
+      "tr": "A modlista feltöltése"
     },
     "Settings.Startup.Step1": {
-      "en": "Step 1 of {0}: Populating mod list...",
-      "tr": "1. lépés / {0}: a modlista feltöltése..."
+      "en": "Step 1 of {0}: Populating mod list",
+      "tr": "1. lépés / {0}: a modlista feltöltése"
     },
     "Settings.Startup.Step2": {
-      "en": "Step 2 of {0}: Initializing NPC selection bar...",
-      "tr": "2. lépés / {0}: az NPC-kiválasztó sáv inicializálása..."
+      "en": "Step 2 of {0}: Initializing NPC selection bar",
+      "tr": "2. lépés / {0}: az NPC-kiválasztó sáv inicializálása"
     },
     "Settings.Startup.Step3": {
-      "en": "Step 3 of {0}: Applying default settings...",
-      "tr": "3. lépés / {0}: az alapértelmezett beállítások alkalmazása..."
+      "en": "Step 3 of {0}: Applying default settings",
+      "tr": "3. lépés / {0}: az alapértelmezett beállítások alkalmazása"
     },
     "Settings.StatusReport.AutoEslIfy": {
       "en": "AutoEslIfy: {0}",
@@ -11497,8 +11497,8 @@
       "tr": "Nem található probléma."
     },
     "Validate.Results.SaveCsv": {
-      "en": "Save CSV...",
-      "tr": "CSV mentése..."
+      "en": "Save CSV",
+      "tr": "CSV mentése"
     },
     "Validate.Results.SaveDialog.Filter": {
       "en": "CSV files (*.csv)|*.csv|All files (*.*)|*.*",

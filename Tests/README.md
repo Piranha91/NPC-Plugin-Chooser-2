@@ -190,7 +190,9 @@ by their subscription to a singleton. It has two layers:
 `Integration/ResourceMasterDiscoveryTests.cs` reproduces batch selection with a matching curated mugshot
 folder and a head part in a disabled resource plugin. It writes two disposable plugins, uses an in-memory
 load order, and checks initial import, a resource installed after a cached scan, restart, and individual
-refresh. It also checks that saved entries leave active masters, NPC sources, and NPC2 output alone.
+refresh. The 2.2.9 upgrade cases retry a previously rejected folder and repair a saved mod without
+changing its asset setting. The suite also checks that saved entries leave active masters, NPC sources,
+and NPC2 output alone.
 
 ## FaceGen discovery tests and benchmark
 

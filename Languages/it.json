@@ -105,16 +105,16 @@
       "tr": "Configurazione guidata"
     },
     "App.Startup.BuildingContainer": {
-      "en": "Building DI container...",
-      "tr": "Creazione del contenitore DI..."
+      "en": "Building DI container",
+      "tr": "Creazione del contenitore DI"
     },
     "App.Startup.CheckingSettingUpdates": {
-      "en": "Checking for setting updates...",
-      "tr": "Verifica degli aggiornamenti delle impostazioni..."
+      "en": "Checking for setting updates",
+      "tr": "Verifica degli aggiornamenti delle impostazioni"
     },
     "App.Startup.ConfiguringTypeDescriptors": {
-      "en": "Configuring type descriptors...",
-      "tr": "Configurazione dei descrittori di tipo..."
+      "en": "Configuring type descriptors",
+      "tr": "Configurazione dei descrittori di tipo"
     },
     "App.Startup.CoreInitComplete": {
       "en": "Core initialization complete.",
@@ -125,64 +125,64 @@
       "tr": "Si è verificato un errore durante l'avvio: "
     },
     "App.Startup.Initializing": {
-      "en": "Initializing application...",
-      "tr": "Inizializzazione dell'applicazione..."
+      "en": "Initializing application",
+      "tr": "Inizializzazione dell'applicazione"
     },
     "App.Startup.InitializingReactiveUI": {
-      "en": "Initializing ReactiveUI and Splat...",
-      "tr": "Inizializzazione di ReactiveUI e Splat..."
+      "en": "Initializing ReactiveUI and Splat",
+      "tr": "Inizializzazione di ReactiveUI e Splat"
     },
     "App.Startup.InitializingServices": {
-      "en": "Initializing main application services...",
-      "tr": "Inizializzazione dei servizi principali dell'applicazione..."
+      "en": "Initializing main application services",
+      "tr": "Inizializzazione dei servizi principali dell'applicazione"
     },
     "App.Startup.Loaded": {
       "en": "Application loaded.",
       "tr": "Applicazione caricata."
     },
     "App.Startup.LoadingMainWindow": {
-      "en": "Loading main window...",
-      "tr": "Caricamento della finestra principale..."
+      "en": "Loading main window",
+      "tr": "Caricamento della finestra principale"
     },
     "App.Startup.LoadingSettings": {
-      "en": "Loading settings model...",
-      "tr": "Caricamento del modello delle impostazioni..."
+      "en": "Loading settings model",
+      "tr": "Caricamento del modello delle impostazioni"
     },
     "App.Startup.MainWindowError": {
       "en": "Error resolving main window: {0}",
       "tr": "Errore durante la risoluzione della finestra principale: {0}"
     },
     "App.Startup.RegisteringCoreComponents": {
-      "en": "Registering core components...",
-      "tr": "Registrazione dei componenti di base..."
+      "en": "Registering core components",
+      "tr": "Registrazione dei componenti di base"
     },
     "App.Startup.RegisteringViewFactories": {
-      "en": "Registering View Factories with Splat...",
-      "tr": "Registrazione delle View Factory con Splat..."
+      "en": "Registering View Factories with Splat",
+      "tr": "Registrazione delle View Factory con Splat"
     },
     "App.Startup.RegisteringViewModels": {
-      "en": "Registering ViewModels...",
-      "tr": "Registrazione dei ViewModel..."
+      "en": "Registering ViewModels",
+      "tr": "Registrazione dei ViewModel"
     },
     "App.Startup.RegisteringViews": {
-      "en": "Registering Views with DI...",
-      "tr": "Registrazione delle View con DI..."
+      "en": "Registering Views with DI",
+      "tr": "Registrazione delle View con DI"
     },
     "App.Startup.RunningAuditScan": {
-      "en": "Running audit scan...",
-      "tr": "Esecuzione dell'analisi di controllo..."
+      "en": "Running audit scan",
+      "tr": "Esecuzione dell'analisi di controllo"
     },
     "App.Startup.RunningPatchVerification": {
-      "en": "Running patch verification...",
-      "tr": "Esecuzione della verifica della patch..."
+      "en": "Running patch verification",
+      "tr": "Esecuzione della verifica della patch"
     },
     "App.Startup.RunningRenderHarness": {
-      "en": "Running render harness...",
-      "tr": "Esecuzione del banco di prova del rendering..."
+      "en": "Running render harness",
+      "tr": "Esecuzione del banco di prova del rendering"
     },
     "App.Startup.SettingUpHttp": {
-      "en": "Setting up HTTP services...",
-      "tr": "Configurazione dei servizi HTTP..."
+      "en": "Setting up HTTP services",
+      "tr": "Configurazione dei servizi HTTP"
     },
     "App.Update.ArchiveAssets.Current": {
       "en": "You currently have {0:N0} extracted files using {1} of disk space in:",
@@ -201,8 +201,8 @@
       "tr": "Eliminare questi file e passare al nuovo comportamento predefinito? Scegliendo No, NPC2 continuerà a estrarre i file come prima."
     },
     "App.Update.ArchiveAssets.Step": {
-      "en": "Updating to 2.2.6: deleting extracted renderer files...",
-      "tr": "Aggiornamento alla 2.2.6: eliminazione dei file estratti del renderer..."
+      "en": "Updating to 2.2.6: deleting extracted renderer files",
+      "tr": "Aggiornamento alla 2.2.6: eliminazione dei file estratti del renderer"
     },
     "App.Update.ArchiveAssets.SwitchBack": {
       "en": "You can switch back later under Mugshot Settings > \"Read archive files in memory\".",
@@ -273,8 +273,8 @@
       "tr": "A partire dalla 2.1.7, i download di FaceFinder e i ritratti generati automaticamente si trovano in cartelle dedicate, invece di condividere la Cartella dei ritratti curata configurata in precedenza. In questo modo è possibile passare tra immagini curate, di FaceFinder e generate automaticamente per ogni NPC senza che queste origini si sovrascrivano a vicenda.\n\nPredefiniti:\n  • Cache di FaceFinder → <cartella di installazione>\\FaceFinder Cache\n  • Generati automaticamente → <cartella di installazione>\\AutoGen Mugshots\n  • I ritratti curati restano dove sono stati impostati.\n\nSpostare ora i ritratti esistenti di FaceFinder e quelli generati automaticamente dalla cartella curata in queste nuove posizioni? (Consigliato)"
     },
     "App.Update.MugshotSplit.Step": {
-      "en": "Moving legacy FaceFinder and auto-generated mugshots to their new folders...",
-      "tr": "Spostamento dei vecchi ritratti di FaceFinder e di quelli generati automaticamente nelle nuove cartelle..."
+      "en": "Moving legacy FaceFinder and auto-generated mugshots to their new folders",
+      "tr": "Spostamento dei vecchi ritratti di FaceFinder e di quelli generati automaticamente nelle nuove cartelle"
     },
     "App.Update.MugshotSplit.Title": {
       "en": "2.1.7 Update: Mugshot Folder Split",
@@ -293,44 +293,44 @@
       "tr": "Analizzati: {0}"
     },
     "App.Update.Progress.Scanning": {
-      "en": "Scanning {0}...",
-      "tr": "Analisi di {0}..."
+      "en": "Scanning {0}",
+      "tr": "Analisi di {0}"
     },
     "App.Update.Progress.UpdatingModEntry": {
-      "en": "Updating mod entry: {0}...",
-      "tr": "Aggiornamento della voce della mod: {0}..."
+      "en": "Updating mod entry: {0}",
+      "tr": "Aggiornamento della voce della mod: {0}"
     },
     "App.Update.Step.FromVersion": {
       "en": "Updating settings from version {0} to {1}",
       "tr": "Aggiornamento delle impostazioni dalla versione {0} alla {1}"
     },
     "App.Update.Step.OverrideNeeds": {
-      "en": "Checking mods for edits their NPCs depend on...",
-      "tr": "Ricerca nelle mod delle modifiche da cui dipendono i loro NPC..."
+      "en": "Checking mods for edits their NPCs depend on",
+      "tr": "Ricerca nelle mod delle modifiche da cui dipendono i loro NPC"
     },
     "App.Update.Step.Reanalyzing": {
-      "en": "Re-analyzing '{0}'...",
-      "tr": "Nuova analisi di '{0}'..."
+      "en": "Re-analyzing '{0}'",
+      "tr": "Nuova analisi di '{0}'"
     },
     "App.Update.Step.V216Cleanup": {
-      "en": "Updating to 2.1.6: cleaning up resource-only plugins and stale folders...",
-      "tr": "Aggiornamento alla 2.1.6: pulizia dei plugin di sole risorse e delle cartelle obsolete..."
+      "en": "Updating to 2.1.6: cleaning up resource-only plugins and stale folders",
+      "tr": "Aggiornamento alla 2.1.6: pulizia dei plugin di sole risorse e delle cartelle obsolete"
     },
     "App.Update.Step.V217Corruption": {
-      "en": "Checking for mods left in a corrupted resource-only state...",
-      "tr": "Ricerca di mod rimaste in uno stato di sole risorse danneggiato..."
+      "en": "Checking for mods left in a corrupted resource-only state",
+      "tr": "Ricerca di mod rimaste in uno stato di sole risorse danneggiato"
     },
     "App.Update.Step.V222Overlaps": {
-      "en": "Updating to 2.2.2: scanning mods for base game asset overlaps...",
-      "tr": "Aggiornamento alla 2.2.2: ricerca nelle mod di risorse che si sovrappongono al gioco base..."
+      "en": "Updating to 2.2.2: scanning mods for base game asset overlaps",
+      "tr": "Aggiornamento alla 2.2.2: ricerca nelle mod di risorse che si sovrappongono al gioco base"
     },
     "App.Update.V204.Message": {
       "en": "In previous versions, the \"Include Outfits\" option was erroneously defaulted to \"Enabled\". \nChanging outfits on an existing save can be problematic because it causes NPCs with \nmodified outfits to unequip their clothes. \n\nIf you would like to disable this option, there is now a batch option in the Mods Menu \nto enable/disable outfits for all mods.",
       "tr": "Nelle versioni precedenti, l'opzione \"Includi outfit\" era erroneamente attivata per impostazione predefinita. \nCambiare gli outfit in un salvataggio esistente può creare problemi, perché gli NPC con \noutfit modificati si tolgono i vestiti. \n\nPer disattivare questa opzione, ora nella scheda Mod è disponibile un'opzione di gruppo \nche attiva/disattiva gli outfit per tutte le mod."
     },
     "App.Update.V204.Step": {
-      "en": "Updating to 2.0.4: Scanning mods for injected records...",
-      "tr": "Aggiornamento alla 2.0.4: ricerca di record iniettati nelle mod..."
+      "en": "Updating to 2.0.4: Scanning mods for injected records",
+      "tr": "Aggiornamento alla 2.0.4: ricerca di record iniettati nelle mod"
     },
     "App.Update.V204.Title": {
       "en": "Updating to 2.0.4",
@@ -349,24 +349,24 @@
       "tr": "Le versioni precedenti di NPC Plugin Chooser consentivano di selezionare l'aspetto di NPC con template non validi tramite l'azione di gruppo Seleziona tutto da questa mod. Questo poteva causare un aspetto difettoso nel gioco per quegli NPC. Analizzare e deselezionare automaticamente questi NPC?"
     },
     "App.Update.V207Selections.Step": {
-      "en": "Validating existing NPC selections...",
-      "tr": "Convalida delle selezioni di NPC esistenti..."
+      "en": "Validating existing NPC selections",
+      "tr": "Convalida delle selezioni di NPC esistenti"
     },
     "App.Update.V207Selections.Title": {
       "en": "2.0.7 Update",
       "tr": "Aggiornamento 2.0.7"
     },
     "App.Update.V211.Step": {
-      "en": "Caching SkyPatcher Templates...",
-      "tr": "Memorizzazione nella cache dei template di SkyPatcher..."
+      "en": "Caching SkyPatcher Templates",
+      "tr": "Memorizzazione nella cache dei template di SkyPatcher"
     },
     "App.Update.V213.RemovingStep": {
-      "en": "Updating to 2.1.3: Removing invalid NPCs...",
-      "tr": "Aggiornamento alla 2.1.3: rimozione degli NPC non validi..."
+      "en": "Updating to 2.1.3: Removing invalid NPCs",
+      "tr": "Aggiornamento alla 2.1.3: rimozione degli NPC non validi"
     },
     "App.Update.V213.Step": {
-      "en": "Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains...",
-      "tr": "Aggiornamento alla 2.1.3: eliminazione degli NPC con template non validi e delle catene di template con NPC livellati..."
+      "en": "Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains",
+      "tr": "Aggiornamento alla 2.1.3: eliminazione degli NPC con template non validi e delle catene di template con NPC livellati"
     },
     "App.Update.V213Backup.Message": {
       "en": "2.1.3 has updated its NPC loader to exclude non-humanoid template NPCs and NPCs whose template chain terminates in a Leveled NPC, which previously had been erroneously included in the NPC list. You have made a selection for the following NPCs which are slated for removal. Would you like to make a backup of your selections now so that if any of the removals are erroneous, you can restore them by re-importing your list?",
@@ -397,8 +397,8 @@
       "tr": "MANTENERE queste selezioni?"
     },
     "App.Update.V223.Step": {
-      "en": "Updating to 2.2.3: reconciling selections with the new NPC filter...",
-      "tr": "Aggiornamento alla 2.2.3: riallineamento delle selezioni al nuovo filtro degli NPC..."
+      "en": "Updating to 2.2.3: reconciling selections with the new NPC filter",
+      "tr": "Aggiornamento alla 2.2.3: riallineamento delle selezioni al nuovo filtro degli NPC"
     },
     "App.Update.V223.Title": {
       "en": "NPC Filter Updated in 2.2.3",
@@ -421,8 +421,8 @@
       "tr": "Indietro"
     },
     "Common.Browse": {
-      "en": "Browse...",
-      "tr": "Sfoglia..."
+      "en": "Browse",
+      "tr": "Sfoglia"
     },
     "Common.Cancel": {
       "en": "Cancel",
@@ -869,12 +869,12 @@
       "tr": "Errore di salvataggio del file"
     },
     "Dialogs.EasyNpcTransfer.SaveExport.Title": {
-      "en": "Save EasyNPC / NEXT Profile As...",
-      "tr": "Salva profilo EasyNPC / NEXT con nome..."
+      "en": "Save EasyNPC / NEXT Profile As",
+      "tr": "Salva profilo EasyNPC / NEXT con nome"
     },
     "Dialogs.EasyNpcTransfer.SaveUpdated.Title": {
-      "en": "Save Updated EasyNPC / NEXT Profile As...",
-      "tr": "Salva profilo EasyNPC / NEXT aggiornato con nome..."
+      "en": "Save Updated EasyNPC / NEXT Profile As",
+      "tr": "Salva profilo EasyNPC / NEXT aggiornato con nome"
     },
     "Dialogs.EasyNpcTransfer.Saved.Message": {
       "en": "{0}\n{1}",
@@ -1205,8 +1205,8 @@
       "tr": "Analizza master — Risultati"
     },
     "Dialogs.MasterAnalysis.SaveCsv": {
-      "en": "Save CSV...",
-      "tr": "Salva CSV..."
+      "en": "Save CSV",
+      "tr": "Salva CSV"
     },
     "Dialogs.MasterAnalysis.SaveCsv.Filter": {
       "en": "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
@@ -3317,12 +3317,12 @@
       "tr": "Avviso di inizializzazione"
     },
     "Main.Splash.Initializing": {
-      "en": "Initializing...",
-      "tr": "Inizializzazione..."
+      "en": "Initializing",
+      "tr": "Inizializzazione"
     },
     "Main.Splash.PleaseWait": {
-      "en": "Please wait...",
-      "tr": "Attendere..."
+      "en": "Please wait",
+      "tr": "Attendere"
     },
     "Main.Splash.WindowTitle": {
       "en": "Initializing.",
@@ -3369,8 +3369,8 @@
       "tr": "Benvenuto in NPC Plugin Chooser 2"
     },
     "Main.Welcome.Import": {
-      "en": "Import an existing Settings.json...",
-      "tr": "Importa un Settings.json esistente..."
+      "en": "Import an existing Settings.json",
+      "tr": "Importa un Settings.json esistente"
     },
     "Main.Welcome.Intro": {
       "en": "Before you can pick appearances, N.P.C.2 needs to know where your game, your mods and your mugshots are. The Setup Wizard walks you through each setting one page at a time and checks it for the problems users run into most often.",
@@ -4501,48 +4501,48 @@
       "tr": "Analisi delle risorse: {0}"
     },
     "Mods.Splash.CachingAssetContents": {
-      "en": "Caching asset contents...",
-      "tr": "Memorizzazione nella cache dei contenuti delle risorse..."
+      "en": "Caching asset contents",
+      "tr": "Memorizzazione nella cache dei contenuti delle risorse"
     },
     "Mods.Splash.Cleaning": {
-      "en": "Cleaning {0}...",
-      "tr": "Pulizia di {0}..."
+      "en": "Cleaning {0}",
+      "tr": "Pulizia di {0}"
     },
     "Mods.Splash.EnvironmentInvalid": {
       "en": "Mods Menu: InitializePopulation: Environment is not valid. Cannot accurately link plugins. You should only see this message if you launch this program and you don't have Skyrim SE/AE installed in your SteamApps directory. Go to your settings and point them at your correct Data folder and Game version.",
       "tr": "Scheda Mod: InitializePopulation: l'ambiente non è valido. Impossibile collegare correttamente i plugin. Questo messaggio dovrebbe comparire solo se si avvia il programma senza avere Skyrim SE/AE installato nella cartella SteamApps. Aprire le impostazioni e indicare la cartella Data e la versione del gioco corrette."
     },
     "Mods.Splash.FinalizingAssetCache": {
-      "en": "Finalizing asset cache...",
-      "tr": "Finalizzazione della cache delle risorse..."
+      "en": "Finalizing asset cache",
+      "tr": "Finalizzazione della cache delle risorse"
     },
     "Mods.Splash.FinalizingModSettings": {
-      "en": "Finalizing mod settings...",
-      "tr": "Finalizzazione delle impostazioni delle mod..."
+      "en": "Finalizing mod settings",
+      "tr": "Finalizzazione delle impostazioni delle mod"
     },
     "Mods.Splash.ModSettingsPopulated": {
       "en": "Mod settings populated.",
       "tr": "Impostazioni delle mod popolate."
     },
     "Mods.Splash.PrecacheAssetPaths": {
-      "en": "Pre-caching asset file paths...",
-      "tr": "Pre-caricamento nella cache dei percorsi dei file di risorse..."
+      "en": "Pre-caching asset file paths",
+      "tr": "Pre-caricamento nella cache dei percorsi dei file di risorse"
     },
     "Mods.Splash.PrecacheBsaPaths": {
-      "en": "Pre-caching BSA file paths...",
-      "tr": "Pre-caricamento nella cache dei percorsi dei file BSA..."
+      "en": "Pre-caching BSA file paths",
+      "tr": "Pre-caricamento nella cache dei percorsi dei file BSA"
     },
     "Mods.Splash.PreparingAnalysis": {
-      "en": "Preparing to analyze data for {0} Mods...",
-      "tr": "Preparazione dell'analisi dei dati per {0} mod..."
+      "en": "Preparing to analyze data for {0} Mods",
+      "tr": "Preparazione dell'analisi dei dati per {0} mod"
     },
     "Mods.Splash.ProcessingModSettings": {
-      "en": "Processing configured mod settings...",
-      "tr": "Elaborazione delle impostazioni delle mod configurate..."
+      "en": "Processing configured mod settings",
+      "tr": "Elaborazione delle impostazioni delle mod configurate"
     },
     "Mods.Splash.PruningFolders": {
-      "en": "Pruning stale corresponding folders for {0} new mod(s)...",
-      "tr": "Rimozione delle cartelle corrispondenti obsolete per {0} nuove mod..."
+      "en": "Pruning stale corresponding folders for {0} new mod(s)",
+      "tr": "Rimozione delle cartelle corrispondenti obsolete per {0} nuove mod"
     },
     "Mods.Splash.Refresh.BackingUp": {
       "en": "Backing up current settings...",
@@ -5537,8 +5537,8 @@
       "tr": "Nessuna opzione di aspetto trovata per l'NPC selezionato."
     },
     "Npcs.Display.SelectAnNpc": {
-      "en": "Select an NPC...",
-      "tr": "Seleziona un NPC..."
+      "en": "Select an NPC",
+      "tr": "Seleziona un NPC"
     },
     "Npcs.Display.SelectAnNpcHint": {
       "en": "Select an NPC from the list on the left to see appearance options.",
@@ -5897,12 +5897,12 @@
       "tr": "Aggiunta dei ritratti sciolti"
     },
     "Npcs.Init.AnalyzingNpcData": {
-      "en": "Analyzing NPC data...",
-      "tr": "Analisi dei dati degli NPC..."
+      "en": "Analyzing NPC data",
+      "tr": "Analisi dei dati degli NPC"
     },
     "Npcs.Init.BuildingTemplateIndex": {
-      "en": "Building template index...",
-      "tr": "Creazione dell'indice dei template..."
+      "en": "Building template index",
+      "tr": "Creazione dell'indice dei template"
     },
     "Npcs.Init.CreatingNpcList": {
       "en": "Creating NPC list",
@@ -5917,8 +5917,8 @@
       "tr": "Barra NPC: InitializeAsync: l'ambiente non è valido. Questo messaggio dovrebbe comparire solo se avvii il programma senza avere Skyrim SE/AE installato nella cartella SteamApps. Aprire le impostazioni e indicare la cartella Data e la versione del gioco corrette."
     },
     "Npcs.Init.FinalizingNpcList": {
-      "en": "Finalizing NPC List...",
-      "tr": "Completamento dell'elenco degli NPC..."
+      "en": "Finalizing NPC List",
+      "tr": "Completamento dell'elenco degli NPC"
     },
     "Npcs.Init.FinishedScanningMugshots": {
       "en": "Finished scanning {0} Mugshots.",
@@ -5933,8 +5933,8 @@
       "tr": "Risoluzione dei record degli NPC"
     },
     "Npcs.Init.ScanningMugshotDirectory": {
-      "en": "Scanning mugshot directory...",
-      "tr": "Analisi della cartella dei ritratti..."
+      "en": "Scanning mugshot directory",
+      "tr": "Analisi della cartella dei ritratti"
     },
     "Npcs.Init.ScanningMugshotFiles": {
       "en": "Scanning mugshot files: {0} / {1}",
@@ -9181,8 +9181,8 @@
       "tr": "Backup delle impostazioni di NPC2"
     },
     "Settings.Backup.BackUpSettings.Label": {
-      "en": "Back Up Settings...",
-      "tr": "Backup delle impostazioni..."
+      "en": "Back Up Settings",
+      "tr": "Backup delle impostazioni"
     },
     "Settings.Backup.BackUpSettings.ToolTip": {
       "en": "Saves the current settings, then copies Settings.json to a file you choose.\n\nSettings.json holds all of N.P.C.2's state: paths, mod settings, NPC selections and groups. N.P.C.2 keeps the previous version as Settings.json.bak and falls back to it automatically if Settings.json can't be read; a backup here is a copy you control.",
@@ -9237,8 +9237,8 @@
       "tr": "Ripristino non riuscito"
     },
     "Settings.Backup.RestoreSettings.Label": {
-      "en": "Restore Settings...",
-      "tr": "Ripristina impostazioni..."
+      "en": "Restore Settings",
+      "tr": "Ripristina impostazioni"
     },
     "Settings.Backup.RestoreSettings.ToolTip": {
       "en": "Replaces all current settings with a backup file. N.P.C.2 closes afterwards; start it again to load the restored settings. The settings being replaced are kept as Settings.json.bak.",
@@ -9257,8 +9257,8 @@
       "tr": "Solo NPC specifici"
     },
     "Settings.ChangeColor.Label": {
-      "en": "Change...",
-      "tr": "Cambia..."
+      "en": "Change",
+      "tr": "Cambia"
     },
     "Settings.DiskSpace.FreeSpace": {
       "en": " ({0} free)",
@@ -9653,8 +9653,8 @@
       "tr": "L'ordine di caricamento contiene solo plugin del gioco base e del Creation Club. Riavviare N.P.C.2 tramite il gestore di mod e verificare che il Percorso dati del gioco Skyrim qui sopra corrisponda a quello impostato nelle impostazioni del gestore di mod."
     },
     "Settings.General.SetupWizard.Label": {
-      "en": "Setup Wizard...",
-      "tr": "Configurazione guidata..."
+      "en": "Setup Wizard",
+      "tr": "Configurazione guidata"
     },
     "Settings.General.SetupWizard.ToolTip": {
       "en": "Walk through the essential settings one page at a time, with checks for common setup problems.",
@@ -9905,8 +9905,8 @@
       "tr": "Seleziona la cartella delle mod (ad es. percorso mods di MO2)"
     },
     "Settings.ModImport.AddFolders.Label": {
-      "en": "Add Folder(s)...",
-      "tr": "Aggiungi cartelle..."
+      "en": "Add Folder(s)",
+      "tr": "Aggiungi cartelle"
     },
     "Settings.ModImport.AddFolders.ToolTip": {
       "en": "Select folder(s) to ignore during mod import.\n\nMods added here will be skipped during import. If a mod is already loaded, it will be removed.\nRemove a mod from this list to allow it to be imported again.",
@@ -11161,24 +11161,24 @@
       "tr": "Si è verificato un errore durante l'inizializzazione: "
     },
     "Settings.Startup.InitializingNpcSelectionBar": {
-      "en": "Initializing NPC selection bar...",
-      "tr": "Inizializzazione della barra di selezione degli NPC..."
+      "en": "Initializing NPC selection bar",
+      "tr": "Inizializzazione della barra di selezione degli NPC"
     },
     "Settings.Startup.PopulatingModList": {
-      "en": "Populating mod list...",
-      "tr": "Compilazione dell'elenco delle mod..."
+      "en": "Populating mod list",
+      "tr": "Compilazione dell'elenco delle mod"
     },
     "Settings.Startup.Step1": {
-      "en": "Step 1 of {0}: Populating mod list...",
-      "tr": "Passaggio 1 di {0}: compilazione dell'elenco delle mod..."
+      "en": "Step 1 of {0}: Populating mod list",
+      "tr": "Passaggio 1 di {0}: compilazione dell'elenco delle mod"
     },
     "Settings.Startup.Step2": {
-      "en": "Step 2 of {0}: Initializing NPC selection bar...",
-      "tr": "Passaggio 2 di {0}: inizializzazione della barra di selezione degli NPC..."
+      "en": "Step 2 of {0}: Initializing NPC selection bar",
+      "tr": "Passaggio 2 di {0}: inizializzazione della barra di selezione degli NPC"
     },
     "Settings.Startup.Step3": {
-      "en": "Step 3 of {0}: Applying default settings...",
-      "tr": "Passaggio 3 di {0}: applicazione delle impostazioni predefinite..."
+      "en": "Step 3 of {0}: Applying default settings",
+      "tr": "Passaggio 3 di {0}: applicazione delle impostazioni predefinite"
     },
     "Settings.StatusReport.AutoEslIfy": {
       "en": "AutoEslIfy: {0}",
@@ -11497,8 +11497,8 @@
       "tr": "Nessun problema trovato."
     },
     "Validate.Results.SaveCsv": {
-      "en": "Save CSV...",
-      "tr": "Salva CSV..."
+      "en": "Save CSV",
+      "tr": "Salva CSV"
     },
     "Validate.Results.SaveDialog.Filter": {
       "en": "CSV files (*.csv)|*.csv|All files (*.*)|*.*",

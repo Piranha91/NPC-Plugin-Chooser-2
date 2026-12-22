@@ -105,16 +105,16 @@
       "tr": "セットアップ ウィザード"
     },
     "App.Startup.BuildingContainer": {
-      "en": "Building DI container...",
-      "tr": "DI コンテナーを構築しています..."
+      "en": "Building DI container",
+      "tr": "DI コンテナーを構築しています"
     },
     "App.Startup.CheckingSettingUpdates": {
-      "en": "Checking for setting updates...",
-      "tr": "設定の更新を確認しています..."
+      "en": "Checking for setting updates",
+      "tr": "設定の更新を確認しています"
     },
     "App.Startup.ConfiguringTypeDescriptors": {
-      "en": "Configuring type descriptors...",
-      "tr": "型記述子を構成しています..."
+      "en": "Configuring type descriptors",
+      "tr": "型記述子を構成しています"
     },
     "App.Startup.CoreInitComplete": {
       "en": "Core initialization complete.",
@@ -125,64 +125,64 @@
       "tr": "起動中にエラーが発生しました: "
     },
     "App.Startup.Initializing": {
-      "en": "Initializing application...",
-      "tr": "アプリケーションを初期化しています..."
+      "en": "Initializing application",
+      "tr": "アプリケーションを初期化しています"
     },
     "App.Startup.InitializingReactiveUI": {
-      "en": "Initializing ReactiveUI and Splat...",
-      "tr": "ReactiveUI と Splat を初期化しています..."
+      "en": "Initializing ReactiveUI and Splat",
+      "tr": "ReactiveUI と Splat を初期化しています"
     },
     "App.Startup.InitializingServices": {
-      "en": "Initializing main application services...",
-      "tr": "メインのアプリケーション サービスを初期化しています..."
+      "en": "Initializing main application services",
+      "tr": "メインのアプリケーション サービスを初期化しています"
     },
     "App.Startup.Loaded": {
       "en": "Application loaded.",
       "tr": "アプリケーションを読み込みました。"
     },
     "App.Startup.LoadingMainWindow": {
-      "en": "Loading main window...",
-      "tr": "メイン ウィンドウを読み込んでいます..."
+      "en": "Loading main window",
+      "tr": "メイン ウィンドウを読み込んでいます"
     },
     "App.Startup.LoadingSettings": {
-      "en": "Loading settings model...",
-      "tr": "設定モデルを読み込んでいます..."
+      "en": "Loading settings model",
+      "tr": "設定モデルを読み込んでいます"
     },
     "App.Startup.MainWindowError": {
       "en": "Error resolving main window: {0}",
       "tr": "メイン ウィンドウの解決中にエラーが発生しました: {0}"
     },
     "App.Startup.RegisteringCoreComponents": {
-      "en": "Registering core components...",
-      "tr": "コア コンポーネントを登録しています..."
+      "en": "Registering core components",
+      "tr": "コア コンポーネントを登録しています"
     },
     "App.Startup.RegisteringViewFactories": {
-      "en": "Registering View Factories with Splat...",
-      "tr": "ビュー ファクトリを Splat に登録しています..."
+      "en": "Registering View Factories with Splat",
+      "tr": "ビュー ファクトリを Splat に登録しています"
     },
     "App.Startup.RegisteringViewModels": {
-      "en": "Registering ViewModels...",
-      "tr": "ViewModel を登録しています..."
+      "en": "Registering ViewModels",
+      "tr": "ViewModel を登録しています"
     },
     "App.Startup.RegisteringViews": {
-      "en": "Registering Views with DI...",
-      "tr": "ビューを DI に登録しています..."
+      "en": "Registering Views with DI",
+      "tr": "ビューを DI に登録しています"
     },
     "App.Startup.RunningAuditScan": {
-      "en": "Running audit scan...",
-      "tr": "監査スキャンを実行しています..."
+      "en": "Running audit scan",
+      "tr": "監査スキャンを実行しています"
     },
     "App.Startup.RunningPatchVerification": {
-      "en": "Running patch verification...",
-      "tr": "パッチの検証を実行しています..."
+      "en": "Running patch verification",
+      "tr": "パッチの検証を実行しています"
     },
     "App.Startup.RunningRenderHarness": {
-      "en": "Running render harness...",
-      "tr": "レンダリング ハーネスを実行しています..."
+      "en": "Running render harness",
+      "tr": "レンダリング ハーネスを実行しています"
     },
     "App.Startup.SettingUpHttp": {
-      "en": "Setting up HTTP services...",
-      "tr": "HTTP サービスを設定しています..."
+      "en": "Setting up HTTP services",
+      "tr": "HTTP サービスを設定しています"
     },
     "App.Update.ArchiveAssets.Current": {
       "en": "You currently have {0:N0} extracted files using {1} of disk space in:",
@@ -201,8 +201,8 @@
       "tr": "これらのファイルを削除して新しい既定の動作に切り替えますか？［いいえ］を選ぶと、NPC2 はこれまでどおりファイルを展開します。"
     },
     "App.Update.ArchiveAssets.Step": {
-      "en": "Updating to 2.2.6: deleting extracted renderer files...",
-      "tr": "2.2.6 に更新しています: 展開済みのレンダラー用ファイルを削除しています..."
+      "en": "Updating to 2.2.6: deleting extracted renderer files",
+      "tr": "2.2.6 に更新しています: 展開済みのレンダラー用ファイルを削除しています"
     },
     "App.Update.ArchiveAssets.SwitchBack": {
       "en": "You can switch back later under Mugshot Settings > \"Read archive files in memory\".",
@@ -273,8 +273,8 @@
       "tr": "2.1.7 から、FaceFinder でダウンロードした顔写真と自動生成した顔写真は、設定済みの厳選した顔写真のフォルダーを共有せず、それぞれ専用のフォルダーに保存されるようになりました。これにより、ソース同士が上書きし合うことなく、NPC ごとに厳選・FaceFinder・自動生成の画像を切り替えられます。\n\n既定の場所:\n  • FaceFinder キャッシュ → <インストール先>\\FaceFinder Cache\n  • 自動生成         → <インストール先>\\AutoGen Mugshots\n  • 厳選した顔写真は設定した場所のままです。\n\n既存の FaceFinder の顔写真と自動生成した顔写真を、今すぐ厳選した顔写真のフォルダーからこれらの新しい場所へ移動しますか？（推奨）"
     },
     "App.Update.MugshotSplit.Step": {
-      "en": "Moving legacy FaceFinder and auto-generated mugshots to their new folders...",
-      "tr": "以前の FaceFinder の顔写真と自動生成した顔写真を新しいフォルダーへ移動しています..."
+      "en": "Moving legacy FaceFinder and auto-generated mugshots to their new folders",
+      "tr": "以前の FaceFinder の顔写真と自動生成した顔写真を新しいフォルダーへ移動しています"
     },
     "App.Update.MugshotSplit.Title": {
       "en": "2.1.7 Update: Mugshot Folder Split",
@@ -293,44 +293,44 @@
       "tr": "スキャン済み: {0}"
     },
     "App.Update.Progress.Scanning": {
-      "en": "Scanning {0}...",
-      "tr": "{0} をスキャンしています..."
+      "en": "Scanning {0}",
+      "tr": "{0} をスキャンしています"
     },
     "App.Update.Progress.UpdatingModEntry": {
-      "en": "Updating mod entry: {0}...",
-      "tr": "MOD エントリを更新しています: {0}..."
+      "en": "Updating mod entry: {0}",
+      "tr": "MOD エントリを更新しています: {0}"
     },
     "App.Update.Step.FromVersion": {
       "en": "Updating settings from version {0} to {1}",
       "tr": "設定をバージョン {0} から {1} に更新しています"
     },
     "App.Update.Step.OverrideNeeds": {
-      "en": "Checking mods for edits their NPCs depend on...",
-      "tr": "NPC が依存している編集がないか MOD を確認しています..."
+      "en": "Checking mods for edits their NPCs depend on",
+      "tr": "NPC が依存している編集がないか MOD を確認しています"
     },
     "App.Update.Step.Reanalyzing": {
-      "en": "Re-analyzing '{0}'...",
-      "tr": "「{0}」を再分析しています..."
+      "en": "Re-analyzing '{0}'",
+      "tr": "「{0}」を再分析しています"
     },
     "App.Update.Step.V216Cleanup": {
-      "en": "Updating to 2.1.6: cleaning up resource-only plugins and stale folders...",
-      "tr": "2.1.6 に更新しています: リソース専用プラグインと古いフォルダーを整理しています..."
+      "en": "Updating to 2.1.6: cleaning up resource-only plugins and stale folders",
+      "tr": "2.1.6 に更新しています: リソース専用プラグインと古いフォルダーを整理しています"
     },
     "App.Update.Step.V217Corruption": {
-      "en": "Checking for mods left in a corrupted resource-only state...",
-      "tr": "破損したリソース専用の状態のままになっている MOD がないか確認しています..."
+      "en": "Checking for mods left in a corrupted resource-only state",
+      "tr": "破損したリソース専用の状態のままになっている MOD がないか確認しています"
     },
     "App.Update.Step.V222Overlaps": {
-      "en": "Updating to 2.2.2: scanning mods for base game asset overlaps...",
-      "tr": "2.2.2 に更新しています: ベースゲームのアセットと重複していないか MOD をスキャンしています..."
+      "en": "Updating to 2.2.2: scanning mods for base game asset overlaps",
+      "tr": "2.2.2 に更新しています: ベースゲームのアセットと重複していないか MOD をスキャンしています"
     },
     "App.Update.V204.Message": {
       "en": "In previous versions, the \"Include Outfits\" option was erroneously defaulted to \"Enabled\". \nChanging outfits on an existing save can be problematic because it causes NPCs with \nmodified outfits to unequip their clothes. \n\nIf you would like to disable this option, there is now a batch option in the Mods Menu \nto enable/disable outfits for all mods.",
       "tr": "以前のバージョンでは、「衣装を含める」オプションが誤って既定で「有効」になっていました。\n既存のセーブデータで衣装を変更すると、衣装が変更された NPC が\n服を脱いでしまうため、問題が起きることがあります。\n\nこのオプションを無効にしたい場合は、MOD メニューに、すべての MOD の衣装を\n一括で有効/無効にするオプションが追加されました。"
     },
     "App.Update.V204.Step": {
-      "en": "Updating to 2.0.4: Scanning mods for injected records...",
-      "tr": "2.0.4 に更新しています: MOD の注入レコードをスキャンしています..."
+      "en": "Updating to 2.0.4: Scanning mods for injected records",
+      "tr": "2.0.4 に更新しています: MOD の注入レコードをスキャンしています"
     },
     "App.Update.V204.Title": {
       "en": "Updating to 2.0.4",
@@ -349,24 +349,24 @@
       "tr": "以前のバージョンの NPC Plugin Chooser では、一括操作「MOD からすべて選択」を使って、無効なテンプレートを持つ NPC の外見を選択できてしまいました。その結果、これらの NPC がゲーム内で正しく表示されないことがあります。これらの NPC をスキャンして自動的に選択を解除しますか？"
     },
     "App.Update.V207Selections.Step": {
-      "en": "Validating existing NPC selections...",
-      "tr": "既存の NPC の選択を検証しています..."
+      "en": "Validating existing NPC selections",
+      "tr": "既存の NPC の選択を検証しています"
     },
     "App.Update.V207Selections.Title": {
       "en": "2.0.7 Update",
       "tr": "2.0.7 の更新"
     },
     "App.Update.V211.Step": {
-      "en": "Caching SkyPatcher Templates...",
-      "tr": "SkyPatcher のテンプレートをキャッシュしています..."
+      "en": "Caching SkyPatcher Templates",
+      "tr": "SkyPatcher のテンプレートをキャッシュしています"
     },
     "App.Update.V213.RemovingStep": {
-      "en": "Updating to 2.1.3: Removing invalid NPCs...",
-      "tr": "2.1.3 に更新しています: 無効な NPC を削除しています..."
+      "en": "Updating to 2.1.3: Removing invalid NPCs",
+      "tr": "2.1.3 に更新しています: 無効な NPC を削除しています"
     },
     "App.Update.V213.Step": {
-      "en": "Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains...",
-      "tr": "2.1.3 に更新しています: 無効なテンプレートを使う NPC と、レベルド NPC へのテンプレート チェーンを除外しています..."
+      "en": "Updating to 2.1.3: Pruning invalid templated NPCs and leveled NPC template chains",
+      "tr": "2.1.3 に更新しています: 無効なテンプレートを使う NPC と、レベルド NPC へのテンプレート チェーンを除外しています"
     },
     "App.Update.V213Backup.Message": {
       "en": "2.1.3 has updated its NPC loader to exclude non-humanoid template NPCs and NPCs whose template chain terminates in a Leveled NPC, which previously had been erroneously included in the NPC list. You have made a selection for the following NPCs which are slated for removal. Would you like to make a backup of your selections now so that if any of the removals are erroneous, you can restore them by re-importing your list?",
@@ -397,8 +397,8 @@
       "tr": "これらの選択を残しますか？"
     },
     "App.Update.V223.Step": {
-      "en": "Updating to 2.2.3: reconciling selections with the new NPC filter...",
-      "tr": "2.2.3 に更新しています: 選択を新しい NPC フィルターに合わせて調整しています..."
+      "en": "Updating to 2.2.3: reconciling selections with the new NPC filter",
+      "tr": "2.2.3 に更新しています: 選択を新しい NPC フィルターに合わせて調整しています"
     },
     "App.Update.V223.Title": {
       "en": "NPC Filter Updated in 2.2.3",
@@ -421,8 +421,8 @@
       "tr": "戻る"
     },
     "Common.Browse": {
-      "en": "Browse...",
-      "tr": "参照..."
+      "en": "Browse",
+      "tr": "参照"
     },
     "Common.Cancel": {
       "en": "Cancel",
@@ -869,12 +869,12 @@
       "tr": "ファイル保存エラー"
     },
     "Dialogs.EasyNpcTransfer.SaveExport.Title": {
-      "en": "Save EasyNPC / NEXT Profile As...",
-      "tr": "EasyNPC / NEXT プロファイルに名前を付けて保存..."
+      "en": "Save EasyNPC / NEXT Profile As",
+      "tr": "EasyNPC / NEXT プロファイルに名前を付けて保存"
     },
     "Dialogs.EasyNpcTransfer.SaveUpdated.Title": {
-      "en": "Save Updated EasyNPC / NEXT Profile As...",
-      "tr": "更新した EasyNPC / NEXT プロファイルに名前を付けて保存..."
+      "en": "Save Updated EasyNPC / NEXT Profile As",
+      "tr": "更新した EasyNPC / NEXT プロファイルに名前を付けて保存"
     },
     "Dialogs.EasyNpcTransfer.Saved.Message": {
       "en": "{0}\n{1}",
@@ -1205,8 +1205,8 @@
       "tr": "マスターを分析 — 結果"
     },
     "Dialogs.MasterAnalysis.SaveCsv": {
-      "en": "Save CSV...",
-      "tr": "CSV を保存..."
+      "en": "Save CSV",
+      "tr": "CSV を保存"
     },
     "Dialogs.MasterAnalysis.SaveCsv.Filter": {
       "en": "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
@@ -3317,12 +3317,12 @@
       "tr": "初期化の警告"
     },
     "Main.Splash.Initializing": {
-      "en": "Initializing...",
-      "tr": "初期化しています..."
+      "en": "Initializing",
+      "tr": "初期化しています"
     },
     "Main.Splash.PleaseWait": {
-      "en": "Please wait...",
-      "tr": "お待ちください..."
+      "en": "Please wait",
+      "tr": "お待ちください"
     },
     "Main.Splash.WindowTitle": {
       "en": "Initializing.",
@@ -3369,8 +3369,8 @@
       "tr": "NPC Plugin Chooser 2 へようこそ"
     },
     "Main.Welcome.Import": {
-      "en": "Import an existing Settings.json...",
-      "tr": "既存の Settings.json をインポート..."
+      "en": "Import an existing Settings.json",
+      "tr": "既存の Settings.json をインポート"
     },
     "Main.Welcome.Intro": {
       "en": "Before you can pick appearances, N.P.C.2 needs to know where your game, your mods and your mugshots are. The Setup Wizard walks you through each setting one page at a time and checks it for the problems users run into most often.",
@@ -4501,48 +4501,48 @@
       "tr": "アセットを分析中: {0}"
     },
     "Mods.Splash.CachingAssetContents": {
-      "en": "Caching asset contents...",
-      "tr": "アセットの内容をキャッシュ中..."
+      "en": "Caching asset contents",
+      "tr": "アセットの内容をキャッシュ中"
     },
     "Mods.Splash.Cleaning": {
-      "en": "Cleaning {0}...",
-      "tr": "{0} をクリーンアップ中..."
+      "en": "Cleaning {0}",
+      "tr": "{0} をクリーンアップ中"
     },
     "Mods.Splash.EnvironmentInvalid": {
       "en": "Mods Menu: InitializePopulation: Environment is not valid. Cannot accurately link plugins. You should only see this message if you launch this program and you don't have Skyrim SE/AE installed in your SteamApps directory. Go to your settings and point them at your correct Data folder and Game version.",
       "tr": "MOD メニュー: InitializePopulation: 環境が有効ではありません。プラグインを正確にリンクできません。このメッセージは、SteamApps フォルダーに Skyrim SE/AE がインストールされていない状態でこのプログラムを起動した場合にのみ表示されます。設定で正しい Data フォルダーとゲームのバージョンを指定してください。"
     },
     "Mods.Splash.FinalizingAssetCache": {
-      "en": "Finalizing asset cache...",
-      "tr": "アセットキャッシュを仕上げ中..."
+      "en": "Finalizing asset cache",
+      "tr": "アセットキャッシュを仕上げ中"
     },
     "Mods.Splash.FinalizingModSettings": {
-      "en": "Finalizing mod settings...",
-      "tr": "MOD 設定を仕上げ中..."
+      "en": "Finalizing mod settings",
+      "tr": "MOD 設定を仕上げ中"
     },
     "Mods.Splash.ModSettingsPopulated": {
       "en": "Mod settings populated.",
       "tr": "MOD 設定を読み込みました。"
     },
     "Mods.Splash.PrecacheAssetPaths": {
-      "en": "Pre-caching asset file paths...",
-      "tr": "アセットファイルのパスを事前キャッシュ中..."
+      "en": "Pre-caching asset file paths",
+      "tr": "アセットファイルのパスを事前キャッシュ中"
     },
     "Mods.Splash.PrecacheBsaPaths": {
-      "en": "Pre-caching BSA file paths...",
-      "tr": "BSA ファイルのパスを事前キャッシュ中..."
+      "en": "Pre-caching BSA file paths",
+      "tr": "BSA ファイルのパスを事前キャッシュ中"
     },
     "Mods.Splash.PreparingAnalysis": {
-      "en": "Preparing to analyze data for {0} Mods...",
-      "tr": "{0} 個の MOD のデータ分析を準備中..."
+      "en": "Preparing to analyze data for {0} Mods",
+      "tr": "{0} 個の MOD のデータ分析を準備中"
     },
     "Mods.Splash.ProcessingModSettings": {
-      "en": "Processing configured mod settings...",
-      "tr": "設定済みの MOD 設定を処理中..."
+      "en": "Processing configured mod settings",
+      "tr": "設定済みの MOD 設定を処理中"
     },
     "Mods.Splash.PruningFolders": {
-      "en": "Pruning stale corresponding folders for {0} new mod(s)...",
-      "tr": "{0} 個の新しい MOD について、古い対応フォルダーを整理中..."
+      "en": "Pruning stale corresponding folders for {0} new mod(s)",
+      "tr": "{0} 個の新しい MOD について、古い対応フォルダーを整理中"
     },
     "Mods.Splash.Refresh.BackingUp": {
       "en": "Backing up current settings...",
@@ -5537,8 +5537,8 @@
       "tr": "選択した NPC の外見の候補が見つかりません。"
     },
     "Npcs.Display.SelectAnNpc": {
-      "en": "Select an NPC...",
-      "tr": "NPC を選択してください..."
+      "en": "Select an NPC",
+      "tr": "NPC を選択してください"
     },
     "Npcs.Display.SelectAnNpcHint": {
       "en": "Select an NPC from the list on the left to see appearance options.",
@@ -5897,12 +5897,12 @@
       "tr": "ルーズの顔写真を追加しています"
     },
     "Npcs.Init.AnalyzingNpcData": {
-      "en": "Analyzing NPC data...",
-      "tr": "NPC データを分析しています..."
+      "en": "Analyzing NPC data",
+      "tr": "NPC データを分析しています"
     },
     "Npcs.Init.BuildingTemplateIndex": {
-      "en": "Building template index...",
-      "tr": "テンプレートのインデックスを作成しています..."
+      "en": "Building template index",
+      "tr": "テンプレートのインデックスを作成しています"
     },
     "Npcs.Init.CreatingNpcList": {
       "en": "Creating NPC list",
@@ -5917,8 +5917,8 @@
       "tr": "NPC Bar: InitializeAsync: 環境が無効です。このメッセージは、SteamApps ディレクトリに Skyrim SE/AE がインストールされていない状態でこのプログラムを起動した場合にのみ表示されます。設定を開き、正しい Data フォルダーとゲームのバージョンを指定してください。"
     },
     "Npcs.Init.FinalizingNpcList": {
-      "en": "Finalizing NPC List...",
-      "tr": "NPC リストを仕上げています..."
+      "en": "Finalizing NPC List",
+      "tr": "NPC リストを仕上げています"
     },
     "Npcs.Init.FinishedScanningMugshots": {
       "en": "Finished scanning {0} Mugshots.",
@@ -5933,8 +5933,8 @@
       "tr": "NPC レコードを解決しています"
     },
     "Npcs.Init.ScanningMugshotDirectory": {
-      "en": "Scanning mugshot directory...",
-      "tr": "顔写真フォルダーをスキャンしています..."
+      "en": "Scanning mugshot directory",
+      "tr": "顔写真フォルダーをスキャンしています"
     },
     "Npcs.Init.ScanningMugshotFiles": {
       "en": "Scanning mugshot files: {0} / {1}",
@@ -9181,8 +9181,8 @@
       "tr": "NPC2 の設定のバックアップ"
     },
     "Settings.Backup.BackUpSettings.Label": {
-      "en": "Back Up Settings...",
-      "tr": "設定のバックアップ..."
+      "en": "Back Up Settings",
+      "tr": "設定のバックアップ"
     },
     "Settings.Backup.BackUpSettings.ToolTip": {
       "en": "Saves the current settings, then copies Settings.json to a file you choose.\n\nSettings.json holds all of N.P.C.2's state: paths, mod settings, NPC selections and groups. N.P.C.2 keeps the previous version as Settings.json.bak and falls back to it automatically if Settings.json can't be read; a backup here is a copy you control.",
@@ -9237,8 +9237,8 @@
       "tr": "復元に失敗しました"
     },
     "Settings.Backup.RestoreSettings.Label": {
-      "en": "Restore Settings...",
-      "tr": "設定の復元..."
+      "en": "Restore Settings",
+      "tr": "設定の復元"
     },
     "Settings.Backup.RestoreSettings.ToolTip": {
       "en": "Replaces all current settings with a backup file. N.P.C.2 closes afterwards; start it again to load the restored settings. The settings being replaced are kept as Settings.json.bak.",
@@ -9257,8 +9257,8 @@
       "tr": "指定した NPC のみ"
     },
     "Settings.ChangeColor.Label": {
-      "en": "Change...",
-      "tr": "変更..."
+      "en": "Change",
+      "tr": "変更"
     },
     "Settings.DiskSpace.FreeSpace": {
       "en": " ({0} free)",
@@ -9653,8 +9653,8 @@
       "tr": "ロードオーダーにベースゲームと Creation Club のプラグインしか含まれていません。MOD マネージャー経由で N.P.C.2 を起動し直し、上の「Skyrim のゲームデータのパス」が MOD マネージャーの設定と一致しているか確認してください。"
     },
     "Settings.General.SetupWizard.Label": {
-      "en": "Setup Wizard...",
-      "tr": "セットアップ ウィザード..."
+      "en": "Setup Wizard",
+      "tr": "セットアップ ウィザード"
     },
     "Settings.General.SetupWizard.ToolTip": {
       "en": "Walk through the essential settings one page at a time, with checks for common setup problems.",
@@ -9905,8 +9905,8 @@
       "tr": "MOD フォルダーを選択（例: MO2 の mods のパス）"
     },
     "Settings.ModImport.AddFolders.Label": {
-      "en": "Add Folder(s)...",
-      "tr": "フォルダーを追加..."
+      "en": "Add Folder(s)",
+      "tr": "フォルダーを追加"
     },
     "Settings.ModImport.AddFolders.ToolTip": {
       "en": "Select folder(s) to ignore during mod import.\n\nMods added here will be skipped during import. If a mod is already loaded, it will be removed.\nRemove a mod from this list to allow it to be imported again.",
@@ -11161,24 +11161,24 @@
       "tr": "初期化中にエラーが発生しました: "
     },
     "Settings.Startup.InitializingNpcSelectionBar": {
-      "en": "Initializing NPC selection bar...",
-      "tr": "NPC 選択バーを初期化しています..."
+      "en": "Initializing NPC selection bar",
+      "tr": "NPC 選択バーを初期化しています"
     },
     "Settings.Startup.PopulatingModList": {
-      "en": "Populating mod list...",
-      "tr": "MOD リストを作成しています..."
+      "en": "Populating mod list",
+      "tr": "MOD リストを作成しています"
     },
     "Settings.Startup.Step1": {
-      "en": "Step 1 of {0}: Populating mod list...",
-      "tr": "ステップ 1/{0}: MOD リストを作成しています..."
+      "en": "Step 1 of {0}: Populating mod list",
+      "tr": "ステップ 1/{0}: MOD リストを作成しています"
     },
     "Settings.Startup.Step2": {
-      "en": "Step 2 of {0}: Initializing NPC selection bar...",
-      "tr": "ステップ 2/{0}: NPC 選択バーを初期化しています..."
+      "en": "Step 2 of {0}: Initializing NPC selection bar",
+      "tr": "ステップ 2/{0}: NPC 選択バーを初期化しています"
     },
     "Settings.Startup.Step3": {
-      "en": "Step 3 of {0}: Applying default settings...",
-      "tr": "ステップ 3/{0}: 既定の設定を適用しています..."
+      "en": "Step 3 of {0}: Applying default settings",
+      "tr": "ステップ 3/{0}: 既定の設定を適用しています"
     },
     "Settings.StatusReport.AutoEslIfy": {
       "en": "AutoEslIfy: {0}",
@@ -11497,8 +11497,8 @@
       "tr": "問題は見つかりませんでした。"
     },
     "Validate.Results.SaveCsv": {
-      "en": "Save CSV...",
-      "tr": "CSV を保存..."
+      "en": "Save CSV",
+      "tr": "CSV を保存"
     },
     "Validate.Results.SaveDialog.Filter": {
       "en": "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
