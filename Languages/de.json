@@ -1940,6 +1940,10 @@
       "en": "In Appearance Mod",
       "tr": "In Aussehens-Mod"
     },
+    "Enum.NpcSearchType.NpcKind": {
+      "en": "NPC Kind",
+      "tr": "NPC-Art"
+    },
     "Enum.NpcSearchType.SelectionState": {
       "en": "Selection State",
       "tr": "Auswahlstatus"
@@ -6271,6 +6275,42 @@
     "Npcs.Search.NotTooltip": {
       "en": "Unchecked: keep NPCs matching this filter.\nChecked: keep NPCs that do NOT match it.",
       "tr": "Nicht aktiviert: NPCs behalten, die diesem Filter entsprechen.\nAktiviert: NPCs behalten, die ihm NICHT entsprechen."
+    },
+    "Npcs.Search.NpcKind.Any": {
+      "en": "Any",
+      "tr": "Beliebig"
+    },
+    "Npcs.Search.NpcKind.Follower": {
+      "en": "Follower",
+      "tr": "Begleiter"
+    },
+    "Npcs.Search.NpcKind.Important": {
+      "en": "Important",
+      "tr": "Wichtig"
+    },
+    "Npcs.Search.NpcKind.NotInGame": {
+      "en": "Not Found in World",
+      "tr": "Nicht in der Welt gefunden"
+    },
+    "Npcs.Search.NpcKind.Random": {
+      "en": "Random Spawn",
+      "tr": "Zufälliger Spawn"
+    },
+    "Npcs.Search.NpcKind.Template": {
+      "en": "Uses Another NPC's Face",
+      "tr": "Verwendet das Gesicht eines anderen NPCs"
+    },
+    "Npcs.Search.NpcKind.Unimportant": {
+      "en": "Unimportant",
+      "tr": "Unwichtig"
+    },
+    "Npcs.Search.NpcKindSorting": {
+      "en": "Sorting NPCs...",
+      "tr": "NPCs werden sortiert..."
+    },
+    "Npcs.Search.NpcKindTooltip": {
+      "en": "Filter by NPC kind",
+      "tr": "Nach NPC-Art filtern"
     },
     "Npcs.Search.RaceTooltip": {
       "en": "Filter by race Name or EditorID. Append ~ for an exact match (e.g. NordRace~).",

@@ -1940,6 +1940,10 @@
       "en": "In Appearance Mod",
       "tr": "Kinézeti modban"
     },
+    "Enum.NpcSearchType.NpcKind": {
+      "en": "NPC Kind",
+      "tr": "NPC-típus"
+    },
     "Enum.NpcSearchType.SelectionState": {
       "en": "Selection State",
       "tr": "Kiválasztás állapota"
@@ -6271,6 +6275,42 @@
     "Npcs.Search.NotTooltip": {
       "en": "Unchecked: keep NPCs matching this filter.\nChecked: keep NPCs that do NOT match it.",
       "tr": "Bejelöletlen: a szűrőnek megfelelő NPC-k maradnak.\nBejelölt: a szűrőnek NEM megfelelő NPC-k maradnak."
+    },
+    "Npcs.Search.NpcKind.Any": {
+      "en": "Any",
+      "tr": "Bármelyik"
+    },
+    "Npcs.Search.NpcKind.Follower": {
+      "en": "Follower",
+      "tr": "Kísérő"
+    },
+    "Npcs.Search.NpcKind.Important": {
+      "en": "Important",
+      "tr": "Fontos"
+    },
+    "Npcs.Search.NpcKind.NotInGame": {
+      "en": "Not Found in World",
+      "tr": "Nem található a világban"
+    },
+    "Npcs.Search.NpcKind.Random": {
+      "en": "Random Spawn",
+      "tr": "Véletlenszerű megjelenés"
+    },
+    "Npcs.Search.NpcKind.Template": {
+      "en": "Uses Another NPC's Face",
+      "tr": "Másik NPC arcát használja"
+    },
+    "Npcs.Search.NpcKind.Unimportant": {
+      "en": "Unimportant",
+      "tr": "Nem fontos"
+    },
+    "Npcs.Search.NpcKindSorting": {
+      "en": "Sorting NPCs...",
+      "tr": "NPC-k rendezése..."
+    },
+    "Npcs.Search.NpcKindTooltip": {
+      "en": "Filter by NPC kind",
+      "tr": "Szűrés NPC-típus szerint"
     },
     "Npcs.Search.RaceTooltip": {
       "en": "Filter by race Name or EditorID. Append ~ for an exact match (e.g. NordRace~).",

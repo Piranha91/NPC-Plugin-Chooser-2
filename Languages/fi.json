@@ -1940,6 +1940,10 @@
       "en": "In Appearance Mod",
       "tr": "Ulkonäkömodissa"
     },
+    "Enum.NpcSearchType.NpcKind": {
+      "en": "NPC Kind",
+      "tr": "NPC-laji"
+    },
     "Enum.NpcSearchType.SelectionState": {
       "en": "Selection State",
       "tr": "Valinnan tila"
@@ -6271,6 +6275,42 @@
     "Npcs.Search.NotTooltip": {
       "en": "Unchecked: keep NPCs matching this filter.\nChecked: keep NPCs that do NOT match it.",
       "tr": "Ei valittu: säilytä tähän suodattimeen täsmäävät NPC:t.\nValittu: säilytä NPC:t, jotka EIVÄT täsmää siihen."
+    },
+    "Npcs.Search.NpcKind.Any": {
+      "en": "Any",
+      "tr": "Mikä tahansa"
+    },
+    "Npcs.Search.NpcKind.Follower": {
+      "en": "Follower",
+      "tr": "Seuralainen"
+    },
+    "Npcs.Search.NpcKind.Important": {
+      "en": "Important",
+      "tr": "Tärkeä"
+    },
+    "Npcs.Search.NpcKind.NotInGame": {
+      "en": "Not Found in World",
+      "tr": "Ei löydy maailmasta"
+    },
+    "Npcs.Search.NpcKind.Random": {
+      "en": "Random Spawn",
+      "tr": "Satunnainen ilmestyminen"
+    },
+    "Npcs.Search.NpcKind.Template": {
+      "en": "Uses Another NPC's Face",
+      "tr": "Käyttää toisen NPC:n kasvoja"
+    },
+    "Npcs.Search.NpcKind.Unimportant": {
+      "en": "Unimportant",
+      "tr": "Epäolennainen"
+    },
+    "Npcs.Search.NpcKindSorting": {
+      "en": "Sorting NPCs...",
+      "tr": "Lajitellaan NPC:itä..."
+    },
+    "Npcs.Search.NpcKindTooltip": {
+      "en": "Filter by NPC kind",
+      "tr": "Suodata NPC-lajin mukaan"
     },
     "Npcs.Search.RaceTooltip": {
       "en": "Filter by race Name or EditorID. Append ~ for an exact match (e.g. NordRace~).",

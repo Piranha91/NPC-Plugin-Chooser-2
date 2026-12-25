@@ -42,7 +42,10 @@ namespace NPC_Plugin_Chooser_2.View_Models
         Group,
         
         [Description("Template")]
-        Template
+        Template,
+
+        [Description("NPC Kind")]
+        NpcKind
     }
     
     /// <summary>
@@ -79,5 +82,16 @@ namespace NPC_Plugin_Chooser_2.View_Models
         Any,
         Male,
         Female
+    }
+
+    public enum NpcKindFilterType
+    {
+        Any,
+        Follower,
+        Template,
+        Important,
+        Unimportant,
+        Random,
+        NotInGame
     }
 }

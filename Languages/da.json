@@ -1940,6 +1940,10 @@
       "en": "In Appearance Mod",
       "tr": "I udseendemod"
     },
+    "Enum.NpcSearchType.NpcKind": {
+      "en": "NPC Kind",
+      "tr": "NPC-type"
+    },
     "Enum.NpcSearchType.SelectionState": {
       "en": "Selection State",
       "tr": "Valgstatus"
@@ -6271,6 +6275,42 @@
     "Npcs.Search.NotTooltip": {
       "en": "Unchecked: keep NPCs matching this filter.\nChecked: keep NPCs that do NOT match it.",
       "tr": "Ikke markeret: behold NPC'er, der matcher dette filter.\nMarkeret: behold NPC'er, der IKKE matcher det."
+    },
+    "Npcs.Search.NpcKind.Any": {
+      "en": "Any",
+      "tr": "Alle"
+    },
+    "Npcs.Search.NpcKind.Follower": {
+      "en": "Follower",
+      "tr": "Følgesvend"
+    },
+    "Npcs.Search.NpcKind.Important": {
+      "en": "Important",
+      "tr": "Vigtig"
+    },
+    "Npcs.Search.NpcKind.NotInGame": {
+      "en": "Not Found in World",
+      "tr": "Ikke fundet i verdenen"
+    },
+    "Npcs.Search.NpcKind.Random": {
+      "en": "Random Spawn",
+      "tr": "Tilfældig spawn"
+    },
+    "Npcs.Search.NpcKind.Template": {
+      "en": "Uses Another NPC's Face",
+      "tr": "Bruger en anden NPC's ansigt"
+    },
+    "Npcs.Search.NpcKind.Unimportant": {
+      "en": "Unimportant",
+      "tr": "Uvigtig"
+    },
+    "Npcs.Search.NpcKindSorting": {
+      "en": "Sorting NPCs...",
+      "tr": "Sorterer NPC'er..."
+    },
+    "Npcs.Search.NpcKindTooltip": {
+      "en": "Filter by NPC kind",
+      "tr": "Filtrer efter NPC-type"
     },
     "Npcs.Search.RaceTooltip": {
       "en": "Filter by race Name or EditorID. Append ~ for an exact match (e.g. NordRace~).",

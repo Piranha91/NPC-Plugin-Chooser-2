@@ -378,7 +378,7 @@ public class VM_NpcSelectionBarPureTests
     [Fact]
     public void NpcSearchType_HasExpectedMembersAndOrdinals()
     {
-        Enum.GetValues<NpcSearchType>().Should().HaveCount(13);
+        Enum.GetValues<NpcSearchType>().Should().HaveCount(14);
         ((int)NpcSearchType.Name).Should().Be(0);
         ((int)NpcSearchType.EditorID).Should().Be(1);
         ((int)NpcSearchType.InAppearanceMod).Should().Be(2);
@@ -392,6 +392,7 @@ public class VM_NpcSelectionBarPureTests
         ((int)NpcSearchType.Gender).Should().Be(10);
         ((int)NpcSearchType.Group).Should().Be(11);
         ((int)NpcSearchType.Template).Should().Be(12);
+        ((int)NpcSearchType.NpcKind).Should().Be(13);
     }
 
     [Theory]
@@ -408,6 +409,7 @@ public class VM_NpcSelectionBarPureTests
     [InlineData(NpcSearchType.Gender, "Gender")]
     [InlineData(NpcSearchType.Group, "Group")]
     [InlineData(NpcSearchType.Template, "Template")]
+    [InlineData(NpcSearchType.NpcKind, "NPC Kind")]
     public void NpcSearchType_DescriptionLabels(NpcSearchType value, string label)
     {
         Description(value).Should().Be(label);
@@ -436,6 +438,26 @@ public class VM_NpcSelectionBarPureTests
         ((int)GenderFilterType.Any).Should().Be(0);
         ((int)GenderFilterType.Male).Should().Be(1);
         ((int)GenderFilterType.Female).Should().Be(2);
+    }
+
+    [Fact]
+    public void NpcKindFilterType_Members()
+    {
+        Enum.GetValues<NpcKindFilterType>().Should().HaveCount(7);
+        ((int)NpcKindFilterType.Any).Should().Be(0);
+        ((int)NpcKindFilterType.Follower).Should().Be(1);
+        ((int)NpcKindFilterType.Template).Should().Be(2);
+        ((int)NpcKindFilterType.Important).Should().Be(3);
+        ((int)NpcKindFilterType.Unimportant).Should().Be(4);
+        ((int)NpcKindFilterType.Random).Should().Be(5);
+        ((int)NpcKindFilterType.NotInGame).Should().Be(6);
+    }
+
+    [Fact]
+    public void NpcKindFilterType_RoundTripsThroughEnumParse()
+    {
+        foreach (var v in Enum.GetValues<NpcKindFilterType>())
+            Enum.Parse<NpcKindFilterType>(v.ToString()).Should().Be(v);
     }
 
     [Fact]
