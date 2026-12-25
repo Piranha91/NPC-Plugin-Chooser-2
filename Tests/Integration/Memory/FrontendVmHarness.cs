@@ -137,6 +137,7 @@ public sealed class FrontendVmHarness : IDisposable
         }
 
         // --- View Models (mirror of App.xaml.cs; Views intentionally omitted) ---
+        builder.RegisterType<VM_NavigationHistory>().AsSelf().SingleInstance();
         builder.RegisterType<VM_MainWindow>().AsSelf().SingleInstance();
         builder.RegisterType<VM_NpcSelectionBar>().AsSelf().SingleInstance();
         builder.RegisterType<VM_Settings>().AsSelf().SingleInstance();

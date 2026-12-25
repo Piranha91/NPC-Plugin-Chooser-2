@@ -5,6 +5,7 @@ using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using System;
 using System.Collections.Specialized;
+using System.Linq;
 using System.Reactive.Linq;
 using System.IO;
 using System.Reactive.Disposables;
@@ -25,8 +26,11 @@ public class VM_MainWindow : ReactiveObject, IDisposable
 
     private readonly EnvironmentStateProvider _environmentStateProvider;
     private readonly Settings _settings;
+    private readonly VM_NavigationHistory _navigationHistory;
     
     private readonly CompositeDisposable _disposables = new();
+
+    public VM_NavigationHistory Navigation => _navigationHistory;
 
     // Per-tab flags marking that the mugshot-source priority changed since
     // that view last loaded. Set when the user reorders the Settings priority
@@ -60,7 +64,8 @@ public class VM_MainWindow : ReactiveObject, IDisposable
         VM_Run runViewModel,
         VM_Validate validateViewModel,
         EnvironmentStateProvider environmentStateProvider,
-        Settings settings)
+        Settings settings,
+        VM_NavigationHistory navigationHistory)
     {
         _npcsViewModel = npcsViewModel;
         _modsViewModel = modsViewModel;
@@ -71,6 +76,7 @@ public class VM_MainWindow : ReactiveObject, IDisposable
         _validateViewModel = validateViewModel;
         _environmentStateProvider = environmentStateProvider;
         _settings = settings;
+        _navigationHistory = navigationHistory;
 
         AreOtherTabsEnabled = false; // Default to false, InitializeApplicationState will set it.
 
@@ -104,6 +110,7 @@ public class VM_MainWindow : ReactiveObject, IDisposable
                     IsNpcsTabSelected = false;
                     IsModsTabSelected = false;
                     IsModIssuesTabSelected = false;
+                    IsSummaryTabSelected = false;
                     IsRunTabSelected = false;
                     IsValidateTabSelected = false;
                 }
@@ -193,6 +200,148 @@ public class VM_MainWindow : ReactiveObject, IDisposable
             {
                 if (CurrentViewModel != _validateViewModel) CurrentViewModel = _validateViewModel;
             }).DisposeWith(_disposables);
+
+        _navigationHistory.SetOpener(
+            OpenPlace,
+            canOpen: CanOpenPlace,
+            shownInTab: CurrentPlaceInTab);
+
+        Observable.CombineLatest(
+                this.WhenAnyValue(x => x.CurrentViewModel),
+                _npcsViewModel.WhenAnyValue(x => x.SelectedNpc),
+                _modsViewModel.WhenAnyValue(x => x.SelectedModForMugshots),
+                BuildCurrentPlace)
+            .Where(place => place.HasValue)
+            .Select(place => place!.Value)
+            .DistinctUntilChanged()
+            .Subscribe(place => _navigationHistory.Observe(place))
+            .DisposeWith(_disposables);
+    }
+
+    public void SelectTab(AppTab tab)
+    {
+        if (tab != AppTab.Settings && !AreOtherTabsEnabled)
+        {
+            return;
+        }
+
+        if (tab != AppTab.Npcs && IsNpcsTabSelected) IsNpcsTabSelected = false;
+        if (tab != AppTab.Mods && IsModsTabSelected) IsModsTabSelected = false;
+        if (tab != AppTab.ModIssues && IsModIssuesTabSelected) IsModIssuesTabSelected = false;
+        if (tab != AppTab.Summary && IsSummaryTabSelected) IsSummaryTabSelected = false;
+        if (tab != AppTab.Settings && IsSettingsTabSelected) IsSettingsTabSelected = false;
+        if (tab != AppTab.Run && IsRunTabSelected) IsRunTabSelected = false;
+        if (tab != AppTab.Validate && IsValidateTabSelected) IsValidateTabSelected = false;
+
+        switch (tab)
+        {
+            case AppTab.Npcs: IsNpcsTabSelected = true; break;
+            case AppTab.Mods: IsModsTabSelected = true; break;
+            case AppTab.ModIssues: IsModIssuesTabSelected = true; break;
+            case AppTab.Summary: IsSummaryTabSelected = true; break;
+            case AppTab.Settings: IsSettingsTabSelected = true; break;
+            case AppTab.Run: IsRunTabSelected = true; break;
+            case AppTab.Validate: IsValidateTabSelected = true; break;
+        }
+    }
+
+    private bool CanOpenPlace(NavigationPlace place) =>
+        AreOtherTabsEnabled || place.Tab == AppTab.Settings;
+
+    private NavigationPlace CurrentPlaceInTab(AppTab tab) => tab switch
+    {
+        AppTab.Npcs => new NavigationPlace(AppTab.Npcs, Npc: _npcsViewModel.SelectedNpc?.NpcFormKey),
+        AppTab.Mods => new NavigationPlace(AppTab.Mods, Mod: _modsViewModel.SelectedModForMugshots?.DisplayName),
+        _ => new NavigationPlace(tab)
+    };
+
+    private NavigationPlace? BuildCurrentPlace(
+        ReactiveObject? currentViewModel,
+        VM_NpcsMenuSelection? selectedNpc,
+        VM_ModSetting? selectedMod)
+    {
+        if (currentViewModel == null) return null;
+
+        if (ReferenceEquals(currentViewModel, _npcsViewModel))
+        {
+            if (selectedNpc == null || selectedNpc.NpcFormKey.IsNull) return null;
+            return new NavigationPlace(AppTab.Npcs, Npc: selectedNpc.NpcFormKey);
+        }
+
+        if (ReferenceEquals(currentViewModel, _modsViewModel))
+        {
+            return new NavigationPlace(AppTab.Mods, Mod: selectedMod?.DisplayName);
+        }
+
+        if (ReferenceEquals(currentViewModel, _modIssuesViewModel)) return new NavigationPlace(AppTab.ModIssues);
+        if (ReferenceEquals(currentViewModel, _summaryViewModel)) return new NavigationPlace(AppTab.Summary);
+        if (ReferenceEquals(currentViewModel, _settingsViewModel)) return new NavigationPlace(AppTab.Settings);
+        if (ReferenceEquals(currentViewModel, _runViewModel)) return new NavigationPlace(AppTab.Run);
+        if (ReferenceEquals(currentViewModel, _validateViewModel)) return new NavigationPlace(AppTab.Validate);
+
+        return null;
+    }
+
+    private bool OpenPlace(NavigationPlace place)
+    {
+        if (!CanOpenPlace(place))
+        {
+            return false;
+        }
+
+        switch (place.Tab)
+        {
+            case AppTab.Npcs:
+                if (place.Npc is { IsNull: false } npcKey)
+                {
+                    if (!_npcsViewModel.AllNpcs.Any(n => n.NpcFormKey.Equals(npcKey)))
+                    {
+                        return false;
+                    }
+
+                    _npcsViewModel.JumpToNpc(npcKey);
+                }
+
+                SelectTab(AppTab.Npcs);
+                return true;
+
+            case AppTab.Mods:
+                if (!string.IsNullOrEmpty(place.Mod))
+                {
+                    var modSetting = _modsViewModel.AllModSettings.FirstOrDefault(m =>
+                        m.DisplayName.Equals(place.Mod, StringComparison.OrdinalIgnoreCase));
+                    if (modSetting == null)
+                    {
+                        return false;
+                    }
+
+                    if (ReferenceEquals(_modsViewModel.SelectedModForMugshots, modSetting))
+                    {
+                        SelectTab(AppTab.Mods);
+                    }
+                    else
+                    {
+                        _modsViewModel.NavigateToMod(modSetting);
+                    }
+                }
+                else
+                {
+                    SelectTab(AppTab.Mods);
+                }
+
+                return true;
+
+            case AppTab.ModIssues:
+            case AppTab.Summary:
+            case AppTab.Settings:
+            case AppTab.Run:
+            case AppTab.Validate:
+                SelectTab(place.Tab);
+                return true;
+
+            default:
+                return false;
+        }
     }
 
     public void InitializeApplicationState(bool isStartup)
@@ -213,6 +362,7 @@ public class VM_MainWindow : ReactiveObject, IDisposable
                 IsNpcsTabSelected = true;
                 IsModsTabSelected = false;
                 IsModIssuesTabSelected = false;
+                IsSummaryTabSelected = false;
                 IsSettingsTabSelected = false;
                 IsRunTabSelected = false;
                 IsValidateTabSelected = false;
@@ -236,6 +386,7 @@ public class VM_MainWindow : ReactiveObject, IDisposable
             IsNpcsTabSelected = false;
             IsModsTabSelected = false;
             IsModIssuesTabSelected = false;
+            IsSummaryTabSelected = false;
             IsRunTabSelected = false;
             IsValidateTabSelected = false;
         }

@@ -6073,12 +6073,12 @@
       "tr": "Εναλλαγή της λειτουργίας ζωντανού πλακιδίου 3D για τα επιλεγμένα πορτρέτα (απαιτείται 1+ επιλεγμένο). Το 3D τα μετατρέπει σε ενσωματωμένες προβολές 3D. Το 2D τα επαναφέρει σε στατικά πορτρέτα. Σε μικτή επιλογή το κουμπί εφαρμόζει την κατάσταση που εμφανίζει."
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go to previously viewed NPC (Alt+Left)",
-      "tr": "Μετάβαση στο NPC που προβλήθηκε προηγουμένως (Alt+Αριστερό βέλος)"
+      "en": "Go back (Alt+Left or the mouse's back button)",
+      "tr": "Πίσω (Alt+Αριστερά ή το κουμπί επιστροφής του ποντικιού)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go to next viewed NPC (Alt+Right)",
-      "tr": "Μετάβαση στο επόμενο NPC που προβλήθηκε (Alt+Δεξί βέλος)"
+      "en": "Go forward (Alt+Right or the mouse's forward button)",
+      "tr": "Μπροστά (Alt+Δεξιά ή το κουμπί προώθησης του ποντικιού)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",

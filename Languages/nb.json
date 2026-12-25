@@ -6073,12 +6073,12 @@
       "tr": "Slå 3D-flis-modus av/på for de avmerkede portrettene (krever minst 1 valgt). 3D gjør dem til innebygde 3D-visninger; 2D gjør dem til statiske portretter igjen. Ved et blandet utvalg bruker knappen tilstanden som vises."
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go to previously viewed NPC (Alt+Left)",
-      "tr": "Gå til forrige viste NPC (Alt+Venstre)"
+      "en": "Go back (Alt+Left or the mouse's back button)",
+      "tr": "Gå tilbake (Alt+Venstre eller musens tilbake-knapp)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go to next viewed NPC (Alt+Right)",
-      "tr": "Gå til neste viste NPC (Alt+Høyre)"
+      "en": "Go forward (Alt+Right or the mouse's forward button)",
+      "tr": "Gå frem (Alt+Høyre eller musens frem-knapp)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",

@@ -6073,12 +6073,12 @@
       "tr": "Alternar o modo Bloco 3D para os retratos marcados (exige 1 ou mais selecionados). 3D os transforma em visores 3D incorporados; 2D os transforma de volta em retratos estáticos. Em uma seleção mista, o botão aplica o estado mostrado."
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go to previously viewed NPC (Alt+Left)",
-      "tr": "Ir para o NPC visto anteriormente (Alt+Esquerda)"
+      "en": "Go back (Alt+Left or the mouse's back button)",
+      "tr": "Voltar (Alt+Esquerda ou o botão voltar do mouse)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go to next viewed NPC (Alt+Right)",
-      "tr": "Ir para o próximo NPC visto (Alt+Direita)"
+      "en": "Go forward (Alt+Right or the mouse's forward button)",
+      "tr": "Avançar (Alt+Direita ou o botão avançar do mouse)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",

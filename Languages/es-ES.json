@@ -6073,12 +6073,12 @@
       "tr": "Alternar el modo de mosaico 3D en vivo de los retratos marcados (requiere 1 o más seleccionados). 3D los convierte en visores 3D integrados; 2D los devuelve a retratos estáticos. Con una selección mixta, el botón aplica el estado que muestra."
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go to previously viewed NPC (Alt+Left)",
-      "tr": "Ir al NPC visto anteriormente (Alt+Izquierda)"
+      "en": "Go back (Alt+Left or the mouse's back button)",
+      "tr": "Atrás (Alt+Izquierda o el botón atrás del ratón)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go to next viewed NPC (Alt+Right)",
-      "tr": "Ir al siguiente NPC visto (Alt+Derecha)"
+      "en": "Go forward (Alt+Right or the mouse's forward button)",
+      "tr": "Adelante (Alt+Derecha o el botón adelante del ratón)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",

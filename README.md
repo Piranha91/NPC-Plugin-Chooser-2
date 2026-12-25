@@ -112,6 +112,8 @@ A red **X** finding blocks **Next**; a yellow **!** warning needs you to tick "I
 
 The app is organized into five tabs along the top: **NPCs**, **Mods**, **Summary**, **Settings**, and **Run**. The first time you launch, you’ll land on the Settings tab, which is where you tell N.P.C.2 about your setup.
 
+**Back and Forward navigation:** **Alt+Left** and **Alt+Right** (or your mouse’s back and forward buttons, and the **◀ / ▶** arrows on the NPCs tab) walk through your recent navigation history across NPCs, mods, and tabs — including cross-tab jumps such as **Jump to Mod** and **Jump to NPC Using This Face**. Navigation only moves the view; it does not undo appearance choices or other edits.
+
 
 ## Settings Menu
 

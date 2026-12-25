@@ -6073,12 +6073,12 @@
       "tr": "チェックした顔写真の 3D タイル モードを切り替えます（1 枚以上の選択が必要）。3D にすると埋め込みの 3D ビューポートになり、2D にすると静止画の顔写真に戻ります。混在した選択では、ボタンに表示されている状態が適用されます。"
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go to previously viewed NPC (Alt+Left)",
-      "tr": "前に表示した NPC に戻る（Alt+←）"
+      "en": "Go back (Alt+Left or the mouse's back button)",
+      "tr": "戻る (Alt+Left またはマウスの戻るボタン)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go to next viewed NPC (Alt+Right)",
-      "tr": "次に表示した NPC に進む（Alt+→）"
+      "en": "Go forward (Alt+Right or the mouse's forward button)",
+      "tr": "進む (Alt+Right またはマウスの進むボタン)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",

@@ -6073,12 +6073,12 @@
       "tr": "החלפת מצב אריח 3D חי עבור הדיוקנאות המסומנים (נדרש מסומן אחד לפחות). 3D הופך אותם לחלוניות תלת-ממד משובצות; 2D מחזיר אותם לדיוקנאות סטטיים. בבחירה מעורבת הכפתור מחיל את המצב המוצג."
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go to previously viewed NPC (Alt+Left)",
-      "tr": "מעבר ל-NPC שנצפה קודם (Alt+שמאלה)"
+      "en": "Go back (Alt+Left or the mouse's back button)",
+      "tr": "חזרה אחורה (Alt+שמאל או כפתור החזרה בעכבר)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go to next viewed NPC (Alt+Right)",
-      "tr": "מעבר ל-NPC הנצפה הבא (Alt+ימינה)"
+      "en": "Go forward (Alt+Right or the mouse's forward button)",
+      "tr": "התקדמות קדימה (Alt+ימין או כפתור הקדימה בעכבר)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",

@@ -6073,12 +6073,12 @@
       "tr": "Växla live-3D-rutor för de markerade porträtten (kräver minst 1 markerat). 3D gör dem till inbäddade 3D-vyer; 2D gör dem till statiska porträtt igen. Vid ett blandat urval tillämpar knappen det läge som visas."
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go to previously viewed NPC (Alt+Left)",
-      "tr": "Gå till föregående visade NPC (Alt+vänsterpil)"
+      "en": "Go back (Alt+Left or the mouse's back button)",
+      "tr": "Gå bakåt (Alt+Vänster eller musens bakåtknapp)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go to next viewed NPC (Alt+Right)",
-      "tr": "Gå till nästa visade NPC (Alt+högerpil)"
+      "en": "Go forward (Alt+Right or the mouse's forward button)",
+      "tr": "Gå framåt (Alt+Höger eller musens framåtknapp)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",

@@ -6073,12 +6073,12 @@
       "tr": "Przełącz tryb kafelka 3D dla zaznaczonych portretów (wymaga co najmniej 1 zaznaczonego). 3D zamienia je w osadzone okna podglądu 3D; 2D przywraca statyczne portrety. Przy mieszanym zaznaczeniu przycisk stosuje pokazany stan."
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go to previously viewed NPC (Alt+Left)",
-      "tr": "Przejdź do poprzednio oglądanego NPC (Alt+strzałka w lewo)"
+      "en": "Go back (Alt+Left or the mouse's back button)",
+      "tr": "Wstecz (Alt+Lewo lub przycisk wstecz myszy)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go to next viewed NPC (Alt+Right)",
-      "tr": "Przejdź do następnego oglądanego NPC (Alt+strzałka w prawo)"
+      "en": "Go forward (Alt+Right or the mouse's forward button)",
+      "tr": "Dalej (Alt+Prawo lub przycisk dalej myszy)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",

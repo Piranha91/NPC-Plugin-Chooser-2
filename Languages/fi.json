@@ -6073,12 +6073,12 @@
       "tr": "Vaihda 3D-ruututila valituille muotokuville (vaatii vähintään 1 valitun). 3D muuttaa ne upotetuiksi 3D-näkymiksi; 2D palauttaa ne staattisiksi muotokuviksi. Sekavalinnassa painike ottaa käyttöön näytetyn tilan."
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go to previously viewed NPC (Alt+Left)",
-      "tr": "Siirry edelliseen katsottuun NPC:hen (Alt+Vasen)"
+      "en": "Go back (Alt+Left or the mouse's back button)",
+      "tr": "Takaisin (Alt+Vasen tai hiiren Takaisin-painike)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go to next viewed NPC (Alt+Right)",
-      "tr": "Siirry seuraavaan katsottuun NPC:hen (Alt+Oikea)"
+      "en": "Go forward (Alt+Right or the mouse's forward button)",
+      "tr": "Eteenpäin (Alt+Oikea tai hiiren Eteenpäin-painike)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",

@@ -6073,12 +6073,12 @@
       "tr": "Переключить режим 3D-плитки для отмеченных портретов (нужно отметить 1+). 3D превращает их во встроенные 3D-окна; 2D возвращает их в статичные портреты. При смешанном выборе кнопка применяет показанное состояние."
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go to previously viewed NPC (Alt+Left)",
-      "tr": "К ранее просмотренному NPC (Alt+стрелка влево)"
+      "en": "Go back (Alt+Left or the mouse's back button)",
+      "tr": "Назад (Alt+Влево или кнопка «Назад» на мыши)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go to next viewed NPC (Alt+Right)",
-      "tr": "К следующему просмотренному NPC (Alt+стрелка вправо)"
+      "en": "Go forward (Alt+Right or the mouse's forward button)",
+      "tr": "Вперёд (Alt+Вправо или кнопка «Вперёд» на мыши)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",

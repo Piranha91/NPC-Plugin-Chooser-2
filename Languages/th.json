@@ -6073,12 +6073,12 @@
       "tr": "สลับโหมดไทล์ 3D แบบสดสำหรับภาพใบหน้าที่ทำเครื่องหมาย (ต้องเลือกอย่างน้อย 1 ภาพ) 3D เปลี่ยนเป็นวิวพอร์ต 3D ที่ฝังอยู่ 2D เปลี่ยนกลับเป็นภาพใบหน้าแบบภาพนิ่ง หากเลือกแบบผสม ปุ่มจะใช้สถานะที่แสดงอยู่"
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go to previously viewed NPC (Alt+Left)",
-      "tr": "ไปยัง NPC ที่ดูก่อนหน้า (Alt+ซ้าย)"
+      "en": "Go back (Alt+Left or the mouse's back button)",
+      "tr": "ย้อนกลับ (Alt+ซ้าย หรือปุ่มย้อนกลับของเมาส์)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go to next viewed NPC (Alt+Right)",
-      "tr": "ไปยัง NPC ที่ดูถัดไป (Alt+ขวา)"
+      "en": "Go forward (Alt+Right or the mouse's forward button)",
+      "tr": "ไปข้างหน้า (Alt+ขวา หรือปุ่มไปข้างหน้าของเมาส์)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",

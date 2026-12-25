@@ -6073,12 +6073,12 @@
       "tr": "3D-Kachel-Modus für die markierten Porträts umschalten (mindestens 1 ausgewählt). 3D macht sie zu eingebetteten 3D-Ansichten; 2D macht sie wieder zu statischen Porträts. Bei gemischter Auswahl wendet die Schaltfläche den angezeigten Zustand an."
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go to previously viewed NPC (Alt+Left)",
-      "tr": "Zum zuvor angesehenen NPC (Alt+Links)"
+      "en": "Go back (Alt+Left or the mouse's back button)",
+      "tr": "Zurück (Alt+Links oder Zurück-Taste der Maus)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go to next viewed NPC (Alt+Right)",
-      "tr": "Zum nächsten angesehenen NPC (Alt+Rechts)"
+      "en": "Go forward (Alt+Right or the mouse's forward button)",
+      "tr": "Vorwärts (Alt+Rechts oder Vorwärts-Taste der Maus)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",

@@ -6073,12 +6073,12 @@
       "tr": "Přepnout režim 3D dlaždic pro zaškrtnuté portréty (vyžaduje alespoň 1 vybraný). 3D je změní na vložená 3D zobrazení; 2D je vrátí na statické portréty. Při smíšeném výběru tlačítko použije zobrazený stav."
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go to previously viewed NPC (Alt+Left)",
-      "tr": "Přejít na dříve zobrazené NPC (Alt+šipka vlevo)"
+      "en": "Go back (Alt+Left or the mouse's back button)",
+      "tr": "Zpět (Alt+vlevo nebo tlačítko Zpět na myši)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go to next viewed NPC (Alt+Right)",
-      "tr": "Přejít na další zobrazené NPC (Alt+šipka vpravo)"
+      "en": "Go forward (Alt+Right or the mouse's forward button)",
+      "tr": "Vpřed (Alt+vpravo nebo tlačítko Vpřed na myši)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",

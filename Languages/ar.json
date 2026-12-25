@@ -6073,12 +6073,12 @@
       "tr": "تبديل وضع بلاطة 3D لصور الوجوه المحددة (يتطلب تحديد 1 أو أكثر). يحوّلها 3D إلى إطارات عرض ثلاثية الأبعاد مضمنة؛ ويعيدها 2D إلى صور وجوه ثابتة. عند تحديد مختلط يطبق الزر الحالة المعروضة."
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go to previously viewed NPC (Alt+Left)",
-      "tr": "الانتقال إلى NPC المعروضة سابقًا (Alt+Left)"
+      "en": "Go back (Alt+Left or the mouse's back button)",
+      "tr": "الرجوع (Alt+يسار أو زر الرجوع في الفأرة)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go to next viewed NPC (Alt+Right)",
-      "tr": "الانتقال إلى NPC المعروضة التالية (Alt+Right)"
+      "en": "Go forward (Alt+Right or the mouse's forward button)",
+      "tr": "التقدم (Alt+يمين أو زر التقدم في الفأرة)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",

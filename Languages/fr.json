@@ -6073,12 +6073,12 @@
       "tr": "Basculer le mode vignette 3D pour les portraits cochés (au moins 1 sélectionné). 3D les transforme en fenêtres 3D intégrées ; 2D les ramène à des portraits statiques. Sur une sélection mixte, le bouton applique l'état affiché."
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go to previously viewed NPC (Alt+Left)",
-      "tr": "Revenir au PNJ consulté précédemment (Alt+Gauche)"
+      "en": "Go back (Alt+Left or the mouse's back button)",
+      "tr": "Revenir en arrière (Alt+Gauche ou le bouton Précédent de la souris)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go to next viewed NPC (Alt+Right)",
-      "tr": "Aller au PNJ consulté suivant (Alt+Droite)"
+      "en": "Go forward (Alt+Right or the mouse's forward button)",
+      "tr": "Avancer (Alt+Droite ou le bouton Suivant de la souris)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",

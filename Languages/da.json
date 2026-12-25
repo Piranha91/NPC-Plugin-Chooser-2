@@ -6073,12 +6073,12 @@
       "tr": "Slå 3D-felttilstand til/fra for de markerede portrætter (kræver mindst 1 valgt). 3D gør dem til indlejrede 3D-visninger; 2D gør dem til statiske portrætter igen. Ved en blandet markering anvender knappen den viste tilstand."
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go to previously viewed NPC (Alt+Left)",
-      "tr": "Gå til den tidligere viste NPC (Alt+Venstre)"
+      "en": "Go back (Alt+Left or the mouse's back button)",
+      "tr": "Gå tilbage (Alt+Venstre eller musens tilbage-knap)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go to next viewed NPC (Alt+Right)",
-      "tr": "Gå til den næste viste NPC (Alt+Højre)"
+      "en": "Go forward (Alt+Right or the mouse's forward button)",
+      "tr": "Gå frem (Alt+Højre eller musens frem-knap)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",

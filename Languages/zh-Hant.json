@@ -6073,12 +6073,12 @@
       "tr": "為勾選的頭像切換即時 3D 圖塊模式（需勾選 1 張以上）。3D 將其變為嵌入式 3D 檢視區；2D 將其變回靜態頭像。勾選項目狀態不一致時，按鈕會套用其顯示的狀態。"
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go to previously viewed NPC (Alt+Left)",
-      "tr": "前往上一個檢視過的 NPC（Alt+左）"
+      "en": "Go back (Alt+Left or the mouse's back button)",
+      "tr": "返回（Alt+左鍵或滑鼠返回鍵）"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go to next viewed NPC (Alt+Right)",
-      "tr": "前往下一個檢視過的 NPC（Alt+右）"
+      "en": "Go forward (Alt+Right or the mouse's forward button)",
+      "tr": "前進（Alt+右鍵或滑鼠前進鍵）"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",

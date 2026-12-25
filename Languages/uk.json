@@ -6073,12 +6073,12 @@
       "tr": "Перемкнути режим 3D-плитки для позначених портретів (потрібен 1+ вибраний). 3D перетворює їх на вбудовані 3D-в’юпорти; 2D повертає їх до статичних портретів. Якщо вибір змішаний, кнопка застосовує показаний стан."
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go to previously viewed NPC (Alt+Left)",
-      "tr": "Перейти до попередньо переглянутого NPC (Alt+Ліворуч)"
+      "en": "Go back (Alt+Left or the mouse's back button)",
+      "tr": "Назад (Alt+Ліворуч або кнопка «Назад» на миші)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go to next viewed NPC (Alt+Right)",
-      "tr": "Перейти до наступного переглянутого NPC (Alt+Праворуч)"
+      "en": "Go forward (Alt+Right or the mouse's forward button)",
+      "tr": "Уперед (Alt+Праворуч або кнопка «Уперед» на миші)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",

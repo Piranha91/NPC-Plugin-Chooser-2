@@ -6073,12 +6073,12 @@
       "tr": "체크한 머그샷의 라이브 3D 타일 모드를 전환합니다 (1개 이상 선택 필요). 3D는 머그샷을 내장 3D 뷰포트로 바꾸고, 2D는 정적 머그샷으로 되돌립니다. 섞여 있는 선택에서는 버튼에 표시된 상태가 적용됩니다."
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go to previously viewed NPC (Alt+Left)",
-      "tr": "이전에 본 NPC로 이동 (Alt+왼쪽)"
+      "en": "Go back (Alt+Left or the mouse's back button)",
+      "tr": "뒤로 이동 (Alt+Left 또는 마우스 뒤로 버튼)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go to next viewed NPC (Alt+Right)",
-      "tr": "다음에 본 NPC로 이동 (Alt+오른쪽)"
+      "en": "Go forward (Alt+Right or the mouse's forward button)",
+      "tr": "앞으로 이동 (Alt+Right 또는 마우스 앞으로 버튼)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",

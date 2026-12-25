@@ -496,16 +496,20 @@ namespace NPC_Plugin_Chooser_2.Views
             {
                 Key.Up => ViewModel?.NavigatePreviousNpcCommand,
                 Key.Down => ViewModel?.NavigateNextNpcCommand,
-                Key.Left => ViewModel?.NavigateBackNpcCommand,
-                Key.Right => ViewModel?.NavigateForwardNpcCommand,
                 _ => null
             };
 
-            if (command != null && command.CanExecute(null))
+            if (TryNavigate(command))
             {
-                command.Execute(null);
                 e.Handled = true;
             }
+        }
+
+        private static bool TryNavigate(ICommand? command)
+        {
+            if (command == null || !command.CanExecute(null)) return false;
+            command.Execute(null);
+            return true;
         }
 
         private void NpcListBox_OnSelectionChanged(object sender, SelectionChangedEventArgs e)

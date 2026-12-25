@@ -34,7 +34,7 @@ public class SummaryMugshotRaceTests
         // No mugshot yet: the constructor starts decoding the placeholder.
         var tile = new VM_SummaryMugshot(Path.Combine(dir.Path, "missing.png"), npc, npc, "Iona", "Alt Face 1",
             "Iona", false, false, false, "", false, "", hasMugshot: false,
-            null!, null!, null, null!, null!, null!, null!, null!);
+            null!, null, null!, null!, null!, null!, null!);
 
         // The generated image is found before that decode finishes.
         Reflect.InvokeVoid(tile, "SetImageSource", real);

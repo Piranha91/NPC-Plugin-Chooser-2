@@ -6073,12 +6073,12 @@
       "tr": "Attiva/disattiva la modalità riquadro 3D dinamico per i ritratti spuntati (richiede almeno 1 selezionato). 3D li trasforma in viewport 3D integrate; 2D li riporta a ritratti statici. Con una selezione mista il pulsante applica lo stato mostrato."
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go to previously viewed NPC (Alt+Left)",
-      "tr": "Vai all'NPC visualizzato in precedenza (Alt+Sinistra)"
+      "en": "Go back (Alt+Left or the mouse's back button)",
+      "tr": "Indietro (Alt+Sinistra o il pulsante Indietro del mouse)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go to next viewed NPC (Alt+Right)",
-      "tr": "Vai all'NPC visualizzato successivo (Alt+Destra)"
+      "en": "Go forward (Alt+Right or the mouse's forward button)",
+      "tr": "Avanti (Alt+Destra o il pulsante Avanti del mouse)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",

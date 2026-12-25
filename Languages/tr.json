@@ -6073,12 +6073,12 @@
       "tr": "İşaretli portreler için canlı 3B döşeme modunu açın/kapatın (en az 1 seçim gerekir). 3B, onları gömülü 3B görünüm alanlarına dönüştürür; 2B, onları yeniden sabit portrelere çevirir. Karışık bir seçimde düğme gösterilen durumu uygular."
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go to previously viewed NPC (Alt+Left)",
-      "tr": "Daha önce görüntülenen NPC'ye git (Alt+Sol)"
+      "en": "Go back (Alt+Left or the mouse's back button)",
+      "tr": "Geri git (Alt+Sol veya farenin geri düğmesi)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go to next viewed NPC (Alt+Right)",
-      "tr": "Sonraki görüntülenen NPC'ye git (Alt+Sağ)"
+      "en": "Go forward (Alt+Right or the mouse's forward button)",
+      "tr": "İleri git (Alt+Sağ veya farenin ileri düğmesi)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",

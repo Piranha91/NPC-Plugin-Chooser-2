@@ -6073,12 +6073,12 @@
       "tr": "3D-csempe mód be- vagy kikapcsolása a bejelölt portréknál (legalább 1 kijelölés szükséges). 3D: beágyazott 3D-nézetekké alakítja őket; 2D: visszaalakítja őket statikus portrékká. Vegyes kijelölésnél a gomb a rajta látható állapotot alkalmazza."
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go to previously viewed NPC (Alt+Left)",
-      "tr": "Ugrás az előzőleg megtekintett NPC-re (Alt+Balra)"
+      "en": "Go back (Alt+Left or the mouse's back button)",
+      "tr": "Vissza (Alt+Balra vagy az egér Vissza gombja)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go to next viewed NPC (Alt+Right)",
-      "tr": "Ugrás a következő megtekintett NPC-re (Alt+Jobbra)"
+      "en": "Go forward (Alt+Right or the mouse's forward button)",
+      "tr": "Előre (Alt+Jobbra vagy az egér Előre gombja)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",

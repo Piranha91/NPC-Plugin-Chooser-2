@@ -451,6 +451,7 @@ namespace NPC_Plugin_Chooser_2
                 .SingleInstance();
 
             splashVM.UpdateProgress(30, L.T("App.Startup.RegisteringViewModels"));
+            builder.RegisterType<VM_NavigationHistory>().AsSelf().SingleInstance();
             builder.RegisterType<VM_MainWindow>().AsSelf().SingleInstance();
             builder.RegisterType<VM_NpcSelectionBar>().AsSelf().SingleInstance();
             builder.RegisterType<VM_Settings>().AsSelf().SingleInstance(); 

@@ -55,7 +55,7 @@ public class FavoriteFacesSyncTests
         return new VM_FavoriteFaces(settings, null!, selections, bar, mods, null!, mode, null,
             (_, target, source, name, mod, sourceName, guest, amb, issue, issueText, noData, noDataText, _, modSetting) =>
                 new VM_SummaryMugshot(imagePath, target, source, name, mod, sourceName, guest, amb, issue, issueText,
-                    noData, noDataText, hasMugshot: true, null!, null!, modSetting, null!, null!, null!, null!, null!));
+                    noData, noDataText, hasMugshot: true, null!, modSetting, null!, null!, null!, null!, null!));
     }
 
     private static List<(FormKey, string)> Shown(VM_FavoriteFaces vm) =>

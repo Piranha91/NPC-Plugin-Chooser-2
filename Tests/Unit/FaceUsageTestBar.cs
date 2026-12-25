@@ -88,6 +88,7 @@ internal static class FaceUsageTestBar
         Reflect.SetField(bar, "_settings", settings);
         Reflect.SetField(bar, "_lazyModsVm", new Lazy<VM_Mods>(() => modsVm));
         Reflect.SetField(bar, "_consistencyProvider", provider);
+        Reflect.SetField(bar, "_navigationHistory", new VM_NavigationHistory());
         Reflect.SetField(bar, "_hiddenModNames", new HashSet<string>());
         Reflect.SetField(bar, "_hiddenModsPerNpc", new Dictionary<FormKey, HashSet<string>>());
         Reflect.SetField(bar, "_downloadedMugshotData", new Dictionary<FormKey, List<(string, string)>>());

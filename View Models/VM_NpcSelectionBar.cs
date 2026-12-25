@@ -80,6 +80,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
     private readonly VM_ModSetting.FromModelFactory _modSettingFromModelFactory;
     private readonly PluginProvider _pluginProvider;
     private readonly RecordHandler _recordHandler;
+    private readonly VM_NavigationHistory _navigationHistory;
 
     [DllImport("shlwapi.dll", CharSet = CharSet.Unicode)]
     private static extern int StrCmpLogicalW(string x, string y);
@@ -421,19 +422,10 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
     // --- NPC Navigation Commands ---
     public ReactiveCommand<Unit, Unit> NavigateNextNpcCommand { get; }
     public ReactiveCommand<Unit, Unit> NavigatePreviousNpcCommand { get; }
-    public ReactiveCommand<Unit, Unit> NavigateBackNpcCommand { get; }
-    public ReactiveCommand<Unit, Unit> NavigateForwardNpcCommand { get; }
-
-    // Navigation history state
-    private readonly List<VM_NpcsMenuSelection> _npcViewHistory = new();
-    private int _npcViewHistoryIndex = -1;
-    private bool _isNavigatingHistory = false;
-    private readonly Subject<Unit> _npcNavHistoryChanged = new();
+    public VM_NavigationHistory Navigation => _navigationHistory;
 
     [ObservableAsProperty] public bool CanNavigateNext { get; }
     [ObservableAsProperty] public bool CanNavigatePrevious { get; }
-    [ObservableAsProperty] public bool CanNavigateBack { get; }
-    [ObservableAsProperty] public bool CanNavigateForward { get; }
 
     // --- Constructor ---
     private readonly Lazy<VM_Settings> _lazyVmSettings;
@@ -457,7 +449,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         Lazy<NpcMugshotPrewarmer> lazyPrewarmer,
         WigForwarder wigForwarder,
         WigHeadgearChoiceCoordinator wigHeadgearChoices,
-        Lazy<VM_Validate> lazyValidateVm)
+        Lazy<VM_Validate> lazyValidateVm,
+        VM_NavigationHistory navigationHistory)
     {
         _lazyVmSettings = lazyVmSettings;
         // Lazy: the prewarmer reaches the offscreen renderer, whose creation is pinned
@@ -478,6 +471,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         _modSettingFromModelFactory = modSettingFromModelFactory;
         _pluginProvider = pluginProvider;
         _recordHandler = recordHandler;
+        _navigationHistory = navigationHistory;
 
         GenerateIssueReportCommand = ReactiveCommand.CreateFromTask<VM_NpcsMenuSelection>(async npc =>
         {
@@ -582,14 +576,6 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                 });
         canNavigatePrevious.ToPropertyEx(this, x => x.CanNavigatePrevious).DisposeWith(_disposables);
 
-        var canNavigateBack = _npcNavHistoryChanged.StartWith(Unit.Default)
-            .Select(_ => _npcViewHistoryIndex > 0);
-        canNavigateBack.ToPropertyEx(this, x => x.CanNavigateBack).DisposeWith(_disposables);
-
-        var canNavigateForward = _npcNavHistoryChanged.StartWith(Unit.Default)
-            .Select(_ => _npcViewHistoryIndex >= 0 && _npcViewHistoryIndex < _npcViewHistory.Count - 1);
-        canNavigateForward.ToPropertyEx(this, x => x.CanNavigateForward).DisposeWith(_disposables);
-
         NavigateNextNpcCommand = ReactiveCommand.Create(() =>
         {
             if (SelectedNpc == null) return;
@@ -612,53 +598,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             }
         }, canNavigatePrevious).DisposeWith(_disposables);
 
-        NavigateBackNpcCommand = ReactiveCommand.Create(() =>
-        {
-            if (_npcViewHistoryIndex > 0)
-            {
-                _isNavigatingHistory = true;
-                _npcViewHistoryIndex--;
-                var target = _npcViewHistory[_npcViewHistoryIndex];
-                if (EnsureNpcVisible(target))
-                {
-                    SelectedNpc = target;
-                    SignalScrollToNpc(target);
-                }
-                else
-                {
-                    // Target not visible in current filter — skip without changing history
-                    _isNavigatingHistory = false;
-                }
-                _isNavigatingHistory = false;
-                _npcNavHistoryChanged.OnNext(Unit.Default);
-            }
-        }, canNavigateBack).DisposeWith(_disposables);
-
-        NavigateForwardNpcCommand = ReactiveCommand.Create(() =>
-        {
-            if (_npcViewHistoryIndex >= 0 && _npcViewHistoryIndex < _npcViewHistory.Count - 1)
-            {
-                _isNavigatingHistory = true;
-                _npcViewHistoryIndex++;
-                var target = _npcViewHistory[_npcViewHistoryIndex];
-                if (EnsureNpcVisible(target))
-                {
-                    SelectedNpc = target;
-                    SignalScrollToNpc(target);
-                }
-                else
-                {
-                    _isNavigatingHistory = false;
-                }
-                _isNavigatingHistory = false;
-                _npcNavHistoryChanged.OnNext(Unit.Default);
-            }
-        }, canNavigateForward).DisposeWith(_disposables);
-
         NavigateNextNpcCommand.ThrownExceptions.Subscribe(ex => Debug.WriteLine($"Error NavigateNextNpcCommand: {ExceptionLogger.GetExceptionStack(ex)}")).DisposeWith(_disposables);
         NavigatePreviousNpcCommand.ThrownExceptions.Subscribe(ex => Debug.WriteLine($"Error NavigatePreviousNpcCommand: {ExceptionLogger.GetExceptionStack(ex)}")).DisposeWith(_disposables);
-        NavigateBackNpcCommand.ThrownExceptions.Subscribe(ex => Debug.WriteLine($"Error NavigateBackNpcCommand: {ExceptionLogger.GetExceptionStack(ex)}")).DisposeWith(_disposables);
-        NavigateForwardNpcCommand.ThrownExceptions.Subscribe(ex => Debug.WriteLine($"Error NavigateForwardNpcCommand: {ExceptionLogger.GetExceptionStack(ex)}")).DisposeWith(_disposables);
 
         ZoomInNpcsCommand.ThrownExceptions
             .Subscribe(ex => Debug.WriteLine($"Error ZoomInNpcsCommand: {ExceptionLogger.GetExceptionStack(ex)}")).DisposeWith(_disposables).DisposeWith(_disposables);
@@ -733,28 +674,6 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                 {
                     NpcsViewHasUserManuallyZoomed = false;
                 }
-            })
-            .DisposeWith(_disposables);
-
-        // Track NPC view history for back/forward navigation
-        this.WhenAnyValue(x => x.SelectedNpc)
-            .Where(npc => npc != null && !_isNavigatingHistory)
-            .Subscribe(npc =>
-            {
-                // If we're not at the end of history, truncate forward entries
-                if (_npcViewHistoryIndex < _npcViewHistory.Count - 1)
-                {
-                    _npcViewHistory.RemoveRange(_npcViewHistoryIndex + 1,
-                        _npcViewHistory.Count - _npcViewHistoryIndex - 1);
-                }
-
-                // Avoid duplicate consecutive entries
-                if (_npcViewHistory.Count == 0 || _npcViewHistory[^1] != npc)
-                {
-                    _npcViewHistory.Add(npc!);
-                    _npcViewHistoryIndex = _npcViewHistory.Count - 1;
-                }
-                _npcNavHistoryChanged.OnNext(Unit.Default);
             })
             .DisposeWith(_disposables);
 
@@ -2799,10 +2718,17 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                 return;
             }
 
-            mainWindowVm.IsModsTabSelected = true;
+            var target = new NavigationPlace(AppTab.Mods, Mod: targetModSetting.DisplayName);
+            _navigationHistory?.BeginJump(
+                target,
+                new NavigationPlace(AppTab.Mods, Mod: modsVm.SelectedModForMugshots?.DisplayName));
+
+            mainWindowVm.SelectTab(AppTab.Mods);
 
             RxApp.MainThreadScheduler.Schedule(TimeSpan.FromMilliseconds(100), () =>
             {
+                if (_navigationHistory?.IsCurrent(target) == false) return; // The user has moved on.
+
                 modsVm.RevealMod(targetModSetting);
 
                 modsVm.ShowMugshotsCommand.Execute(targetModSetting)
