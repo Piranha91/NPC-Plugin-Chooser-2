@@ -4888,6 +4888,10 @@
       "en": "Error hiding mod: {0}",
       "tr": "Hiba a mod elrejtésekor: {0}"
     },
+    "Mugshots.Errors.JumpToFaceUser": {
+      "en": "Error jumping to NPC: {0}",
+      "tr": "Hiba az NPC-re ugráskor: {0}"
+    },
     "Mugshots.Errors.JumpToMod": {
       "en": "Error jumping to mod: {0}",
       "tr": "Hiba a modra ugráskor: {0}"
@@ -5968,6 +5972,22 @@
       "en": "Mod Not Found",
       "tr": "A mod nem található"
     },
+    "Npcs.JumpToNpc.NotFound.Message": {
+      "en": "Could not find NPC with FormKey {0} in the NPC list.",
+      "tr": "Nem található NPC ezzel a FormKey-jel az NPC-listában: {0}"
+    },
+    "Npcs.JumpToNpc.NotFound.Title": {
+      "en": "NPC Not Found",
+      "tr": "Az NPC nem található"
+    },
+    "Npcs.JumpToNpc.StillHidden.Message": {
+      "en": "Could not show NPC '{0}' ({1}) in the NPC list.",
+      "tr": "A(z) '{0}' ({1}) NPC nem jeleníthető meg az NPC-listában."
+    },
+    "Npcs.JumpToNpc.StillHidden.Title": {
+      "en": "NPC Is Still Hidden",
+      "tr": "Az NPC továbbra is rejtve van"
+    },
     "Npcs.List.TemplateMarker": {
       "en": "T",
       "tr": "T"
@@ -6496,6 +6516,14 @@
       "en": "Select this mugshot to apply this version of {0}'s appearance to {1}.",
       "tr": "Jelölje ki ezt a portrét, hogy ez a kinézetváltozat ({0}) erre az NPC-re kerüljön: {1}."
     },
+    "Npcs.Tile.UsedByTooltip": {
+      "en": "Used by {0}: {1}",
+      "tr": "Használja ({0}): {1}"
+    },
+    "Npcs.Tile.UsedByTooltipOverflow": {
+      "en": "Used by {0}: {1}, and {2} more",
+      "tr": "Használja ({0}): {1} és még {2}"
+    },
     "Npcs.TileMenu.AddToFavorites": {
       "en": "Add to Favorites",
       "tr": "Hozzáadás a kedvencekhez"
@@ -6519,6 +6547,10 @@
     "Npcs.TileMenu.HideAllFromThisMod": {
       "en": "Hide All From This Mod",
       "tr": "Mind elrejtése ebből a modból"
+    },
+    "Npcs.TileMenu.JumpToFaceUsers": {
+      "en": "Jump to NPC Using This Face ({0})",
+      "tr": "Ugrás ezt az arcot használó NPC-re ({0})"
     },
     "Npcs.TileMenu.JumpToMod": {
       "en": "Jump to Mod",

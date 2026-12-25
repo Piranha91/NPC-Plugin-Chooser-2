@@ -4888,6 +4888,10 @@
       "en": "Error hiding mod: {0}",
       "tr": "Помилка приховування мода: {0}"
     },
+    "Mugshots.Errors.JumpToFaceUser": {
+      "en": "Error jumping to NPC: {0}",
+      "tr": "Помилка переходу до NPC: {0}"
+    },
     "Mugshots.Errors.JumpToMod": {
       "en": "Error jumping to mod: {0}",
       "tr": "Помилка переходу до мода: {0}"
@@ -5968,6 +5972,22 @@
       "en": "Mod Not Found",
       "tr": "Мод не знайдено"
     },
+    "Npcs.JumpToNpc.NotFound.Message": {
+      "en": "Could not find NPC with FormKey {0} in the NPC list.",
+      "tr": "Не вдалося знайти NPC з FormKey {0} у списку NPC."
+    },
+    "Npcs.JumpToNpc.NotFound.Title": {
+      "en": "NPC Not Found",
+      "tr": "NPC не знайдено"
+    },
+    "Npcs.JumpToNpc.StillHidden.Message": {
+      "en": "Could not show NPC '{0}' ({1}) in the NPC list.",
+      "tr": "Не вдалося показати NPC '{0}' ({1}) у списку NPC."
+    },
+    "Npcs.JumpToNpc.StillHidden.Title": {
+      "en": "NPC Is Still Hidden",
+      "tr": "NPC усе ще приховано"
+    },
     "Npcs.List.TemplateMarker": {
       "en": "T",
       "tr": "T"
@@ -6496,6 +6516,14 @@
       "en": "Select this mugshot to apply this version of {0}'s appearance to {1}.",
       "tr": "Виберіть цей портрет, щоб застосувати цю версію зовнішності {0} до {1}."
     },
+    "Npcs.Tile.UsedByTooltip": {
+      "en": "Used by {0}: {1}",
+      "tr": "Використовується ({0}): {1}"
+    },
+    "Npcs.Tile.UsedByTooltipOverflow": {
+      "en": "Used by {0}: {1}, and {2} more",
+      "tr": "Використовується ({0}): {1} та ще {2}"
+    },
     "Npcs.TileMenu.AddToFavorites": {
       "en": "Add to Favorites",
       "tr": "Додати до обраного"
@@ -6519,6 +6547,10 @@
     "Npcs.TileMenu.HideAllFromThisMod": {
       "en": "Hide All From This Mod",
       "tr": "Приховати все з цього мода"
+    },
+    "Npcs.TileMenu.JumpToFaceUsers": {
+      "en": "Jump to NPC Using This Face ({0})",
+      "tr": "Перейти до NPC з цим обличчям ({0})"
     },
     "Npcs.TileMenu.JumpToMod": {
       "en": "Jump to Mod",

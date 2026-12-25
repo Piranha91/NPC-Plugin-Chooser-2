@@ -4888,6 +4888,10 @@
       "en": "Error hiding mod: {0}",
       "tr": "Erro ao ocultar o mod: {0}"
     },
+    "Mugshots.Errors.JumpToFaceUser": {
+      "en": "Error jumping to NPC: {0}",
+      "tr": "Erro ao ir para o NPC: {0}"
+    },
     "Mugshots.Errors.JumpToMod": {
       "en": "Error jumping to mod: {0}",
       "tr": "Erro ao ir para o mod: {0}"
@@ -5968,6 +5972,22 @@
       "en": "Mod Not Found",
       "tr": "Mod não encontrado"
     },
+    "Npcs.JumpToNpc.NotFound.Message": {
+      "en": "Could not find NPC with FormKey {0} in the NPC list.",
+      "tr": "Não foi possível encontrar o NPC com FormKey {0} na lista de NPCs."
+    },
+    "Npcs.JumpToNpc.NotFound.Title": {
+      "en": "NPC Not Found",
+      "tr": "NPC não encontrado"
+    },
+    "Npcs.JumpToNpc.StillHidden.Message": {
+      "en": "Could not show NPC '{0}' ({1}) in the NPC list.",
+      "tr": "Não foi possível exibir o NPC '{0}' ({1}) na lista de NPCs."
+    },
+    "Npcs.JumpToNpc.StillHidden.Title": {
+      "en": "NPC Is Still Hidden",
+      "tr": "O NPC continua oculto"
+    },
     "Npcs.List.TemplateMarker": {
       "en": "T",
       "tr": "T"
@@ -6496,6 +6516,14 @@
       "en": "Select this mugshot to apply this version of {0}'s appearance to {1}.",
       "tr": "Selecione este retrato para aplicar esta versão da aparência de {0} a {1}."
     },
+    "Npcs.Tile.UsedByTooltip": {
+      "en": "Used by {0}: {1}",
+      "tr": "Usado por {0}: {1}"
+    },
+    "Npcs.Tile.UsedByTooltipOverflow": {
+      "en": "Used by {0}: {1}, and {2} more",
+      "tr": "Usado por {0}: {1} e mais {2}"
+    },
     "Npcs.TileMenu.AddToFavorites": {
       "en": "Add to Favorites",
       "tr": "Adicionar aos favoritos"
@@ -6519,6 +6547,10 @@
     "Npcs.TileMenu.HideAllFromThisMod": {
       "en": "Hide All From This Mod",
       "tr": "Ocultar tudo deste mod"
+    },
+    "Npcs.TileMenu.JumpToFaceUsers": {
+      "en": "Jump to NPC Using This Face ({0})",
+      "tr": "Ir para NPC que usa este rosto ({0})"
     },
     "Npcs.TileMenu.JumpToMod": {
       "en": "Jump to Mod",

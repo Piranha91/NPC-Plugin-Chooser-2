@@ -4888,6 +4888,10 @@
       "en": "Error hiding mod: {0}",
       "tr": "שגיאה בהסתרת המוד: {0}"
     },
+    "Mugshots.Errors.JumpToFaceUser": {
+      "en": "Error jumping to NPC: {0}",
+      "tr": "שגיאה במעבר ל-NPC: {0}"
+    },
     "Mugshots.Errors.JumpToMod": {
       "en": "Error jumping to mod: {0}",
       "tr": "שגיאה בקפיצה למוד: {0}"
@@ -5968,6 +5972,22 @@
       "en": "Mod Not Found",
       "tr": "המוד לא נמצא"
     },
+    "Npcs.JumpToNpc.NotFound.Message": {
+      "en": "Could not find NPC with FormKey {0} in the NPC list.",
+      "tr": "לא נמצא NPC עם FormKey {0} ברשימת ה-NPC."
+    },
+    "Npcs.JumpToNpc.NotFound.Title": {
+      "en": "NPC Not Found",
+      "tr": "NPC לא נמצא"
+    },
+    "Npcs.JumpToNpc.StillHidden.Message": {
+      "en": "Could not show NPC '{0}' ({1}) in the NPC list.",
+      "tr": "לא ניתן להציג את ה-NPC '{0}' ({1}) ברשימת ה-NPC."
+    },
+    "Npcs.JumpToNpc.StillHidden.Title": {
+      "en": "NPC Is Still Hidden",
+      "tr": "ה-NPC עדיין מוסתר"
+    },
     "Npcs.List.TemplateMarker": {
       "en": "T",
       "tr": "T"
@@ -6496,6 +6516,14 @@
       "en": "Select this mugshot to apply this version of {0}'s appearance to {1}.",
       "tr": "בחירת הדיוקן הזה כדי להחיל את הגרסה הזו של המראה של {0} על {1}."
     },
+    "Npcs.Tile.UsedByTooltip": {
+      "en": "Used by {0}: {1}",
+      "tr": "בשימוש על ידי {0}: {1}"
+    },
+    "Npcs.Tile.UsedByTooltipOverflow": {
+      "en": "Used by {0}: {1}, and {2} more",
+      "tr": "בשימוש על ידי {0}: {1}, ועוד {2}"
+    },
     "Npcs.TileMenu.AddToFavorites": {
       "en": "Add to Favorites",
       "tr": "הוספה למועדפים"
@@ -6519,6 +6547,10 @@
     "Npcs.TileMenu.HideAllFromThisMod": {
       "en": "Hide All From This Mod",
       "tr": "הסתרת הכול מהמוד הזה"
+    },
+    "Npcs.TileMenu.JumpToFaceUsers": {
+      "en": "Jump to NPC Using This Face ({0})",
+      "tr": "עבור אל NPC שמשתמש בפנים האלה ({0})"
     },
     "Npcs.TileMenu.JumpToMod": {
       "en": "Jump to Mod",

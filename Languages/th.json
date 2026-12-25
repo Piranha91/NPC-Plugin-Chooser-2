@@ -4888,6 +4888,10 @@
       "en": "Error hiding mod: {0}",
       "tr": "เกิดข้อผิดพลาดในการซ่อนม็อด: {0}"
     },
+    "Mugshots.Errors.JumpToFaceUser": {
+      "en": "Error jumping to NPC: {0}",
+      "tr": "เกิดข้อผิดพลาดในการข้ามไปยัง NPC: {0}"
+    },
     "Mugshots.Errors.JumpToMod": {
       "en": "Error jumping to mod: {0}",
       "tr": "เกิดข้อผิดพลาดในการข้ามไปยังม็อด: {0}"
@@ -5968,6 +5972,22 @@
       "en": "Mod Not Found",
       "tr": "ไม่พบม็อด"
     },
+    "Npcs.JumpToNpc.NotFound.Message": {
+      "en": "Could not find NPC with FormKey {0} in the NPC list.",
+      "tr": "ไม่พบ NPC ที่มี FormKey {0} ในรายการ NPC"
+    },
+    "Npcs.JumpToNpc.NotFound.Title": {
+      "en": "NPC Not Found",
+      "tr": "ไม่พบ NPC"
+    },
+    "Npcs.JumpToNpc.StillHidden.Message": {
+      "en": "Could not show NPC '{0}' ({1}) in the NPC list.",
+      "tr": "ไม่สามารถแสดง NPC '{0}' ({1}) ในรายการ NPC ได้"
+    },
+    "Npcs.JumpToNpc.StillHidden.Title": {
+      "en": "NPC Is Still Hidden",
+      "tr": "NPC ยังคงถูกซ่อนอยู่"
+    },
     "Npcs.List.TemplateMarker": {
       "en": "T",
       "tr": "T"
@@ -6496,6 +6516,14 @@
       "en": "Select this mugshot to apply this version of {0}'s appearance to {1}.",
       "tr": "เลือกภาพใบหน้านี้เพื่อนำรูปลักษณ์ของ {0} เวอร์ชันนี้ไปใช้กับ {1}"
     },
+    "Npcs.Tile.UsedByTooltip": {
+      "en": "Used by {0}: {1}",
+      "tr": "ใช้งานโดย {0}: {1}"
+    },
+    "Npcs.Tile.UsedByTooltipOverflow": {
+      "en": "Used by {0}: {1}, and {2} more",
+      "tr": "ใช้งานโดย {0}: {1} และอีก {2}"
+    },
     "Npcs.TileMenu.AddToFavorites": {
       "en": "Add to Favorites",
       "tr": "เพิ่มในรายการโปรด"
@@ -6519,6 +6547,10 @@
     "Npcs.TileMenu.HideAllFromThisMod": {
       "en": "Hide All From This Mod",
       "tr": "ซ่อนทั้งหมดจากม็อดนี้"
+    },
+    "Npcs.TileMenu.JumpToFaceUsers": {
+      "en": "Jump to NPC Using This Face ({0})",
+      "tr": "ข้ามไปยัง NPC ที่ใช้ใบหน้านี้ ({0})"
     },
     "Npcs.TileMenu.JumpToMod": {
       "en": "Jump to Mod",

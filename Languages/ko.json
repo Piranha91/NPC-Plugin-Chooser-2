@@ -4888,6 +4888,10 @@
       "en": "Error hiding mod: {0}",
       "tr": "모드를 숨기는 중 오류가 발생했습니다: {0}"
     },
+    "Mugshots.Errors.JumpToFaceUser": {
+      "en": "Error jumping to NPC: {0}",
+      "tr": "오류(NPC로 이동): {0}"
+    },
     "Mugshots.Errors.JumpToMod": {
       "en": "Error jumping to mod: {0}",
       "tr": "모드로 이동하는 중 오류가 발생했습니다: {0}"
@@ -5968,6 +5972,22 @@
       "en": "Mod Not Found",
       "tr": "모드를 찾을 수 없음"
     },
+    "Npcs.JumpToNpc.NotFound.Message": {
+      "en": "Could not find NPC with FormKey {0} in the NPC list.",
+      "tr": "NPC 목록에서 FormKey가 {0}인 NPC를 찾을 수 없습니다."
+    },
+    "Npcs.JumpToNpc.NotFound.Title": {
+      "en": "NPC Not Found",
+      "tr": "NPC를 찾을 수 없음"
+    },
+    "Npcs.JumpToNpc.StillHidden.Message": {
+      "en": "Could not show NPC '{0}' ({1}) in the NPC list.",
+      "tr": "NPC 목록에 '{0}' ({1}) NPC를 표시할 수 없습니다."
+    },
+    "Npcs.JumpToNpc.StillHidden.Title": {
+      "en": "NPC Is Still Hidden",
+      "tr": "NPC가 여전히 숨겨져 있음"
+    },
     "Npcs.List.TemplateMarker": {
       "en": "T",
       "tr": "T"
@@ -6496,6 +6516,14 @@
       "en": "Select this mugshot to apply this version of {0}'s appearance to {1}.",
       "tr": "이 머그샷을 선택하면 이 버전의 {0} 외형을 {1}에 적용합니다."
     },
+    "Npcs.Tile.UsedByTooltip": {
+      "en": "Used by {0}: {1}",
+      "tr": "{0}명이 사용 중: {1}"
+    },
+    "Npcs.Tile.UsedByTooltipOverflow": {
+      "en": "Used by {0}: {1}, and {2} more",
+      "tr": "{0}명이 사용 중: {1} 외 {2}명"
+    },
     "Npcs.TileMenu.AddToFavorites": {
       "en": "Add to Favorites",
       "tr": "즐겨찾기에 추가"
@@ -6519,6 +6547,10 @@
     "Npcs.TileMenu.HideAllFromThisMod": {
       "en": "Hide All From This Mod",
       "tr": "이 모드의 항목 모두 숨기기"
+    },
+    "Npcs.TileMenu.JumpToFaceUsers": {
+      "en": "Jump to NPC Using This Face ({0})",
+      "tr": "이 얼굴을 사용하는 NPC로 이동 ({0})"
     },
     "Npcs.TileMenu.JumpToMod": {
       "en": "Jump to Mod",

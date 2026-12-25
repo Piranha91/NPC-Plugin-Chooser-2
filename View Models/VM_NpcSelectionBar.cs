@@ -546,7 +546,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
 
         JumpToTemplateReferenceCommand = ReactiveCommand.Create<FormKey>(fk =>
         {
-            JumpToTemplateReference(fk);
+            JumpToNpc(fk);
         }).DisposeWith(_disposables);
 
         ToggleNpcTreeExpandedCommand = ReactiveCommand.Create<VM_NpcsMenuSelection>(ToggleNpcTreeExpanded)
@@ -890,6 +890,11 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(args => RecalculateTemplateIndicatorsForSelection(args.NpcFormKey))
             .DisposeWith(_disposables);
+
+        // Coalesced "Used by" badge/tooltip/menu refresh for currently shown tiles.
+        // One subscription on the bar rather than per tile so bulk selection bursts
+        // rebuild the shared index once and disposed tiles are never rooted.
+        SubscribeFaceUsageRefresh().DisposeWith(_disposables);
 
         // Refresh selection indicator brushes when theme changes. Hold the handler
         // in a field so Dispose can detach it from the static event (otherwise the
@@ -2837,8 +2842,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
     {
         if (mugshot?.TemplateNpcKey != null && !mugshot.TemplateNpcKey.Value.IsNull)
         {
-            // Reuses the existing logic that clears filters and scrolls to the NPC
-            JumpToTemplateReference(mugshot.TemplateNpcKey.Value);
+            // Reuses the shared jump path that clears blocking filters and scrolls to the NPC
+            JumpToNpc(mugshot.TemplateNpcKey.Value);
         }
     }
 
@@ -3659,10 +3664,27 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             return IsSortReversed ? -comparison : comparison;
         });
 
-        FilteredNpcs.Clear();
-        foreach (var npc in ArrangeTemplateTree(results, npcToPreserve))
+        var arranged = ArrangeTemplateTree(results, npcToPreserve);
+        bool listChanged = FilteredNpcs.Count != arranged.Count;
+        if (!listChanged)
         {
-            FilteredNpcs.Add(npc);
+            for (int i = 0; i < arranged.Count; i++)
+            {
+                if (!ReferenceEquals(FilteredNpcs[i], arranged[i]))
+                {
+                    listChanged = true;
+                    break;
+                }
+            }
+        }
+
+        if (listChanged)
+        {
+            FilteredNpcs.Clear();
+            foreach (var npc in arranged)
+            {
+                FilteredNpcs.Add(npc);
+            }
         }
 
         // If a programmatic navigation is in progress, VM_Mods will handle setting SelectedNpc.
@@ -4937,7 +4959,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                 .Any(set => set.Any(g => g.NpcFormKey.Equals(donorKey)));
             if (!stillReferenced)
             {
-                _settings.CachedSkyPatcherTemplates.Remove(donorKey);
+                _consistencyProvider.RemoveSkyPatcherTemplate(donorKey);
             }
         }
 
@@ -7141,43 +7163,144 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         }
     }
 
+    /// <summary>Optional test hook to intercept navigation warning dialogs without opening a modal window.</summary>
+    internal Action<string, string>? NavigationWarningHandler { get; set; }
+
+    private void ShowNavigationWarning(string message, string title)
+    {
+        if (NavigationWarningHandler != null)
+            NavigationWarningHandler(message, title);
+        else
+            ScrollableMessageBox.ShowWarning(message, title);
+    }
+
+    internal IDisposable SubscribeFaceUsageRefresh(
+        IScheduler? scheduler = null,
+        Func<IEnumerable<VM_NpcsMenuMugshot>?>? tilesProvider = null)
+    {
+        var sched = scheduler ?? RxApp.MainThreadScheduler;
+        return _consistencyProvider.NpcSelectionChanged
+            .Select(_ => Unit.Default)
+            .Throttle(TimeSpan.FromMilliseconds(50), sched)
+            .ObserveOn(sched)
+            .Subscribe(_ => RefreshCurrentTilesFaceUsage(
+                tilesProvider != null ? tilesProvider() : CurrentNpcAppearanceMods));
+    }
+
+    internal void RefreshCurrentTilesFaceUsage(IEnumerable<VM_NpcsMenuMugshot>? tiles = null)
+    {
+        tiles ??= CurrentNpcAppearanceMods;
+        if (tiles == null) return;
+        foreach (var tile in tiles)
+        {
+            tile.RefreshFaceUsage();
+        }
+    }
+
+    internal string GetNpcDisplayName(FormKey npcFormKey)
+    {
+        if (_npcVmLookup != null && _npcVmLookup.TryGetValue(npcFormKey, out var npc))
+            return npc.DisplayName;
+        var fallback = AllNpcs?.FirstOrDefault(n => n.NpcFormKey.Equals(npcFormKey));
+        return fallback?.DisplayName ?? npcFormKey.ToString();
+    }
+
     /// <summary>
-    /// Navigates to an NPC in the list by FormKey, ensuring it is visible in the filtered list.
-    /// Used by the "Jump to Template Reference" context menu.
+    /// Shared navigation path to jump to an NPC in the NPCs list by FormKey. Used by
+    /// "Jump to Template Reference", "Jump to Template", and "Jump to NPC Using This Face".
+    /// Leaves filters untouched when the target is already in <see cref="FilteredNpcs"/>;
+    /// otherwise clears blocking filters/toggles/tree collapse and selects &amp; scrolls to it.
     /// </summary>
-    private void JumpToTemplateReference(FormKey targetNpcFormKey)
+    public void JumpToNpc(FormKey targetNpcFormKey)
     {
         if (targetNpcFormKey.IsNull) return;
 
-        var targetVm = AllNpcs.FirstOrDefault(n => n.NpcFormKey.Equals(targetNpcFormKey));
+        VM_NpcsMenuSelection? targetVm = null;
+        if (_npcVmLookup != null && _npcVmLookup.TryGetValue(targetNpcFormKey, out var lookedUp))
+        {
+            targetVm = lookedUp;
+        }
+        else
+        {
+            targetVm = AllNpcs.FirstOrDefault(n => n.NpcFormKey.Equals(targetNpcFormKey));
+        }
+
         if (targetVm == null)
         {
-            Debug.WriteLine($"JumpToTemplateReference: NPC {targetNpcFormKey} not found in AllNpcs.");
+            Debug.WriteLine($"JumpToNpc: NPC {targetNpcFormKey} not found in AllNpcs.");
+            ShowNavigationWarning(
+                L.F("Npcs.JumpToNpc.NotFound.Message", targetNpcFormKey),
+                L.T("Npcs.JumpToNpc.NotFound.Title"));
             return;
         }
 
-        // If the target is not in the current filtered list, clear filters to make it visible
-        if (!FilteredNpcs.Contains(targetVm))
+        // Target is already visible in the filtered list: leave all filters untouched.
+        if (FilteredNpcs.Contains(targetVm))
         {
-            Debug.WriteLine($"JumpToTemplateReference: NPC {targetVm.DisplayName} not in filtered list. Clearing filters.");
-            SearchText1 = string.Empty;
-            SearchText2 = string.Empty;
-            SearchText3 = string.Empty;
-            ShowSingleOptionNpcs = true;
+            SelectAndScrollToNpc(targetVm);
+            return;
+        }
+
+        // Try revealing through collapsed tree / HideInheritingTemplatedNpcs first so active
+        // search filters stay intact if the target already passes them.
+        if ((IsListGrouped || HideInheritingTemplatedNpcs) && EnsureNpcVisible(targetVm))
+        {
+            SelectAndScrollToNpc(targetVm);
+            return;
+        }
+
+        Debug.WriteLine($"JumpToNpc: NPC {targetVm.DisplayName} not in filtered list. Clearing blocking filters.");
+        ClearSearchFilters();
+
+        if (!ShowUnloadedNpcs && !targetVm.IsInLoadOrder)
+        {
             ShowUnloadedNpcs = true;
+            _settings.ShowUnloadedNpcs = true;
+        }
+
+        if (!ShowSkyPatcherTemplates && _settings.CachedSkyPatcherTemplates.Contains(targetVm.NpcFormKey))
+        {
+            ShowSkyPatcherTemplates = true;
+            _settings.ShowSkyPatcherTemplates = true;
+        }
+
+        _revealNpcKey = targetVm.NpcFormKey;
+        ApplyFilter(initializing: false, preserveSelection: false);
+
+        if (!FilteredNpcs.Contains(targetVm) && IsListGrouped)
+        {
+            EnsureNpcVisible(targetVm);
+        }
+
+        if (!FilteredNpcs.Contains(targetVm) && !ShowSingleOptionNpcs)
+        {
+            ShowSingleOptionNpcs = true;
+            _settings.ShowSingleOptionNpcs = true;
             ApplyFilter(initializing: false, preserveSelection: false);
+            if (!FilteredNpcs.Contains(targetVm) && IsListGrouped)
+            {
+                EnsureNpcVisible(targetVm);
+            }
         }
 
         if (EnsureNpcVisible(targetVm))
         {
-            SelectedNpc = targetVm;
-            SignalScrollToNpc(targetVm);
-            Debug.WriteLine($"JumpToTemplateReference: Navigated to {targetVm.DisplayName}.");
+            SelectAndScrollToNpc(targetVm);
         }
         else
         {
-            Debug.WriteLine($"JumpToTemplateReference: NPC {targetVm.DisplayName} still not visible after clearing filters.");
+            Debug.WriteLine($"JumpToNpc: NPC {targetVm.DisplayName} still not visible after clearing filters.");
+            ShowNavigationWarning(
+                L.F("Npcs.JumpToNpc.StillHidden.Message", targetVm.DisplayName, targetVm.NpcFormKey),
+                L.T("Npcs.JumpToNpc.StillHidden.Title"));
         }
+    }
+
+    private void SelectAndScrollToNpc(VM_NpcsMenuSelection targetVm)
+    {
+        SelectedNpc = targetVm;
+        SignalScrollToNpc(targetVm);
+        Debug.WriteLine($"JumpToNpc: Navigated to {targetVm.DisplayName}.");
     }
     
     /// <summary>

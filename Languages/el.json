@@ -4888,6 +4888,10 @@
       "en": "Error hiding mod: {0}",
       "tr": "Σφάλμα κατά την απόκρυψη του mod: {0}"
     },
+    "Mugshots.Errors.JumpToFaceUser": {
+      "en": "Error jumping to NPC: {0}",
+      "tr": "Σφάλμα κατά τη μετάβαση στο NPC: {0}"
+    },
     "Mugshots.Errors.JumpToMod": {
       "en": "Error jumping to mod: {0}",
       "tr": "Σφάλμα κατά τη μετάβαση στο mod: {0}"
@@ -5968,6 +5972,22 @@
       "en": "Mod Not Found",
       "tr": "Το mod δεν βρέθηκε"
     },
+    "Npcs.JumpToNpc.NotFound.Message": {
+      "en": "Could not find NPC with FormKey {0} in the NPC list.",
+      "tr": "Δεν βρέθηκε NPC με FormKey {0} στη λίστα NPC."
+    },
+    "Npcs.JumpToNpc.NotFound.Title": {
+      "en": "NPC Not Found",
+      "tr": "Το NPC δεν βρέθηκε"
+    },
+    "Npcs.JumpToNpc.StillHidden.Message": {
+      "en": "Could not show NPC '{0}' ({1}) in the NPC list.",
+      "tr": "Δεν ήταν δυνατή η εμφάνιση του NPC '{0}' ({1}) στη λίστα NPC."
+    },
+    "Npcs.JumpToNpc.StillHidden.Title": {
+      "en": "NPC Is Still Hidden",
+      "tr": "Το NPC παραμένει κρυφό"
+    },
     "Npcs.List.TemplateMarker": {
       "en": "T",
       "tr": "T"
@@ -6496,6 +6516,14 @@
       "en": "Select this mugshot to apply this version of {0}'s appearance to {1}.",
       "tr": "Επιλέξτε αυτό το πορτρέτο για να εφαρμόσετε αυτή την εκδοχή της εμφάνισης του {0} στο {1}."
     },
+    "Npcs.Tile.UsedByTooltip": {
+      "en": "Used by {0}: {1}",
+      "tr": "Χρησιμοποιείται από {0}: {1}"
+    },
+    "Npcs.Tile.UsedByTooltipOverflow": {
+      "en": "Used by {0}: {1}, and {2} more",
+      "tr": "Χρησιμοποιείται από {0}: {1}, και {2} ακόμη"
+    },
     "Npcs.TileMenu.AddToFavorites": {
       "en": "Add to Favorites",
       "tr": "Προσθήκη στα αγαπημένα"
@@ -6519,6 +6547,10 @@
     "Npcs.TileMenu.HideAllFromThisMod": {
       "en": "Hide All From This Mod",
       "tr": "Απόκρυψη όλων από αυτό το mod"
+    },
+    "Npcs.TileMenu.JumpToFaceUsers": {
+      "en": "Jump to NPC Using This Face ({0})",
+      "tr": "Μετάβαση σε NPC που χρησιμοποιεί αυτό το πρόσωπο ({0})"
     },
     "Npcs.TileMenu.JumpToMod": {
       "en": "Jump to Mod",

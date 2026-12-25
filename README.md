@@ -674,6 +674,7 @@ Right-clicking a mugshot opens a rich context menu:
 * **Select All / Available / Visible From This Mod** (and the matching **Unselect** entries) — apply (or remove) this mod across many NPCs at once: all NPCs it provides, only those you haven’t chosen yet (“Available”), only those currently visible under your filters, etc. This is the “choose this mod for everything it provides” power feature.
 * **Hide All / Unhide All From This Mod** — bulk hide or reveal every mugshot from this mod.
 * **Jump to Mod** — switch to the Mods tab focused on this mod.
+* **Jump to NPC Using This Face (N)** — shown when at least one other NPC currently selects this face; opens a submenu listing those NPCs (with FormKeys) and jumps directly to the one you pick. Jumping to a hidden NPC clears the search filters and may switch on the matching “Show …” option, which stays on.
 * **Show Full Image (Ctrl+RClick)** — full-screen view of the mugshot.
 * **Show 3D Preview (Ctrl+Shift+RClick)** — opens the interactive [3D preview](#3d-preview).
 * **Make Live Tile / Make Mugshot** — swaps this tile between a static image and an embedded miniature 3D viewport, right in place (see [Live Tiles](#live-tiles)).
@@ -759,6 +760,8 @@ Mugshots can carry small icons in their corners that flag special states. Hover 
 For SkyPatcher and Recast replacers, the sharing tooltip identifies the surrogate NPC supplying the face and the NPC receiving it.
 
 ![SkyPatcher shared tooltip](docs/Screenshots/NPCs/NPC_From_Skypatcher_Tooltip_As_Shared.png)
+
+* **“Used by” count badge** (top-right, below the share icon or compare checkbox) — shows how many *other* NPCs currently use this exact face (same source NPC and mod); hover to see their names (up to 20, then “and N more”). Updates live as selections change and hides when no other NPC uses the face.
 
 * **Teal “CR” badge** — this one is *not* an N.P.C.2 indicator. It’s baked into the image itself by the FaceFinder service and marks a face that was built with Charmers of the Reach (CotR). It has no effect on anything in N.P.C.2 and can be safely ignored.
 

@@ -1714,7 +1714,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                 // skip before the template flag, which would otherwise hide a real NPC from
                 // the NPC list on behalf of a share that doesn't exist.
                 if (target.Equals(source)) continue;
-                _settings.CachedSkyPatcherTemplates.Add(source);
+                _consistencyProvider.AddSkyPatcherTemplate(source);
                 AddGuestAppearanceToSettings(target, source, modDisplayName, npcDisplayName);
             }
 
@@ -2982,7 +2982,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         {
             if (AddGuestAppearanceToSettings(targetNpcKey, sourceNpcKey, modDisplayName, npcDisplayName))
             {
-                _settings.CachedSkyPatcherTemplates.Add(sourceNpcKey);
+                _consistencyProvider.AddSkyPatcherTemplate(sourceNpcKey);
                 addedCount++;
             }
         }
