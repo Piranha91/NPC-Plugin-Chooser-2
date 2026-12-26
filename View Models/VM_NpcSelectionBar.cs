@@ -66,6 +66,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
     private readonly Settings _settings;
     private readonly NpcConsistencyProvider _consistencyProvider;
     private readonly NpcDescriptionProvider _descriptionProvider;
+    private readonly NpcKindIndex _npcKindIndex;
     private readonly Auxilliary _auxilliary;
     private readonly ImagePacker _imagePacker;
     private readonly FaceFinderClient _faceFinderClient;
@@ -258,6 +259,17 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
     [Reactive] public TemplateFilterType SelectedTemplateFilter2 { get; set; } = TemplateFilterType.BaseHasTemplate;
     [ObservableAsProperty] public bool IsTemplateSearch3 { get; }
     [Reactive] public TemplateFilterType SelectedTemplateFilter3 { get; set; } = TemplateFilterType.BaseHasTemplate;
+
+    // NPC Kind Visibility & Selection
+    [ObservableAsProperty] public bool IsNpcKindSearch1 { get; }
+    [Reactive] public NpcKindFilterType SelectedNpcKindFilter1 { get; set; } = NpcKindFilterType.Follower;
+    [ObservableAsProperty] public bool IsNpcKindSearch2 { get; }
+    [Reactive] public NpcKindFilterType SelectedNpcKindFilter2 { get; set; } = NpcKindFilterType.Follower;
+    [ObservableAsProperty] public bool IsNpcKindSearch3 { get; }
+    [Reactive] public NpcKindFilterType SelectedNpcKindFilter3 { get; set; } = NpcKindFilterType.Follower;
+    [Reactive] public bool IsSortingNpcKinds { get; private set; }
+    private bool HasNpcKindRow =>
+        SearchType1 == NpcSearchType.NpcKind || SearchType2 == NpcSearchType.NpcKind || SearchType3 == NpcSearchType.NpcKind;
     
 
     [Reactive] public SearchLogic CurrentSearchLogic { get; set; } = SearchLogic.AND;
@@ -457,7 +469,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         Lazy<NpcMugshotPrewarmer> lazyPrewarmer,
         WigForwarder wigForwarder,
         WigHeadgearChoiceCoordinator wigHeadgearChoices,
-        Lazy<VM_Validate> lazyValidateVm)
+        Lazy<VM_Validate> lazyValidateVm,
+        NpcKindIndex npcKindIndex)
     {
         _lazyVmSettings = lazyVmSettings;
         // Lazy: the prewarmer reaches the offscreen renderer, whose creation is pinned
@@ -468,6 +481,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         _auxilliary = auxilliary;
         _consistencyProvider = consistencyProvider;
         _descriptionProvider = descriptionProvider;
+        _npcKindIndex = npcKindIndex;
         _faceFinderClient = faceFinderClient;
         _imagePacker = imagePacker;
         _eventLogger = eventLogger;
@@ -995,10 +1009,36 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             .ToPropertyEx(this, x => x.IsTemplateSearch3).DisposeWith(_disposables);
 
         this.WhenAnyValue(x => x.SearchType1)
+            .Select(type => type == NpcSearchType.NpcKind)
+            .ToPropertyEx(this, x => x.IsNpcKindSearch1).DisposeWith(_disposables);
+        this.WhenAnyValue(x => x.SearchType2)
+            .Select(type => type == NpcSearchType.NpcKind)
+            .ToPropertyEx(this, x => x.IsNpcKindSearch2).DisposeWith(_disposables);
+        this.WhenAnyValue(x => x.SearchType3)
+            .Select(type => type == NpcSearchType.NpcKind)
+            .ToPropertyEx(this, x => x.IsNpcKindSearch3).DisposeWith(_disposables);
+
+        _npcKindIndex.StateChanged
+            .ObserveOn(RxApp.MainThreadScheduler)
+            .Subscribe(_ =>
+            {
+                IsSortingNpcKinds = _npcKindIndex.IsBuilding;
+                if (_npcKindIndex.IsReady && HasNpcKindRow) ApplyFilter(false);
+            })
+            .DisposeWith(_disposables);
+
+        // An environment update drops the kinds; filtering again starts the rebuild.
+        _environmentStateProvider.OnEnvironmentUpdated
+            .ObserveOn(RxApp.MainThreadScheduler)
+            .Where(_ => HasNpcKindRow)
+            .Subscribe(_ => ApplyFilter(false))
+            .DisposeWith(_disposables);
+
+        this.WhenAnyValue(x => x.SearchType1)
             .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(type =>
             {
-                if (type == NpcSearchType.Group || type == NpcSearchType.SelectionState || type == NpcSearchType.ShareStatus || type == NpcSearchType.Uniqueness || type == NpcSearchType.Gender || type == NpcSearchType.Template) SearchText1 = string.Empty;
+                if (type == NpcSearchType.Group || type == NpcSearchType.SelectionState || type == NpcSearchType.ShareStatus || type == NpcSearchType.Uniqueness || type == NpcSearchType.Gender || type == NpcSearchType.Template || type == NpcSearchType.NpcKind) SearchText1 = string.Empty;
                 if (type != NpcSearchType.Group) SelectedGroupFilter1 = null;
             })
             .DisposeWith(_disposables);
@@ -1006,7 +1046,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(type =>
             {
-                if (type == NpcSearchType.Group || type == NpcSearchType.SelectionState || type == NpcSearchType.ShareStatus || type == NpcSearchType.Uniqueness || type == NpcSearchType.Gender || type == NpcSearchType.Template) SearchText2 = string.Empty;
+                if (type == NpcSearchType.Group || type == NpcSearchType.SelectionState || type == NpcSearchType.ShareStatus || type == NpcSearchType.Uniqueness || type == NpcSearchType.Gender || type == NpcSearchType.Template || type == NpcSearchType.NpcKind) SearchText2 = string.Empty;
                 if (type != NpcSearchType.Group) SelectedGroupFilter2 = null;
             })
             .DisposeWith(_disposables);
@@ -1014,7 +1054,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(type =>
             {
-                if (type == NpcSearchType.Group || type == NpcSearchType.SelectionState || type == NpcSearchType.ShareStatus || type == NpcSearchType.Uniqueness || type == NpcSearchType.Gender || type == NpcSearchType.Template) SearchText3 = string.Empty;
+                if (type == NpcSearchType.Group || type == NpcSearchType.SelectionState || type == NpcSearchType.ShareStatus || type == NpcSearchType.Uniqueness || type == NpcSearchType.Gender || type == NpcSearchType.Template || type == NpcSearchType.NpcKind) SearchText3 = string.Empty;
                 if (type != NpcSearchType.Group) SelectedGroupFilter3 = null;
             })
             .DisposeWith(_disposables);
@@ -1086,6 +1126,10 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             x => x.SearchInversion1, x => x.SearchInversion2, x => x.SearchInversion3
         ).Select(_ => Unit.Default);
 
+        var npcKindChanges = this.WhenAnyValue(
+            x => x.SelectedNpcKindFilter1, x => x.SelectedNpcKindFilter2, x => x.SelectedNpcKindFilter3
+        ).Select(_ => Unit.Default);
+
         var logicChanges = this.WhenAnyValue(
             x => x.CurrentSearchLogic
         ).Select(_ => Unit.Default);
@@ -1098,7 +1142,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         // renderer is expensive, so intermediate keystrokes (e.g. "Kat" before
         // "Katherine") would otherwise queue heavy render work that has to
         // finish before the final filter result settles.
-        Observable.Merge(filter1Changes, filter2Changes, filter3Changes, inversionChanges, logicChanges, sortChanges)
+        Observable.Merge(filter1Changes, filter2Changes, filter3Changes, inversionChanges, npcKindChanges, logicChanges, sortChanges)
             .Throttle(_ => Observable.Timer(
                 _settings.UsePortraitCreatorFallback
                     ? TimeSpan.FromMilliseconds(400)
@@ -3461,6 +3505,9 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         SelectedUniquenessFilter1 = UniquenessFilterType.Any;
         SelectedUniquenessFilter2 = UniquenessFilterType.Any;
         SelectedUniquenessFilter3 = UniquenessFilterType.Any;
+        SelectedNpcKindFilter1 = NpcKindFilterType.Any;
+        SelectedNpcKindFilter2 = NpcKindFilterType.Any;
+        SelectedNpcKindFilter3 = NpcKindFilterType.Any;
         SelectedStateFilter1 = SelectionStateFilterType.NotMade;
         SelectedStateFilter2 = SelectionStateFilterType.NotMade;
         SelectedStateFilter3 = SelectionStateFilterType.NotMade;
@@ -3548,22 +3595,25 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             }
         }
 
+        var npcKinds = HasNpcKindRow ? _npcKindIndex.GetKindsOrStart() : null;
+
         // --- Predicate building (one call per search row) ---
         // Builds the row's criterion, then flips it if the row is set to "Is Not".
         //
         // A row that yields no criterion at all (empty text box, Group left on
-        // "All NPCs") stays inactive regardless of Is/Is Not — inverting "no filter"
-        // is still "no filter", not "match nothing".
+        // "All NPCs", or NPC Kind while its index is still building) stays inactive
+        // regardless of Is/Is Not — inverting "no filter" is still "no filter", not
+        // "match nothing".
         //
-        // Note the Gender/Uniqueness "Any" options are real always-true criteria, not
-        // absent ones, so "Is Not / Any" correctly matches nothing. ShareStatus's "Any"
+        // Note the Gender/Uniqueness/NPC Kind "Any" options are real always-true criteria,
+        // not absent ones, so "Is Not / Any" correctly matches nothing. ShareStatus's "Any"
         // is not a wildcard — it means "involved in sharing at all" — so "Is Not / Any"
         // there usefully selects the NPCs with no sharing relationship.
         void AddRowPredicate(
             NpcSearchType type, FilterInversionType inversion, string searchText,
             SelectionStateFilterType stateFilter, ShareStatusFilterType shareStatusFilter,
             UniquenessFilterType uniquenessFilter, GenderFilterType genderFilter,
-            TemplateFilterType templateFilter, string? groupFilter)
+            TemplateFilterType templateFilter, NpcKindFilterType npcKindFilter, string? groupFilter)
         {
             Func<VM_NpcsMenuSelection, bool>? p;
             switch (type)
@@ -3583,6 +3633,9 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
                 case NpcSearchType.Template:
                     p = npc => CheckTemplate(npc, templateFilter);
                     break;
+                case NpcSearchType.NpcKind:
+                    p = BuildNpcKindPredicate(npcKindFilter, npcKinds);
+                    break;
                 case NpcSearchType.Group:
                     p = BuildGroupPredicate(groupFilter);
                     break;
@@ -3599,13 +3652,13 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
 
         AddRowPredicate(SearchType1, SearchInversion1, SearchText1, SelectedStateFilter1,
             SelectedShareStatusFilter1, SelectedUniquenessFilter1, SelectedGenderFilter1,
-            SelectedTemplateFilter1, SelectedGroupFilter1);
+            SelectedTemplateFilter1, SelectedNpcKindFilter1, SelectedGroupFilter1);
         AddRowPredicate(SearchType2, SearchInversion2, SearchText2, SelectedStateFilter2,
             SelectedShareStatusFilter2, SelectedUniquenessFilter2, SelectedGenderFilter2,
-            SelectedTemplateFilter2, SelectedGroupFilter2);
+            SelectedTemplateFilter2, SelectedNpcKindFilter2, SelectedGroupFilter2);
         AddRowPredicate(SearchType3, SearchInversion3, SearchText3, SelectedStateFilter3,
             SelectedShareStatusFilter3, SelectedUniquenessFilter3, SelectedGenderFilter3,
-            SelectedTemplateFilter3, SelectedGroupFilter3);
+            SelectedTemplateFilter3, SelectedNpcKindFilter3, SelectedGroupFilter3);
         // --- End predicate building ---
 
         if (predicates.Any())
@@ -3871,6 +3924,17 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         }
     }
 
+    internal static Func<VM_NpcsMenuSelection, bool>? BuildNpcKindPredicate(
+        NpcKindFilterType filterType,
+        IReadOnlyDictionary<FormKey, NpcKind>? npcKinds)
+    {
+        if (npcKinds == null) return null;
+        if (filterType == NpcKindFilterType.Any) return _ => true;
+
+        var expected = Enum.Parse<NpcKind>(filterType.ToString());
+        return npc => npcKinds.GetValueOrDefault(npc.NpcFormKey, NpcKind.NotInGame) == expected;
+    }
+
     private Func<IEnumerable<string?>>? GetSearchOptions(NpcSearchType type) => type switch
     {
         NpcSearchType.InAppearanceMod => GetAppearanceModSearchOptions,
@@ -3889,7 +3953,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
 
     private Func<VM_NpcsMenuSelection, bool>? BuildTextPredicate(NpcSearchType type, string searchText)
     {
-        if (type == NpcSearchType.SelectionState || type == NpcSearchType.Group || type == NpcSearchType.ShareStatus || type == NpcSearchType.Uniqueness || type == NpcSearchType.Gender || type == NpcSearchType.Template ||
+        if (type == NpcSearchType.SelectionState || type == NpcSearchType.Group || type == NpcSearchType.ShareStatus || type == NpcSearchType.Uniqueness || type == NpcSearchType.Gender || type == NpcSearchType.Template || type == NpcSearchType.NpcKind ||
             string.IsNullOrWhiteSpace(searchText))
         {
             return null;
@@ -6249,6 +6313,9 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         if (SearchType1 == NpcSearchType.Group && !string.IsNullOrWhiteSpace(SelectedGroupFilter1)) return true;
         if (SearchType2 == NpcSearchType.Group && !string.IsNullOrWhiteSpace(SelectedGroupFilter2)) return true;
         if (SearchType3 == NpcSearchType.Group && !string.IsNullOrWhiteSpace(SelectedGroupFilter3)) return true;
+        if (SearchType1 == NpcSearchType.NpcKind && SelectedNpcKindFilter1 != NpcKindFilterType.Any) return true;
+        if (SearchType2 == NpcSearchType.NpcKind && SelectedNpcKindFilter2 != NpcKindFilterType.Any) return true;
+        if (SearchType3 == NpcSearchType.NpcKind && SelectedNpcKindFilter3 != NpcKindFilterType.Any) return true;
         return false;
     }
 

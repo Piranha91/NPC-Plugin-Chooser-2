@@ -68,6 +68,7 @@ public sealed class FrontendVmHarness : IDisposable
         builder.RegisterType<RecordDeltaPatcher>().AsSelf().SingleInstance();
         builder.RegisterType<NpcConsistencyProvider>().AsSelf().SingleInstance();
         builder.RegisterType<NpcDescriptionProvider>().AsSelf().SingleInstance();
+        builder.RegisterType<NpcKindIndex>().AsSelf().SingleInstance();
         builder.RegisterType<PluginProvider>().AsSelf().SingleInstance();
         builder.RegisterType<SurrogateNpcRegistry>().AsSelf().SingleInstance();
         builder.RegisterType<SkyPatcherInterface>().AsSelf().SingleInstance();

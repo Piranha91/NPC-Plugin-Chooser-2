@@ -1494,6 +1494,8 @@
     "Npcs.Search.LogicOrTooltip": "Results must match at least one active search term",
     "Npcs.Search.Not": "Not",
     "Npcs.Search.NotTooltip": "Unchecked: keep NPCs matching this filter.\nChecked: keep NPCs that do NOT match it.",
+    "Npcs.Search.NpcKindSorting": "Sorting NPCs...",
+    "Npcs.Search.NpcKindTooltip": "Filter by NPC kind",
     "Npcs.Search.RaceTooltip": "Filter by race Name or EditorID. Append ~ for an exact match (e.g. NordRace~).",
     "Npcs.Search.SelectionStateTooltip": "Filter by selection state",
     "Npcs.Search.ShareStatusTooltip": "Filter by guest status",

@@ -1,0 +1,35 @@
+; Overrides for the NPC Kind filter.
+; Format:
+;   FormKey = Kind    ; wins over every rule for that NPC
+;   Plugin.esm = Kind ; applies to NPCs defined by that plugin that would otherwise be NotInGame
+; Valid kinds: Follower, Template, Important, Unimportant, Random, NotInGame
+; Additional NpcKinds*.txt files in this folder are also read (NpcKinds.txt first, then sorted by filename; later files win).
+
+000D62:Inigo.esp = Follower ; Inigo
+002B6C:Dawnguard.esm = Follower ; Serana
+0012C4:SofiaFollower.esp = Follower ; Sofia
+005900:Ashe - Fire and Blood.esp = Follower ; Ashe
+09BCAF:Skyrim.esm = Follower ; Cicero
+000001:SR01.esp = Follower ; Severa
+005901:SR01.esp = Follower ; Salmyth
+000804:JSFollowerDumitra.esp = Follower ; Dumitra
+000800:Octavia.esp = Follower ; Octavia
+000802:NWS_Maloria.esp = Follower ; Maloria
+000800:NWS_Amaniri.esp = Follower ; Amaniri
+000A97:NWS_Amaniri.esp = Follower ; Neranith
+2A2A6D:MINPCS.esp = Follower ; Nymar Kjarsen
+Fertility Mode.esm = Follower ; the player's children, created by a script
+
+; Named characters. With many mods installed, several copies of them exist, and the rules would take the shared name for a generic one.
+00336A:Dawnguard.esm = Important ; Isran
+00403B:HearthFires.esm = Important ; Sofie
+013271:Skyrim.esm = Important ; Erdi
+0133A5:Skyrim.esm = Important ; Lisbet
+013614:Skyrim.esm = Important ; Frida
+01BDB4:Skyrim.esm = Important ; Astrid
+04D6D0:Skyrim.esm = Important ; Astrid (after the Sanctuary attack)
+02ABC4:Skyrim.esm = Important ; Eriana
+02AC69:Skyrim.esm = Important ; Sheogorath
+03D724:Skyrim.esm = Important ; Holgeir
+03D725:Skyrim.esm = Important ; Fjori
+000CBF:ccBGSSSE025-AdvDSGS.esm = Important ; Evethra

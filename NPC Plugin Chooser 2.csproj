@@ -240,6 +240,10 @@
       <Content Include="Resources\CotR_Plugins.txt">
         <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       </Content>
+      <None Remove="Resources\NpcKinds.txt" />
+      <Content Include="Resources\NpcKinds.txt">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </Content>
     </ItemGroup>
 
 </Project>
