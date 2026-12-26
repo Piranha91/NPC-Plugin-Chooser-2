@@ -40,7 +40,6 @@ public class VM_NavigationHistory : ReactiveObject
 
     /// <summary>The jump on its way, and what its tab showed before it.</summary>
     private (NavigationPlace Target, NavigationPlace ShownBefore)? _pending;
-    private bool _isOpening;
 
     private Func<NavigationPlace, bool> _canOpen = _ => false;
     private Func<NavigationPlace, bool> _open = _ => false;
@@ -89,7 +88,6 @@ public class VM_NavigationHistory : ReactiveObject
     /// <summary>Call before switching tabs for a jump that selects its target later.</summary>
     public void BeginJump(NavigationPlace target)
     {
-        if (_isOpening) return; // Back/Forward itself; Navigate has already announced it.
         var shown = _shownIn(target.Tab);
         if (IsCurrent(target) && shown == target) return;
         Record(target);
@@ -122,11 +120,7 @@ public class VM_NavigationHistory : ReactiveObject
             _index += step;
             var place = _entries[_index];
             _pending = (place, _shownIn(place.Tab));
-            _isOpening = true;
-            bool opened;
-            try { opened = _open(place); }
-            finally { _isOpening = false; }
-            if (opened) break;
+            if (_open(place)) break;
 
             // Gone: drop the entry, and one of its neighbours if they are now the same place twice.
             _pending = null;

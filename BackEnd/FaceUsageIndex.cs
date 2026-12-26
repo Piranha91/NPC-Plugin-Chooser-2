@@ -15,7 +15,7 @@ public sealed class FaceUsageIndex(Settings settings)
     private readonly object _gate = new();
     private ILookup<(FormKey SourceNpc, string ModName), FormKey>? _usersByFace;
 
-    /// <summary>Every change to <see cref="Settings.SelectedAppearanceMods"/> goes through here.</summary>
+    /// <summary>Every selection change made while the window is open goes through here.</summary>
     public void Update(Action changeSelections)
     {
         lock (_gate)

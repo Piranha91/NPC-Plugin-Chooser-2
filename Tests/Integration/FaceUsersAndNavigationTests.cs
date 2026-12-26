@@ -137,6 +137,13 @@ public class FaceUsersAndNavigationTests(WpfStaFixture sta)
         tile.JumpToFaceUsersHeader.Should().Be("Jump to NPC Using This Face (2)");
         tile.FaceUsers.Select(u => u.MenuText).Should().Equal("Farkas (000803:Skyrim.esm)", "Lydia (000801:Skyrim.esm)");
         app.Tile("Aela", "Lydia", "Beta").HasFaceUsers.Should().BeFalse("only the shown NPC uses that one");
+
+        for (uint i = 0; i < 20; i++)
+            app.Picks.SetSelectedMod(new FormKey(ModKey.FromFileName("Skyrim.esm"), 0x901 + i), "Alpha",
+                app.Npc("Lydia").NpcFormKey, suppressSaveRequest: true);
+        tile.RefreshFaceUsage();
+        tile.FaceUsersTooltip.Should().StartWith("Used by 22: 000901:Skyrim.esm, ")
+            .And.EndWith("000914:Skyrim.esm, and 2 more");
         return Task.CompletedTask;
     });
 
