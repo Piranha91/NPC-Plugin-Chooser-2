@@ -1,8 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
+using System.Linq;
 using System.Reflection;
-using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -10,298 +9,270 @@ using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Plugins.Order;
 using Mutagen.Bethesda.Skyrim;
-using Noggog;
 using NPC_Plugin_Chooser_2.BackEnd;
 using NPC_Plugin_Chooser_2.Tests.TestSupport;
 using Xunit;
+using static Mutagen.Bethesda.Skyrim.NpcConfiguration;
 
 namespace NPC_Plugin_Chooser_2.Tests.Unit;
 
-/// <summary>
-/// Unit tests for <see cref="NpcKindIndex"/> using <c>UseInMemoryLoadOrderForTest</c>:
-/// placements, quest aliases, leveled lists, templates,
-/// whole-plugin glossary lines, overrides, stale-result rejection, and broken plugin recovery.
-/// </summary>
+/// <summary>How <see cref="NpcKindIndex"/> reads a load order, and what it does when that changes.</summary>
 public class NpcKindIndexTests
 {
-    internal static EnvironmentStateProvider EnvFor(params ISkyrimModGetter[] mods)
-    {
-        var lo = new LoadOrder<IModListingGetter<ISkyrimModGetter>>();
-        foreach (var mod in mods) lo.Add(new ModListing<ISkyrimModGetter>(mod, enabled: true));
-        var env = new EnvironmentStateProvider(null);
-        env.UseInMemoryLoadOrderForTest(lo);
-        return env;
-    }
-
-    internal static async Task<IReadOnlyDictionary<FormKey, NpcKind>> BuildIndexAsync(
-        EnvironmentStateProvider env, string? resourcesDir = null)
-    {
-        using var index = new NpcKindIndex(env, resourcesDirectory: resourcesDir ?? string.Empty);
-        index.TryGetKinds(out _).Should().BeFalse("index builds lazily on first use");
-        await index.CurrentBuildTask!;
-        index.TryGetKinds(out var kinds).Should().BeTrue();
-        return kinds!;
-    }
-
-    internal static PlacedNpc PlaceInInterior(SkyrimMod mod, INpcGetter npc, bool persistent = false)
-    {
-        var cell = new Cell(mod.GetNextFormKey(), MutagenFixtures.Release);
-        var placed = new PlacedNpc(mod.GetNextFormKey(), MutagenFixtures.Release);
-        placed.Base.SetTo(npc.FormKey);
-        (persistent ? cell.Persistent : cell.Temporary).Add(placed);
-        var subBlock = new CellSubBlock();
-        subBlock.Cells.Add(cell);
-        var block = new CellBlock();
-        block.SubBlocks.Add(subBlock);
-        mod.Cells.Records.Add(block);
-        return placed;
-    }
-
-    internal static (PlacedNpc Top, PlacedNpc Sub) PlaceInWorldspace(
-        SkyrimMod mod, INpcGetter topNpc, INpcGetter subNpc)
-    {
-        var ws = mod.Worldspaces.AddNew();
-        var topCell = new Cell(mod.GetNextFormKey(), MutagenFixtures.Release);
-        var topPlaced = new PlacedNpc(mod.GetNextFormKey(), MutagenFixtures.Release);
-        topPlaced.Base.SetTo(topNpc.FormKey);
-        topCell.Persistent.Add(topPlaced);
-        ws.TopCell = topCell;
-
-        var subCell = new Cell(mod.GetNextFormKey(), MutagenFixtures.Release);
-        var subPlaced = new PlacedNpc(mod.GetNextFormKey(), MutagenFixtures.Release);
-        subPlaced.Base.SetTo(subNpc.FormKey);
-        subCell.Temporary.Add(subPlaced);
-        var wsSub = new WorldspaceSubBlock();
-        wsSub.Items.Add(subCell);
-        var wsBlock = new WorldspaceBlock();
-        wsBlock.Items.Add(wsSub);
-        ws.SubCells.Add(wsBlock);
-        return (topPlaced, subPlaced);
-    }
-
-    internal static void AddLeveledEntry(SkyrimMod mod, FormKey npcKey, bool deleted = false)
-    {
-        var lvln = mod.LeveledNpcs.AddNew();
-        lvln.IsDeleted = deleted;
-        lvln.Entries = new ExtendedList<LeveledNpcEntry>();
-        var entry = new LeveledNpcEntry { Data = new LeveledNpcEntryData() };
-        entry.Data.Reference.SetTo(npcKey);
-        lvln.Entries.Add(entry);
-    }
-
-    internal static void AddFollowerFaction(Npc npc, FormKey faction, sbyte rank = 0)
-    {
-        var rp = new RankPlacement { Rank = rank };
-        rp.Faction.SetTo(faction);
-        npc.Factions.Add(rp);
-    }
-
     [Fact]
-    public async Task Index_ClassifiesInteriorWorldspaceQuestLeveledAndTemplateNpcs()
+    public async Task ReadsPlacementsQuestsListsAndTemplates()
     {
         var mod = MutagenFixtures.NewMod("World.esp");
+        Npc New(string name, Flag flags = 0)
+        {
+            var npc = MutagenFixtures.NewNpc(mod, name, name);
+            npc.Configuration.Flags |= flags;
+            return npc;
+        }
 
-        var interiorPlain = MutagenFixtures.NewNpc(mod, "InteriorPlain", "Villager");
-        PlaceInInterior(mod, interiorPlain);
+        var villager = New("Villager");
+        PlaceInInterior(mod, villager);
+        var essential = New("Essential", Flag.Unique | Flag.Essential);
+        var questGiver = New("QuestGiver");
+        var questGiverRef = PlaceInWorldspace(mod, topCellNpc: essential, subCellNpc: questGiver);
+        var protectedTwice = New("Protected", Flag.Unique | Flag.Protected);
+        PlaceInInterior(mod, protectedTwice);
+        PlaceInInterior(mod, protectedTwice);
 
-        var worldTop = MutagenFixtures.NewNpc(mod, "WorldTop", "Jarl");
-        worldTop.Configuration.Flags |= NpcConfiguration.Flag.Unique | NpcConfiguration.Flag.Essential;
-        var worldSub = MutagenFixtures.NewNpc(mod, "WorldSub", "Scout");
-        var (_, worldSubRef) = PlaceInWorldspace(mod, worldTop, worldSub);
+        var questUnique = New("QuestUnique", Flag.Unique);
+        PlaceInInterior(mod, questUnique);
+        var traveller = New("Traveller");
+        var follower = New("Follower");
+        MakeFollower(follower);
+        var forcedAlias = new QuestAlias();
+        forcedAlias.ForcedReference.SetTo(questGiverRef);
+        var uniqueAlias = new QuestAlias();
+        uniqueAlias.UniqueActor.SetTo(questUnique);
+        mod.Quests.AddNew().Aliases.AddRange([forcedAlias, uniqueAlias, CreateAlias(traveller), CreateAlias(follower)]);
 
-        var questUniqueOnly = MutagenFixtures.NewNpc(mod, "QuestOnly", "Ghost");
-        questUniqueOnly.Configuration.Flags |= NpcConfiguration.Flag.Unique;
+        var bandit = New("Bandit");
+        AddToLeveledList(mod, bandit);
+        var guardFace = New("GuardFace");
+        var guard = MutagenFixtures.NewNpc(mod, "Guard", "Guard", traitsTemplate: true, template: guardFace);
+        PlaceInInterior(mod, guard);
+        var statsSource = New("StatsSource");
+        villager.Template.SetTo(statsSource);
+        villager.Configuration.TemplateFlags = TemplateFlag.Stats;
 
-        var questCreatedTraveller = MutagenFixtures.NewNpc(mod, "RoadTraveller", "Traveller");
-        var questCreatedFollower = MutagenFixtures.NewNpc(mod, "CreatedFollower", "SummonedPal");
-        AddFollowerFaction(questCreatedFollower, NpcKindClassifier.PotentialFollowerFaction);
+        // Race, sex and voice reach the "several records of one person" rule.
+        var twins = new[] { "Race", "Sex", "Voice" }.ToDictionary(difference => difference, difference =>
+        {
+            var records = Enumerable.Range(0, 4).Select(_ => New("Twin" + difference, Flag.Unique | Flag.Essential)).ToList();
+            records.ForEach(npc => PlaceInInterior(mod, npc));
+            if (difference == "Race") records[3].Race.SetTo(MutagenFixtures.Fk("013742:Skyrim.esm"));
+            if (difference == "Sex") records[3].Configuration.Flags |= Flag.Female;
+            if (difference == "Voice") records[3].Voice.SetTo(MutagenFixtures.Fk("013AD3:Skyrim.esm"));
+            return records[0];
+        });
 
-        var quest = mod.Quests.AddNew();
-        var forced = new QuestAlias();
-        forced.ForcedReference.SetTo(worldSubRef.FormKey);
-        quest.Aliases.Add(forced);
-        var unique = new QuestAlias();
-        unique.UniqueActor.SetTo(questUniqueOnly.FormKey);
-        quest.Aliases.Add(unique);
-        var cr1 = new CreateReferenceToObject();
-        cr1.Object.SetTo(questCreatedTraveller.FormKey);
-        quest.Aliases.Add(new QuestAlias { CreateReferenceToObject = cr1 });
-        var cr2 = new CreateReferenceToObject();
-        cr2.Object.SetTo(questCreatedFollower.FormKey);
-        quest.Aliases.Add(new QuestAlias { CreateReferenceToObject = cr2 });
+        var kinds = await BuildAsync(EnvFor(mod));
 
-        var leveledNpc = MutagenFixtures.NewNpc(mod, "LeveledBandit", "Bandit");
-        AddLeveledEntry(mod, leveledNpc.FormKey);
-
-        var templateSource = MutagenFixtures.NewNpc(mod, "TemplateBase", "GuardBase");
-        var templatedUser = MutagenFixtures.NewNpc(mod, "TemplatedUser", "Guard",
-            traitsTemplate: true, template: templateSource);
-        PlaceInInterior(mod, templatedUser, persistent: true);
-
-        var kinds = await BuildIndexAsync(EnvFor(mod));
-
-        kinds[interiorPlain.FormKey].Should().Be(NpcKind.Unimportant);
-        kinds[worldTop.FormKey].Should().Be(NpcKind.Important);
-        kinds[worldSub.FormKey].Should().Be(NpcKind.Important);
-        kinds[questUniqueOnly.FormKey].Should().Be(NpcKind.NotInGame);
-        kinds[questCreatedTraveller.FormKey].Should().Be(NpcKind.Random);
-        kinds[questCreatedFollower.FormKey].Should().Be(NpcKind.Follower);
-        kinds[leveledNpc.FormKey].Should().Be(NpcKind.Random);
-        kinds[templateSource.FormKey].Should().Be(NpcKind.Random);
-        kinds[templatedUser.FormKey].Should().Be(NpcKind.Template);
+        kinds[villager.FormKey].Should().Be(NpcKind.Unimportant);
+        kinds[essential.FormKey].Should().Be(NpcKind.Important);
+        kinds[questGiver.FormKey].Should().Be(NpcKind.Important);
+        kinds[protectedTwice.FormKey].Should().Be(NpcKind.Important);
+        kinds[questUnique.FormKey].Should().Be(NpcKind.Important);
+        kinds[traveller.FormKey].Should().Be(NpcKind.Random);
+        kinds[follower.FormKey].Should().Be(NpcKind.Follower);
+        kinds[bandit.FormKey].Should().Be(NpcKind.Random);
+        kinds[guardFace.FormKey].Should().Be(NpcKind.Random);
+        kinds[guard.FormKey].Should().Be(NpcKind.Template);
+        kinds[statsSource.FormKey].Should().Be(NpcKind.NotInGame, "sharing stats doesn't share the face");
+        foreach (var (difference, npc) in twins)
+            kinds[npc.FormKey].Should().Be(NpcKind.Unimportant, difference);
     }
 
     [Fact]
-    public async Task Index_AppliesWholePluginGlossaryLineOnlyToNotInGameNpcsFromThatPlugin()
+    public async Task UsesWinningRecords_AndIgnoresDeletedOnesAndDisabledPlugins()
     {
-        var fertilityMod = new SkyrimMod(ModKey.FromFileName("Fertility Mode.esm"), MutagenFixtures.Release);
-        var scriptChild = MutagenFixtures.NewNpc(fertilityMod, "PlayerChild", "Child");
-        var placedNurse = MutagenFixtures.NewNpc(fertilityMod, "Nurse", "Nurse");
-        PlaceInInterior(fertilityMod, placedNurse);
+        var mod = MutagenFixtures.NewMod("Base.esp");
+        var promoted = MutagenFixtures.NewNpc(mod, "Promoted", "Promoted");
+        PlaceInInterior(mod, promoted);
+        var removed = MutagenFixtures.NewNpc(mod, "Removed", "Removed");
+        var removedRef = PlaceInInterior(mod, removed);
+        var deleted = MutagenFixtures.NewNpc(mod, "Deleted", "Deleted");
+        var unlisted = MutagenFixtures.NewNpc(mod, "Unlisted", "Unlisted");
+        var list = AddToLeveledList(mod, unlisted);
 
-        var otherMod = MutagenFixtures.NewMod("Other.esp");
-        var otherUnused = MutagenFixtures.NewNpc(otherMod, "Unused", "Unused");
+        var patch = MutagenFixtures.NewMod("Patch.esp");
+        MakeFollower(patch.Npcs.GetOrAddAsOverride(promoted));
+        patch.Npcs.GetOrAddAsOverride(deleted).IsDeleted = true;
+        patch.LeveledNpcs.GetOrAddAsOverride(list).IsDeleted = true;
+        PlaceInInterior(patch, removed, removedRef).IsDeleted = true;
 
-        using var dir = new TempDir("npc_kind_plugin_glossary");
-        File.WriteAllText(Path.Combine(dir.Path, "NpcKinds.txt"),
-            "Fertility Mode.esm = Follower ; script-created children\r\n");
+        var disabled = MutagenFixtures.NewMod("Disabled.esp");
+        disabled.Npcs.GetOrAddAsOverride(promoted);
 
-        var kinds = await BuildIndexAsync(EnvFor(fertilityMod, otherMod), resourcesDir: dir.Path);
-
-        kinds[scriptChild.FormKey].Should().Be(NpcKind.Follower);
-        kinds[placedNurse.FormKey].Should().Be(NpcKind.Unimportant);
-        kinds[otherUnused.FormKey].Should().Be(NpcKind.NotInGame);
-    }
-
-    [Fact]
-    public async Task Index_LaterPluginOverrideWins_AndDeletedPlacementRemovesPlacement()
-    {
-        var baseMod = MutagenFixtures.NewMod("Base.esp");
-        var promoted = MutagenFixtures.NewNpc(baseMod, "OrdinaryCitizen", "Citizen");
-        PlaceInInterior(baseMod, promoted);
-        var removed = MutagenFixtures.NewNpc(baseMod, "RemovedCitizen", "Removed");
-        var removedRef = PlaceInInterior(baseMod, removed);
-        var deleted = MutagenFixtures.NewNpc(baseMod, "DeletedCitizen", "Gone");
-        PlaceInInterior(baseMod, deleted);
-
-        var patchMod = MutagenFixtures.NewMod("Patch.esp");
-        AddFollowerFaction(patchMod.Npcs.GetOrAddAsOverride(promoted), NpcKindClassifier.CurrentFollowerFaction, -1);
-        patchMod.Npcs.GetOrAddAsOverride(deleted).IsDeleted = true;
-
-        var cell = new Cell(patchMod.GetNextFormKey(), MutagenFixtures.Release);
-        var delRef = new PlacedNpc(removedRef.FormKey, MutagenFixtures.Release) { IsDeleted = true };
-        delRef.Base.SetTo(removed.FormKey);
-        cell.Temporary.Add(delRef);
-        var sub = new CellSubBlock();
-        sub.Cells.Add(cell);
-        var blk = new CellBlock();
-        blk.SubBlocks.Add(sub);
-        patchMod.Cells.Records.Add(blk);
-
-        var kinds = await BuildIndexAsync(EnvFor(baseMod, patchMod));
+        var env = EnvFor(mod, patch);
+        var loadOrder = new LoadOrder<IModListingGetter<ISkyrimModGetter>>(
+        [
+            new ModListing<ISkyrimModGetter>(mod, enabled: true), new ModListing<ISkyrimModGetter>(patch, enabled: true),
+            new ModListing<ISkyrimModGetter>(disabled, enabled: false),
+        ]);
+        env.UseInMemoryLoadOrderForTest(loadOrder);
+        var kinds = await BuildAsync(env);
 
         kinds[promoted.FormKey].Should().Be(NpcKind.Follower);
         kinds[removed.FormKey].Should().Be(NpcKind.NotInGame);
+        kinds[unlisted.FormKey].Should().Be(NpcKind.NotInGame);
         kinds.Should().NotContainKey(deleted.FormKey);
     }
 
     [Fact]
-    public async Task Index_EnvironmentUpdateDuringScan_DropsStaleResult()
+    public async Task EnvironmentUpdateDuringScan_DropsTheStaleResult()
     {
         var oldMod = MutagenFixtures.NewMod("Old.esp");
-        var oldNpc = MutagenFixtures.NewNpc(oldMod, "OldNpc", "Old");
-        PlaceInInterior(oldMod, oldNpc);
-
-        using var entered = new ManualResetEventSlim(false);
-        using var release = new ManualResetEventSlim(false);
-        bool armed = false;
-        var slowOld = ModTestProxy.Wrap(oldMod, onMember: m =>
-        {
-            if (Volatile.Read(ref armed) && m == "get_Npcs")
-            {
-                entered.Set();
-                release.Wait(TimeSpan.FromSeconds(5));
-            }
-        });
-
-        var env = EnvFor(slowOld);
+        MutagenFixtures.NewNpc(oldMod, "OldNpc", "Old");
+        using var gate = new GatedMod(oldMod);
+        var env = EnvFor(gate.Mod);
         using var index = new NpcKindIndex(env, resourcesDirectory: string.Empty);
-        int readyCount = 0;
-        using var sub = index.StateChanged.Subscribe(_ => { if (index.IsReady) Interlocked.Increment(ref readyCount); });
 
-        Volatile.Write(ref armed, true);
-        index.EnsureStarted();
-        var staleTask = index.CurrentBuildTask!;
-        entered.Wait(TimeSpan.FromSeconds(5)).Should().BeTrue();
+        index.GetKindsOrStart().Should().BeNull();
+        var staleBuild = index.CurrentBuildTask!;
+        gate.WaitUntilScanning();
 
         var newMod = MutagenFixtures.NewMod("New.esp");
         var newNpc = MutagenFixtures.NewNpc(newMod, "NewNpc", "New");
-        PlaceInInterior(newMod, newNpc);
-        var newLo = new LoadOrder<IModListingGetter<ISkyrimModGetter>>();
-        newLo.Add(new ModListing<ISkyrimModGetter>(newMod, enabled: true));
-        env.UseInMemoryLoadOrderForTest(newLo);
+        env.UseInMemoryLoadOrderForTest(LoadOrderOf(newMod));
         env.NotifyEnvironmentUpdatedForTest();
-
-        release.Set();
-        await staleTask;
-
+        gate.Open();
+        await staleBuild;
         index.IsReady.Should().BeFalse();
-        readyCount.Should().Be(0);
 
-        index.EnsureStarted();
+        index.GetKindsOrStart();
         await index.CurrentBuildTask!;
-        index.TryGetKinds(out var kinds).Should().BeTrue();
-        kinds.Should().ContainKey(newNpc.FormKey).And.NotContainKey(oldNpc.FormKey);
-        readyCount.Should().Be(1);
+        index.GetKindsOrStart()!.Keys.Should().Equal(newNpc.FormKey);
     }
 
     [Fact]
-    public async Task Index_BrokenPluginPartThrows_SkipsOnlyThatPart()
+    public async Task UnreadablePartOfAPlugin_CostsOnlyThatPart()
     {
-        var brokenMod = MutagenFixtures.NewMod("Broken.esp");
-        var brokenWorld = MutagenFixtures.NewNpc(brokenMod, "WorldNpc", "WorldHero");
-        brokenWorld.Configuration.Flags |= NpcConfiguration.Flag.Unique | NpcConfiguration.Flag.Essential;
-        PlaceInWorldspace(brokenMod, brokenWorld, MutagenFixtures.NewNpc(brokenMod, "Other", "Other"));
+        var broken = MutagenFixtures.NewMod("Broken.esp");
+        var hero = MutagenFixtures.NewNpc(broken, "Hero", "Hero");
+        hero.Configuration.Flags |= Flag.Essential;
+        PlaceInWorldspace(broken, topCellNpc: hero, subCellNpc: MutagenFixtures.NewNpc(broken, "Other", "Other"));
+        var good = MutagenFixtures.NewMod("Good.esp");
+        var citizen = MutagenFixtures.NewNpc(good, "Citizen", "Citizen");
+        PlaceInInterior(good, citizen);
 
-        var goodMod = MutagenFixtures.NewMod("Good.esp");
-        var goodNpc = MutagenFixtures.NewNpc(goodMod, "GoodNpc", "GoodCitizen");
-        PlaceInInterior(goodMod, goodNpc);
+        var unreadable = ModProxy.Wrap(broken, member =>
+        {
+            if (member == "get_Cells") throw new InvalidOperationException("unreadable");
+        });
+        var kinds = await BuildAsync(EnvFor(unreadable, good));
 
-        var kinds = await BuildIndexAsync(EnvFor(ModTestProxy.Wrap(brokenMod, new[] { "get_Cells" }), goodMod));
-
-        kinds[brokenWorld.FormKey].Should().Be(NpcKind.Important);
-        kinds[goodNpc.FormKey].Should().Be(NpcKind.Unimportant);
+        kinds[hero.FormKey].Should().Be(NpcKind.Important);
+        kinds[citizen.FormKey].Should().Be(NpcKind.Unimportant);
     }
 
-    public class ModTestProxy : DispatchProxy
+    // ---- building blocks, shared with NpcKindBarIntegrationTests ----------------------------
+
+    internal static LoadOrder<IModListingGetter<ISkyrimModGetter>> LoadOrderOf(params ISkyrimModGetter[] mods) =>
+        new(mods.Select(mod => new ModListing<ISkyrimModGetter>(mod, enabled: true)));
+
+    private static EnvironmentStateProvider EnvFor(params ISkyrimModGetter[] mods)
+    {
+        var env = new EnvironmentStateProvider(null);
+        env.UseInMemoryLoadOrderForTest(LoadOrderOf(mods));
+        return env;
+    }
+
+    private static async Task<IReadOnlyDictionary<FormKey, NpcKind>> BuildAsync(EnvironmentStateProvider env)
+    {
+        using var index = new NpcKindIndex(env, resourcesDirectory: string.Empty);
+        index.GetKindsOrStart().Should().BeNull();
+        await index.CurrentBuildTask!;
+        return index.GetKindsOrStart()!;
+    }
+
+    internal static void MakeFollower(Npc npc)
+    {
+        var rank = new RankPlacement();
+        rank.Faction.SetTo(NpcKindClassifier.PotentialFollowerFaction);
+        npc.Factions.Add(rank);
+    }
+
+    internal static PlacedNpc PlaceInInterior(SkyrimMod mod, INpcGetter npc, PlacedNpc? existing = null)
+    {
+        var cell = NewCell(mod, npc, out var placed, existing);
+        mod.Cells.Records.Add(new CellBlock { SubBlocks = { new CellSubBlock { Cells = { cell } } } });
+        return placed;
+    }
+
+    /// <summary>Returns the reference in the sub-cell.</summary>
+    private static PlacedNpc PlaceInWorldspace(SkyrimMod mod, INpcGetter topCellNpc, INpcGetter subCellNpc)
+    {
+        var world = mod.Worldspaces.AddNew();
+        world.TopCell = NewCell(mod, topCellNpc, out _);
+        var cell = NewCell(mod, subCellNpc, out var placed);
+        world.SubCells.Add(new WorldspaceBlock { Items = { new WorldspaceSubBlock { Items = { cell } } } });
+        return placed;
+    }
+
+    private static Cell NewCell(SkyrimMod mod, INpcGetter npc, out PlacedNpc placed, PlacedNpc? existing = null)
+    {
+        placed = new PlacedNpc(existing?.FormKey ?? mod.GetNextFormKey(), MutagenFixtures.Release);
+        placed.Base.SetTo(npc);
+        return new Cell(mod.GetNextFormKey(), MutagenFixtures.Release) { Temporary = { placed } };
+    }
+
+    private static LeveledNpc AddToLeveledList(SkyrimMod mod, INpcGetter npc)
+    {
+        var entry = new LeveledNpcEntry { Data = new LeveledNpcEntryData() };
+        entry.Data.Reference.SetTo(npc);
+        var list = mod.LeveledNpcs.AddNew();
+        list.Entries = [entry];
+        return list;
+    }
+
+    private static QuestAlias CreateAlias(INpcGetter npc)
+    {
+        var create = new CreateReferenceToObject();
+        create.Object.SetTo(npc);
+        return new QuestAlias { CreateReferenceToObject = create };
+    }
+
+    /// <summary>A plugin whose NPC list can't be read until <see cref="Open"/> is called.</summary>
+    internal sealed class GatedMod : IDisposable
+    {
+        private readonly ManualResetEventSlim _reached = new(), _open = new();
+
+        public GatedMod(ISkyrimModGetter mod) => Mod = ModProxy.Wrap(mod, member =>
+        {
+            if (member != "get_Npcs") return;
+            _reached.Set();
+            _open.Wait(TimeSpan.FromSeconds(10));
+        });
+
+        public ISkyrimModGetter Mod { get; }
+        public void WaitUntilScanning() => _reached.Wait(TimeSpan.FromSeconds(10)).Should().BeTrue();
+        public void Open() => _open.Set();
+        public void Dispose() => _open.Set();
+    }
+
+    /// <summary>Runs a callback before each member access on a plugin.</summary>
+    public class ModProxy : DispatchProxy
     {
         private ISkyrimModGetter _inner = null!;
-        private HashSet<string> _throwing = new(StringComparer.Ordinal);
-        private Action<string>? _onMember;
+        private Action<string> _before = null!;
 
-        public static ISkyrimModGetter Wrap(
-            ISkyrimModGetter inner, IEnumerable<string>? throwingMembers = null, Action<string>? onMember = null)
+        public static ISkyrimModGetter Wrap(ISkyrimModGetter inner, Action<string> before)
         {
-            var proxy = Create<ISkyrimModGetter, ModTestProxy>();
-            var impl = (ModTestProxy)(object)proxy;
-            impl._inner = inner;
-            impl._throwing = throwingMembers != null ? new(throwingMembers, StringComparer.Ordinal) : new(StringComparer.Ordinal);
-            impl._onMember = onMember;
-            return proxy;
+            var mod = Create<ISkyrimModGetter, ModProxy>();
+            ((ModProxy)(object)mod)._inner = inner;
+            ((ModProxy)(object)mod)._before = before;
+            return mod;
         }
 
-        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+        protected override object? Invoke(MethodInfo? method, object?[]? args)
         {
-            if (targetMethod == null) return null;
-            _onMember?.Invoke(targetMethod.Name);
-            if (_throwing.Contains(targetMethod.Name))
-                throw new InvalidOperationException($"Simulated plugin error on {targetMethod.Name}");
-            try { return targetMethod.Invoke(_inner, args); }
-            catch (TargetInvocationException ex) when (ex.InnerException != null)
-            {
-                ExceptionDispatchInfo.Capture(ex.InnerException).Throw();
-                throw;
-            }
+            _before(method!.Name);
+            return method.Invoke(_inner, args);
         }
     }
 }

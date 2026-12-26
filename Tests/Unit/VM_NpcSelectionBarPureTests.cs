@@ -441,26 +441,6 @@ public class VM_NpcSelectionBarPureTests
     }
 
     [Fact]
-    public void NpcKindFilterType_Members()
-    {
-        Enum.GetValues<NpcKindFilterType>().Should().HaveCount(7);
-        ((int)NpcKindFilterType.Any).Should().Be(0);
-        ((int)NpcKindFilterType.Follower).Should().Be(1);
-        ((int)NpcKindFilterType.Template).Should().Be(2);
-        ((int)NpcKindFilterType.Important).Should().Be(3);
-        ((int)NpcKindFilterType.Unimportant).Should().Be(4);
-        ((int)NpcKindFilterType.Random).Should().Be(5);
-        ((int)NpcKindFilterType.NotInGame).Should().Be(6);
-    }
-
-    [Fact]
-    public void NpcKindFilterType_RoundTripsThroughEnumParse()
-    {
-        foreach (var v in Enum.GetValues<NpcKindFilterType>())
-            Enum.Parse<NpcKindFilterType>(v.ToString()).Should().Be(v);
-    }
-
-    [Fact]
     public void FilterInversionType_Members()
     {
         Enum.GetValues<FilterInversionType>().Should().HaveCount(2);

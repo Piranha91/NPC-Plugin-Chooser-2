@@ -1940,10 +1940,6 @@
       "en": "In Appearance Mod",
       "tr": "Görünüm modunda"
     },
-    "Enum.NpcSearchType.NpcKind": {
-      "en": "NPC Kind",
-      "tr": "NPC Türü"
-    },
     "Enum.NpcSearchType.SelectionState": {
       "en": "Selection State",
       "tr": "Seçim durumu"
@@ -6275,42 +6271,6 @@
     "Npcs.Search.NotTooltip": {
       "en": "Unchecked: keep NPCs matching this filter.\nChecked: keep NPCs that do NOT match it.",
       "tr": "İşaretsiz: bu filtreyle eşleşen NPC'leri tut.\nİşaretli: bu filtreyle eşleşMEYEN NPC'leri tut."
-    },
-    "Npcs.Search.NpcKind.Any": {
-      "en": "Any",
-      "tr": "Tümü"
-    },
-    "Npcs.Search.NpcKind.Follower": {
-      "en": "Follower",
-      "tr": "Takipçi"
-    },
-    "Npcs.Search.NpcKind.Important": {
-      "en": "Important",
-      "tr": "Önemli"
-    },
-    "Npcs.Search.NpcKind.NotInGame": {
-      "en": "Not Found in World",
-      "tr": "Dünyada Bulunamadı"
-    },
-    "Npcs.Search.NpcKind.Random": {
-      "en": "Random Spawn",
-      "tr": "Rastgele Oluşum"
-    },
-    "Npcs.Search.NpcKind.Template": {
-      "en": "Uses Another NPC's Face",
-      "tr": "Başka Bir NPC'nin Yüzünü Kullanır"
-    },
-    "Npcs.Search.NpcKind.Unimportant": {
-      "en": "Unimportant",
-      "tr": "Önemsiz"
-    },
-    "Npcs.Search.NpcKindSorting": {
-      "en": "Sorting NPCs...",
-      "tr": "NPC'ler sınıflandırılıyor..."
-    },
-    "Npcs.Search.NpcKindTooltip": {
-      "en": "Filter by NPC kind",
-      "tr": "NPC türüne göre filtrele"
     },
     "Npcs.Search.RaceTooltip": {
       "en": "Filter by race Name or EditorID. Append ~ for an exact match (e.g. NordRace~).",

@@ -1940,10 +1940,6 @@
       "en": "In Appearance Mod",
       "tr": "所在外观模组"
     },
-    "Enum.NpcSearchType.NpcKind": {
-      "en": "NPC Kind",
-      "tr": "NPC 类型"
-    },
     "Enum.NpcSearchType.SelectionState": {
       "en": "Selection State",
       "tr": "选择状态"
@@ -6275,42 +6271,6 @@
     "Npcs.Search.NotTooltip": {
       "en": "Unchecked: keep NPCs matching this filter.\nChecked: keep NPCs that do NOT match it.",
       "tr": "未勾选：保留匹配此筛选的 NPC。\n勾选：保留不匹配此筛选的 NPC。"
-    },
-    "Npcs.Search.NpcKind.Any": {
-      "en": "Any",
-      "tr": "全部"
-    },
-    "Npcs.Search.NpcKind.Follower": {
-      "en": "Follower",
-      "tr": "随从"
-    },
-    "Npcs.Search.NpcKind.Important": {
-      "en": "Important",
-      "tr": "重要"
-    },
-    "Npcs.Search.NpcKind.NotInGame": {
-      "en": "Not Found in World",
-      "tr": "未在世界中找到"
-    },
-    "Npcs.Search.NpcKind.Random": {
-      "en": "Random Spawn",
-      "tr": "随机生成"
-    },
-    "Npcs.Search.NpcKind.Template": {
-      "en": "Uses Another NPC's Face",
-      "tr": "使用其他 NPC 的脸部"
-    },
-    "Npcs.Search.NpcKind.Unimportant": {
-      "en": "Unimportant",
-      "tr": "普通"
-    },
-    "Npcs.Search.NpcKindSorting": {
-      "en": "Sorting NPCs...",
-      "tr": "正在分类 NPC..."
-    },
-    "Npcs.Search.NpcKindTooltip": {
-      "en": "Filter by NPC kind",
-      "tr": "按 NPC 类型筛选"
     },
     "Npcs.Search.RaceTooltip": {
       "en": "Filter by race Name or EditorID. Append ~ for an exact match (e.g. NordRace~).",

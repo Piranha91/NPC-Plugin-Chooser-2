@@ -1940,10 +1940,6 @@
       "en": "In Appearance Mod",
       "tr": "במוד מראה"
     },
-    "Enum.NpcSearchType.NpcKind": {
-      "en": "NPC Kind",
-      "tr": "סוג NPC"
-    },
     "Enum.NpcSearchType.SelectionState": {
       "en": "Selection State",
       "tr": "מצב בחירה"
@@ -6275,42 +6271,6 @@
     "Npcs.Search.NotTooltip": {
       "en": "Unchecked: keep NPCs matching this filter.\nChecked: keep NPCs that do NOT match it.",
       "tr": "לא מסומן: נשארים NPC שמתאימים למסנן הזה.\nמסומן: נשארים NPC שאינם מתאימים לו."
-    },
-    "Npcs.Search.NpcKind.Any": {
-      "en": "Any",
-      "tr": "הכול"
-    },
-    "Npcs.Search.NpcKind.Follower": {
-      "en": "Follower",
-      "tr": "מלווה"
-    },
-    "Npcs.Search.NpcKind.Important": {
-      "en": "Important",
-      "tr": "חשוב"
-    },
-    "Npcs.Search.NpcKind.NotInGame": {
-      "en": "Not Found in World",
-      "tr": "לא נמצא בעולם"
-    },
-    "Npcs.Search.NpcKind.Random": {
-      "en": "Random Spawn",
-      "tr": "הופעה אקראית"
-    },
-    "Npcs.Search.NpcKind.Template": {
-      "en": "Uses Another NPC's Face",
-      "tr": "משתמש בפנים של NPC אחר"
-    },
-    "Npcs.Search.NpcKind.Unimportant": {
-      "en": "Unimportant",
-      "tr": "לא חשוב"
-    },
-    "Npcs.Search.NpcKindSorting": {
-      "en": "Sorting NPCs...",
-      "tr": "ממיין NPCs..."
-    },
-    "Npcs.Search.NpcKindTooltip": {
-      "en": "Filter by NPC kind",
-      "tr": "סינון לפי סוג NPC"
     },
     "Npcs.Search.RaceTooltip": {
       "en": "Filter by race Name or EditorID. Append ~ for an exact match (e.g. NordRace~).",

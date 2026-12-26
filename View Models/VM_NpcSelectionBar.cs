@@ -268,12 +268,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
     [ObservableAsProperty] public bool IsNpcKindSearch3 { get; }
     [Reactive] public NpcKindFilterType SelectedNpcKindFilter3 { get; set; } = NpcKindFilterType.Follower;
     [Reactive] public bool IsSortingNpcKinds { get; private set; }
-    [ObservableAsProperty] public bool ShowNpcKindCombo1 { get; }
-    [ObservableAsProperty] public bool ShowNpcKindCombo2 { get; }
-    [ObservableAsProperty] public bool ShowNpcKindCombo3 { get; }
-    [ObservableAsProperty] public bool ShowNpcKindSorting1 { get; }
-    [ObservableAsProperty] public bool ShowNpcKindSorting2 { get; }
-    [ObservableAsProperty] public bool ShowNpcKindSorting3 { get; }
+    private bool HasNpcKindRow =>
+        SearchType1 == NpcSearchType.NpcKind || SearchType2 == NpcSearchType.NpcKind || SearchType3 == NpcSearchType.NpcKind;
     
 
     [Reactive] public SearchLogic CurrentSearchLogic { get; set; } = SearchLogic.AND;
@@ -1022,48 +1018,20 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             .Select(type => type == NpcSearchType.NpcKind)
             .ToPropertyEx(this, x => x.IsNpcKindSearch3).DisposeWith(_disposables);
 
-        this.WhenAnyValue(x => x.IsNpcKindSearch1, x => x.IsSortingNpcKinds, (isKind, sorting) => isKind && !sorting)
-            .ToPropertyEx(this, x => x.ShowNpcKindCombo1).DisposeWith(_disposables);
-        this.WhenAnyValue(x => x.IsNpcKindSearch2, x => x.IsSortingNpcKinds, (isKind, sorting) => isKind && !sorting)
-            .ToPropertyEx(this, x => x.ShowNpcKindCombo2).DisposeWith(_disposables);
-        this.WhenAnyValue(x => x.IsNpcKindSearch3, x => x.IsSortingNpcKinds, (isKind, sorting) => isKind && !sorting)
-            .ToPropertyEx(this, x => x.ShowNpcKindCombo3).DisposeWith(_disposables);
-        this.WhenAnyValue(x => x.IsNpcKindSearch1, x => x.IsSortingNpcKinds, (isKind, sorting) => isKind && sorting)
-            .ToPropertyEx(this, x => x.ShowNpcKindSorting1).DisposeWith(_disposables);
-        this.WhenAnyValue(x => x.IsNpcKindSearch2, x => x.IsSortingNpcKinds, (isKind, sorting) => isKind && sorting)
-            .ToPropertyEx(this, x => x.ShowNpcKindSorting2).DisposeWith(_disposables);
-        this.WhenAnyValue(x => x.IsNpcKindSearch3, x => x.IsSortingNpcKinds, (isKind, sorting) => isKind && sorting)
-            .ToPropertyEx(this, x => x.ShowNpcKindSorting3).DisposeWith(_disposables);
-
-        bool HasNpcKindRow() =>
-            SearchType1 == NpcSearchType.NpcKind ||
-            SearchType2 == NpcSearchType.NpcKind ||
-            SearchType3 == NpcSearchType.NpcKind;
-
         _npcKindIndex.StateChanged
             .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(_ =>
             {
                 IsSortingNpcKinds = _npcKindIndex.IsBuilding;
-                if (_npcKindIndex.IsReady && HasNpcKindRow())
-                {
-                    ApplyFilter(false);
-                }
+                if (_npcKindIndex.IsReady && HasNpcKindRow) ApplyFilter(false);
             })
             .DisposeWith(_disposables);
 
-        // Changing Game Path / Release / Output Plugin rebuilds the environment without
-        // re-running InitializeAsync; if a row is already set to NPC Kind, re-apply the
-        // filter so the invalidated index starts rebuilding immediately.
+        // An environment update drops the kinds; filtering again starts the rebuild.
         _environmentStateProvider.OnEnvironmentUpdated
             .ObserveOn(RxApp.MainThreadScheduler)
-            .Subscribe(_ =>
-            {
-                if (HasNpcKindRow())
-                {
-                    ApplyFilter(false);
-                }
-            })
+            .Where(_ => HasNpcKindRow)
+            .Subscribe(_ => ApplyFilter(false))
             .DisposeWith(_disposables);
 
         this.WhenAnyValue(x => x.SearchType1)
@@ -3627,12 +3595,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             }
         }
 
-        IReadOnlyDictionary<FormKey, NpcKind>? npcKinds = null;
-        if (SearchType1 == NpcSearchType.NpcKind || SearchType2 == NpcSearchType.NpcKind ||
-            SearchType3 == NpcSearchType.NpcKind)
-        {
-            _npcKindIndex.TryGetKinds(out npcKinds);
-        }
+        var npcKinds = HasNpcKindRow ? _npcKindIndex.GetKindsOrStart() : null;
 
         // --- Predicate building (one call per search row) ---
         // Builds the row's criterion, then flips it if the row is set to "Is Not".
@@ -3968,24 +3931,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         if (npcKinds == null) return null;
         if (filterType == NpcKindFilterType.Any) return _ => true;
 
-        var expected = filterType switch
-        {
-            NpcKindFilterType.Follower => NpcKind.Follower,
-            NpcKindFilterType.Template => NpcKind.Template,
-            NpcKindFilterType.Important => NpcKind.Important,
-            NpcKindFilterType.Unimportant => NpcKind.Unimportant,
-            NpcKindFilterType.Random => NpcKind.Random,
-            NpcKindFilterType.NotInGame => NpcKind.NotInGame,
-            _ => NpcKind.NotInGame
-        };
-
-        return npc =>
-        {
-            var actual = npcKinds.TryGetValue(npc.NpcFormKey, out var kind)
-                ? kind
-                : NpcKind.NotInGame;
-            return actual == expected;
-        };
+        var expected = Enum.Parse<NpcKind>(filterType.ToString());
+        return npc => npcKinds.GetValueOrDefault(npc.NpcFormKey, NpcKind.NotInGame) == expected;
     }
 
     private Func<IEnumerable<string?>>? GetSearchOptions(NpcSearchType type) => type switch

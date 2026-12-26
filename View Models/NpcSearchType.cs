@@ -87,11 +87,17 @@ namespace NPC_Plugin_Chooser_2.View_Models
     public enum NpcKindFilterType
     {
         Any,
+        [Description("Followers")]
         Follower,
+        [Description("Uses Another NPC's Face")]
         Template,
+        [Description("Important NPCs")]
         Important,
+        [Description("Unimportant NPCs")]
         Unimportant,
+        [Description("Random Spawns")]
         Random,
+        [Description("Not Found in World")]
         NotInGame
     }
 }

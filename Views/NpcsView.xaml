@@ -123,38 +123,6 @@
                 <x:Type TypeName="vm:NpcKindFilterType"/>
             </ObjectDataProvider.MethodParameters>
         </ObjectDataProvider>
-        <DataTemplate x:Key="NpcKindFilterTypeItemTemplate">
-            <TextBlock>
-                <TextBlock.Style>
-                    <Style TargetType="TextBlock">
-                        <Setter Property="Text" Value="{Binding}"/>
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding}" Value="{x:Static vm:NpcKindFilterType.Any}">
-                                <Setter Property="Text" Value="{loc:T Npcs.Search.NpcKind.Any}"/>
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding}" Value="{x:Static vm:NpcKindFilterType.Follower}">
-                                <Setter Property="Text" Value="{loc:T Npcs.Search.NpcKind.Follower}"/>
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding}" Value="{x:Static vm:NpcKindFilterType.Template}">
-                                <Setter Property="Text" Value="{loc:T Npcs.Search.NpcKind.Template}"/>
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding}" Value="{x:Static vm:NpcKindFilterType.Important}">
-                                <Setter Property="Text" Value="{loc:T Npcs.Search.NpcKind.Important}"/>
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding}" Value="{x:Static vm:NpcKindFilterType.Unimportant}">
-                                <Setter Property="Text" Value="{loc:T Npcs.Search.NpcKind.Unimportant}"/>
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding}" Value="{x:Static vm:NpcKindFilterType.Random}">
-                                <Setter Property="Text" Value="{loc:T Npcs.Search.NpcKind.Random}"/>
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding}" Value="{x:Static vm:NpcKindFilterType.NotInGame}">
-                                <Setter Property="Text" Value="{loc:T Npcs.Search.NpcKind.NotInGame}"/>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </TextBlock.Style>
-            </TextBlock>
-        </DataTemplate>
         <ObjectDataProvider x:Key="NpcSortPropertyEnumValues" MethodName="GetValues" ObjectType="{x:Type System:Enum}">
             <ObjectDataProvider.MethodParameters>
                 <x:Type TypeName="vm:NpcSortProperty"/>
@@ -371,8 +339,9 @@
                                <ComboBox VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource TemplateFilterTypeEnumValues}}" SelectedItem="{Binding SelectedTemplateFilter1, Mode=TwoWay}" ToolTip="{loc:T Npcs.Search.TemplateTooltip}" Visibility="{Binding IsTemplateSearch1, Converter={StaticResource BooleanToVisibilityConverter}}">
                                    <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumDescConverter}}"/></DataTemplate></ComboBox.ItemTemplate>
                                </ComboBox>
-                               <ComboBox VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource NpcKindFilterTypeEnumValues}}" SelectedItem="{Binding SelectedNpcKindFilter1, Mode=TwoWay}" ItemTemplate="{StaticResource NpcKindFilterTypeItemTemplate}" ToolTip="{loc:T Npcs.Search.NpcKindTooltip}" Visibility="{Binding ShowNpcKindCombo1, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                               <TextBlock Text="{loc:T Npcs.Search.NpcKindSorting}" VerticalAlignment="Center" Opacity="0.7" FontStyle="Italic" Margin="4,0,0,0" Visibility="{Binding ShowNpcKindSorting1, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                               <ComboBox VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource NpcKindFilterTypeEnumValues}}" SelectedItem="{Binding SelectedNpcKindFilter1, Mode=TwoWay}" ToolTip="{loc:T Npcs.Search.NpcKindTooltip}" Visibility="{Binding IsNpcKindSearch1, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                   <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumDescConverter}}"/></DataTemplate></ComboBox.ItemTemplate>
+                               </ComboBox>
                                <ComboBox VerticalAlignment="Center" ItemsSource="{Binding AvailableNpcGroups}" SelectedItem="{Binding SelectedGroupFilter1, Mode=TwoWay}" ToolTip="{loc:T Npcs.Search.GroupTooltip}" Visibility="{Binding IsGroupSearch1, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                                <ComboBox VerticalAlignment="Center" IsEditable="True" IsTextSearchEnabled="False" ItemsSource="{Binding AvailableRaces}" Text="{Binding SearchText1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="{loc:T Npcs.Search.RaceTooltip}" Visibility="{Binding IsRaceSearch1, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                                <local:FilterableSearchComboBox VerticalAlignment="Center" OptionsProvider="{Binding SearchOptions1}"
@@ -438,8 +407,9 @@
                                 <ComboBox VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource TemplateFilterTypeEnumValues}}" SelectedItem="{Binding SelectedTemplateFilter2, Mode=TwoWay}" ToolTip="{loc:T Npcs.Search.TemplateTooltip}" Visibility="{Binding IsTemplateSearch2, Converter={StaticResource BooleanToVisibilityConverter}}">
                                     <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumDescConverter}}"/></DataTemplate></ComboBox.ItemTemplate>
                                 </ComboBox>
-                                <ComboBox VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource NpcKindFilterTypeEnumValues}}" SelectedItem="{Binding SelectedNpcKindFilter2, Mode=TwoWay}" ItemTemplate="{StaticResource NpcKindFilterTypeItemTemplate}" ToolTip="{loc:T Npcs.Search.NpcKindTooltip}" Visibility="{Binding ShowNpcKindCombo2, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                                <TextBlock Text="{loc:T Npcs.Search.NpcKindSorting}" VerticalAlignment="Center" Opacity="0.7" FontStyle="Italic" Margin="4,0,0,0" Visibility="{Binding ShowNpcKindSorting2, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                <ComboBox VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource NpcKindFilterTypeEnumValues}}" SelectedItem="{Binding SelectedNpcKindFilter2, Mode=TwoWay}" ToolTip="{loc:T Npcs.Search.NpcKindTooltip}" Visibility="{Binding IsNpcKindSearch2, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumDescConverter}}"/></DataTemplate></ComboBox.ItemTemplate>
+                                </ComboBox>
                                 <ComboBox VerticalAlignment="Center" ItemsSource="{Binding AvailableNpcGroups}" SelectedItem="{Binding SelectedGroupFilter2, Mode=TwoWay}" ToolTip="{loc:T Npcs.Search.GroupTooltip}" Visibility="{Binding IsGroupSearch2, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                                 <ComboBox VerticalAlignment="Center" IsEditable="True" IsTextSearchEnabled="False" ItemsSource="{Binding AvailableRaces}" Text="{Binding SearchText2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="{loc:T Npcs.Search.RaceTooltip}" Visibility="{Binding IsRaceSearch2, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                                 <local:FilterableSearchComboBox VerticalAlignment="Center" OptionsProvider="{Binding SearchOptions2}"
@@ -505,14 +475,16 @@
                                   <ComboBox VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource TemplateFilterTypeEnumValues}}" SelectedItem="{Binding SelectedTemplateFilter3, Mode=TwoWay}" ToolTip="{loc:T Npcs.Search.TemplateTooltip}" Visibility="{Binding IsTemplateSearch3, Converter={StaticResource BooleanToVisibilityConverter}}">
                                       <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumDescConverter}}"/></DataTemplate></ComboBox.ItemTemplate>
                                   </ComboBox>
-                                  <ComboBox VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource NpcKindFilterTypeEnumValues}}" SelectedItem="{Binding SelectedNpcKindFilter3, Mode=TwoWay}" ItemTemplate="{StaticResource NpcKindFilterTypeItemTemplate}" ToolTip="{loc:T Npcs.Search.NpcKindTooltip}" Visibility="{Binding ShowNpcKindCombo3, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                                  <TextBlock Text="{loc:T Npcs.Search.NpcKindSorting}" VerticalAlignment="Center" Opacity="0.7" FontStyle="Italic" Margin="4,0,0,0" Visibility="{Binding ShowNpcKindSorting3, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                  <ComboBox VerticalAlignment="Center" ItemsSource="{Binding Source={StaticResource NpcKindFilterTypeEnumValues}}" SelectedItem="{Binding SelectedNpcKindFilter3, Mode=TwoWay}" ToolTip="{loc:T Npcs.Search.NpcKindTooltip}" Visibility="{Binding IsNpcKindSearch3, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                      <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource EnumDescConverter}}"/></DataTemplate></ComboBox.ItemTemplate>
+                                  </ComboBox>
                                  <ComboBox VerticalAlignment="Center" ItemsSource="{Binding AvailableNpcGroups}" SelectedItem="{Binding SelectedGroupFilter3, Mode=TwoWay}" ToolTip="{loc:T Npcs.Search.GroupTooltip}" Visibility="{Binding IsGroupSearch3, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                                  <ComboBox VerticalAlignment="Center" IsEditable="True" IsTextSearchEnabled="False" ItemsSource="{Binding AvailableRaces}" Text="{Binding SearchText3, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="{loc:T Npcs.Search.RaceTooltip}" Visibility="{Binding IsRaceSearch3, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                                  <local:FilterableSearchComboBox VerticalAlignment="Center" OptionsProvider="{Binding SearchOptions3}"
                                      Text="{Binding SearchText3, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="{loc:T Npcs.Search.Term3Tooltip}"/>
                              </Grid>
                          </Grid>
+                        <TextBlock Text="{loc:T Npcs.Search.NpcKindSorting}" HorizontalAlignment="Center" Margin="0,0,0,5" Opacity="0.7" FontStyle="Italic" Visibility="{Binding IsSortingNpcKinds, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                             <RadioButton Content="{loc:T Npcs.Search.LogicAnd}" VerticalAlignment="Center" Margin="0,0,10,0"
                                          ToolTip="{loc:T Npcs.Search.LogicAndTooltip}"
