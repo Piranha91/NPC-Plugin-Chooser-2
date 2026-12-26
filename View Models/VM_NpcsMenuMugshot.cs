@@ -223,6 +223,10 @@ public class VM_NpcsMenuMugshot : ReactiveObject, IDisposable, IHasMugshotImage,
     [Reactive] public bool IsShareSource { get; private set; }
     [Reactive] public bool IsSelectedByGuest { get; private set; }
     [Reactive] public string ShareSourceTooltipText { get; private set; } = string.Empty;
+    [Reactive] public IReadOnlyList<FaceUser> FaceUsers { get; private set; } = [];
+    [Reactive] public bool HasFaceUsers { get; private set; }
+    [Reactive] public string FaceUsersTooltip { get; private set; } = string.Empty;
+    [Reactive] public string JumpToFaceUsersHeader { get; private set; } = string.Empty;
     
     public bool CanOpenModFolder => AssociatedModSetting != null && AssociatedModSetting.CorrespondingFolderPaths.Any();
     public bool CanOpenMugshotFolder => HasMugshot;
@@ -349,6 +353,7 @@ public class VM_NpcsMenuMugshot : ReactiveObject, IDisposable, IHasMugshotImage,
     public ReactiveCommand<Unit, Unit> UnhideAllFromThisModCommand { get; }
     public ReactiveCommand<Unit, Unit> JumpToModCommand { get; }
     public ReactiveCommand<Unit, Unit> JumpToTemplateCommand { get; }
+    public ReactiveCommand<FormKey, Unit> JumpToFaceUserCommand { get; }
     public ReactiveCommand<ModKey, Unit> SetNpcSourcePluginCommand { get; }
     public ReactiveCommand<Unit, Unit> SelectSameSourcePluginWherePossibleCommand { get; }
     public ReactiveCommand<Unit, Unit> ShareWithNpcCommand { get; }
@@ -401,6 +406,11 @@ public class VM_NpcsMenuMugshot : ReactiveObject, IDisposable, IHasMugshotImage,
     private static readonly bool PlaceholderExists = File.Exists(FullPlaceholderPath);
     
     public record ModPageInfo(string DisplayName, string Url);
+
+    public record FaceUser(FormKey NpcFormKey, string Name)
+    {
+        public string MenuText => Name.Contains(NpcFormKey.ToString()) ? Name : $"{Name} ({NpcFormKey})";
+    }
 
     public VM_NpcsMenuMugshot(
         string modName,
@@ -667,6 +677,7 @@ public class VM_NpcsMenuMugshot : ReactiveObject, IDisposable, IHasMugshotImage,
             this.WhenAnyValue(x => x.CanJumpToMod)).DisposeWith(Disposables);
         JumpToTemplateCommand = ReactiveCommand.Create(() => _vmNpcSelectionBar.JumpToTemplate(this),
             this.WhenAnyValue(x => x.CanJumpToTemplate)).DisposeWith(Disposables);
+        JumpToFaceUserCommand = ReactiveCommand.Create<FormKey>(_vmNpcSelectionBar.JumpToNpc).DisposeWith(Disposables);
 
         // The command now sends a message containing itself.
         ShareWithNpcCommand = ReactiveCommand.Create(() =>
@@ -761,6 +772,9 @@ public class VM_NpcsMenuMugshot : ReactiveObject, IDisposable, IHasMugshotImage,
         JumpToTemplateCommand.ThrownExceptions
             .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mugshots.Errors.JumpToTemplate", ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(Disposables);
+        JumpToFaceUserCommand.ThrownExceptions
+            .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mugshots.Errors.JumpToFaceUser", ExceptionLogger.GetExceptionStack(ex))))
+            .DisposeWith(Disposables);
         OpenFolderCommand.ThrownExceptions
             .Subscribe(ex => ScrollableMessageBox.ShowError(L.F("Mugshots.Errors.OpenFolder", ExceptionLogger.GetExceptionStack(ex))))
             .DisposeWith(Disposables);
@@ -784,6 +798,7 @@ public class VM_NpcsMenuMugshot : ReactiveObject, IDisposable, IHasMugshotImage,
         SetBorderAndTooltip(IsSelected);
 
         InitializeShareSourceListener();
+        RefreshFaceUsage();
 
         timing?.Mark("Build tile commands and tooltip");
         Debug.WriteLine($"[NpcPerf] T+{VM_NpcSelectionBar.SelectionPerfSw.ElapsedMilliseconds}ms tile-ctor-done {ModName}");
@@ -2006,6 +2021,25 @@ public class VM_NpcsMenuMugshot : ReactiveObject, IDisposable, IHasMugshotImage,
         }
 
         ShareSourceTooltipText = sb.ToString().Trim();
+    }
+
+    /// <summary>Updates the "used by" badge and jump menu. The bar calls this after selection changes.</summary>
+    internal void RefreshFaceUsage()
+    {
+        const int maxTooltipNames = 20;
+        FaceUsers = _consistencyProvider.FaceUsage.GetUsers(SourceNpcFormKey, ModName)
+            .Where(user => user != _targetNpcFormKey)
+            .Select(user => new FaceUser(user, _vmNpcSelectionBar.GetNpcDisplayName(user)))
+            .OrderBy(user => user.Name, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(user => user.NpcFormKey.ToString())
+            .ToList();
+        HasFaceUsers = FaceUsers.Count > 0;
+
+        var names = string.Join(", ", FaceUsers.Take(maxTooltipNames).Select(user => user.Name));
+        FaceUsersTooltip = FaceUsers.Count <= maxTooltipNames
+            ? L.F("Npcs.Tile.UsedByTooltip", FaceUsers.Count, names)
+            : L.F("Npcs.Tile.UsedByTooltipOverflow", FaceUsers.Count, names, FaceUsers.Count - maxTooltipNames);
+        JumpToFaceUsersHeader = L.F("Npcs.TileMenu.JumpToFaceUsers", FaceUsers.Count);
     }
 
     public async Task GenerateMugshotAsync(CancellationToken token)

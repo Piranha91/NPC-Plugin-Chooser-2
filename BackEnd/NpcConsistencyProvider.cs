@@ -32,6 +32,8 @@ namespace NPC_Plugin_Chooser_2.BackEnd
         private readonly Dictionary<FormKey, (string ModName, FormKey NpcFormKey)> _selectedMods; // Internal cache
         private readonly Lazy<VM_Settings> _lazyVmSettings;
 
+        public FaceUsageIndex FaceUsage { get; }
+
         // Observable to notify when a selection changes
         private readonly Subject<NpcSelectionChangedEventArgs> _npcSelectionChanged = new();
         public IObservable<NpcSelectionChangedEventArgs> NpcSelectionChanged => _npcSelectionChanged;
@@ -41,6 +43,7 @@ namespace NPC_Plugin_Chooser_2.BackEnd
             _settingsModel = settings;
             _lazyVmSettings = lazyVmSettings;
             _selectedMods = new Dictionary<FormKey, (string, FormKey)>(_settingsModel.SelectedAppearanceMods ?? new());
+            FaceUsage = new FaceUsageIndex(settings);
         }
 
         public void SetSelectedMod(FormKey npcFormKey, string selectedMod, FormKey sourceNpcFormKey, bool suppressSaveRequest = false)
@@ -53,7 +56,7 @@ namespace NPC_Plugin_Chooser_2.BackEnd
                 !currentSelection.Equals(newSelection))
             {
                 _selectedMods[npcFormKey] = newSelection;
-                _settingsModel.SelectedAppearanceMods[npcFormKey] = newSelection;
+                FaceUsage.Update(() => _settingsModel.SelectedAppearanceMods[npcFormKey] = newSelection);
                 changed = true;
             }
 
@@ -74,7 +77,7 @@ namespace NPC_Plugin_Chooser_2.BackEnd
             if (_selectedMods.ContainsKey(npcFormKey))
             {
                 _selectedMods.Remove(npcFormKey);
-                _settingsModel.SelectedAppearanceMods.Remove(npcFormKey);
+                FaceUsage.Update(() => _settingsModel.SelectedAppearanceMods.Remove(npcFormKey));
                 changed = true;
             }
 
@@ -90,7 +93,7 @@ namespace NPC_Plugin_Chooser_2.BackEnd
             var keysToClear = new List<FormKey>(_selectedMods.Keys);
 
             _selectedMods.Clear();
-            _settingsModel.SelectedAppearanceMods.Clear();
+            FaceUsage.Update(() => _settingsModel.SelectedAppearanceMods.Clear());
 
             foreach (var npcFormKey in keysToClear)
             {

@@ -496,12 +496,12 @@
                         </Button>
                         <Button x:Name="NavBackButton" ToolTip="{loc:T Npcs.Nav.BackTooltip}" Padding="4,2" Margin="2,0"
                                 MinWidth="28" MinHeight="22"
-                                Command="{Binding NavigateBackNpcCommand}">
+                                Command="{Binding Navigation.BackCommand}">
                             <TextBlock Text="◀" FontSize="11"/>
                         </Button>
                         <Button x:Name="NavForwardButton" ToolTip="{loc:T Npcs.Nav.ForwardTooltip}" Padding="4,2" Margin="2,0"
                                 MinWidth="28" MinHeight="22"
-                                Command="{Binding NavigateForwardNpcCommand}">
+                                Command="{Binding Navigation.ForwardCommand}">
                             <TextBlock Text="▶" FontSize="11"/>
                         </Button>
                     </StackPanel>
@@ -1386,6 +1386,21 @@
                                          </Viewbox>
                                      </Grid>
 
+                                     <!-- How many other NPCs use this face. The empty border keeps it below the share icon. -->
+                                     <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                 Visibility="{Binding HasFaceUsers, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                         <Border Height="{Binding RelativeSource={RelativeSource AncestorType=Grid}, Path=ActualWidth, Converter={StaticResource PercentageSizingConverter}, ConverterParameter='20'}"/>
+                                         <Border HorizontalAlignment="Right" Margin="0,2,2,0" Padding="3,1" CornerRadius="4" BorderThickness="1"
+                                                 Background="{DynamicResource MugshotCaptionBackground}" BorderBrush="{DynamicResource MugshotCaptionForeground}"
+                                                 Height="{Binding RelativeSource={RelativeSource AncestorType=Grid}, Path=ActualWidth, Converter={StaticResource PercentageSizingConverter}, ConverterParameter='14'}"
+                                                 MinWidth="{Binding RelativeSource={RelativeSource Self}, Path=Height}"
+                                                 ToolTip="{Binding FaceUsersTooltip}">
+                                             <Viewbox>
+                                                 <TextBlock Text="{Binding FaceUsers.Count}" FontWeight="Bold" Foreground="{DynamicResource MugshotCaptionForeground}"/>
+                                             </Viewbox>
+                                         </Border>
+                                     </StackPanel>
+
                                      </Grid> <!-- End badge overlay layer (hidden in Live Tile mode) -->
 
                                      <CheckBox x:Name="CompareCheckBox"
@@ -1456,6 +1471,16 @@
                                          <Separator />
                                          <MenuItem Header="{loc:T Npcs.TileMenu.JumpToMod}" Command="{Binding JumpToModCommand}" Visibility="{Binding CanJumpToMod, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                                          <MenuItem Header="{loc:T Npcs.TileMenu.JumpToTemplate}" Command="{Binding JumpToTemplateCommand}" Visibility="{Binding CanJumpToTemplate, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                         <MenuItem Header="{Binding JumpToFaceUsersHeader}" ItemsSource="{Binding FaceUsers}" Visibility="{Binding HasFaceUsers, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                             <!-- A template, because a plain header would swallow the underscores of EditorIDs. -->
+                                             <MenuItem.ItemTemplate><DataTemplate><TextBlock Text="{Binding MenuText}" Style="{x:Null}"/></DataTemplate></MenuItem.ItemTemplate>
+                                             <MenuItem.ItemContainerStyle>
+                                                 <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                                                     <Setter Property="Command" Value="{Binding DataContext.JumpToFaceUserCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                                     <Setter Property="CommandParameter" Value="{Binding NpcFormKey}"/>
+                                                 </Style>
+                                             </MenuItem.ItemContainerStyle>
+                                         </MenuItem>
                                          <Separator/>
                                     
                                         <MenuItem Header="{loc:T Npcs.TileMenu.SelectSourcePlugin}"

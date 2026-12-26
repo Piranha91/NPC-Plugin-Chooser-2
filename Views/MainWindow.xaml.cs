@@ -48,6 +48,7 @@ namespace NPC_Plugin_Chooser_2.Views
             // election, biped-slot filter, FaceGen-NIF detection) against
             // the user's full mod library.
             PreviewKeyDown += OnMainWindowPreviewKeyDown;
+            PreviewMouseDown += OnMainWindowPreviewMouseDown;
 
             // All bindings & subscriptions live here
             this.WhenActivated(disposables =>
@@ -226,8 +227,29 @@ namespace NPC_Plugin_Chooser_2.Views
             Debug.WriteLine($"Applied Window Settings: L:{Left} T:{Top} W:{Width} H:{Height} S:{WindowState}");
         }
         
+        private void OnMainWindowPreviewMouseDown(object sender, MouseButtonEventArgs e)
+        {
+            e.Handled = TryNavigate(e.ChangedButton == MouseButton.XButton1, e.ChangedButton == MouseButton.XButton2);
+        }
+
+        private bool TryNavigate(bool back, bool forward)
+        {
+            ICommand? command = back ? ViewModel?.Navigation.BackCommand : forward ? ViewModel?.Navigation.ForwardCommand : null;
+            if (command?.CanExecute(null) != true) return false;
+            command.Execute(null);
+            return true;
+        }
+
         private void OnMainWindowPreviewKeyDown(object sender, KeyEventArgs e)
         {
+            // While Alt is held, WPF reports Key.System and puts the actual key in e.SystemKey.
+            if (e.KeyboardDevice.Modifiers == ModifierKeys.Alt &&
+                TryNavigate(e.SystemKey == Key.Left, e.SystemKey == Key.Right))
+            {
+                e.Handled = true;
+                return;
+            }
+
             // Ctrl+Alt+Shift+M — using all three modifiers + a non-prominent
             // letter to avoid clashing with platform / IME shortcuts.
             if (e.Key != Key.M) return;

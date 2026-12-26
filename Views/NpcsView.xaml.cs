@@ -496,8 +496,6 @@ namespace NPC_Plugin_Chooser_2.Views
             {
                 Key.Up => ViewModel?.NavigatePreviousNpcCommand,
                 Key.Down => ViewModel?.NavigateNextNpcCommand,
-                Key.Left => ViewModel?.NavigateBackNpcCommand,
-                Key.Right => ViewModel?.NavigateForwardNpcCommand,
                 _ => null
             };
 
