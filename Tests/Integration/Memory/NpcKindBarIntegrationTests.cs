@@ -71,13 +71,16 @@ public class NpcKindBarIntegrationTests
             Shows(follower, citizen).Should().BeTrue("nothing is filtered while the scan runs");
         }
 
+        await Task.Delay(300); // Let the throttled filter runs of the changes above pass.
         gate.Open();
         await WaitUntil(() => !bar.IsSortingNpcKinds && Shows(follower), "the finished scan applies the filter");
         bar.SearchInversion1 = FilterInversionType.IsNot;
         await WaitUntil(() => Shows(citizen), "Is Not inverts the row");
-        bar.SearchInversion1 = FilterInversionType.Is;
         bar.SelectedNpcKindFilter1 = NpcKindFilterType.Unimportant;
-        await WaitUntil(() => Shows(citizen), "changing the kind re-applies the filter");
+        await WaitUntil(() => Shows(follower), "changing the kind re-applies the filter");
+        bar.SearchInversion1 = FilterInversionType.Is;
+        await WaitUntil(() => Shows(citizen), "Is keeps the kind");
+        await Task.Delay(300);
 
         var patch = MutagenFixtures.NewMod("Patch.esp");
         patch.Npcs.GetOrAddAsOverride(follower).Factions.Clear();
