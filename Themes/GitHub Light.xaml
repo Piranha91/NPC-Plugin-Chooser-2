@@ -582,12 +582,8 @@
                                    IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
                                    Placement="Right" Focusable="False" AllowsTransparency="True">
                                 <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
-                                        Background="{StaticResource PrimaryBackground}" CornerRadius="6" Padding="0,4"
-                                        MaxHeight="{DynamicResource SubmenuMaxHeight}">
-                                    <ScrollViewer VerticalScrollBarVisibility="Auto"
-                                                  HorizontalScrollBarVisibility="Disabled"
-                                                  CanContentScroll="True"
-                                                  Focusable="False">
+                                        Background="{StaticResource PrimaryBackground}" CornerRadius="6" Padding="0,4">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto" CanContentScroll="True" Focusable="False">
                                         <ItemsPresenter x:Name="PART_ItemsPresenter"
                                                         Grid.IsSharedSizeScope="True"
                                                         KeyboardNavigation.DirectionalNavigation="Cycle"/>

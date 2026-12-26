@@ -4888,10 +4888,6 @@
       "en": "Error hiding mod: {0}",
       "tr": "خطأ في إخفاء المود: {0}"
     },
-    "Mugshots.Errors.JumpToFaceUser": {
-      "en": "Error jumping to NPC: {0}",
-      "tr": "خطأ في الانتقال إلى NPC: {0}"
-    },
     "Mugshots.Errors.JumpToMod": {
       "en": "Error jumping to mod: {0}",
       "tr": "خطأ في الانتقال إلى المود: {0}"
@@ -5972,22 +5968,6 @@
       "en": "Mod Not Found",
       "tr": "لم يُعثر على المود"
     },
-    "Npcs.JumpToNpc.NotFound.Message": {
-      "en": "Could not find NPC with FormKey {0} in the NPC list.",
-      "tr": "تعذر العثور على NPC ذات FormKey {0} في قائمة NPC."
-    },
-    "Npcs.JumpToNpc.NotFound.Title": {
-      "en": "NPC Not Found",
-      "tr": "لم يُعثر على NPC"
-    },
-    "Npcs.JumpToNpc.StillHidden.Message": {
-      "en": "Could not show NPC '{0}' ({1}) in the NPC list.",
-      "tr": "تعذر إظهار NPC '{0}' ({1}) في قائمة NPC."
-    },
-    "Npcs.JumpToNpc.StillHidden.Title": {
-      "en": "NPC Is Still Hidden",
-      "tr": "لا يزال NPC مخفيًا"
-    },
     "Npcs.List.TemplateMarker": {
       "en": "T",
       "tr": "T"
@@ -6073,12 +6053,12 @@
       "tr": "تبديل وضع بلاطة 3D لصور الوجوه المحددة (يتطلب تحديد 1 أو أكثر). يحوّلها 3D إلى إطارات عرض ثلاثية الأبعاد مضمنة؛ ويعيدها 2D إلى صور وجوه ثابتة. عند تحديد مختلط يطبق الزر الحالة المعروضة."
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go back (Alt+Left or the mouse's back button)",
-      "tr": "الرجوع (Alt+يسار أو زر الرجوع في الفأرة)"
+      "en": "Go to previously viewed NPC (Alt+Left)",
+      "tr": "الانتقال إلى NPC المعروضة سابقًا (Alt+Left)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go forward (Alt+Right or the mouse's forward button)",
-      "tr": "التقدم (Alt+يمين أو زر التقدم في الفأرة)"
+      "en": "Go to next viewed NPC (Alt+Right)",
+      "tr": "الانتقال إلى NPC المعروضة التالية (Alt+Right)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",
@@ -6516,14 +6496,6 @@
       "en": "Select this mugshot to apply this version of {0}'s appearance to {1}.",
       "tr": "حدد صورة الوجه هذه لتطبيق هذه النسخة من مظهر {0} على {1}."
     },
-    "Npcs.Tile.UsedByTooltip": {
-      "en": "Used by {0}: {1}",
-      "tr": "مُستخدم بواسطة {0}: {1}"
-    },
-    "Npcs.Tile.UsedByTooltipOverflow": {
-      "en": "Used by {0}: {1}, and {2} more",
-      "tr": "مُستخدم بواسطة {0}: {1}، و{2} آخرين"
-    },
     "Npcs.TileMenu.AddToFavorites": {
       "en": "Add to Favorites",
       "tr": "إضافة إلى المفضلة"
@@ -6547,10 +6519,6 @@
     "Npcs.TileMenu.HideAllFromThisMod": {
       "en": "Hide All From This Mod",
       "tr": "إخفاء الكل من هذا المود"
-    },
-    "Npcs.TileMenu.JumpToFaceUsers": {
-      "en": "Jump to NPC Using This Face ({0})",
-      "tr": "الانتقال إلى NPC يستخدم هذا الوجه ({0})"
     },
     "Npcs.TileMenu.JumpToMod": {
       "en": "Jump to Mod",

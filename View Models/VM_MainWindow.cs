@@ -26,11 +26,10 @@ public class VM_MainWindow : ReactiveObject, IDisposable
 
     private readonly EnvironmentStateProvider _environmentStateProvider;
     private readonly Settings _settings;
-    private readonly VM_NavigationHistory _navigationHistory;
     
     private readonly CompositeDisposable _disposables = new();
 
-    public VM_NavigationHistory Navigation => _navigationHistory;
+    public VM_NavigationHistory Navigation { get; }
 
     // Per-tab flags marking that the mugshot-source priority changed since
     // that view last loaded. Set when the user reorders the Settings priority
@@ -76,7 +75,7 @@ public class VM_MainWindow : ReactiveObject, IDisposable
         _validateViewModel = validateViewModel;
         _environmentStateProvider = environmentStateProvider;
         _settings = settings;
-        _navigationHistory = navigationHistory;
+        Navigation = navigationHistory;
 
         AreOtherTabsEnabled = false; // Default to false, InitializeApplicationState will set it.
 
@@ -201,147 +200,62 @@ public class VM_MainWindow : ReactiveObject, IDisposable
                 if (CurrentViewModel != _validateViewModel) CurrentViewModel = _validateViewModel;
             }).DisposeWith(_disposables);
 
-        _navigationHistory.SetOpener(
+        Navigation.Connect(
+            canOpen: place => AreOtherTabsEnabled || place.Tab == AppTab.Settings,
             OpenPlace,
-            canOpen: CanOpenPlace,
-            shownInTab: CurrentPlaceInTab);
-
-        Observable.CombineLatest(
-                this.WhenAnyValue(x => x.CurrentViewModel),
-                _npcsViewModel.WhenAnyValue(x => x.SelectedNpc),
-                _modsViewModel.WhenAnyValue(x => x.SelectedModForMugshots),
-                BuildCurrentPlace)
-            .Where(place => place.HasValue)
-            .Select(place => place!.Value)
+            PlaceIn);
+        this.WhenAnyValue(x => x.CurrentViewModel, x => x._npcsViewModel.SelectedNpc, x => x._modsViewModel.SelectedModForMugshots,
+                (current, _, _) => TabOf(current) is { } tab ? PlaceIn(tab) : (NavigationPlace?)null)
+            // Rebuilding the NPC list clears its selection for a moment; that isn't a place to go back to.
+            .Where(place => place is { } p && p != new NavigationPlace(AppTab.Npcs))
             .DistinctUntilChanged()
-            .Subscribe(place => _navigationHistory.Observe(place))
+            .Subscribe(place => Navigation.Observe(place!.Value))
             .DisposeWith(_disposables);
     }
 
     public void SelectTab(AppTab tab)
     {
-        if (tab != AppTab.Settings && !AreOtherTabsEnabled)
-        {
-            return;
-        }
-
-        if (tab != AppTab.Npcs && IsNpcsTabSelected) IsNpcsTabSelected = false;
-        if (tab != AppTab.Mods && IsModsTabSelected) IsModsTabSelected = false;
-        if (tab != AppTab.ModIssues && IsModIssuesTabSelected) IsModIssuesTabSelected = false;
-        if (tab != AppTab.Summary && IsSummaryTabSelected) IsSummaryTabSelected = false;
-        if (tab != AppTab.Settings && IsSettingsTabSelected) IsSettingsTabSelected = false;
-        if (tab != AppTab.Run && IsRunTabSelected) IsRunTabSelected = false;
-        if (tab != AppTab.Validate && IsValidateTabSelected) IsValidateTabSelected = false;
-
-        switch (tab)
-        {
-            case AppTab.Npcs: IsNpcsTabSelected = true; break;
-            case AppTab.Mods: IsModsTabSelected = true; break;
-            case AppTab.ModIssues: IsModIssuesTabSelected = true; break;
-            case AppTab.Summary: IsSummaryTabSelected = true; break;
-            case AppTab.Settings: IsSettingsTabSelected = true; break;
-            case AppTab.Run: IsRunTabSelected = true; break;
-            case AppTab.Validate: IsValidateTabSelected = true; break;
-        }
+        IsNpcsTabSelected = tab == AppTab.Npcs;
+        IsModsTabSelected = tab == AppTab.Mods;
+        IsModIssuesTabSelected = tab == AppTab.ModIssues;
+        IsSummaryTabSelected = tab == AppTab.Summary;
+        IsSettingsTabSelected = tab == AppTab.Settings;
+        IsRunTabSelected = tab == AppTab.Run;
+        IsValidateTabSelected = tab == AppTab.Validate;
     }
 
-    private bool CanOpenPlace(NavigationPlace place) =>
-        AreOtherTabsEnabled || place.Tab == AppTab.Settings;
+    private AppTab? TabOf(ReactiveObject? viewModel) =>
+        viewModel == _npcsViewModel ? AppTab.Npcs
+        : viewModel == _modsViewModel ? AppTab.Mods
+        : viewModel == _modIssuesViewModel ? AppTab.ModIssues
+        : viewModel == _summaryViewModel ? AppTab.Summary
+        : viewModel == _settingsViewModel ? AppTab.Settings
+        : viewModel == _runViewModel ? AppTab.Run
+        : viewModel == _validateViewModel ? AppTab.Validate
+        : null;
 
-    private NavigationPlace CurrentPlaceInTab(AppTab tab) => tab switch
+    private NavigationPlace PlaceIn(AppTab tab) => tab switch
     {
-        AppTab.Npcs => new NavigationPlace(AppTab.Npcs, Npc: _npcsViewModel.SelectedNpc?.NpcFormKey),
-        AppTab.Mods => new NavigationPlace(AppTab.Mods, Mod: _modsViewModel.SelectedModForMugshots?.DisplayName),
+        AppTab.Npcs => new NavigationPlace(tab, Npc: _npcsViewModel.SelectedNpc?.NpcFormKey),
+        AppTab.Mods => new NavigationPlace(tab, Mod: _modsViewModel.SelectedModForMugshots?.DisplayName),
         _ => new NavigationPlace(tab)
     };
 
-    private NavigationPlace? BuildCurrentPlace(
-        ReactiveObject? currentViewModel,
-        VM_NpcsMenuSelection? selectedNpc,
-        VM_ModSetting? selectedMod)
-    {
-        if (currentViewModel == null) return null;
-
-        if (ReferenceEquals(currentViewModel, _npcsViewModel))
-        {
-            if (selectedNpc == null || selectedNpc.NpcFormKey.IsNull) return null;
-            return new NavigationPlace(AppTab.Npcs, Npc: selectedNpc.NpcFormKey);
-        }
-
-        if (ReferenceEquals(currentViewModel, _modsViewModel))
-        {
-            return new NavigationPlace(AppTab.Mods, Mod: selectedMod?.DisplayName);
-        }
-
-        if (ReferenceEquals(currentViewModel, _modIssuesViewModel)) return new NavigationPlace(AppTab.ModIssues);
-        if (ReferenceEquals(currentViewModel, _summaryViewModel)) return new NavigationPlace(AppTab.Summary);
-        if (ReferenceEquals(currentViewModel, _settingsViewModel)) return new NavigationPlace(AppTab.Settings);
-        if (ReferenceEquals(currentViewModel, _runViewModel)) return new NavigationPlace(AppTab.Run);
-        if (ReferenceEquals(currentViewModel, _validateViewModel)) return new NavigationPlace(AppTab.Validate);
-
-        return null;
-    }
-
     private bool OpenPlace(NavigationPlace place)
     {
-        if (!CanOpenPlace(place))
+        if (place.Npc is { } npc)
         {
-            return false;
+            if (_npcsViewModel.AllNpcs.All(n => n.NpcFormKey != npc)) return false;
+            _npcsViewModel.JumpToNpc(npc);
         }
-
-        switch (place.Tab)
+        else if (place.Mod != null && place != PlaceIn(AppTab.Mods))
         {
-            case AppTab.Npcs:
-                if (place.Npc is { IsNull: false } npcKey)
-                {
-                    if (!_npcsViewModel.AllNpcs.Any(n => n.NpcFormKey.Equals(npcKey)))
-                    {
-                        return false;
-                    }
-
-                    _npcsViewModel.JumpToNpc(npcKey);
-                }
-
-                SelectTab(AppTab.Npcs);
-                return true;
-
-            case AppTab.Mods:
-                if (!string.IsNullOrEmpty(place.Mod))
-                {
-                    var modSetting = _modsViewModel.AllModSettings.FirstOrDefault(m =>
-                        m.DisplayName.Equals(place.Mod, StringComparison.OrdinalIgnoreCase));
-                    if (modSetting == null)
-                    {
-                        return false;
-                    }
-
-                    if (ReferenceEquals(_modsViewModel.SelectedModForMugshots, modSetting))
-                    {
-                        SelectTab(AppTab.Mods);
-                    }
-                    else
-                    {
-                        _modsViewModel.NavigateToMod(modSetting);
-                    }
-                }
-                else
-                {
-                    SelectTab(AppTab.Mods);
-                }
-
-                return true;
-
-            case AppTab.ModIssues:
-            case AppTab.Summary:
-            case AppTab.Settings:
-            case AppTab.Run:
-            case AppTab.Validate:
-                SelectTab(place.Tab);
-                return true;
-
-            default:
-                return false;
+            var mod = _modsViewModel.AllModSettings.FirstOrDefault(m => m.DisplayName == place.Mod);
+            if (mod == null) return false;
+            _modsViewModel.NavigateToMod(mod);
         }
+        SelectTab(place.Tab);
+        return true;
     }
 
     public void InitializeApplicationState(bool isStartup)

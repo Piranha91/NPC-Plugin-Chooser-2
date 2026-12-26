@@ -4888,10 +4888,6 @@
       "en": "Error hiding mod: {0}",
       "tr": "Fejl ved skjulning af mod: {0}"
     },
-    "Mugshots.Errors.JumpToFaceUser": {
-      "en": "Error jumping to NPC: {0}",
-      "tr": "Fejl ved hop til NPC: {0}"
-    },
     "Mugshots.Errors.JumpToMod": {
       "en": "Error jumping to mod: {0}",
       "tr": "Fejl ved spring til mod: {0}"
@@ -5972,22 +5968,6 @@
       "en": "Mod Not Found",
       "tr": "Moddet blev ikke fundet"
     },
-    "Npcs.JumpToNpc.NotFound.Message": {
-      "en": "Could not find NPC with FormKey {0} in the NPC list.",
-      "tr": "Kunne ikke finde NPC med FormKey {0} i NPC-listen."
-    },
-    "Npcs.JumpToNpc.NotFound.Title": {
-      "en": "NPC Not Found",
-      "tr": "NPC ikke fundet"
-    },
-    "Npcs.JumpToNpc.StillHidden.Message": {
-      "en": "Could not show NPC '{0}' ({1}) in the NPC list.",
-      "tr": "Kunne ikke vise NPC '{0}' ({1}) i NPC-listen."
-    },
-    "Npcs.JumpToNpc.StillHidden.Title": {
-      "en": "NPC Is Still Hidden",
-      "tr": "NPC er stadig skjult"
-    },
     "Npcs.List.TemplateMarker": {
       "en": "T",
       "tr": "T"
@@ -6073,12 +6053,12 @@
       "tr": "Slå 3D-felttilstand til/fra for de markerede portrætter (kræver mindst 1 valgt). 3D gør dem til indlejrede 3D-visninger; 2D gør dem til statiske portrætter igen. Ved en blandet markering anvender knappen den viste tilstand."
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go back (Alt+Left or the mouse's back button)",
-      "tr": "Gå tilbage (Alt+Venstre eller musens tilbage-knap)"
+      "en": "Go to previously viewed NPC (Alt+Left)",
+      "tr": "Gå til den tidligere viste NPC (Alt+Venstre)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go forward (Alt+Right or the mouse's forward button)",
-      "tr": "Gå frem (Alt+Højre eller musens frem-knap)"
+      "en": "Go to next viewed NPC (Alt+Right)",
+      "tr": "Gå til den næste viste NPC (Alt+Højre)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",
@@ -6516,14 +6496,6 @@
       "en": "Select this mugshot to apply this version of {0}'s appearance to {1}.",
       "tr": "Vælg dette portræt for at anvende denne version af {0}s udseende på {1}."
     },
-    "Npcs.Tile.UsedByTooltip": {
-      "en": "Used by {0}: {1}",
-      "tr": "Brugt af {0}: {1}"
-    },
-    "Npcs.Tile.UsedByTooltipOverflow": {
-      "en": "Used by {0}: {1}, and {2} more",
-      "tr": "Brugt af {0}: {1}, og {2} mere"
-    },
     "Npcs.TileMenu.AddToFavorites": {
       "en": "Add to Favorites",
       "tr": "Føj til favoritter"
@@ -6547,10 +6519,6 @@
     "Npcs.TileMenu.HideAllFromThisMod": {
       "en": "Hide All From This Mod",
       "tr": "Skjul alle fra dette mod"
-    },
-    "Npcs.TileMenu.JumpToFaceUsers": {
-      "en": "Jump to NPC Using This Face ({0})",
-      "tr": "Hop til NPC, der bruger dette ansigt ({0})"
     },
     "Npcs.TileMenu.JumpToMod": {
       "en": "Jump to Mod",

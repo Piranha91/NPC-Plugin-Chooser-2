@@ -763,7 +763,7 @@ For SkyPatcher and Recast replacers, the sharing tooltip identifies the surrogat
 
 ![SkyPatcher shared tooltip](docs/Screenshots/NPCs/NPC_From_Skypatcher_Tooltip_As_Shared.png)
 
-* **“Used by” count badge** (top-right, below the share icon or compare checkbox) — shows how many *other* NPCs currently use this exact face (same source NPC and mod); hover to see their names (up to 20, then “and N more”). Updates live as selections change and hides when no other NPC uses the face.
+* **“Used by” count badge** (top-right, below the share icon) — shows how many *other* NPCs currently use this exact face (same source NPC and mod); hover to see their names (up to 20, then “and N more”). Updates live as selections change and hides when no other NPC uses the face.
 
 * **Teal “CR” badge** — this one is *not* an N.P.C.2 indicator. It’s baked into the image itself by the FaceFinder service and marks a face that was built with Charmers of the Reach (CotR). It has no effect on anything in N.P.C.2 and can be safely ignored.
 

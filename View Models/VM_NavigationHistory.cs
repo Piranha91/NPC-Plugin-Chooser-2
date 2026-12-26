@@ -2,10 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Reactive;
-using System.Reactive.Disposables;
-using System.Reactive.Disposables.Fluent;
-using System.Reactive.Linq;
-using System.Reactive.Subjects;
 using Mutagen.Bethesda.Plugins;
 using NPC_Plugin_Chooser_2.BackEnd;
 using ReactiveUI;
@@ -24,310 +20,131 @@ public enum AppTab
     Validate
 }
 
+/// <summary>A tab, with the NPC or mod chosen in it.</summary>
 public readonly record struct NavigationPlace(AppTab Tab, FormKey? Npc = null, string? Mod = null)
 {
-    public FormKey? Npc { get; init; } = Npc is { IsNull: false } ? Npc : null;
-    public string? Mod { get; init; } = string.IsNullOrEmpty(Mod) ? null : Mod;
-
-    public bool HasSelection => NormalizedNpc.HasValue || NormalizedMod != null;
-
-    private FormKey? NormalizedNpc => Npc is { IsNull: false } ? Npc : null;
-    private string? NormalizedMod => string.IsNullOrEmpty(Mod) ? null : Mod;
-
-    public bool Equals(NavigationPlace other) =>
-        Tab == other.Tab &&
-        Nullable.Equals(NormalizedNpc, other.NormalizedNpc) &&
-        string.Equals(NormalizedMod, other.NormalizedMod, StringComparison.OrdinalIgnoreCase);
-
-    public override int GetHashCode()
-    {
-        var hash = new HashCode();
-        hash.Add(Tab);
-        hash.Add(NormalizedNpc);
-        if (NormalizedMod != null)
-        {
-            hash.Add(NormalizedMod, StringComparer.OrdinalIgnoreCase);
-        }
-        return hash.ToHashCode();
-    }
+    public bool HasSelection => Npc != null || Mod != null;
 }
 
-public class VM_NavigationHistory : ReactiveObject, IDisposable
+/// <summary>
+/// The window-wide Back/Forward history. <see cref="VM_MainWindow"/> reports every place the user
+/// sees and opens places again. Jumps switch the tab first and select their target a moment later,
+/// so they are announced with <see cref="BeginJump"/>; otherwise the halfway view would be recorded.
+/// </summary>
+public class VM_NavigationHistory : ReactiveObject
 {
-    public const int DefaultMaxEntries = 200;
+    public const int MaxEntries = 200;
 
-    private readonly int _maxEntries;
     private readonly List<NavigationPlace> _entries = new();
-    private readonly BehaviorSubject<int> _stateVersion = new(0);
-    private readonly CompositeDisposable _disposables = new();
-
     private int _index = -1;
-    private int _version;
 
-    private bool _hasPending;
-    private NavigationPlace _pendingTarget;
-    private NavigationPlace? _pendingShownInTargetTab;
-
-    private Func<NavigationPlace, bool>? _opener;
-    private Func<NavigationPlace, bool>? _canOpen;
-    private Func<AppTab, NavigationPlace>? _shownInTab;
+    /// <summary>The jump on its way, and what its tab showed before it.</summary>
+    private (NavigationPlace Target, NavigationPlace ShownBefore)? _pending;
     private bool _isOpening;
+
+    private Func<NavigationPlace, bool> _canOpen = _ => false;
+    private Func<NavigationPlace, bool> _open = _ => false;
+    private Func<AppTab, NavigationPlace> _shownIn = tab => new NavigationPlace(tab);
 
     public ReactiveCommand<Unit, Unit> BackCommand { get; }
     public ReactiveCommand<Unit, Unit> ForwardCommand { get; }
+    [Reactive] public bool CanGoBack { get; private set; }
+    [Reactive] public bool CanGoForward { get; private set; }
 
-    [ObservableAsProperty] public bool CanGoBack { get; }
-    [ObservableAsProperty] public bool CanGoForward { get; }
+    internal IReadOnlyList<NavigationPlace> Entries => _entries;
+    internal int CurrentIndex => _index;
 
-    public NavigationPlace? Current => _index >= 0 && _index < _entries.Count ? _entries[_index] : null;
-    public int CurrentIndex => _index;
-    public int Count => _entries.Count;
-    public IReadOnlyList<NavigationPlace> Entries => _entries;
-
-    public VM_NavigationHistory() : this(DefaultMaxEntries)
+    public VM_NavigationHistory()
     {
+        BackCommand = ReactiveCommand.Create(() => Navigate(-1), this.WhenAnyValue(x => x.CanGoBack));
+        ForwardCommand = ReactiveCommand.Create(() => Navigate(+1), this.WhenAnyValue(x => x.CanGoForward));
+        BackCommand.ThrownExceptions.Subscribe(ex => Debug.WriteLine($"Error BackCommand: {ExceptionLogger.GetExceptionStack(ex)}"));
+        ForwardCommand.ThrownExceptions.Subscribe(ex => Debug.WriteLine($"Error ForwardCommand: {ExceptionLogger.GetExceptionStack(ex)}"));
     }
 
-    internal VM_NavigationHistory(int maxEntries)
+    /// <param name="canOpen">False while the place's tab is locked; its entry is kept.</param>
+    /// <param name="open">Returns false when the NPC or mod is gone; its entry is dropped.</param>
+    /// <param name="shownIn">What a tab shows, or would show if it were opened.</param>
+    public void Connect(
+        Func<NavigationPlace, bool> canOpen, Func<NavigationPlace, bool> open, Func<AppTab, NavigationPlace> shownIn)
     {
-        if (maxEntries < 1)
-        {
-            throw new ArgumentOutOfRangeException(nameof(maxEntries), "Maximum history entries must be at least 1.");
-        }
-
-        _maxEntries = maxEntries;
-
-        var canGoBack = _stateVersion
-            .Select(_ => _index > 0)
-            .DistinctUntilChanged();
-        var canGoForward = _stateVersion
-            .Select(_ => _index >= 0 && _index < _entries.Count - 1)
-            .DistinctUntilChanged();
-
-        canGoBack.ToPropertyEx(this, x => x.CanGoBack).DisposeWith(_disposables);
-        canGoForward.ToPropertyEx(this, x => x.CanGoForward).DisposeWith(_disposables);
-
-        BackCommand = ReactiveCommand.Create(() => Navigate(-1), canGoBack).DisposeWith(_disposables);
-        ForwardCommand = ReactiveCommand.Create(() => Navigate(+1), canGoForward).DisposeWith(_disposables);
-        BackCommand.ThrownExceptions.Subscribe(ex => Debug.WriteLine($"Error BackCommand: {ExceptionLogger.GetExceptionStack(ex)}")).DisposeWith(_disposables);
-        ForwardCommand.ThrownExceptions.Subscribe(ex => Debug.WriteLine($"Error ForwardCommand: {ExceptionLogger.GetExceptionStack(ex)}")).DisposeWith(_disposables);
-    }
-
-    public void SetOpener(
-        Func<NavigationPlace, bool> opener,
-        Func<NavigationPlace, bool>? canOpen = null,
-        Func<AppTab, NavigationPlace>? shownInTab = null)
-    {
-        _opener = opener;
         _canOpen = canOpen;
-        _shownInTab = shownInTab;
+        _open = open;
+        _shownIn = shownIn;
     }
 
+    /// <summary>Records what the window shows now.</summary>
     public void Observe(NavigationPlace place)
     {
-        if (_hasPending)
+        if (_pending is { } jump)
         {
-            if (place.Equals(_pendingTarget))
-            {
-                ClearPending();
-                return;
-            }
-
-            if (place.Tab == _pendingTarget.Tab &&
-                (!place.HasSelection ||
-                 (_pendingShownInTargetTab.HasValue && place.Equals(_pendingShownInTargetTab.Value))))
-            {
-                return;
-            }
-
-            // A different choice while a jump is pending ends pending and is recorded normally.
-            ClearPending();
+            bool stillOnItsWay = place.Tab == jump.Target.Tab && place != jump.Target &&
+                                 (!place.HasSelection || place == jump.ShownBefore);
+            if (stillOnItsWay) return;
+            _pending = null;
         }
-
         Record(place);
     }
 
-    /// <summary>
-    /// Whether the history still points at this place. A jump that opens its target later asks
-    /// this first, because another jump, Back/Forward or a new choice may have replaced it.
-    /// </summary>
-    public bool IsCurrent(NavigationPlace place) => Current is { } current && current.Equals(place);
-
-    public void BeginJump(NavigationPlace target, NavigationPlace? shownInTargetTab = null)
+    /// <summary>Call before switching tabs for a jump that selects its target later.</summary>
+    public void BeginJump(NavigationPlace target)
     {
-        if (_isOpening)
-        {
-            // An opener (e.g. VM_Mods.NavigateToMod) invoked during Back/Forward must not
-            // truncate forward history; only refresh the pending target state.
-            _hasPending = true;
-            _pendingTarget = target;
-            _pendingShownInTargetTab = shownInTargetTab;
-            return;
-        }
-
-        if (_index >= 0 &&
-            _entries[_index].Equals(target) &&
-            shownInTargetTab.HasValue &&
-            shownInTargetTab.Value.Equals(target))
-        {
-            return;
-        }
-
+        if (_isOpening) return; // Back/Forward itself; Navigate has already announced it.
+        var shown = _shownIn(target.Tab);
+        if (IsCurrent(target) && shown == target) return;
         Record(target);
-        _hasPending = true;
-        _pendingTarget = target;
-        _pendingShownInTargetTab = shownInTargetTab;
+        _pending = (target, shown);
     }
+
+    /// <summary>Lets a delayed jump check that the user hasn't moved on in the meantime.</summary>
+    public bool IsCurrent(NavigationPlace place) => _index >= 0 && _entries[_index] == place;
 
     private void Record(NavigationPlace place)
     {
-        if (_index >= 0 && _entries[_index].Equals(place))
-        {
-            return;
-        }
+        if (IsCurrent(place)) return;
+        _entries.RemoveRange(_index + 1, _entries.Count - _index - 1);
 
-        // Truncate any forward entries.
-        if (_index < _entries.Count - 1)
-        {
-            _entries.RemoveRange(_index + 1, _entries.Count - _index - 1);
-        }
+        // A tab opened with nothing chosen gives way to the first choice made in it.
+        if (_index >= 0 && place.HasSelection && _entries[_index] == new NavigationPlace(place.Tab))
+            _entries.RemoveAt(_index--);
+        if (!IsCurrent(place)) _entries.Add(place);
+        if (_entries.Count > MaxEntries) _entries.RemoveAt(0);
 
-        // If the current entry is the same tab with nothing chosen, replace it.
-        if (_index >= 0 &&
-            _entries[_index].Tab == place.Tab &&
-            !_entries[_index].HasSelection &&
-            place.HasSelection)
-        {
-            if (_index > 0 && _entries[_index - 1].Equals(place))
-            {
-                _entries.RemoveAt(_index);
-                _index--;
-            }
-            else
-            {
-                _entries[_index] = place;
-            }
-
-            NotifyChanged();
-            return;
-        }
-
-        _entries.Add(place);
         _index = _entries.Count - 1;
-        EnforceCap();
-        NotifyChanged();
+        UpdateCommands();
     }
 
-    private void Navigate(int direction)
+    private void Navigate(int step)
     {
-        if (_opener == null || _index < 0 || _index >= _entries.Count)
+        while (_index + step >= 0 && _index + step < _entries.Count && _canOpen(_entries[_index + step]))
         {
-            return;
-        }
-
-        int anchorIndex = _index;
-        bool modified = false;
-
-        while (true)
-        {
-            int candidateIndex = anchorIndex + direction;
-            if (candidateIndex < 0 || candidateIndex >= _entries.Count)
-            {
-                // No reachable entry remains in this direction; stay where we are.
-                _index = anchorIndex;
-                ClearPending();
-                if (modified)
-                {
-                    NotifyChanged();
-                }
-                return;
-            }
-
-            var candidate = _entries[candidateIndex];
-            if (_canOpen != null && !_canOpen(candidate))
-            {
-                // Blocked opener: do nothing and lose nothing.
-                if (modified)
-                {
-                    _index = anchorIndex;
-                    NotifyChanged();
-                }
-                return;
-            }
-
-            _index = candidateIndex;
-            _hasPending = true;
-            _pendingTarget = candidate;
-            _pendingShownInTargetTab = _shownInTab?.Invoke(candidate.Tab);
-
-            bool opened;
+            int from = _index;
+            _index += step;
+            var place = _entries[_index];
+            _pending = (place, _shownIn(place.Tab));
             _isOpening = true;
-            try
-            {
-                opened = _opener(candidate);
-            }
-            finally
-            {
-                _isOpening = false;
-            }
+            bool opened;
+            try { opened = _open(place); }
+            finally { _isOpening = false; }
+            if (opened) break;
 
-            if (opened)
+            // Gone: drop the entry, and one of its neighbours if they are now the same place twice.
+            _pending = null;
+            int gone = _index;
+            _entries.RemoveAt(gone);
+            _index = step < 0 ? from - 1 : from;
+            if (gone > 0 && gone < _entries.Count && _entries[gone - 1] == _entries[gone])
             {
-                NotifyChanged();
-                return;
+                _entries.RemoveAt(gone);
+                if (_index >= gone) _index--;
             }
-
-            // Entry vanished: remove it, collapse any equal neighbours left behind, and try the next one.
-            ClearPending();
-            _entries.RemoveAt(candidateIndex);
-            modified = true;
-
-            if (candidateIndex < anchorIndex)
-            {
-                anchorIndex--;
-            }
-
-            if (candidateIndex > 0 &&
-                candidateIndex < _entries.Count &&
-                _entries[candidateIndex - 1].Equals(_entries[candidateIndex]))
-            {
-                _entries.RemoveAt(candidateIndex);
-                if (candidateIndex <= anchorIndex)
-                {
-                    anchorIndex--;
-                }
-            }
-
-            _index = anchorIndex;
         }
+        UpdateCommands();
     }
 
-    private void EnforceCap()
+    private void UpdateCommands()
     {
-        int overflow = _entries.Count - _maxEntries;
-        if (overflow <= 0)
-        {
-            return;
-        }
-
-        _entries.RemoveRange(0, overflow);
-        _index = _entries.Count == 0 ? -1 : Math.Max(0, _index - overflow);
-    }
-
-    private void ClearPending()
-    {
-        _hasPending = false;
-        _pendingShownInTargetTab = null;
-    }
-
-    private void NotifyChanged()
-    {
-        _stateVersion.OnNext(++_version);
-    }
-
-    public void Dispose()
-    {
-        _disposables.Dispose();
-        _stateVersion.Dispose();
+        CanGoBack = _index > 0;
+        CanGoForward = _index < _entries.Count - 1;
     }
 }

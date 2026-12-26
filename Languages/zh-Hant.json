@@ -4888,10 +4888,6 @@
       "en": "Error hiding mod: {0}",
       "tr": "隱藏模組時發生錯誤：{0}"
     },
-    "Mugshots.Errors.JumpToFaceUser": {
-      "en": "Error jumping to NPC: {0}",
-      "tr": "跳轉到 NPC 時發生錯誤：{0}"
-    },
     "Mugshots.Errors.JumpToMod": {
       "en": "Error jumping to mod: {0}",
       "tr": "跳到模組時發生錯誤：{0}"
@@ -5972,22 +5968,6 @@
       "en": "Mod Not Found",
       "tr": "找不到模組"
     },
-    "Npcs.JumpToNpc.NotFound.Message": {
-      "en": "Could not find NPC with FormKey {0} in the NPC list.",
-      "tr": "在 NPC 清單中找不到 FormKey 為 {0} 的 NPC。"
-    },
-    "Npcs.JumpToNpc.NotFound.Title": {
-      "en": "NPC Not Found",
-      "tr": "未找到 NPC"
-    },
-    "Npcs.JumpToNpc.StillHidden.Message": {
-      "en": "Could not show NPC '{0}' ({1}) in the NPC list.",
-      "tr": "無法在 NPC 清單中顯示 NPC「{0}」({1})。"
-    },
-    "Npcs.JumpToNpc.StillHidden.Title": {
-      "en": "NPC Is Still Hidden",
-      "tr": "NPC 仍處於隱藏狀態"
-    },
     "Npcs.List.TemplateMarker": {
       "en": "T",
       "tr": "T"
@@ -6073,12 +6053,12 @@
       "tr": "為勾選的頭像切換即時 3D 圖塊模式（需勾選 1 張以上）。3D 將其變為嵌入式 3D 檢視區；2D 將其變回靜態頭像。勾選項目狀態不一致時，按鈕會套用其顯示的狀態。"
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go back (Alt+Left or the mouse's back button)",
-      "tr": "返回（Alt+左鍵或滑鼠返回鍵）"
+      "en": "Go to previously viewed NPC (Alt+Left)",
+      "tr": "前往上一個檢視過的 NPC（Alt+左）"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go forward (Alt+Right or the mouse's forward button)",
-      "tr": "前進（Alt+右鍵或滑鼠前進鍵）"
+      "en": "Go to next viewed NPC (Alt+Right)",
+      "tr": "前往下一個檢視過的 NPC（Alt+右）"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",
@@ -6516,14 +6496,6 @@
       "en": "Select this mugshot to apply this version of {0}'s appearance to {1}.",
       "tr": "選擇此頭像，將 {0} 的這一版外觀套用到 {1}。"
     },
-    "Npcs.Tile.UsedByTooltip": {
-      "en": "Used by {0}: {1}",
-      "tr": "正由 {0} 個 NPC 使用：{1}"
-    },
-    "Npcs.Tile.UsedByTooltipOverflow": {
-      "en": "Used by {0}: {1}, and {2} more",
-      "tr": "正由 {0} 個 NPC 使用：{1} 以及另外 {2} 個"
-    },
     "Npcs.TileMenu.AddToFavorites": {
       "en": "Add to Favorites",
       "tr": "加入收藏"
@@ -6547,10 +6519,6 @@
     "Npcs.TileMenu.HideAllFromThisMod": {
       "en": "Hide All From This Mod",
       "tr": "隱藏此模組的全部外觀"
-    },
-    "Npcs.TileMenu.JumpToFaceUsers": {
-      "en": "Jump to NPC Using This Face ({0})",
-      "tr": "跳轉到使用此臉型的 NPC ({0})"
     },
     "Npcs.TileMenu.JumpToMod": {
       "en": "Jump to Mod",

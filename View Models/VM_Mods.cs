@@ -1269,26 +1269,14 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
     // In VM_Mods.cs
     public void NavigateToNpc(FormKey npcFormKey)
     {
-        var initialTarget = _npcSelectionBar.AllNpcs.FirstOrDefault(npc => npc.NpcFormKey == npcFormKey);
-        if (initialTarget == null)
-        {
-            ScrollableMessageBox.ShowWarning(
-                L.F("Mods.JumpToNpc.NotFound.Message", npcFormKey), L.T("Mods.JumpToNpc.NotFound.Title"));
-            if (_npcSelectionBar != null) _npcSelectionBar.IsProgrammaticNavigationInProgress = false;
-            return;
-        }
-
-        var target = new NavigationPlace(AppTab.Npcs, Npc: initialTarget.NpcFormKey);
-        _navigationHistory?.BeginJump(
-            target,
-            new NavigationPlace(AppTab.Npcs, Npc: _npcSelectionBar.SelectedNpc?.NpcFormKey));
-
+        var target = new NavigationPlace(AppTab.Npcs, Npc: npcFormKey);
+        _navigationHistory.BeginJump(target);
         _lazyMainWindowVm.Value.SelectTab(AppTab.Npcs);
 
         // Use a slightly longer initial delay to ensure tab switch UI operations can start
         RxApp.MainThreadScheduler.Schedule(TimeSpan.FromMilliseconds(100), () =>
         {
-            if (_navigationHistory?.IsCurrent(target) == false) return; // The user has moved on.
+            if (!_navigationHistory.IsCurrent(target)) return; // The user has moved on.
 
             var npcToSelect = _npcSelectionBar.AllNpcs.FirstOrDefault(npc => npc.NpcFormKey == npcFormKey);
             if (npcToSelect != null)
@@ -1309,7 +1297,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                 // So, we schedule this for slightly after that throttle period.
                 RxApp.MainThreadScheduler.Schedule(TimeSpan.FromMilliseconds(350), () =>
                 {
-                    if (_navigationHistory?.IsCurrent(target) == false)
+                    if (!_navigationHistory.IsCurrent(target))
                     {
                         _npcSelectionBar.IsProgrammaticNavigationInProgress = false;
                         return;
@@ -1739,7 +1727,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                 // skip before the template flag, which would otherwise hide a real NPC from
                 // the NPC list on behalf of a share that doesn't exist.
                 if (target.Equals(source)) continue;
-                _consistencyProvider.AddSkyPatcherTemplate(source);
+                _settings.CachedSkyPatcherTemplates.Add(source);
                 AddGuestAppearanceToSettings(target, source, modDisplayName, npcDisplayName);
             }
 
@@ -3007,7 +2995,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
         {
             if (AddGuestAppearanceToSettings(targetNpcKey, sourceNpcKey, modDisplayName, npcDisplayName))
             {
-                _consistencyProvider.AddSkyPatcherTemplate(sourceNpcKey);
+                _settings.CachedSkyPatcherTemplates.Add(sourceNpcKey);
                 addedCount++;
             }
         }
@@ -4832,23 +4820,15 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
     /// </summary>
     public void NavigateToMod(VM_ModSetting modSetting)
     {
-        if (modSetting == null) return;
-
-        var mainWindowVm = _lazyMainWindowVm.Value;
-        if (mainWindowVm == null) return;
-
         var target = new NavigationPlace(AppTab.Mods, Mod: modSetting.DisplayName);
-        _navigationHistory?.BeginJump(
-            target,
-            new NavigationPlace(AppTab.Mods, Mod: SelectedModForMugshots?.DisplayName));
-
-        mainWindowVm.SelectTab(AppTab.Mods);
+        _navigationHistory.BeginJump(target);
+        _lazyMainWindowVm.Value.SelectTab(AppTab.Mods);
 
         // Give the tab switch a moment to render before selecting + scrolling,
         // matching NavigateToNpc's scheduling approach.
         RxApp.MainThreadScheduler.Schedule(TimeSpan.FromMilliseconds(100), () =>
         {
-            if (_navigationHistory?.IsCurrent(target) == false) return; // The user has moved on.
+            if (!_navigationHistory.IsCurrent(target)) return; // The user has moved on.
 
             RevealMod(modSetting);
 

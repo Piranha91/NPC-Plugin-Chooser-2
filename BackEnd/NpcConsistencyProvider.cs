@@ -29,11 +29,10 @@ namespace NPC_Plugin_Chooser_2.BackEnd
     public class NpcConsistencyProvider
     {
         private readonly Settings _settingsModel;
-        private readonly Dictionary<FormKey, (string ModName, FormKey NpcFormKey)> _selectedMods; // Internal cache; also the lock shared with FaceUsageIndex
+        private readonly Dictionary<FormKey, (string ModName, FormKey NpcFormKey)> _selectedMods; // Internal cache
         private readonly Lazy<VM_Settings> _lazyVmSettings;
-        private readonly FaceUsageIndex _faceUsageIndex;
 
-        public FaceUsageIndex FaceUsage => _faceUsageIndex;
+        public FaceUsageIndex FaceUsage { get; }
 
         // Observable to notify when a selection changes
         private readonly Subject<NpcSelectionChangedEventArgs> _npcSelectionChanged = new();
@@ -44,33 +43,7 @@ namespace NPC_Plugin_Chooser_2.BackEnd
             _settingsModel = settings;
             _lazyVmSettings = lazyVmSettings;
             _selectedMods = new Dictionary<FormKey, (string, FormKey)>(_settingsModel.SelectedAppearanceMods ?? new());
-            _faceUsageIndex = new FaceUsageIndex(_settingsModel, _selectedMods);
-        }
-
-        public bool AddSkyPatcherTemplate(FormKey npcFormKey)
-        {
-            lock (_selectedMods)
-            {
-                if (_settingsModel.CachedSkyPatcherTemplates.Add(npcFormKey))
-                {
-                    _faceUsageIndex.Invalidate();
-                    return true;
-                }
-                return false;
-            }
-        }
-
-        public bool RemoveSkyPatcherTemplate(FormKey npcFormKey)
-        {
-            lock (_selectedMods)
-            {
-                if (_settingsModel.CachedSkyPatcherTemplates.Remove(npcFormKey))
-                {
-                    _faceUsageIndex.Invalidate();
-                    return true;
-                }
-                return false;
-            }
+            FaceUsage = new FaceUsageIndex(settings);
         }
 
         public void SetSelectedMod(FormKey npcFormKey, string selectedMod, FormKey sourceNpcFormKey, bool suppressSaveRequest = false)
@@ -79,16 +52,12 @@ namespace NPC_Plugin_Chooser_2.BackEnd
 
             bool changed = false;
             var newSelection = (ModName: selectedMod, NpcFormKey: sourceNpcFormKey);
-            lock (_selectedMods)
+            if (!_selectedMods.TryGetValue(npcFormKey, out var currentSelection) ||
+                !currentSelection.Equals(newSelection))
             {
-                if (!_selectedMods.TryGetValue(npcFormKey, out var currentSelection) ||
-                    !currentSelection.Equals(newSelection))
-                {
-                    _selectedMods[npcFormKey] = newSelection;
-                    _settingsModel.SelectedAppearanceMods[npcFormKey] = newSelection;
-                    _faceUsageIndex.Invalidate();
-                    changed = true;
-                }
+                _selectedMods[npcFormKey] = newSelection;
+                FaceUsage.Update(() => _settingsModel.SelectedAppearanceMods[npcFormKey] = newSelection);
+                changed = true;
             }
 
             if (changed)
@@ -105,15 +74,11 @@ namespace NPC_Plugin_Chooser_2.BackEnd
         public void ClearSelectedMod(FormKey npcFormKey)
         {
             bool changed = false;
-            lock (_selectedMods)
+            if (_selectedMods.ContainsKey(npcFormKey))
             {
-                if (_selectedMods.ContainsKey(npcFormKey))
-                {
-                    _selectedMods.Remove(npcFormKey);
-                    _settingsModel.SelectedAppearanceMods.Remove(npcFormKey);
-                    _faceUsageIndex.Invalidate();
-                    changed = true;
-                }
+                _selectedMods.Remove(npcFormKey);
+                FaceUsage.Update(() => _settingsModel.SelectedAppearanceMods.Remove(npcFormKey));
+                changed = true;
             }
 
             if (changed)
@@ -125,14 +90,10 @@ namespace NPC_Plugin_Chooser_2.BackEnd
 
         public void ClearAllSelections()
         {
-            List<FormKey> keysToClear;
-            lock (_selectedMods)
-            {
-                keysToClear = new List<FormKey>(_selectedMods.Keys);
-                _selectedMods.Clear();
-                _settingsModel.SelectedAppearanceMods.Clear();
-                _faceUsageIndex.Invalidate();
-            }
+            var keysToClear = new List<FormKey>(_selectedMods.Keys);
+
+            _selectedMods.Clear();
+            FaceUsage.Update(() => _settingsModel.SelectedAppearanceMods.Clear());
 
             foreach (var npcFormKey in keysToClear)
             {
@@ -144,12 +105,9 @@ namespace NPC_Plugin_Chooser_2.BackEnd
 
         public (string? ModName, FormKey SourceNpcFormKey) GetSelectedMod(FormKey npcFormKey)
         {
-            lock (_selectedMods)
+            if (_selectedMods.TryGetValue(npcFormKey, out var selectedMod))
             {
-                if (_selectedMods.TryGetValue(npcFormKey, out var selectedMod))
-                {
-                    return (selectedMod.ModName, selectedMod.NpcFormKey);
-                }
+                return (selectedMod.ModName, selectedMod.NpcFormKey);
             }
 
             return (null, FormKey.Null);
@@ -163,10 +121,7 @@ namespace NPC_Plugin_Chooser_2.BackEnd
 
         public bool DoesNpcHaveSelection(FormKey npcFormKey)
         {
-            lock (_selectedMods)
-            {
-                return _selectedMods.ContainsKey(npcFormKey);
-            }
+            return _selectedMods.ContainsKey(npcFormKey);
         }
         
         public void RestoreSelections(Dictionary<FormKey, (string ModName, FormKey NpcFormKey)> selectionBackup)

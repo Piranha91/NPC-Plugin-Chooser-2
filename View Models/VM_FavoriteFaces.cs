@@ -433,7 +433,7 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
         if (HideUsedFaces)
         {
             var faceUsage = _consistencyProvider.FaceUsage;
-            bool IsUsed(VM_SummaryMugshot m) => faceUsage.IsFaceUsed(m.SourceNpcFormKey, m.ModDisplayName);
+            bool IsUsed(VM_SummaryMugshot m) => faceUsage.GetUsers(m.SourceNpcFormKey, m.ModDisplayName).Count > 0;
             results = results.Where(m => !IsUsed(m));
             if (SelectedMugshot is { } selected && IsUsed(selected))
             {

@@ -499,17 +499,11 @@ namespace NPC_Plugin_Chooser_2.Views
                 _ => null
             };
 
-            if (TryNavigate(command))
+            if (command != null && command.CanExecute(null))
             {
+                command.Execute(null);
                 e.Handled = true;
             }
-        }
-
-        private static bool TryNavigate(ICommand? command)
-        {
-            if (command == null || !command.CanExecute(null)) return false;
-            command.Execute(null);
-            return true;
         }
 
         private void NpcListBox_OnSelectionChanged(object sender, SelectionChangedEventArgs e)

@@ -37,27 +37,10 @@ namespace NPC_Plugin_Chooser_2.Themes
         private const double ToolTipMinMaxWidth = 480;
 
         /// <summary>
-        /// Resource key holding the height (in device-independent units) beyond which a submenu
-        /// popup scrolls instead of running off the screen. The themes' MenuItem template consumes
-        /// it via DynamicResource.
-        /// </summary>
-        public const string SubmenuMaxHeightKey = "SubmenuMaxHeight";
-
-        /// <summary>
-        /// Fraction of the work area height a submenu popup is allowed to occupy.
-        /// </summary>
-        private const double SubmenuWorkAreaFraction = 0.70;
-
-        /// <summary>
-        /// Floor for the submenu cap so a very small work area still shows several items.
-        /// </summary>
-        private const double SubmenuMinMaxHeight = 200;
-
-        /// <summary>
-        /// Publishes <see cref="ToolTipMaxWidthKey"/> and <see cref="SubmenuMaxHeightKey"/> into
-        /// the application resources so the themes can cap tooltip width and submenu height at a
-        /// share of the screen. SystemParameters reports screen size in device-independent units,
-        /// which is the same space WPF lays popups out in, so no DPI correction is needed.
+        /// Publishes <see cref="ToolTipMaxWidthKey"/> into the application resources so the
+        /// themes' ToolTip style can cap tooltip width at a share of the screen.
+        /// SystemParameters reports screen size in device-independent units, which is the same
+        /// space WPF lays tooltips out in, so no DPI correction is needed.
         /// </summary>
         public static void PublishToolTipMetrics()
         {
@@ -69,12 +52,6 @@ namespace NPC_Plugin_Chooser_2.Themes
                 Math.Round(SystemParameters.PrimaryScreenWidth * ToolTipScreenFraction));
 
             Application.Current.Resources[ToolTipMaxWidthKey] = maxWidth;
-
-            double submenuMaxHeight = Math.Max(
-                SubmenuMinMaxHeight,
-                Math.Round(SystemParameters.WorkArea.Height * SubmenuWorkAreaFraction));
-
-            Application.Current.Resources[SubmenuMaxHeightKey] = submenuMaxHeight;
         }
 
         /// <summary>

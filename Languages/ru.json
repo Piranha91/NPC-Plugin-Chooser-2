@@ -4888,10 +4888,6 @@
       "en": "Error hiding mod: {0}",
       "tr": "Ошибка при скрытии мода: {0}"
     },
-    "Mugshots.Errors.JumpToFaceUser": {
-      "en": "Error jumping to NPC: {0}",
-      "tr": "Ошибка перехода к NPC: {0}"
-    },
     "Mugshots.Errors.JumpToMod": {
       "en": "Error jumping to mod: {0}",
       "tr": "Ошибка при переходе к моду: {0}"
@@ -5972,22 +5968,6 @@
       "en": "Mod Not Found",
       "tr": "Мод не найден"
     },
-    "Npcs.JumpToNpc.NotFound.Message": {
-      "en": "Could not find NPC with FormKey {0} in the NPC list.",
-      "tr": "NPC с FormKey {0} не найден в списке NPC."
-    },
-    "Npcs.JumpToNpc.NotFound.Title": {
-      "en": "NPC Not Found",
-      "tr": "NPC не найден"
-    },
-    "Npcs.JumpToNpc.StillHidden.Message": {
-      "en": "Could not show NPC '{0}' ({1}) in the NPC list.",
-      "tr": "Не удалось показать NPC '{0}' ({1}) в списке NPC."
-    },
-    "Npcs.JumpToNpc.StillHidden.Title": {
-      "en": "NPC Is Still Hidden",
-      "tr": "NPC всё ещё скрыт"
-    },
     "Npcs.List.TemplateMarker": {
       "en": "T",
       "tr": "T"
@@ -6073,12 +6053,12 @@
       "tr": "Переключить режим 3D-плитки для отмеченных портретов (нужно отметить 1+). 3D превращает их во встроенные 3D-окна; 2D возвращает их в статичные портреты. При смешанном выборе кнопка применяет показанное состояние."
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go back (Alt+Left or the mouse's back button)",
-      "tr": "Назад (Alt+Влево или кнопка «Назад» на мыши)"
+      "en": "Go to previously viewed NPC (Alt+Left)",
+      "tr": "К ранее просмотренному NPC (Alt+стрелка влево)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go forward (Alt+Right or the mouse's forward button)",
-      "tr": "Вперёд (Alt+Вправо или кнопка «Вперёд» на мыши)"
+      "en": "Go to next viewed NPC (Alt+Right)",
+      "tr": "К следующему просмотренному NPC (Alt+стрелка вправо)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",
@@ -6516,14 +6496,6 @@
       "en": "Select this mugshot to apply this version of {0}'s appearance to {1}.",
       "tr": "Выберите этот портрет, чтобы применить эту версию внешности {0} к {1}."
     },
-    "Npcs.Tile.UsedByTooltip": {
-      "en": "Used by {0}: {1}",
-      "tr": "Используется ({0}): {1}"
-    },
-    "Npcs.Tile.UsedByTooltipOverflow": {
-      "en": "Used by {0}: {1}, and {2} more",
-      "tr": "Используется ({0}): {1} и ещё {2}"
-    },
     "Npcs.TileMenu.AddToFavorites": {
       "en": "Add to Favorites",
       "tr": "Добавить в избранное"
@@ -6547,10 +6519,6 @@
     "Npcs.TileMenu.HideAllFromThisMod": {
       "en": "Hide All From This Mod",
       "tr": "Скрыть всё из этого мода"
-    },
-    "Npcs.TileMenu.JumpToFaceUsers": {
-      "en": "Jump to NPC Using This Face ({0})",
-      "tr": "Перейти к NPC с этим лицом ({0})"
     },
     "Npcs.TileMenu.JumpToMod": {
       "en": "Jump to Mod",

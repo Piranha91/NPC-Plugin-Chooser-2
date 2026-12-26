@@ -4888,10 +4888,6 @@
       "en": "Error hiding mod: {0}",
       "tr": "Erreur lors du masquage du mod : {0}"
     },
-    "Mugshots.Errors.JumpToFaceUser": {
-      "en": "Error jumping to NPC: {0}",
-      "tr": "Erreur lors de l'accès au PNJ : {0}"
-    },
     "Mugshots.Errors.JumpToMod": {
       "en": "Error jumping to mod: {0}",
       "tr": "Erreur lors de l'accès au mod : {0}"
@@ -5972,22 +5968,6 @@
       "en": "Mod Not Found",
       "tr": "Mod introuvable"
     },
-    "Npcs.JumpToNpc.NotFound.Message": {
-      "en": "Could not find NPC with FormKey {0} in the NPC list.",
-      "tr": "Impossible de trouver le PNJ de FormKey {0} dans la liste des PNJ."
-    },
-    "Npcs.JumpToNpc.NotFound.Title": {
-      "en": "NPC Not Found",
-      "tr": "PNJ introuvable"
-    },
-    "Npcs.JumpToNpc.StillHidden.Message": {
-      "en": "Could not show NPC '{0}' ({1}) in the NPC list.",
-      "tr": "Impossible d'afficher le PNJ '{0}' ({1}) dans la liste des PNJ."
-    },
-    "Npcs.JumpToNpc.StillHidden.Title": {
-      "en": "NPC Is Still Hidden",
-      "tr": "Le PNJ reste masqué"
-    },
     "Npcs.List.TemplateMarker": {
       "en": "T",
       "tr": "T"
@@ -6073,12 +6053,12 @@
       "tr": "Basculer le mode vignette 3D pour les portraits cochés (au moins 1 sélectionné). 3D les transforme en fenêtres 3D intégrées ; 2D les ramène à des portraits statiques. Sur une sélection mixte, le bouton applique l'état affiché."
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go back (Alt+Left or the mouse's back button)",
-      "tr": "Revenir en arrière (Alt+Gauche ou le bouton Précédent de la souris)"
+      "en": "Go to previously viewed NPC (Alt+Left)",
+      "tr": "Revenir au PNJ consulté précédemment (Alt+Gauche)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go forward (Alt+Right or the mouse's forward button)",
-      "tr": "Avancer (Alt+Droite ou le bouton Suivant de la souris)"
+      "en": "Go to next viewed NPC (Alt+Right)",
+      "tr": "Aller au PNJ consulté suivant (Alt+Droite)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",
@@ -6516,14 +6496,6 @@
       "en": "Select this mugshot to apply this version of {0}'s appearance to {1}.",
       "tr": "Sélectionnez ce portrait pour appliquer cette version de l'apparence de {0} à {1}."
     },
-    "Npcs.Tile.UsedByTooltip": {
-      "en": "Used by {0}: {1}",
-      "tr": "Utilisé par {0} : {1}"
-    },
-    "Npcs.Tile.UsedByTooltipOverflow": {
-      "en": "Used by {0}: {1}, and {2} more",
-      "tr": "Utilisé par {0} : {1}, et {2} de plus"
-    },
     "Npcs.TileMenu.AddToFavorites": {
       "en": "Add to Favorites",
       "tr": "Ajouter aux favoris"
@@ -6547,10 +6519,6 @@
     "Npcs.TileMenu.HideAllFromThisMod": {
       "en": "Hide All From This Mod",
       "tr": "Masquer tout ce mod"
-    },
-    "Npcs.TileMenu.JumpToFaceUsers": {
-      "en": "Jump to NPC Using This Face ({0})",
-      "tr": "Aller au PNJ utilisant ce visage ({0})"
     },
     "Npcs.TileMenu.JumpToMod": {
       "en": "Jump to Mod",

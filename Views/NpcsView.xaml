@@ -1326,119 +1326,79 @@
                                          </Viewbox>
                                      </Grid>
                                      
-                                     <!-- Top-right vertical stack: Guest / Share-Source helmet icon
-                                          (mutually exclusive, 20% width) or a transparent spacer matching
-                                          CompareCheckBox when neither helmet is shown, followed by the
-                                          "Used by N" count badge below so it never overlaps the checkbox
-                                          or helmets. StackPanel is not a Grid, so AncestorType=Grid still
-                                          resolves to the full-tile badge overlay Grid. -->
-                                     <StackPanel Orientation="Vertical"
-                                                 HorizontalAlignment="Right"
-                                                 VerticalAlignment="Top">
+                                     <Grid HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0 0 0 10"
+                                           Visibility="{Binding IsGuestAppearance, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                           Width="{Binding RelativeSource={RelativeSource AncestorType=Grid}, Path=ActualWidth, Converter={StaticResource PercentageSizingConverter}, ConverterParameter='20'}"
+                                           Height="{Binding RelativeSource={RelativeSource Self}, Path=Width}">
 
-                                         <Grid HorizontalAlignment="Right"
-                                               Visibility="{Binding IsGuestAppearance, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                               Width="{Binding RelativeSource={RelativeSource AncestorType=Grid}, Path=ActualWidth, Converter={StaticResource PercentageSizingConverter}, ConverterParameter='20'}"
-                                               Height="{Binding RelativeSource={RelativeSource Self}, Path=Width}">
+                                         <Grid.ToolTip>
+                                             <ToolTip>
+                                                 <ToolTip.Content>
+                                                     <TextBlock>
+                                                         <TextBlock.Text>
+                                                             <MultiBinding Converter="{x:Static loc:LocFormat.Instance}" ConverterParameter="Npcs.Tile.GuestAppearanceTooltip">
+                                                                 <Binding Path="OriginalTargetName"/>
+                                                                 <Binding Path="TargetDisplayName"/>
+                                                             </MultiBinding>
+                                                         </TextBlock.Text>
+                                                     </TextBlock>
+                                                 </ToolTip.Content>
+                                             </ToolTip>
+                                         </Grid.ToolTip>
 
-                                             <Grid.ToolTip>
-                                                 <ToolTip>
-                                                     <ToolTip.Content>
-                                                         <TextBlock>
-                                                             <TextBlock.Text>
-                                                                 <MultiBinding Converter="{x:Static loc:LocFormat.Instance}" ConverterParameter="Npcs.Tile.GuestAppearanceTooltip">
-                                                                     <Binding Path="OriginalTargetName"/>
-                                                                     <Binding Path="TargetDisplayName"/>
-                                                                 </MultiBinding>
-                                                             </TextBlock.Text>
-                                                         </TextBlock>
-                                                     </ToolTip.Content>
-                                                 </ToolTip>
-                                             </Grid.ToolTip>
+                                         <Viewbox Stretch="Uniform">
+                                             <Image Source="/NPC Plugin Chooser 2;component/Resources/Guest Plugin.png"/>
+                                         </Viewbox>
+                                     </Grid>
+                                     
+                                     <Grid HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0 0 0 10"
+                                           ToolTip="{Binding ShareSourceTooltipText}"
+                                           Width="{Binding RelativeSource={RelativeSource AncestorType=Grid}, Path=ActualWidth, Converter={StaticResource PercentageSizingConverter}, ConverterParameter='20'}"
+                                           Height="{Binding RelativeSource={RelativeSource Self}, Path=Width}">
+                                         <Grid.Style>
+                                             <Style TargetType="Grid">
+                                                 <Setter Property="Visibility" Value="Collapsed" />
+                                                 <Style.Triggers>
+                                                     <MultiDataTrigger>
+                                                         <MultiDataTrigger.Conditions>
+                                                             <Condition Binding="{Binding IsShareSource}" Value="True" />
+                                                             <Condition Binding="{Binding IsGuestAppearance}" Value="False" />
+                                                         </MultiDataTrigger.Conditions>
+                                                         <Setter Property="Visibility" Value="Visible" />
+                                                     </MultiDataTrigger>
+                                                 </Style.Triggers>
+                                             </Style>
+                                         </Grid.Style>
 
-                                             <Viewbox Stretch="Uniform">
-                                                 <Image Source="/NPC Plugin Chooser 2;component/Resources/Guest Plugin.png"/>
-                                             </Viewbox>
-                                         </Grid>
+                                         <Viewbox Stretch="Uniform">
+                                             <Image>
+                                                 <Image.Style>
+                                                     <Style TargetType="Image">
+                                                         <Setter Property="Source" Value="/NPC Plugin Chooser 2;component/Resources/SourcePlugin.png"/>
+                                                         <Style.Triggers>
+                                                             <DataTrigger Binding="{Binding IsSelectedByGuest}" Value="True">
+                                                                 <Setter Property="Source" Value="/NPC Plugin Chooser 2;component/Resources/SelectedSourcePlugin.png"/>
+                                                             </DataTrigger>
+                                                         </Style.Triggers>
+                                                     </Style>
+                                                 </Image.Style>
+                                             </Image>
+                                         </Viewbox>
+                                     </Grid>
 
-                                         <Grid HorizontalAlignment="Right"
-                                               ToolTip="{Binding ShareSourceTooltipText}"
-                                               Width="{Binding RelativeSource={RelativeSource AncestorType=Grid}, Path=ActualWidth, Converter={StaticResource PercentageSizingConverter}, ConverterParameter='20'}"
-                                               Height="{Binding RelativeSource={RelativeSource Self}, Path=Width}">
-                                             <Grid.Style>
-                                                 <Style TargetType="Grid">
-                                                     <Setter Property="Visibility" Value="Collapsed" />
-                                                     <Style.Triggers>
-                                                         <MultiDataTrigger>
-                                                             <MultiDataTrigger.Conditions>
-                                                                 <Condition Binding="{Binding IsShareSource}" Value="True" />
-                                                                 <Condition Binding="{Binding IsGuestAppearance}" Value="False" />
-                                                             </MultiDataTrigger.Conditions>
-                                                             <Setter Property="Visibility" Value="Visible" />
-                                                         </MultiDataTrigger>
-                                                     </Style.Triggers>
-                                                 </Style>
-                                             </Grid.Style>
-
-                                             <Viewbox Stretch="Uniform">
-                                                 <Image>
-                                                     <Image.Style>
-                                                         <Style TargetType="Image">
-                                                             <Setter Property="Source" Value="/NPC Plugin Chooser 2;component/Resources/SourcePlugin.png"/>
-                                                             <Style.Triggers>
-                                                                 <DataTrigger Binding="{Binding IsSelectedByGuest}" Value="True">
-                                                                     <Setter Property="Source" Value="/NPC Plugin Chooser 2;component/Resources/SelectedSourcePlugin.png"/>
-                                                                 </DataTrigger>
-                                                             </Style.Triggers>
-                                                         </Style>
-                                                     </Image.Style>
-                                                 </Image>
-                                             </Viewbox>
-                                         </Grid>
-
-                                         <!-- Clears CompareCheckBox (top-right 10% square) when no
-                                              helmet icon is shown above the Used-By badge. -->
-                                         <Border IsHitTestVisible="False"
-                                                 Height="{Binding ElementName=CompareCheckBox, Path=ActualHeight}">
-                                             <Border.Style>
-                                                 <Style TargetType="Border">
-                                                     <Setter Property="Visibility" Value="Collapsed"/>
-                                                     <Style.Triggers>
-                                                         <MultiDataTrigger>
-                                                             <MultiDataTrigger.Conditions>
-                                                                 <Condition Binding="{Binding IsGuestAppearance}" Value="False"/>
-                                                                 <Condition Binding="{Binding IsShareSource}" Value="False"/>
-                                                             </MultiDataTrigger.Conditions>
-                                                             <Setter Property="Visibility" Value="Visible"/>
-                                                         </MultiDataTrigger>
-                                                     </Style.Triggers>
-                                                 </Style>
-                                             </Border.Style>
-                                         </Border>
-
-                                         <!-- "Used by N" count badge: shown when at least one OTHER NPC
-                                              selects this (source NPC, mod) face. Scales with tile width
-                                              and uses theme caption brushes for contrast on light/dark. -->
-                                         <Border HorizontalAlignment="Right"
-                                                 Margin="0,2,2,0"
-                                                 Padding="3,1"
-                                                 CornerRadius="4"
-                                                 BorderThickness="1"
-                                                 Background="{DynamicResource MugshotCaptionBackground}"
-                                                 BorderBrush="{DynamicResource MugshotCaptionForeground}"
+                                     <!-- How many other NPCs use this face. The empty border keeps it below the share icon. -->
+                                     <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                 Visibility="{Binding HasFaceUsers, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                         <Border Height="{Binding RelativeSource={RelativeSource AncestorType=Grid}, Path=ActualWidth, Converter={StaticResource PercentageSizingConverter}, ConverterParameter='20'}"/>
+                                         <Border HorizontalAlignment="Right" Margin="0,2,2,0" Padding="3,1" CornerRadius="4" BorderThickness="1"
+                                                 Background="{DynamicResource MugshotCaptionBackground}" BorderBrush="{DynamicResource MugshotCaptionForeground}"
                                                  Height="{Binding RelativeSource={RelativeSource AncestorType=Grid}, Path=ActualWidth, Converter={StaticResource PercentageSizingConverter}, ConverterParameter='14'}"
                                                  MinWidth="{Binding RelativeSource={RelativeSource Self}, Path=Height}"
-                                                 Visibility="{Binding HasOtherFaceUsers, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                                 ToolTip="{Binding UsedByTooltipText}">
-                                             <Viewbox Stretch="Uniform"
-                                                      HorizontalAlignment="Center"
-                                                      VerticalAlignment="Center">
-                                                 <TextBlock Text="{Binding UsedByOtherCount}"
-                                                            FontWeight="Bold"
-                                                            Foreground="{DynamicResource MugshotCaptionForeground}"/>
+                                                 ToolTip="{Binding FaceUsersTooltip}">
+                                             <Viewbox>
+                                                 <TextBlock Text="{Binding FaceUsers.Count}" FontWeight="Bold" Foreground="{DynamicResource MugshotCaptionForeground}"/>
                                              </Viewbox>
                                          </Border>
-
                                      </StackPanel>
 
                                      </Grid> <!-- End badge overlay layer (hidden in Live Tile mode) -->
@@ -1511,19 +1471,11 @@
                                          <Separator />
                                          <MenuItem Header="{loc:T Npcs.TileMenu.JumpToMod}" Command="{Binding JumpToModCommand}" Visibility="{Binding CanJumpToMod, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                                          <MenuItem Header="{loc:T Npcs.TileMenu.JumpToTemplate}" Command="{Binding JumpToTemplateCommand}" Visibility="{Binding CanJumpToTemplate, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                                         <MenuItem Header="{Binding JumpToFaceUsersHeader}"
-                                                   Visibility="{Binding HasOtherFaceUsers, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                                   ItemsSource="{Binding UsedByEntries}">
+                                         <MenuItem Header="{Binding JumpToFaceUsersHeader}" ItemsSource="{Binding FaceUsers}" Visibility="{Binding HasFaceUsers, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                             <!-- A template, because a plain header would swallow the underscores of EditorIDs. -->
+                                             <MenuItem.ItemTemplate><DataTemplate><TextBlock Text="{Binding MenuText}" Style="{x:Null}"/></DataTemplate></MenuItem.ItemTemplate>
                                              <MenuItem.ItemContainerStyle>
                                                  <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
-                                                     <Setter Property="Header" Value="{Binding DisplayText}"/>
-                                                     <Setter Property="HeaderTemplate">
-                                                         <Setter.Value>
-                                                             <DataTemplate>
-                                                                 <TextBlock Text="{Binding}" Style="{x:Null}"/>
-                                                             </DataTemplate>
-                                                         </Setter.Value>
-                                                     </Setter>
                                                      <Setter Property="Command" Value="{Binding DataContext.JumpToFaceUserCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                                      <Setter Property="CommandParameter" Value="{Binding NpcFormKey}"/>
                                                  </Style>

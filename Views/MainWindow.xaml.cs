@@ -42,8 +42,11 @@ namespace NPC_Plugin_Chooser_2.Views
             // --- Apply Stored Window Settings on Load ---
             ApplyWindowSettings();
 
-            // Window-wide Back/Forward navigation (Alt+Left/Right, mouse XButton1/XButton2)
-            // and the hidden diagnostic shortcut (Ctrl+Alt+Shift+M).
+            // Hidden diagnostic shortcut: Ctrl+Alt+Shift+M opens the mesh-
+            // survey dialog. Deliberately non-obvious — only meant for the
+            // developer when validating heuristic changes (primary-head
+            // election, biped-slot filter, FaceGen-NIF detection) against
+            // the user's full mod library.
             PreviewKeyDown += OnMainWindowPreviewKeyDown;
             PreviewMouseDown += OnMainWindowPreviewMouseDown;
 
@@ -224,9 +227,24 @@ namespace NPC_Plugin_Chooser_2.Views
             Debug.WriteLine($"Applied Window Settings: L:{Left} T:{Top} W:{Width} H:{Height} S:{WindowState}");
         }
         
+        private void OnMainWindowPreviewMouseDown(object sender, MouseButtonEventArgs e)
+        {
+            e.Handled = TryNavigate(e.ChangedButton == MouseButton.XButton1, e.ChangedButton == MouseButton.XButton2);
+        }
+
+        private bool TryNavigate(bool back, bool forward)
+        {
+            ICommand? command = back ? ViewModel?.Navigation.BackCommand : forward ? ViewModel?.Navigation.ForwardCommand : null;
+            if (command?.CanExecute(null) != true) return false;
+            command.Execute(null);
+            return true;
+        }
+
         private void OnMainWindowPreviewKeyDown(object sender, KeyEventArgs e)
         {
-            if (TryHandleNavigationKey(e.Key, e.SystemKey, e.KeyboardDevice.Modifiers, ViewModel?.Navigation))
+            // While Alt is held, WPF reports Key.System and puts the actual key in e.SystemKey.
+            if (e.KeyboardDevice.Modifiers == ModifierKeys.Alt &&
+                TryNavigate(e.SystemKey == Key.Left, e.SystemKey == Key.Right))
             {
                 e.Handled = true;
                 return;
@@ -249,57 +267,6 @@ namespace NPC_Plugin_Chooser_2.Views
             }
             var dlg = new MeshSurveyDialog(runner) { Owner = this };
             dlg.ShowDialog();
-        }
-
-        private void OnMainWindowPreviewMouseDown(object sender, MouseButtonEventArgs e)
-        {
-            if (TryHandleNavigationMouseButton(e.ChangedButton, ViewModel?.Navigation))
-            {
-                e.Handled = true;
-            }
-        }
-
-        internal static bool TryHandleNavigationKey(
-            Key key,
-            Key systemKey,
-            ModifierKeys modifiers,
-            VM_NavigationHistory? history)
-        {
-            if (history == null || modifiers != ModifierKeys.Alt) return false;
-
-            // When Alt is held, WPF reports e.Key as Key.System; the actual key is in e.SystemKey.
-            var effectiveKey = key == Key.System ? systemKey : key;
-            ICommand? command = effectiveKey switch
-            {
-                Key.Left => history.BackCommand,
-                Key.Right => history.ForwardCommand,
-                _ => null
-            };
-
-            return TryExecuteNavigationCommand(command);
-        }
-
-        internal static bool TryHandleNavigationMouseButton(
-            MouseButton changedButton,
-            VM_NavigationHistory? history)
-        {
-            if (history == null) return false;
-
-            ICommand? command = changedButton switch
-            {
-                MouseButton.XButton1 => history.BackCommand,
-                MouseButton.XButton2 => history.ForwardCommand,
-                _ => null
-            };
-
-            return TryExecuteNavigationCommand(command);
-        }
-
-        private static bool TryExecuteNavigationCommand(ICommand? command)
-        {
-            if (command == null || !command.CanExecute(null)) return false;
-            command.Execute(null);
-            return true;
         }
 
         private void SaveWindowSettings()

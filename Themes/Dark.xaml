@@ -384,8 +384,8 @@
             <ContentPresenter Grid.Column="1" ContentSource="Header" RecognizesAccessKey="True" Margin="8,3" VerticalAlignment="Center"/>
             <Path x:Name="Arrow" Grid.Column="2" Data="M 0 0 L 4 4 L 0 8 Z" Fill="{TemplateBinding Foreground}" VerticalAlignment="Center" Margin="8,0,5,0" Visibility="Collapsed"/>
             <Popup x:Name="PART_Popup" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}" Placement="Right" Focusable="False" AllowsTransparency="True">
-                <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Background="{StaticResource SecondaryBackground}" MaxHeight="{DynamicResource SubmenuMaxHeight}">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="True" Focusable="False">
+                <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Background="{StaticResource SecondaryBackground}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" CanContentScroll="True" Focusable="False">
                         <ItemsPresenter x:Name="PART_ItemsPresenter" Grid.IsSharedSizeScope="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
                     </ScrollViewer>
                 </Border>

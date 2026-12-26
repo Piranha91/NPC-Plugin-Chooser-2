@@ -4888,10 +4888,6 @@
       "en": "Error hiding mod: {0}",
       "tr": "Fel när modden skulle döljas: {0}"
     },
-    "Mugshots.Errors.JumpToFaceUser": {
-      "en": "Error jumping to NPC: {0}",
-      "tr": "Fel vid hopp till NPC: {0}"
-    },
     "Mugshots.Errors.JumpToMod": {
       "en": "Error jumping to mod: {0}",
       "tr": "Fel vid hopp till modden: {0}"
@@ -5972,22 +5968,6 @@
       "en": "Mod Not Found",
       "tr": "Modden hittades inte"
     },
-    "Npcs.JumpToNpc.NotFound.Message": {
-      "en": "Could not find NPC with FormKey {0} in the NPC list.",
-      "tr": "Det gick inte att hitta en NPC med FormKey {0} i NPC-listan."
-    },
-    "Npcs.JumpToNpc.NotFound.Title": {
-      "en": "NPC Not Found",
-      "tr": "NPC:n hittades inte"
-    },
-    "Npcs.JumpToNpc.StillHidden.Message": {
-      "en": "Could not show NPC '{0}' ({1}) in the NPC list.",
-      "tr": "Det gick inte att visa NPC:n '{0}' ({1}) i NPC-listan."
-    },
-    "Npcs.JumpToNpc.StillHidden.Title": {
-      "en": "NPC Is Still Hidden",
-      "tr": "NPC:n är fortfarande dold"
-    },
     "Npcs.List.TemplateMarker": {
       "en": "T",
       "tr": "T"
@@ -6073,12 +6053,12 @@
       "tr": "Växla live-3D-rutor för de markerade porträtten (kräver minst 1 markerat). 3D gör dem till inbäddade 3D-vyer; 2D gör dem till statiska porträtt igen. Vid ett blandat urval tillämpar knappen det läge som visas."
     },
     "Npcs.Nav.BackTooltip": {
-      "en": "Go back (Alt+Left or the mouse's back button)",
-      "tr": "Gå bakåt (Alt+Vänster eller musens bakåtknapp)"
+      "en": "Go to previously viewed NPC (Alt+Left)",
+      "tr": "Gå till föregående visade NPC (Alt+vänsterpil)"
     },
     "Npcs.Nav.ForwardTooltip": {
-      "en": "Go forward (Alt+Right or the mouse's forward button)",
-      "tr": "Gå framåt (Alt+Höger eller musens framåtknapp)"
+      "en": "Go to next viewed NPC (Alt+Right)",
+      "tr": "Gå till nästa visade NPC (Alt+högerpil)"
     },
     "Npcs.Nav.NextTooltip": {
       "en": "Next NPC in list (Alt+Down)",
@@ -6516,14 +6496,6 @@
       "en": "Select this mugshot to apply this version of {0}'s appearance to {1}.",
       "tr": "Välj porträttet för att tillämpa den här versionen av utseendet för {0} på {1}."
     },
-    "Npcs.Tile.UsedByTooltip": {
-      "en": "Used by {0}: {1}",
-      "tr": "Används av {0}: {1}"
-    },
-    "Npcs.Tile.UsedByTooltipOverflow": {
-      "en": "Used by {0}: {1}, and {2} more",
-      "tr": "Används av {0}: {1}, och {2} till"
-    },
     "Npcs.TileMenu.AddToFavorites": {
       "en": "Add to Favorites",
       "tr": "Lägg till i favoriter"
@@ -6547,10 +6519,6 @@
     "Npcs.TileMenu.HideAllFromThisMod": {
       "en": "Hide All From This Mod",
       "tr": "Dölj alla från den här modden"
-    },
-    "Npcs.TileMenu.JumpToFaceUsers": {
-      "en": "Jump to NPC Using This Face ({0})",
-      "tr": "Hoppa till NPC som använder detta ansikte ({0})"
     },
     "Npcs.TileMenu.JumpToMod": {
       "en": "Jump to Mod",
