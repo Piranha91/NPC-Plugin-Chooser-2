@@ -587,7 +587,7 @@ Currently this group holds a single button, **Favorites**, which opens the [Favo
 
 ![Search filter options](docs/Screenshots/NPCs/Search_Filter_Options.png)
 
-The filter rows above the NPC list let you narrow down which NPCs are shown. Each row has a dropdown picking *what* to match on, plus a value box, and a **Not** checkbox in front of the dropdown that inverts just that row (so `Not` + `In Appearance Mod` + `Bijin` keeps the NPCs that mod *doesn't* provide). Ticking **Not** on a row that isn't filtering anything — an empty value box, or **Group** left on *All NPCs* — still does nothing; inverting "no filter" is "no filter". You can combine two rows with **AND (Match All)** or **OR (Match Any)**, and **Sort By** / **Reverse** to order the list. The match fields include:
+The filter rows above the NPC list let you narrow down which NPCs are shown. Each row has a dropdown picking *what* to match on, plus a value box, and a **Not** checkbox in front of the dropdown that inverts just that row (so `Not` + `In Appearance Mod` + `Bijin` keeps the NPCs that mod *doesn't* provide). Ticking **Not** on a row that isn't filtering anything — an empty value box, or **Group** left on *All NPCs* — still does nothing; inverting "no filter" is "no filter". Add a row with **+** and remove one with its **−**. **AND (Match All)** / **OR (Match Any)** decides how the rows are combined, and **Sort By** / **Reverse** orders the list. The match fields include:
 
 * **Name** / **EditorID** / **FormKey** / **FormID** — identifiers for the NPC.
 * **In Appearance Mod** — NPCs with an appearance available from a matching mod, including guest appearances. Searching for a SkyPatcher or Recast replacer finds the NPCs receiving its faces even when **Surrogate NPCs** is unchecked.
@@ -597,10 +597,46 @@ The filter rows above the NPC list let you narrow down which NPCs are shown. Eac
 * **Shared/Guest Appearance** — NPCs using a shared appearance.
 * **Race** — the NPC’s race, taken from its conflict-winning record. This one gets an editable dropdown listing every race present in your NPC list as `Name (EditorID)`; pick an entry, or type your own text. Matching is partial by default and checks the race’s Name *and* EditorID, so `nord` catches every Nord variant. Append `~` for an exact whole-string match — `NordRace~` matches only `NordRace`, excluding `NordRaceVampire`.
 * **Uniqueness** / **Gender** / **Group** / **Template** — other categorizations.
+* **Protection** — *Essential*, *Protected* or *Neither*, from the NPC’s conflict-winning record.
+* **Quest Role** — *Named Quest Target* finds NPCs that a quest objective points at. *Named In Any Quest* finds every NPC a quest refers to by name, including background and dialogue quests.
+* **Placement** — how your plugins bring the NPC into the game: *Placed In the World*, *In a Leveled List*, *Created By a Quest*, or *None Found*.
+* **Follower** — whether the NPC is in one of the game’s follower or hireling factions.
+
+The last four are read from the plugins in your load order. The first time you use one, N.P.C.2 scans them, and the list updates when the scan is done. Only what the plugins say is known: NPCs that the game picks for a quest during play, or that a script protects or creates, are not detected, and neither are followers that use their own system instead of the follower factions.
 
 Open a mod or plugin dropdown to browse names, or type to narrow the suggestions. You can pick a suggestion or keep a partial search term.
 
-Press **Ctrl+Shift+C** at any time to clear the filters and get the whole list back. It works from anywhere in the window, including while the caret is still in a search box, and it clears whichever search menu is on screen — the NPCs tab, the [Mods tab](#filtering), or the [Favorite Faces window](#favorite-faces). Your field dropdowns and the AND/OR choice are left as you set them, so only the values are wiped. The exception is a row set to **Selection State**, **Shared/Guest Appearance** or **Template**: every option in those dropdowns is a real filter with no "any" setting, so such a row also reverts to its default field — otherwise "clear" would leave the list still filtered.
+Press **Ctrl+Shift+C** at any time to clear the filters and get the whole list back. It works from anywhere in the window, including while the caret is still in a search box, and it clears whichever search menu is on screen — the NPCs tab, the [Mods tab](#filtering), or the [Favorite Faces window](#favorite-faces). Your field dropdowns and the AND/OR choice are left as you set them, so only the values are wiped. The exception is a row set to **Selection State**, **Shared/Guest Appearance** or **Template**, to one of the four plugin fields above, or to a Combination: all of those are real filters with no "any" setting, so such a row also reverts to its default field — otherwise "clear" would leave the list still filtered. Jumping to an NPC from elsewhere in the app clears the filters the same way.
+
+#### Combinations
+
+A **Combination** is a set of filter rows saved under a name. Set up the rows and AND/OR, then choose **Combinations → Save Filters as Combination**. From then on it is listed in italics at the bottom of every row’s first dropdown and works like any other filter: you can invert it with **Not** or combine it with more rows. That is also how you mix AND and OR. For example, save *Essential OR Named Quest Target* as `Matters`, then use `Matters` AND `Selection State` in a new search.
+
+The same menu lets you **Load** a Combination back into the filter rows, to use or change it (saving under the same name asks before replacing it), or **Delete** it. A Combination saved inside another one is copied into it, so later changes to the original don’t affect the copy.
+
+Each Combination is a `.json` file in the `NPCFilters` folder next to the program. To share one, send the file; to use one you were given, put it in that folder (**Combinations → Open Folder**) and open the **Combinations** menu again. You can also write one by hand:
+
+```json
+{
+  "name": "Quest people and my followers",
+  "match": "Any",
+  "conditions": [
+    { "field": "QuestRole", "value": "ObjectiveTarget" },
+    { "match": "All", "conditions": [
+      { "field": "Follower", "value": "Follower" },
+      { "field": "Name", "value": "guard", "not": true }
+    ] },
+    { "field": "NpcList", "npcs": ["000D62:Inigo.esp"], "plugins": ["MyFollowers.esp"] }
+  ]
+}
+```
+
+* `match` is `All` (AND) or `Any` (OR). A condition can itself be such a group.
+* `not` inverts a condition or a group.
+* `NpcList` is only available in files. It matches the listed NPCs by FormKey, plus every NPC defined by the listed plugins.
+* To see how another field or value is spelled, save a Combination that uses it and open its file.
+
+A file that can’t be read completely is skipped rather than half-applied. A line under the filter rows says how many were skipped; hover it for the reasons.
 
 ### The NPC List
 

@@ -1928,6 +1928,14 @@
       "en": "Is Not",
       "tr": "次ではない"
     },
+    "Enum.FollowerFilterType.Follower": {
+      "en": "In a Follower Faction",
+      "tr": ""
+    },
+    "Enum.FollowerFilterType.NotFollower": {
+      "en": "Not In a Follower Faction",
+      "tr": ""
+    },
     "Enum.NpcSearchType.ChosenInMod": {
       "en": "Chosen In Mod",
       "tr": "選択した MOD"
@@ -1939,6 +1947,10 @@
     "Enum.NpcSearchType.InAppearanceMod": {
       "en": "In Appearance Mod",
       "tr": "外見 MOD に含まれる"
+    },
+    "Enum.NpcSearchType.QuestRole": {
+      "en": "Quest Role",
+      "tr": ""
     },
     "Enum.NpcSearchType.SelectionState": {
       "en": "Selection State",
@@ -1959,6 +1971,34 @@
     "Enum.OutfitOverride.Yes": {
       "en": "Always include the outfit",
       "tr": "常に衣装を含める"
+    },
+    "Enum.PlacementFilterType.CreatedByQuest": {
+      "en": "Created By a Quest",
+      "tr": ""
+    },
+    "Enum.PlacementFilterType.LeveledList": {
+      "en": "In a Leveled List",
+      "tr": ""
+    },
+    "Enum.PlacementFilterType.NoneFound": {
+      "en": "None Found",
+      "tr": ""
+    },
+    "Enum.PlacementFilterType.Placed": {
+      "en": "Placed In the World",
+      "tr": ""
+    },
+    "Enum.QuestRoleFilterType.InQuest": {
+      "en": "Named In Any Quest",
+      "tr": ""
+    },
+    "Enum.QuestRoleFilterType.None": {
+      "en": "Not Named In a Quest",
+      "tr": ""
+    },
+    "Enum.QuestRoleFilterType.ObjectiveTarget": {
+      "en": "Named Quest Target",
+      "tr": ""
     },
     "Enum.SelectionStateFilterType.Made": {
       "en": "Selection Made",
@@ -5524,6 +5564,118 @@
       "en": "Nothing to Clear",
       "tr": "クリアするものがありません"
     },
+    "Npcs.Combinations.And": {
+      "en": "AND",
+      "tr": ""
+    },
+    "Npcs.Combinations.Button": {
+      "en": "Combinations",
+      "tr": ""
+    },
+    "Npcs.Combinations.ButtonTooltip": {
+      "en": "Save the filter rows under a name, to use them later as a single filter",
+      "tr": ""
+    },
+    "Npcs.Combinations.ConfirmDelete.Message": {
+      "en": "Delete the Combination \"{0}\"? This deletes the file {1}.",
+      "tr": ""
+    },
+    "Npcs.Combinations.ConfirmDelete.Title": {
+      "en": "Delete Combination",
+      "tr": ""
+    },
+    "Npcs.Combinations.ConfirmReplace.Message": {
+      "en": "A Combination named \"{0}\" already exists. Replace it?",
+      "tr": ""
+    },
+    "Npcs.Combinations.ConfirmReplace.Title": {
+      "en": "Replace Combination",
+      "tr": ""
+    },
+    "Npcs.Combinations.Delete": {
+      "en": "Delete",
+      "tr": ""
+    },
+    "Npcs.Combinations.FileError.Message": {
+      "en": "The NPCFilters folder could not be changed or opened:\n{0}",
+      "tr": ""
+    },
+    "Npcs.Combinations.FileError.Title": {
+      "en": "NPC Filters",
+      "tr": ""
+    },
+    "Npcs.Combinations.ListSummary": {
+      "en": "NPCs: {0}, plugins: {1}",
+      "tr": ""
+    },
+    "Npcs.Combinations.Load": {
+      "en": "Load",
+      "tr": ""
+    },
+    "Npcs.Combinations.NameWindow.Prompt": {
+      "en": "Name for this combination of filters:",
+      "tr": ""
+    },
+    "Npcs.Combinations.NameWindow.Title": {
+      "en": "Save Combination",
+      "tr": ""
+    },
+    "Npcs.Combinations.NpcList": {
+      "en": "NPC List",
+      "tr": ""
+    },
+    "Npcs.Combinations.OpenFolder": {
+      "en": "Open Folder",
+      "tr": ""
+    },
+    "Npcs.Combinations.OpenFolderTooltip": {
+      "en": "Each Combination is a file here. Copy a file to share it, or add one you were given.",
+      "tr": ""
+    },
+    "Npcs.Combinations.Or": {
+      "en": "OR",
+      "tr": ""
+    },
+    "Npcs.Combinations.Problem.BadValue": {
+      "en": "\"{0}\" can't be \"{1}\"",
+      "tr": ""
+    },
+    "Npcs.Combinations.Problem.DuplicateName": {
+      "en": "the name \"{0}\" is already used by {1}",
+      "tr": ""
+    },
+    "Npcs.Combinations.Problem.InvalidJson": {
+      "en": "not valid JSON ({0})",
+      "tr": ""
+    },
+    "Npcs.Combinations.Problem.Missing": {
+      "en": "\"{0}\" is missing or empty",
+      "tr": ""
+    },
+    "Npcs.Combinations.Problem.NotAnObject": {
+      "en": "not a filter: expected a JSON object",
+      "tr": ""
+    },
+    "Npcs.Combinations.Problem.Unknown": {
+      "en": "unknown entry \"{0}\"",
+      "tr": ""
+    },
+    "Npcs.Combinations.Save": {
+      "en": "Save Filters as Combination",
+      "tr": ""
+    },
+    "Npcs.Combinations.SaveTooltip": {
+      "en": "The saved Combination appears in the first dropdown of every filter row",
+      "tr": ""
+    },
+    "Npcs.Combinations.Skipped": {
+      "en": "Filter files skipped: {0} (hover for the reasons)",
+      "tr": ""
+    },
+    "Npcs.Combinations.UnnamedGroup": {
+      "en": "Group of Filters",
+      "tr": ""
+    },
     "Npcs.Common.ConfirmProceed": {
       "en": "Are you sure you want to proceed?",
       "tr": "続行してもよろしいですか？"
@@ -6228,17 +6380,17 @@
       "en": "Randomized appearances for {0} NPC(s) (plus {1} template(s)).",
       "tr": "{0} 体の NPC の外見をランダム化しました（さらにテンプレート {1} 件）。"
     },
-    "Npcs.Search.Field1Tooltip": {
-      "en": "Select search field 1\nCtrl+Shift+C clears all search filters",
-      "tr": "検索フィールド 1 を選択\nCtrl+Shift+C ですべての検索フィルターをクリア"
+    "Npcs.Search.AddRowTooltip": {
+      "en": "Add a filter row",
+      "tr": ""
     },
-    "Npcs.Search.Field2Tooltip": {
-      "en": "Select search field 2\nCtrl+Shift+C clears all search filters",
-      "tr": "検索フィールド 2 を選択\nCtrl+Shift+C ですべての検索フィルターをクリア"
+    "Npcs.Search.FieldTooltip": {
+      "en": "Select what to filter by. Your saved Combinations are at the bottom, in italics.\nCtrl+Shift+C clears all search filters",
+      "tr": ""
     },
-    "Npcs.Search.Field3Tooltip": {
-      "en": "Select search field 3\nCtrl+Shift+C clears all search filters",
-      "tr": "検索フィールド 3 を選択\nCtrl+Shift+C ですべての検索フィルターをクリア"
+    "Npcs.Search.FollowerTooltip": {
+      "en": "Filter by membership in the game's follower and hireling factions.\nFollowers that use their own system instead are not detected.",
+      "tr": ""
     },
     "Npcs.Search.GenderTooltip": {
       "en": "Filter by gender",
@@ -6272,9 +6424,33 @@
       "en": "Unchecked: keep NPCs matching this filter.\nChecked: keep NPCs that do NOT match it.",
       "tr": "オフ: このフィルターに一致する NPC を残します。\nオン: このフィルターに一致しない NPC を残します。"
     },
+    "Npcs.Search.PlacementTooltip": {
+      "en": "Filter by how the plugins bring the NPC into the game.\nNone Found: not placed, not in a leveled list, and not created by a quest. A script may still create it.",
+      "tr": ""
+    },
+    "Npcs.Search.PluginScanFailed": {
+      "en": "The plugins could not be read, so filters that need them match no NPC. The log has the details.",
+      "tr": ""
+    },
+    "Npcs.Search.ProtectionTooltip": {
+      "en": "Filter by the Essential and Protected flags of the NPC's winning record.\nQuests and scripts can protect an NPC during play; that is not detected.",
+      "tr": ""
+    },
+    "Npcs.Search.QuestRoleTooltip": {
+      "en": "Filter by what the quests in your load order say.\nNamed Quest Target: a quest objective points at this NPC.\nNamed In Any Quest: a quest refers to this NPC by name, also for background and dialogue quests.\nNPCs that the game picks for a quest during play are not detected.",
+      "tr": ""
+    },
     "Npcs.Search.RaceTooltip": {
       "en": "Filter by race Name or EditorID. Append ~ for an exact match (e.g. NordRace~).",
       "tr": "種族の名前または EditorID で絞り込みます。完全一致にするには末尾に ~ を付けます（例: NordRace~）。"
+    },
+    "Npcs.Search.RemoveRowTooltip": {
+      "en": "Remove this filter row",
+      "tr": ""
+    },
+    "Npcs.Search.ScanningPlugins": {
+      "en": "Scanning plugins. The list updates when this is done.",
+      "tr": ""
     },
     "Npcs.Search.SelectionStateTooltip": {
       "en": "Filter by selection state",
@@ -6288,17 +6464,9 @@
       "en": "Filter by template status",
       "tr": "テンプレートの状態で絞り込みます"
     },
-    "Npcs.Search.Term1Tooltip": {
-      "en": "Enter search term 1",
-      "tr": "検索語 1 を入力"
-    },
-    "Npcs.Search.Term2Tooltip": {
-      "en": "Enter search term 2",
-      "tr": "検索語 2 を入力"
-    },
-    "Npcs.Search.Term3Tooltip": {
-      "en": "Enter search term 3",
-      "tr": "検索語 3 を入力"
+    "Npcs.Search.TermTooltip": {
+      "en": "Enter a search term",
+      "tr": ""
     },
     "Npcs.Search.UniquenessTooltip": {
       "en": "Filter by uniqueness",
@@ -9787,6 +9955,10 @@
     "Settings.Load.RestoredFromBackup.Title": {
       "en": "Settings Restored From Backup",
       "tr": "バックアップから設定を復元しました"
+    },
+    "Settings.Load.UpdateBackupFailed.Message": {
+      "en": "N.P.C.2 couldn't back up your settings before updating. It will close without changing your settings.\n\nCheck that you have space and permission to write to this folder, then start N.P.C.2 again.\n{0}\n\n{1}",
+      "tr": ""
     },
     "Settings.LoadOrderImport.Header": {
       "en": "Load Order Import Settings",

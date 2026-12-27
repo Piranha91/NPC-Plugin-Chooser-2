@@ -42,7 +42,62 @@ namespace NPC_Plugin_Chooser_2.View_Models
         Group,
         
         [Description("Template")]
-        Template
+        Template,
+
+        [Description("Protection")]
+        Protection,
+
+        [Description("Quest Role")]
+        QuestRole,
+
+        [Description("Placement")]
+        Placement,
+
+        [Description("Follower")]
+        Follower
+    }
+
+    // The values of the four fields above are what the plugins say (BackEnd/NpcFactsIndex.cs).
+    // Member names are saved in the user's filter files: renaming one breaks those files.
+
+    public enum ProtectionFilterType
+    {
+        [Description("Essential")]
+        Essential,
+        [Description("Protected")]
+        Protected,
+        [Description("Neither")]
+        Neither
+    }
+
+    public enum QuestRoleFilterType
+    {
+        [Description("Named Quest Target")]
+        ObjectiveTarget,
+        [Description("Named In Any Quest")]
+        InQuest,
+        [Description("Not Named In a Quest")]
+        None
+    }
+
+    public enum PlacementFilterType
+    {
+        [Description("Placed In the World")]
+        Placed,
+        [Description("In a Leveled List")]
+        LeveledList,
+        [Description("Created By a Quest")]
+        CreatedByQuest,
+        [Description("None Found")]
+        NoneFound
+    }
+
+    public enum FollowerFilterType
+    {
+        [Description("In a Follower Faction")]
+        Follower,
+        [Description("Not In a Follower Faction")]
+        NotFollower
     }
     
     /// <summary>

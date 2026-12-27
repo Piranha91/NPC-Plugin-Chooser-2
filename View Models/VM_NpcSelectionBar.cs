@@ -178,90 +178,10 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             },
             displayTitle: displayTitle);
 
-    // --- Search Properties ---
-    [Reactive] public string SearchText1 { get; set; } = string.Empty;
-    [Reactive] public NpcSearchType SearchType1 { get; set; } = NpcSearchType.Name;
-    [Reactive] public string SearchText2 { get; set; } = string.Empty;
-    [Reactive] public NpcSearchType SearchType2 { get; set; } = NpcSearchType.InAppearanceMod;
-    [Reactive] public string SearchText3 { get; set; } = string.Empty;
-    [Reactive] public NpcSearchType SearchType3 { get; set; } = NpcSearchType.Group;
-
-    // Per-row Is / Is Not — inverts that row's predicate before it joins the AND/OR set.
-    [Reactive] public FilterInversionType SearchInversion1 { get; set; } = FilterInversionType.Is;
-    [Reactive] public FilterInversionType SearchInversion2 { get; set; } = FilterInversionType.Is;
-    [Reactive] public FilterInversionType SearchInversion3 { get; set; } = FilterInversionType.Is;
-
-    private const string AllNpcsGroup = "All NPCs";
-
-    // Visibility & Selection State Filters
-    [ObservableAsProperty] public bool IsSelectionStateSearch1 { get; }
-
-    [Reactive] public SelectionStateFilterType SelectedStateFilter1 { get; set; } = SelectionStateFilterType.NotMade;
-
-    [ObservableAsProperty] public bool IsSelectionStateSearch2 { get; }
-
-    [Reactive] public SelectionStateFilterType SelectedStateFilter2 { get; set; } = SelectionStateFilterType.NotMade;
-
-    [ObservableAsProperty] public bool IsSelectionStateSearch3 { get; }
-
-    [Reactive] public SelectionStateFilterType SelectedStateFilter3 { get; set; } = SelectionStateFilterType.NotMade;
-
-    public Array AvailableSelectionStateFilters => Enum.GetValues(typeof(SelectionStateFilterType));
+    // --- Search Properties (the rows are in VM_NpcSelectionBar.Filters.cs) ---
+    private const string AllNpcsGroup = VM_NpcFilterRow.AllNpcsGroup;
     [Reactive] public bool IsProgrammaticNavigationInProgress { get; set; } = false;
-
-    // Group Filter Visibility & Selection
-    [ObservableAsProperty] public bool IsGroupSearch1 { get; }
-    [Reactive] public string? SelectedGroupFilter1 { get; set; }
-    [ObservableAsProperty] public bool IsGroupSearch2 { get; }
-    [Reactive] public string? SelectedGroupFilter2 { get; set; }
-    [ObservableAsProperty] public bool IsGroupSearch3 { get; }
-    [Reactive] public string? SelectedGroupFilter3 { get; set; }
-    
-    // Guest Status Visibility & Selection
-    
-    [ObservableAsProperty] public bool IsShareStatusSearch1 { get; }
-    [Reactive] public ShareStatusFilterType SelectedShareStatusFilter1 { get; set; } = ShareStatusFilterType.Any;
-    [ObservableAsProperty] public bool IsShareStatusSearch2 { get; }
-    [Reactive] public ShareStatusFilterType SelectedShareStatusFilter2 { get; set; } = ShareStatusFilterType.Any;
-    [ObservableAsProperty] public bool IsShareStatusSearch3 { get; }
-    [Reactive] public ShareStatusFilterType SelectedShareStatusFilter3 { get; set; } = ShareStatusFilterType.Any;
-    
-    // Uniquness Status Visibilty & Selection
-    [ObservableAsProperty] public bool IsUniquenessSearch1 { get; }
-    [Reactive] public UniquenessFilterType SelectedUniquenessFilter1 { get; set; } = UniquenessFilterType.Unique;
-    [ObservableAsProperty] public bool IsUniquenessSearch2 { get; }
-    [Reactive] public UniquenessFilterType SelectedUniquenessFilter2 { get; set; } = UniquenessFilterType.Unique;
-    [ObservableAsProperty] public bool IsUniquenessSearch3 { get; }
-    [Reactive] public UniquenessFilterType SelectedUniquenessFilter3 { get; set; } = UniquenessFilterType.Unique;
-
-    // Gender Visibility & Selection
-    [ObservableAsProperty] public bool IsGenderSearch1 { get; }
-    [Reactive] public GenderFilterType SelectedGenderFilter1 { get; set; } = GenderFilterType.Female;
-    [ObservableAsProperty] public bool IsGenderSearch2 { get; }
-    [Reactive] public GenderFilterType SelectedGenderFilter2 { get; set; } = GenderFilterType.Female;
-    [ObservableAsProperty] public bool IsGenderSearch3 { get; }
-    [Reactive] public GenderFilterType SelectedGenderFilter3 { get; set; } = GenderFilterType.Female;
-
-    [ObservableAsProperty] public Func<IEnumerable<string?>>? SearchOptions1 { get; }
-    [ObservableAsProperty] public Func<IEnumerable<string?>>? SearchOptions2 { get; }
-    [ObservableAsProperty] public Func<IEnumerable<string?>>? SearchOptions3 { get; }
-
-    // Race Visibility (Race uses an editable combo of AvailableRaces bound to SearchTextN)
-    [ObservableAsProperty] public bool IsRaceSearch1 { get; }
-    [ObservableAsProperty] public bool IsRaceSearch2 { get; }
-    [ObservableAsProperty] public bool IsRaceSearch3 { get; }
-
-    // Template Status Visibility & Selection
-    [ObservableAsProperty] public bool IsTemplateSearch1 { get; }
-    [Reactive] public TemplateFilterType SelectedTemplateFilter1 { get; set; } = TemplateFilterType.BaseHasTemplate;
-    [ObservableAsProperty] public bool IsTemplateSearch2 { get; }
-    [Reactive] public TemplateFilterType SelectedTemplateFilter2 { get; set; } = TemplateFilterType.BaseHasTemplate;
-    [ObservableAsProperty] public bool IsTemplateSearch3 { get; }
-    [Reactive] public TemplateFilterType SelectedTemplateFilter3 { get; set; } = TemplateFilterType.BaseHasTemplate;
-    
-
     [Reactive] public SearchLogic CurrentSearchLogic { get; set; } = SearchLogic.AND;
-    public Array AvailableSearchTypes => Enum.GetValues(typeof(NpcSearchType));
     // --- End Search Properties ---
 
     // --- UI / Display Properties ---
@@ -457,8 +377,12 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         Lazy<NpcMugshotPrewarmer> lazyPrewarmer,
         WigForwarder wigForwarder,
         WigHeadgearChoiceCoordinator wigHeadgearChoices,
-        Lazy<VM_Validate> lazyValidateVm)
+        Lazy<VM_Validate> lazyValidateVm,
+        NpcFactsIndex npcFactsIndex,
+        NpcFilterStore npcFilterStore)
     {
+        _npcFactsIndex = npcFactsIndex;
+        _npcFilterStore = npcFilterStore;
         _lazyVmSettings = lazyVmSettings;
         // Lazy: the prewarmer reaches the offscreen renderer, whose creation is pinned
         // to a specific point of start-up on the UI thread.
@@ -911,113 +835,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             .Subscribe(request => HandleUnshareAppearanceRequest(request.MugshotToUnshare))
             .DisposeWith(_disposables);
 
-        this.WhenAnyValue(x => x.SearchType1)
-            .Select(type => type == NpcSearchType.SelectionState)
-            .ToPropertyEx(this, x => x.IsSelectionStateSearch1).DisposeWith(_disposables);
-        this.WhenAnyValue(x => x.SearchType1)
-            .Select(type => type == NpcSearchType.Group)
-            .ToPropertyEx(this, x => x.IsGroupSearch1).DisposeWith(_disposables);
-        this.WhenAnyValue(x => x.SearchType1)
-            .Select(type => type == NpcSearchType.ShareStatus)
-            .ToPropertyEx(this, x => x.IsShareStatusSearch1).DisposeWith(_disposables);
-
-        this.WhenAnyValue(x => x.SearchType2)
-            .Select(type => type == NpcSearchType.SelectionState)
-            .ToPropertyEx(this, x => x.IsSelectionStateSearch2).DisposeWith(_disposables);
-        this.WhenAnyValue(x => x.SearchType2)
-            .Select(type => type == NpcSearchType.Group)
-            .ToPropertyEx(this, x => x.IsGroupSearch2).DisposeWith(_disposables);
-        this.WhenAnyValue(x => x.SearchType2)
-            .Select(type => type == NpcSearchType.ShareStatus)
-            .ToPropertyEx(this, x => x.IsShareStatusSearch2).DisposeWith(_disposables);
-
-        this.WhenAnyValue(x => x.SearchType3)
-            .Select(type => type == NpcSearchType.SelectionState)
-            .ToPropertyEx(this, x => x.IsSelectionStateSearch3).DisposeWith(_disposables);
-        this.WhenAnyValue(x => x.SearchType3)
-            .Select(type => type == NpcSearchType.Group)
-            .ToPropertyEx(this, x => x.IsGroupSearch3).DisposeWith(_disposables);
-        this.WhenAnyValue(x => x.SearchType3)
-            .Select(type => type == NpcSearchType.ShareStatus)
-            .ToPropertyEx(this, x => x.IsShareStatusSearch3).DisposeWith(_disposables);
-        
-        this.WhenAnyValue(x => x.SearchType1)
-            .Select(type => type == NpcSearchType.Uniqueness)
-            .ToPropertyEx(this, x => x.IsUniquenessSearch1).DisposeWith(_disposables);
-
-        this.WhenAnyValue(x => x.SearchType2)
-            .Select(type => type == NpcSearchType.Uniqueness)
-            .ToPropertyEx(this, x => x.IsUniquenessSearch2).DisposeWith(_disposables);
-
-        this.WhenAnyValue(x => x.SearchType3)
-            .Select(type => type == NpcSearchType.Uniqueness)
-            .ToPropertyEx(this, x => x.IsUniquenessSearch3).DisposeWith(_disposables);
-
-        this.WhenAnyValue(x => x.SearchType1)
-            .Select(type => type == NpcSearchType.Gender)
-            .ToPropertyEx(this, x => x.IsGenderSearch1).DisposeWith(_disposables);
-
-        this.WhenAnyValue(x => x.SearchType2)
-            .Select(type => type == NpcSearchType.Gender)
-            .ToPropertyEx(this, x => x.IsGenderSearch2).DisposeWith(_disposables);
-
-        this.WhenAnyValue(x => x.SearchType3)
-            .Select(type => type == NpcSearchType.Gender)
-            .ToPropertyEx(this, x => x.IsGenderSearch3).DisposeWith(_disposables);
-
-        this.WhenAnyValue(x => x.SearchType1).Select(GetSearchOptions)
-            .ToPropertyEx(this, x => x.SearchOptions1).DisposeWith(_disposables);
-        this.WhenAnyValue(x => x.SearchType2).Select(GetSearchOptions)
-            .ToPropertyEx(this, x => x.SearchOptions2).DisposeWith(_disposables);
-        this.WhenAnyValue(x => x.SearchType3).Select(GetSearchOptions)
-            .ToPropertyEx(this, x => x.SearchOptions3).DisposeWith(_disposables);
-
-        this.WhenAnyValue(x => x.SearchType1)
-            .Select(type => type == NpcSearchType.Race)
-            .ToPropertyEx(this, x => x.IsRaceSearch1).DisposeWith(_disposables);
-        this.WhenAnyValue(x => x.SearchType2)
-            .Select(type => type == NpcSearchType.Race)
-            .ToPropertyEx(this, x => x.IsRaceSearch2).DisposeWith(_disposables);
-        this.WhenAnyValue(x => x.SearchType3)
-            .Select(type => type == NpcSearchType.Race)
-            .ToPropertyEx(this, x => x.IsRaceSearch3).DisposeWith(_disposables);
-
-        this.WhenAnyValue(x => x.SearchType1)
-            .Select(type => type == NpcSearchType.Template)
-            .ToPropertyEx(this, x => x.IsTemplateSearch1).DisposeWith(_disposables);
-
-        this.WhenAnyValue(x => x.SearchType2)
-            .Select(type => type == NpcSearchType.Template)
-            .ToPropertyEx(this, x => x.IsTemplateSearch2).DisposeWith(_disposables);
-
-        this.WhenAnyValue(x => x.SearchType3)
-            .Select(type => type == NpcSearchType.Template)
-            .ToPropertyEx(this, x => x.IsTemplateSearch3).DisposeWith(_disposables);
-
-        this.WhenAnyValue(x => x.SearchType1)
-            .ObserveOn(RxApp.MainThreadScheduler)
-            .Subscribe(type =>
-            {
-                if (type == NpcSearchType.Group || type == NpcSearchType.SelectionState || type == NpcSearchType.ShareStatus || type == NpcSearchType.Uniqueness || type == NpcSearchType.Gender || type == NpcSearchType.Template) SearchText1 = string.Empty;
-                if (type != NpcSearchType.Group) SelectedGroupFilter1 = null;
-            })
-            .DisposeWith(_disposables);
-        this.WhenAnyValue(x => x.SearchType2)
-            .ObserveOn(RxApp.MainThreadScheduler)
-            .Subscribe(type =>
-            {
-                if (type == NpcSearchType.Group || type == NpcSearchType.SelectionState || type == NpcSearchType.ShareStatus || type == NpcSearchType.Uniqueness || type == NpcSearchType.Gender || type == NpcSearchType.Template) SearchText2 = string.Empty;
-                if (type != NpcSearchType.Group) SelectedGroupFilter2 = null;
-            })
-            .DisposeWith(_disposables);
-        this.WhenAnyValue(x => x.SearchType3)
-            .ObserveOn(RxApp.MainThreadScheduler)
-            .Subscribe(type =>
-            {
-                if (type == NpcSearchType.Group || type == NpcSearchType.SelectionState || type == NpcSearchType.ShareStatus || type == NpcSearchType.Uniqueness || type == NpcSearchType.Gender || type == NpcSearchType.Template) SearchText3 = string.Empty;
-                if (type != NpcSearchType.Group) SelectedGroupFilter3 = null;
-            })
-            .DisposeWith(_disposables);
+        InitFilters();
         
         ShowSingleOptionNpcs = _settings.ShowSingleOptionNpcs;
         this.WhenAnyValue(x => x.ShowSingleOptionNpcs)
@@ -1069,23 +887,6 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             })
             .DisposeWith(_disposables);
 
-        // 8 properties: past the 7-arg tuple overload, so supply an explicit
-        // selector (the tuple-returning WhenAnyValue maxes out at 7).
-        var filter1Changes = this.WhenAnyValue(
-            x => x.SearchText1, x => x.SearchType1, x => x.SelectedStateFilter1, x => x.SelectedGroupFilter1, x => x.SelectedShareStatusFilter1, x => x.SelectedUniquenessFilter1, x => x.SelectedTemplateFilter1, x => x.SelectedGenderFilter1,
-            (_, _, _, _, _, _, _, _) => Unit.Default);
-        var filter2Changes = this.WhenAnyValue(
-            x => x.SearchText2, x => x.SearchType2, x => x.SelectedStateFilter2, x => x.SelectedGroupFilter2, x => x.SelectedShareStatusFilter2, x => x.SelectedUniquenessFilter2, x => x.SelectedTemplateFilter2, x => x.SelectedGenderFilter2,
-            (_, _, _, _, _, _, _, _) => Unit.Default);
-        var filter3Changes = this.WhenAnyValue(
-            x => x.SearchText3, x => x.SearchType3, x => x.SelectedStateFilter3, x => x.SelectedGroupFilter3, x => x.SelectedShareStatusFilter3, x => x.SelectedUniquenessFilter3, x => x.SelectedTemplateFilter3, x => x.SelectedGenderFilter3,
-            (_, _, _, _, _, _, _, _) => Unit.Default);
-        // Kept out of the per-row bundles above, which are already at the 8-property
-        // explicit-selector limit.
-        var inversionChanges = this.WhenAnyValue(
-            x => x.SearchInversion1, x => x.SearchInversion2, x => x.SearchInversion3
-        ).Select(_ => Unit.Default);
-
         var logicChanges = this.WhenAnyValue(
             x => x.CurrentSearchLogic
         ).Select(_ => Unit.Default);
@@ -1098,7 +899,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         // renderer is expensive, so intermediate keystrokes (e.g. "Kat" before
         // "Katherine") would otherwise queue heavy render work that has to
         // finish before the final filter result settles.
-        Observable.Merge(filter1Changes, filter2Changes, filter3Changes, inversionChanges, logicChanges, sortChanges)
+        Observable.Merge(_filterRowsChanged, logicChanges, sortChanges)
             .Throttle(_ => Observable.Timer(
                 _settings.UsePortraitCreatorFallback
                     ? TimeSpan.FromMilliseconds(400)
@@ -3032,6 +2833,19 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
     
     public async Task InitializeAsync(VM_SplashScreen? splashReporter)
     {
+        _isInitializingNpcs = true;
+        try
+        {
+            await InitializeCoreAsync(splashReporter);
+        }
+        finally
+        {
+            _isInitializingNpcs = false;
+        }
+    }
+
+    private async Task InitializeCoreAsync(VM_SplashScreen? splashReporter)
+    {
         // The list is rebuilt, possibly on a rebuilt environment: wig answers read from the old
         // records are dropped and asked again as the rows are re-created.
         ResetWigConflictAnswers();
@@ -3433,71 +3247,11 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         }
     }
 
-    /// <summary>
-    /// Ctrl+Shift+C — resets the filter *values*, leaving the chosen search-field types (and the
-    /// AND/OR logic) in place. Mirrors the Favorites window's "Clear" button; see
-    /// <see cref="ISearchFilterHost.ClearSearchFilters"/> for what is deliberately left alone.
-    ///
-    /// Every value is reset regardless of which type its row is currently showing, since a stale
-    /// value on a hidden control would come back into effect the moment the user reselects that
-    /// type. Gender and Uniqueness reset to "Any", which AddRowPredicate treats as a real
-    /// always-true criterion, and Group to null, which yields no criterion at all; the three
-    /// below with no such value go to their construction-time defaults.
-    ///
-    /// The setters fire the throttled filter pipeline (the Observable.Merge in the constructor),
-    /// so the whole reset coalesces into a single <see cref="ApplyFilter"/> pass.
-    /// </summary>
-    public void ClearSearchFilters()
-    {
-        SearchText1 = string.Empty;
-        SearchText2 = string.Empty;
-        SearchText3 = string.Empty;
-        SelectedGroupFilter1 = null;
-        SelectedGroupFilter2 = null;
-        SelectedGroupFilter3 = null;
-        SelectedGenderFilter1 = GenderFilterType.Any;
-        SelectedGenderFilter2 = GenderFilterType.Any;
-        SelectedGenderFilter3 = GenderFilterType.Any;
-        SelectedUniquenessFilter1 = UniquenessFilterType.Any;
-        SelectedUniquenessFilter2 = UniquenessFilterType.Any;
-        SelectedUniquenessFilter3 = UniquenessFilterType.Any;
-        SelectedStateFilter1 = SelectionStateFilterType.NotMade;
-        SelectedStateFilter2 = SelectionStateFilterType.NotMade;
-        SelectedStateFilter3 = SelectionStateFilterType.NotMade;
-        SelectedShareStatusFilter1 = ShareStatusFilterType.Any;
-        SelectedShareStatusFilter2 = ShareStatusFilterType.Any;
-        SelectedShareStatusFilter3 = ShareStatusFilterType.Any;
-        SelectedTemplateFilter1 = TemplateFilterType.BaseHasTemplate;
-        SelectedTemplateFilter2 = TemplateFilterType.BaseHasTemplate;
-        SelectedTemplateFilter3 = TemplateFilterType.BaseHasTemplate;
-        SearchInversion1 = FilterInversionType.Is;
-        SearchInversion2 = FilterInversionType.Is;
-        SearchInversion3 = FilterInversionType.Is;
-
-        // SelectionState, Template and ShareStatus have NO neutral member — every value of those
-        // enums is a live criterion, and ShareStatus's "Any" means "involved in sharing at all"
-        // rather than "don't care", so a row on one of them keeps filtering no matter what value
-        // we write. Resetting the row's type is the only way to switch it off, so those three
-        // are the sole exception to leaving the type dropdowns alone.
-        SearchType1 = ClearedSearchType(SearchType1, NpcSearchType.Name);
-        SearchType2 = ClearedSearchType(SearchType2, NpcSearchType.InAppearanceMod);
-        SearchType3 = ClearedSearchType(SearchType3, NpcSearchType.Group);
-    }
-
-    /// <summary>
-    /// Returns the type a cleared row should end up on: <paramref name="type"/> itself when that
-    /// type has some inactive value, otherwise <paramref name="defaultType"/>.
-    /// </summary>
-    private static NpcSearchType ClearedSearchType(NpcSearchType type, NpcSearchType defaultType) =>
-        type switch
-        {
-            NpcSearchType.SelectionState or NpcSearchType.Template or NpcSearchType.ShareStatus => defaultType,
-            _ => type
-        };
-
     // In VM_NpcSelectionBar.cs
     public void ApplyFilter(bool initializing, bool preserveSelection = true)
     {
+        if (!TryBuildRowFilter(initializing, out var rowFilter)) return;
+
         List<VM_NpcsMenuSelection> results = AllNpcs;
 
         if (!ShowSingleOptionNpcs)
@@ -3519,107 +3273,11 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             results = results.Where(n => !_settings.CachedSkyPatcherTemplates.Contains(n.NpcFormKey)).ToList();
         }
         
-        var predicates = new List<Func<VM_NpcsMenuSelection, bool>>();
-        
         // Preserve the currently selected NPC
         var npcToPreserve = SelectedNpc;
         
-        // cache share status if necessary
+        if (rowFilter != null) results = results.Where(rowFilter).ToList();
 
-        HashSet<FormKey> allShareSources = new();
-        HashSet<FormKey> allSelectedShareSources = new();
-
-        if (SearchType1 == NpcSearchType.ShareStatus || SearchType2 == NpcSearchType.ShareStatus ||
-            SearchType3 == NpcSearchType.ShareStatus)
-        {
-            allShareSources.UnionWith(
-                _settings.GuestAppearances.Values.SelectMany(guestSet => guestSet.Select(g => g.Item2))
-            );
-
-            foreach (var (targetNpc, guestSet) in _settings.GuestAppearances)
-            {
-                foreach (var (modName, sourceNpc, _) in guestSet)
-                {
-                    if (_consistencyProvider.IsModSelected(targetNpc, modName, sourceNpc))
-                    {
-                        allSelectedShareSources.Add(sourceNpc);
-                    }
-                }
-            }
-        }
-
-        // --- Predicate building (one call per search row) ---
-        // Builds the row's criterion, then flips it if the row is set to "Is Not".
-        //
-        // A row that yields no criterion at all (empty text box, Group left on
-        // "All NPCs") stays inactive regardless of Is/Is Not — inverting "no filter"
-        // is still "no filter", not "match nothing".
-        //
-        // Note the Gender/Uniqueness "Any" options are real always-true criteria, not
-        // absent ones, so "Is Not / Any" correctly matches nothing. ShareStatus's "Any"
-        // is not a wildcard — it means "involved in sharing at all" — so "Is Not / Any"
-        // there usefully selects the NPCs with no sharing relationship.
-        void AddRowPredicate(
-            NpcSearchType type, FilterInversionType inversion, string searchText,
-            SelectionStateFilterType stateFilter, ShareStatusFilterType shareStatusFilter,
-            UniquenessFilterType uniquenessFilter, GenderFilterType genderFilter,
-            TemplateFilterType templateFilter, string? groupFilter)
-        {
-            Func<VM_NpcsMenuSelection, bool>? p;
-            switch (type)
-            {
-                case NpcSearchType.SelectionState:
-                    p = npc => CheckSelectionState(npc, stateFilter);
-                    break;
-                case NpcSearchType.ShareStatus:
-                    p = npc => CheckShareStatus(npc, shareStatusFilter, allShareSources, allSelectedShareSources);
-                    break;
-                case NpcSearchType.Uniqueness:
-                    p = npc => CheckUniqueness(npc, uniquenessFilter);
-                    break;
-                case NpcSearchType.Gender:
-                    p = npc => CheckGender(npc, genderFilter);
-                    break;
-                case NpcSearchType.Template:
-                    p = npc => CheckTemplate(npc, templateFilter);
-                    break;
-                case NpcSearchType.Group:
-                    p = BuildGroupPredicate(groupFilter);
-                    break;
-                default:
-                    p = BuildTextPredicate(type, searchText);
-                    break;
-            }
-
-            if (p == null) return;
-
-            var criterion = p;
-            predicates.Add(inversion == FilterInversionType.IsNot ? npc => !criterion(npc) : criterion);
-        }
-
-        AddRowPredicate(SearchType1, SearchInversion1, SearchText1, SelectedStateFilter1,
-            SelectedShareStatusFilter1, SelectedUniquenessFilter1, SelectedGenderFilter1,
-            SelectedTemplateFilter1, SelectedGroupFilter1);
-        AddRowPredicate(SearchType2, SearchInversion2, SearchText2, SelectedStateFilter2,
-            SelectedShareStatusFilter2, SelectedUniquenessFilter2, SelectedGenderFilter2,
-            SelectedTemplateFilter2, SelectedGroupFilter2);
-        AddRowPredicate(SearchType3, SearchInversion3, SearchText3, SelectedStateFilter3,
-            SelectedShareStatusFilter3, SelectedUniquenessFilter3, SelectedGenderFilter3,
-            SelectedTemplateFilter3, SelectedGroupFilter3);
-        // --- End predicate building ---
-
-        if (predicates.Any())
-        {
-            if (CurrentSearchLogic == SearchLogic.AND)
-            {
-                results = results.Where(npc => predicates.All(p => p(npc))).ToList();
-            }
-            else
-            {
-                results = results.Where(npc => predicates.Any(p => p(npc))).ToList();
-            }
-        }
-        
         results.Sort((a, b) =>
         {
             int comparison = 0;
@@ -3887,13 +3545,10 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             .Concat(_settings.GuestAppearances.Values.SelectMany(guests => guests.Select(guest => guest.ModName)))
             .Concat(_downloadedMugshotData.Values.SelectMany(mugshots => mugshots.Select(mugshot => mugshot.ModName)));
 
-    private Func<VM_NpcsMenuSelection, bool>? BuildTextPredicate(NpcSearchType type, string searchText)
+    private Func<VM_NpcsMenuSelection, bool>? BuildTextPredicate(NpcSearchType type, string searchText,
+        Dictionary<FormKey, (string? Name, string? EditorId)> raceInfoCache)
     {
-        if (type == NpcSearchType.SelectionState || type == NpcSearchType.Group || type == NpcSearchType.ShareStatus || type == NpcSearchType.Uniqueness || type == NpcSearchType.Gender || type == NpcSearchType.Template ||
-            string.IsNullOrWhiteSpace(searchText))
-        {
-            return null;
-        }
+        if (string.IsNullOrWhiteSpace(searchText)) return null;
 
         string searchTextLower = searchText.Trim().ToLowerInvariant();
         switch (type)
@@ -3923,9 +3578,6 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
             {
                 var (term, exact) = Auxilliary.ParseRaceSearchTerm(searchText);
                 if (string.IsNullOrEmpty(term)) return null;
-                // One race-info cache per filter pass, shared across all NPCs. Cheap:
-                // there are only a few dozen distinct races, so each resolves once.
-                var raceInfoCache = new Dictionary<FormKey, (string? Name, string? EditorId)>();
                 return npc =>
                 {
                     var raceKey = npc.NpcData?.RaceFormKey;
@@ -6235,23 +5887,6 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         return true;
     }
 
-    private bool AreAnyFiltersActive()
-    {
-        if (SearchType1 != NpcSearchType.SelectionState && SearchType1 != NpcSearchType.Group &&
-            !string.IsNullOrWhiteSpace(SearchText1)) return true;
-        if (SearchType2 != NpcSearchType.SelectionState && SearchType2 != NpcSearchType.Group &&
-            !string.IsNullOrWhiteSpace(SearchText2)) return true;
-        if (SearchType3 != NpcSearchType.SelectionState && SearchType3 != NpcSearchType.Group &&
-            !string.IsNullOrWhiteSpace(SearchText3)) return true;
-        if (SearchType1 == NpcSearchType.SelectionState) return true;
-        if (SearchType2 == NpcSearchType.SelectionState) return true;
-        if (SearchType3 == NpcSearchType.SelectionState) return true;
-        if (SearchType1 == NpcSearchType.Group && !string.IsNullOrWhiteSpace(SelectedGroupFilter1)) return true;
-        if (SearchType2 == NpcSearchType.Group && !string.IsNullOrWhiteSpace(SelectedGroupFilter2)) return true;
-        if (SearchType3 == NpcSearchType.Group && !string.IsNullOrWhiteSpace(SelectedGroupFilter3)) return true;
-        return false;
-    }
-
     private bool IsNpcInGroup(FormKey npcKey, string groupName) =>
         _settings.NpcGroupAssignments.TryGetValue(npcKey, out var groups) && groups.Contains(groupName);
 
@@ -6423,6 +6058,9 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         {
             SelectedGroupName = currentSelection;
         }
+
+        var groups = AvailableNpcGroups.ToList();
+        foreach (var row in FilterRows) row.SetSharedGroups(groups);
 
         MessageBus.Current.SendMessage(new NpcGroupsChangedMessage());
         Debug.WriteLine($"Updated AvailableNpcGroups. Count: {AvailableNpcGroups.Count}");
@@ -7160,9 +6798,7 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         if (!FilteredNpcs.Contains(targetVm))
         {
             Debug.WriteLine($"JumpToTemplateReference: NPC {targetVm.DisplayName} not in filtered list. Clearing filters.");
-            SearchText1 = string.Empty;
-            SearchText2 = string.Empty;
-            SearchText3 = string.Empty;
+            ClearSearchFilters();
             ShowSingleOptionNpcs = true;
             ShowUnloadedNpcs = true;
             ApplyFilter(initializing: false, preserveSelection: false);
