@@ -3142,10 +3142,9 @@ public class NpcMeshResolver
 
         TryAdd(0, txst.Diffuse?.DataRelativePath.Path);
         TryAdd(1, txst.NormalOrGloss?.DataRelativePath.Path);
-        // TX02 is dual-purpose by shader type: subsurface (_sk) for skin
-        // shaders (renderer slot 2) and environment mask (_m) for env-mapped
-        // gear (renderer slot 5). Write it to both; a TXST that also authors
-        // TX03 (glow/detail) wins slot 2 below. Dropping TX02 (the previous
+        // TX02 is the environment mask (_m) for env-mapped gear (renderer slot 5).
+        // A few mods put a subsurface map (_sk) here, so it is also written to
+        // slot 2, where a TXST that authors TX03 wins below. Dropping TX02 (the previous
         // behavior) left an AlternateTextures variant reflecting its new
         // cubemap through the NIF's STALE embedded env mask — the Caenarvon
         // Gala dress rendered gold instead of navy because the default
@@ -3153,14 +3152,10 @@ public class NpcMeshResolver
         // gold cubemap.
         TryAdd(2, txst.EnvironmentMaskOrSubsurfaceTint?.DataRelativePath.Path);
         TryAdd(5, txst.EnvironmentMaskOrSubsurfaceTint?.DataRelativePath.Path);
-        // TX03 (Glow/Detail) goes to slot 3 (detail/parallax), NOT slot 2:
-        // the renderer's slot 2 is the skin/SSS sampler for skin shaders, and
-        // vanilla beast skin TXSTs author BOTH TX02 (_sk) and TX03 — routing
-        // TX03 to slot 2 clobbered the subsurface map (AUD-2). Slot 2 as a
-        // GLOW sampler is unimplemented (AUD-4), so nothing is lost for glow
-        // shapes. TX04 (Height) is written after so an explicit height map
-        // wins slot 3 over a detail map in the (pathological) both-authored case.
-        TryAdd(3, txst.GlowOrDetailMap?.DataRelativePath.Path);
+        // TX03 is the subsurface map (_sk) on skins and the glow map on gear; both live in
+        // slot 2. Every _sk map in the official plugins' TXSTs is in TX03, none is in TX02.
+        // Written after TX02 so it wins when a TXST fills both. Detail maps are in TX04, below.
+        TryAdd(2, txst.GlowOrDetailMap?.DataRelativePath.Path);
         TryAdd(3, txst.Height?.DataRelativePath.Path);
         TryAdd(4, txst.Environment?.DataRelativePath.Path);
         // NIF slot 6 (inner/multilayer) — previously written to 5, where it
