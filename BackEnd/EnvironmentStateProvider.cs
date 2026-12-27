@@ -198,6 +198,15 @@ public class EnvironmentStateProvider : ReactiveObject
         Status = EnvironmentStatus.Valid;
     }
 
+    /// <summary>
+    /// Test-only seam. Fires <see cref="OnEnvironmentUpdated"/> for tests using
+    /// <see cref="UseInMemoryLoadOrderForTest"/> without touching a real game install.
+    /// </summary>
+    internal void NotifyEnvironmentUpdatedForTest()
+    {
+        _environmentUpdatedSubject.OnNext(Unit.Default);
+    }
+
     private void UpdateEnvironmentCore(
         Func<IEnumerable<IModListingGetter<ISkyrimModGetter>>, IEnumerable<IModListingGetter<ISkyrimModGetter>>> modListingTransform)
     {

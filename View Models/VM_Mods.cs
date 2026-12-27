@@ -1287,9 +1287,7 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
 
                 // Clear filters. This will reactively trigger _npcSelectionBar.ApplyFilter.
                 // ApplyFilter will see IsProgrammaticNavigationInProgress = true and will NOT auto-select.
-                _npcSelectionBar.SearchText1 = "";
-                _npcSelectionBar.SearchText2 = "";
-                _npcSelectionBar.SearchText3 = "";
+                _npcSelectionBar.ClearSearchFilters();
 
                 // Schedule the explicit selection and scroll signal to occur *after*
                 // the filter clearing has triggered ApplyFilter and ApplyFilter has updated FilteredNpcs.

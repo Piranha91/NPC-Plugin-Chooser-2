@@ -167,16 +167,16 @@ public class FaceUsersAndNavigationTests(WpfStaFixture sta)
     public Task JumpToNpc_ClearsFiltersOnlyWhenTheyHideTheTarget() => RunAsync(async app =>
     {
         var bar = app.Npcs;
-        bar.SearchType1 = NpcSearchType.Name;
-        bar.SearchText1 = "a";
+        bar.FilterRows[0].Kind = NpcFilterKind.For(NpcSearchType.Name);
+        bar.FilterRows[0].SearchText = "a";
         await WaitAsync(500);
         bar.FilteredNpcs.Should().HaveCount(4);
 
         bar.JumpToNpc(app.Npc("Aela").NpcFormKey);
         bar.SelectedNpc.Should().BeSameAs(app.Npc("Aela"));
-        bar.SearchText1.Should().Be("a", "the target was in the list already");
+        bar.FilterRows[0].SearchText.Should().Be("a", "the target was in the list already");
 
-        bar.SearchText1 = "Aela";
+        bar.FilterRows[0].SearchText = "Aela";
         await WaitAsync(500);
         bar.JumpToNpc(app.Npc("Ria").NpcFormKey);
         await WaitAsync(500); // The cleared filter is applied once more, with a delay.

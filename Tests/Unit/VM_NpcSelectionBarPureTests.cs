@@ -378,7 +378,7 @@ public class VM_NpcSelectionBarPureTests
     [Fact]
     public void NpcSearchType_HasExpectedMembersAndOrdinals()
     {
-        Enum.GetValues<NpcSearchType>().Should().HaveCount(13);
+        Enum.GetValues<NpcSearchType>().Should().HaveCount(17);
         ((int)NpcSearchType.Name).Should().Be(0);
         ((int)NpcSearchType.EditorID).Should().Be(1);
         ((int)NpcSearchType.InAppearanceMod).Should().Be(2);
@@ -392,6 +392,10 @@ public class VM_NpcSelectionBarPureTests
         ((int)NpcSearchType.Gender).Should().Be(10);
         ((int)NpcSearchType.Group).Should().Be(11);
         ((int)NpcSearchType.Template).Should().Be(12);
+        ((int)NpcSearchType.Protection).Should().Be(13);
+        ((int)NpcSearchType.QuestRole).Should().Be(14);
+        ((int)NpcSearchType.Placement).Should().Be(15);
+        ((int)NpcSearchType.Follower).Should().Be(16);
     }
 
     [Theory]
@@ -408,6 +412,10 @@ public class VM_NpcSelectionBarPureTests
     [InlineData(NpcSearchType.Gender, "Gender")]
     [InlineData(NpcSearchType.Group, "Group")]
     [InlineData(NpcSearchType.Template, "Template")]
+    [InlineData(NpcSearchType.Protection, "Protection")]
+    [InlineData(NpcSearchType.QuestRole, "Quest Role")]
+    [InlineData(NpcSearchType.Placement, "Placement")]
+    [InlineData(NpcSearchType.Follower, "Follower")]
     public void NpcSearchType_DescriptionLabels(NpcSearchType value, string label)
     {
         Description(value).Should().Be(label);

@@ -368,6 +368,37 @@ namespace NPC_Plugin_Chooser_2.Views
             button.Content = originalContent;
         }
 
+        // Built on each click, because its entries are the files in the NPCFilters folder.
+        private void CombinationsButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (ViewModel is not { } bar || sender is not Button button) return;
+            bar.ReloadCombinations();
+
+            var menu = new ContextMenu { PlacementTarget = button, Placement = PlacementMode.Bottom };
+            MenuItem Add(ItemsControl parent, string text, Action? run, string? toolTip = null, bool enabled = true)
+            {
+                // A TextBlock, because a plain string header treats "_" in a name as an access key.
+                var item = new MenuItem { Header = new TextBlock { Text = text }, ToolTip = toolTip, IsEnabled = enabled };
+                if (run != null) item.Click += (_, _) => run();
+                parent.Items.Add(item);
+                return item;
+            }
+
+            Add(menu, L.T("Npcs.Combinations.Save"), bar.SaveCombination, L.T("Npcs.Combinations.SaveTooltip"),
+                bar.CanSaveCombination);
+            var load = Add(menu, L.T("Npcs.Combinations.Load"), null, enabled: bar.Combinations.Count > 0);
+            var delete = Add(menu, L.T("Npcs.Combinations.Delete"), null, enabled: bar.Combinations.Count > 0);
+            foreach (var combination in bar.Combinations)
+            {
+                var summary = NpcFilterText.Describe(combination.Query);
+                Add(load, combination.Name, () => bar.LoadCombination(combination), summary);
+                Add(delete, combination.Name, () => bar.DeleteCombination(combination), summary);
+            }
+            menu.Items.Add(new Separator());
+            Add(menu, L.T("Npcs.Combinations.OpenFolder"), bar.OpenCombinationsFolder, L.T("Npcs.Combinations.OpenFolderTooltip"));
+            menu.IsOpen = true;
+        }
+
         private void HideUnhideButton_Click(object sender, RoutedEventArgs e)
         {
             if (sender is Button button && button.ContextMenu != null)

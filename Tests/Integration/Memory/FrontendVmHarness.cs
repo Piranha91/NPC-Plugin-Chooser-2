@@ -40,7 +40,8 @@ public sealed class FrontendVmHarness : IDisposable
     public EnvironmentStateProvider Environment { get; }
     public Settings Settings { get; }
 
-    public FrontendVmHarness(EnvironmentStateProvider environment, Settings settings, bool useRealRenderer = false)
+    public FrontendVmHarness(EnvironmentStateProvider environment, Settings settings, bool useRealRenderer = false,
+        string? npcFilterFolder = null)
     {
         Environment = environment;
         Settings = settings;
@@ -68,6 +69,9 @@ public sealed class FrontendVmHarness : IDisposable
         builder.RegisterType<RecordDeltaPatcher>().AsSelf().SingleInstance();
         builder.RegisterType<NpcConsistencyProvider>().AsSelf().SingleInstance();
         builder.RegisterType<NpcDescriptionProvider>().AsSelf().SingleInstance();
+        builder.RegisterType<NpcFactsIndex>().AsSelf().SingleInstance();
+        builder.RegisterInstance(npcFilterFolder == null ? new NpcFilterStore() : new NpcFilterStore(npcFilterFolder))
+            .AsSelf().SingleInstance();
         builder.RegisterType<PluginProvider>().AsSelf().SingleInstance();
         builder.RegisterType<SurrogateNpcRegistry>().AsSelf().SingleInstance();
         builder.RegisterType<SkyPatcherInterface>().AsSelf().SingleInstance();

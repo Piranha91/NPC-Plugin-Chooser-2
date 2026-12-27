@@ -39,8 +39,8 @@ public class NpcAppearanceModSearchTests(WpfStaFixture sta)
         settings.CachedSkyPatcherTemplates.Add(donor.NpcFormKey);
         settings.GuestAppearances[recipient.NpcFormKey] = [(modName, donor.NpcFormKey, "Donor")];
         var bar = MakeBar(settings, donor, recipient);
-        Reflect.SetField(bar, "SearchType2", NpcSearchType.InAppearanceMod);
-        Reflect.SetField(bar, "SearchText2", "sogs");
+        var row = new VM_NpcFilterRow(NpcSearchType.InAppearanceMod, _ => null) { SearchText = "sogs" };
+        bar.FilterRows.Add(row);
 
         // The reported combination hides the single-option donor even with templates enabled.
         Reflect.SetField(bar, "ShowSingleOptionNpcs", false);
@@ -58,7 +58,7 @@ public class NpcAppearanceModSearchTests(WpfStaFixture sta)
         bar.FilteredNpcs.Select(npc => npc.NpcFormKey).Should()
             .BeEquivalentTo(new[] { donor.NpcFormKey, recipient.NpcFormKey });
 
-        Reflect.SetField(bar, "SearchType2", NpcSearchType.ChosenInMod);
+        row.Kind = NpcFilterKind.For(NpcSearchType.ChosenInMod);
         bar.ApplyFilter(initializing: true);
         bar.FilteredNpcs.Should().BeEmpty("the guest is available but has not been selected");
     });
@@ -89,6 +89,7 @@ public class NpcAppearanceModSearchTests(WpfStaFixture sta)
         Reflect.SetField(bar, "_downloadedMugshotData", new Dictionary<FormKey, List<(string, string)>>());
         Reflect.SetField(bar, "AllNpcs", npcs.ToList());
         Reflect.SetField(bar, "FilteredNpcs", new ObservableCollection<VM_NpcsMenuSelection>());
+        Reflect.SetField(bar, "FilterRows", new ObservableCollection<VM_NpcFilterRow>());
         return bar;
     }
 
