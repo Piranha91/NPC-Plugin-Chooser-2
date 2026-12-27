@@ -566,11 +566,13 @@ public class Patcher : OptionalUIModule
     /// whichever mod entries own its merge-eligible plugins. A resource-only plugin is often
     /// installed as its own mod (with its own folder) and merely LISTED under the appearance
     /// mod, so without the owner's folders the plugin can't be loaded and the merge aborts.
+    /// The mod's own folders come last because the last folder with a plugin wins: another entry
+    /// may have a different plugin with the same file name.
     /// </summary>
     private HashSet<string> BuildMergeSourceFolderPaths(HashSet<string> ownFolderPaths,
         IEnumerable<ModKey> mergeEligiblePlugins)
     {
-        var folders = new HashSet<string>(ownFolderPaths, StringComparer.OrdinalIgnoreCase);
+        var folders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var plugin in mergeEligiblePlugins)
         {
             if (_ownerFolderPathsByPlugin.TryGetValue(plugin, out var ownerFolders))
@@ -578,7 +580,8 @@ public class Patcher : OptionalUIModule
                 folders.UnionWith(ownerFolders);
             }
         }
-        return folders;
+        return folders.Except(ownFolderPaths, StringComparer.OrdinalIgnoreCase).Concat(ownFolderPaths)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
 
     /// <summary>
