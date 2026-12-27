@@ -16,7 +16,6 @@ using System.Windows.Media.Imaging;
 using System.Windows.Media;
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
-using System.Reactive.Concurrency;
 using System.Reactive.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -30,7 +29,6 @@ namespace NPC_Plugin_Chooser_2.View_Models;
     public partial class VM_SummaryMugshot : ReactiveObject, IHasMugshotImage, IDisposable
     {
         private readonly CompositeDisposable _disposables = new();
-        private readonly Lazy<VM_MainWindow> _lazyMainWindowVm;
         private readonly VM_ModSetting? _associatedModSetting;
         private readonly Settings _settings;
         private readonly FaceFinderClient _faceFinderClient;
@@ -93,7 +91,6 @@ namespace NPC_Plugin_Chooser_2.View_Models;
             string modDisplayName,
             string sourceNpcDisplayName,
             bool isGuest, bool isAmbiguous, bool hasIssue, string issueText, bool hasNoData, string noDataText, bool hasMugshot,
-            Lazy<VM_MainWindow> lazyMainWindowVm,
             VM_Mods modsViewModel,
             VM_ModSetting? associatedModSetting,
             Settings settings,                   
@@ -102,7 +99,6 @@ namespace NPC_Plugin_Chooser_2.View_Models;
             InternalMugshotGenerator internalMugshotGenerator,
             MugshotStalenessChecker stalenessChecker)
         {
-            _lazyMainWindowVm = lazyMainWindowVm;
             _associatedModSetting = associatedModSetting;
             _settings = settings;
             _faceFinderClient = faceFinderClient;
@@ -176,12 +172,7 @@ namespace NPC_Plugin_Chooser_2.View_Models;
                 var targetMod = modsViewModel.AllModSettings.FirstOrDefault(m => m.DisplayName.Equals(ModDisplayName, StringComparison.OrdinalIgnoreCase));
                 if (targetMod != null)
                 {
-                    _lazyMainWindowVm.Value.IsModsTabSelected = true;
-                    // Give the UI time to switch tabs before signaling the scroll
-                    RxApp.MainThreadScheduler.Schedule(TimeSpan.FromMilliseconds(100), () =>
-                    {
-                        modsViewModel.ShowMugshotsCommand.Execute(targetMod).Subscribe();
-                    });
+                    modsViewModel.NavigateToMod(targetMod);
                 }
             }).DisposeWith(_disposables);
         }

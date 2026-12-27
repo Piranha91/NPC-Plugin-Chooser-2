@@ -46,7 +46,7 @@ public class FavoriteFacesTileTests
     private static VM_SummaryMugshot Tile(string imagePath, string name) => new(
         imagePath, FormKey.Null, FormKey.Null, name, "Some Mod", name,
         false, false, false, "", false, "", true,
-        null!, null!, null, null!, null!, null!, null!, null!);
+        null!, null, null!, null!, null!, null!, null!);
 
     private static async Task WaitForImageAsync(VM_SummaryMugshot tile)
     {

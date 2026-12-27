@@ -583,9 +583,11 @@
                                    Placement="Right" Focusable="False" AllowsTransparency="True">
                                 <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
                                         Background="{StaticResource PrimaryBackground}" CornerRadius="6" Padding="0,4">
-                                    <ItemsPresenter x:Name="PART_ItemsPresenter"
-                                                    Grid.IsSharedSizeScope="True"
-                                                    KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto" CanContentScroll="True" Focusable="False">
+                                        <ItemsPresenter x:Name="PART_ItemsPresenter"
+                                                        Grid.IsSharedSizeScope="True"
+                                                        KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                                    </ScrollViewer>
                                 </Border>
                             </Popup>
                         </Grid>

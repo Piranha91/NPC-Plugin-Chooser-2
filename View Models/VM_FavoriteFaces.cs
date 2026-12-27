@@ -432,16 +432,8 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
         IEnumerable<VM_SummaryMugshot> results = FavoriteMugshots;
         if (HideUsedFaces)
         {
-            // A selection already identifies the source, even for a shared face. Skip only
-            // surrogate self-selections so another NPC can still mark that same face as used.
-            var used = new HashSet<(FormKey Source, string Mod)>(_settings.SelectedAppearanceMods.Count);
-            foreach (var (target, choice) in _settings.SelectedAppearanceMods)
-            {
-                var source = choice.NpcFormKey.IsNull ? target : choice.NpcFormKey;
-                if (source.Equals(target) && _settings.CachedSkyPatcherTemplates.Contains(source)) continue;
-                used.Add((source, choice.ModName));
-            }
-            bool IsUsed(VM_SummaryMugshot m) => used.Contains((m.SourceNpcFormKey, m.ModDisplayName));
+            var faceUsage = _consistencyProvider.FaceUsage;
+            bool IsUsed(VM_SummaryMugshot m) => faceUsage.GetUsers(m.SourceNpcFormKey, m.ModDisplayName).Count > 0;
             results = results.Where(m => !IsUsed(m));
             if (SelectedMugshot is { } selected && IsUsed(selected))
             {

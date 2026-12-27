@@ -45,6 +45,7 @@ public class VM_Mods : ReactiveObject, ISearchFilterHost
     private readonly PluginProvider _pluginProvider;
     private readonly BsaHandler _bsaHandler;
     private readonly ImagePacker _imagePacker;
+    private readonly VM_NavigationHistory _navigationHistory;
     private readonly ConcurrentDictionary<(string pluginSourcePath, ModKey modKey), bool> _overridesCache = new();
 
     // Caches the appearance/non-appearance classification of a master plugin by ModKey.
@@ -247,7 +248,8 @@ public class VM_Mods : ReactiveObject, ISearchFilterHost
         VM_ModSetting.FromModelFactory modSettingFromModelFactory,
         VM_ModSetting.FromMugshotPathFactory modSettingFromMugshotPathFactory,
         VM_ModSetting.FromModFolderFactory modSettingFromModFolderFactory,
-        ImagePacker imagePacker, VM_ModsMenuMugshot.Factory mugshotFactory)
+        ImagePacker imagePacker, VM_ModsMenuMugshot.Factory mugshotFactory,
+        VM_NavigationHistory navigationHistory)
     {
         _settings = settings;
         _environmentStateProvider = environmentStateProvider;
@@ -263,6 +265,7 @@ public class VM_Mods : ReactiveObject, ISearchFilterHost
         _modSettingFromModFolderFactory = modSettingFromModFolderFactory;
         _imagePacker = imagePacker;
         _mugshotFactory = mugshotFactory;
+        _navigationHistory = navigationHistory;
 
         ModSettingsList.CollectionChanged += (_, _) =>
             TotalModsLoadedText = L.F(ModSettingsList.Count == 1 ? "Mods.TotalLoaded.One" : "Mods.TotalLoaded.Many", ModSettingsList.Count);
@@ -1266,11 +1269,15 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
     // In VM_Mods.cs
     public void NavigateToNpc(FormKey npcFormKey)
     {
-        _lazyMainWindowVm.Value.IsNpcsTabSelected = true;
+        var target = new NavigationPlace(AppTab.Npcs, Npc: npcFormKey);
+        _navigationHistory.BeginJump(target);
+        _lazyMainWindowVm.Value.SelectTab(AppTab.Npcs);
 
         // Use a slightly longer initial delay to ensure tab switch UI operations can start
         RxApp.MainThreadScheduler.Schedule(TimeSpan.FromMilliseconds(100), () =>
         {
+            if (!_navigationHistory.IsCurrent(target)) return; // The user has moved on.
+
             var npcToSelect = _npcSelectionBar.AllNpcs.FirstOrDefault(npc => npc.NpcFormKey == npcFormKey);
             if (npcToSelect != null)
             {
@@ -1290,6 +1297,12 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
                 // So, we schedule this for slightly after that throttle period.
                 RxApp.MainThreadScheduler.Schedule(TimeSpan.FromMilliseconds(350), () =>
                 {
+                    if (!_navigationHistory.IsCurrent(target))
+                    {
+                        _npcSelectionBar.IsProgrammaticNavigationInProgress = false;
+                        return;
+                    }
+
                     Debug.WriteLine(
                         $"VM_Mods.NavigateToNpc: Attempting to explicitly select {npcToSelect.DisplayName}.");
 
@@ -4807,12 +4820,16 @@ private VM_ModsMenuMugshot CreateMugshotVmFromData(VM_ModSetting modSetting, str
     /// </summary>
     public void NavigateToMod(VM_ModSetting modSetting)
     {
-        _lazyMainWindowVm.Value.IsModsTabSelected = true;
+        var target = new NavigationPlace(AppTab.Mods, Mod: modSetting.DisplayName);
+        _navigationHistory.BeginJump(target);
+        _lazyMainWindowVm.Value.SelectTab(AppTab.Mods);
 
         // Give the tab switch a moment to render before selecting + scrolling,
         // matching NavigateToNpc's scheduling approach.
         RxApp.MainThreadScheduler.Schedule(TimeSpan.FromMilliseconds(100), () =>
         {
+            if (!_navigationHistory.IsCurrent(target)) return; // The user has moved on.
+
             RevealMod(modSetting);
 
             ShowMugshotsCommand.Execute(modSetting).Subscribe().DisposeWith(_disposables);
