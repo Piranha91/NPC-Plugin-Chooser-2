@@ -420,7 +420,7 @@ public static class AuditScanRunner
             string grade = target == null
                 ? "target shape not found in mesh"
                 : IsSkin(target)
-                    ? "CONFIRMED: TX03 would overwrite the skin/SSS sampler (slot 2) on a skin-shader shape"
+                    ? "expected: TX03 supplies the subsurface map (slot 2) on a skin-shader shape"
                     : $"record-side only (target shader type {target.ShaderType}; slot-2 write is inert for non-skin)";
             addRow(Mk("AUD-2", target?.ShapeName ?? name,
                 (target?.ShapeOrdinal ?? index).ToString(),

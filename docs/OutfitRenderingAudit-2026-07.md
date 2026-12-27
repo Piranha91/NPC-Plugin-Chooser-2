@@ -42,7 +42,7 @@ not as a to-do list. Only AUD-7 is still open, and only latently.
 | ID | Severity | Summary | Status |
 |----|----------|---------|--------|
 | AUD-1 | **Medium-High** | Flat NAM0 skin TXST applied to every shape of an attire override | **Fixed** — skin-shape gate in `ApplyOneMeshOverride` (`b.ShaderType == 4 \|\| 5`) |
-| AUD-2 | Medium | TXST TX03 (Glow/Detail) routed only to slot 2; clobbers skin SSS | **Fixed** — `3113e19`, TX03 → slot 3 in `PopulateTxstSlots` |
+| AUD-2 | Medium | TXST TX03 (Glow/Detail) routed only to slot 2; clobbers skin SSS | **Not a defect; `3113e19` reverted.** Skin TXSTs carry their `_sk` map in TX03 and leave TX02 empty, so TX03 belongs in slot 2. Routing it to slot 3 left the mesh's default `_sk` map on bodies with their own skin textures |
 | AUD-3 | Medium-Low | Specular enabled by slot-7 map presence even when SLSF1_Specular is clear | **Fixed** in `ApplyTexturesToGlMesh` (both branches). One residual instance survives in CV.R's `ApplyTextureOverrides`, which NPC2 never calls — handed off in `CharacterViewer.Rendering/ApplyTextureOverrides-Specular-Handoff.md` |
 | AUD-4 | Low (gap) | Glow maps unimplemented; External_Emittance ignored | **Implemented** — CV.R `16f88131` (`texture_glow`, unit 12). External_Emittance still unread; no specimen |
 | AUD-5 | Low | Eye detection is case-sensitive name heuristic; eye cubemap scale misapplication | **Fixed** — `allowEyeNameMatching: false` for attire; head-part-driven classification (CV.R `71a82f93`) |
@@ -77,6 +77,10 @@ proposed fix, and the verification plan.
   diffuse; after = armor material shows its authored textures, exposed skin still matches race.
 
 ### AUD-2 — TXST TX03 (Glow/Detail) routed to slot 2 only
+
+> **Withdrawn.** TX03 on a skin TXST *is* the `_sk` map: all 167 `_sk` maps in the official
+> plugins' TXSTs are in TX03 and none is in TX02, so nothing was clobbered. Detail maps are in
+> TX04. The text below and the later AUD-2 mentions are kept as the original record.
 
 - **Code:** `NpcMeshResolver.PopulateTxstSlots` (~line 1365): `GlowOrDetailMap → slot 2`,
   overwriting the TX02 subsurface write for the same slot.
