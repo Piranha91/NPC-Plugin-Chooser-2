@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Reactive.Concurrency;
@@ -9,6 +10,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using FluentAssertions;
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Skyrim;
 using NPC_Plugin_Chooser_2.BackEnd;
 using NPC_Plugin_Chooser_2.Models;
 using NPC_Plugin_Chooser_2.Tests.Integration;
@@ -42,20 +44,22 @@ public class FavoriteFacesSyncTests
     }
 
     private static VM_FavoriteFaces Window(Settings settings, string imagePath,
-        NpcConsistencyProvider? selections = null, VM_FavoriteFaces.FavoriteFacesMode mode = VM_FavoriteFaces.FavoriteFacesMode.Share)
+        NpcConsistencyProvider? selections = null, VM_FavoriteFaces.FavoriteFacesMode mode = VM_FavoriteFaces.FavoriteFacesMode.Share,
+        EnvironmentStateProvider? env = null, List<VM_ModSetting>? modSettings = null, List<VM_NpcsMenuSelection>? npcs = null)
     {
         var mods = Reflect.Uninitialized<VM_Mods>();
-        Reflect.SetField(mods, "_allModSettingsInternal", new List<VM_ModSetting>());
+        Reflect.SetField(mods, "_allModSettingsInternal", modSettings ?? []);
         var bar = Reflect.Uninitialized<VM_NpcSelectionBar>();
         Reflect.SetField(bar, "_lazyModsVm", new Lazy<VM_Mods>(() => mods));
         Reflect.SetField(bar, "_downloadedMugshotData", new Dictionary<FormKey, List<(string, string)>>());
-        Reflect.SetField(bar, "<AllNpcs>k__BackingField", new List<VM_NpcsMenuSelection>());
+        Reflect.SetField(bar, "<AllNpcs>k__BackingField", npcs ?? []);
 
         selections ??= new NpcConsistencyProvider(settings, new Lazy<VM_Settings>(() => null!));
-        return new VM_FavoriteFaces(settings, null!, selections, bar, mods, null!, mode, null,
+        return new VM_FavoriteFaces(settings, env!, selections, bar, mods, null!, mode, null,
             (_, target, source, name, mod, sourceName, guest, amb, issue, issueText, noData, noDataText, _, modSetting) =>
                 new VM_SummaryMugshot(imagePath, target, source, name, mod, sourceName, guest, amb, issue, issueText,
-                    noData, noDataText, hasMugshot: true, null!, modSetting, null!, null!, null!, null!, null!));
+                    noData, noDataText, hasMugshot: true, null!, modSetting, null!, null!, null!, null!, null!),
+            env == null ? null! : new RecordHandler(env, new PluginProvider(env, settings), settings));
     }
 
     private static List<(FormKey, string)> Shown(VM_FavoriteFaces vm) =>
@@ -168,5 +172,88 @@ public class FavoriteFacesSyncTests
             for (int i = 0; i < 100 && tile.IsFilteredIn != visible; i++) await Task.Delay(25);
             tile.IsFilteredIn.Should().Be(visible);
         }
+    });
+
+    private static VM_ModSetting ModIn(string folder, string name, ModKey plugin)
+    {
+        var mod = Reflect.Uninitialized<VM_ModSetting>();
+        Reflect.SetField(mod, "DisplayName", name);
+        Reflect.SetField(mod, "CorrespondingFolderPaths", new ObservableCollection<string> { folder });
+        Reflect.SetField(mod, "CorrespondingModKeys", new ObservableCollection<ModKey> { plugin });
+        Reflect.SetField(mod, "MugShotFolderPaths", new ObservableCollection<string>());
+        mod.NpcFormKeysToDisplayName = new();
+        mod.NpcFormKeysToNotifications = new();
+        return mod;
+    }
+
+    private static VM_NpcsMenuSelection MenuNpc(NpcDisplayData data)
+    {
+        var npc = Reflect.Uninitialized<VM_NpcsMenuSelection>();
+        Reflect.SetField(npc, "<NpcFormKey>k__BackingField", data.FormKey);
+        npc.NpcData = data;
+        npc.IsInLoadOrder = data.IsInLoadOrder;
+        return npc;
+    }
+
+    [Fact]
+    public Task Filters_ReadFacesOutsideTheLoadOrder_FromTheirOwnMod() => _sta.RunOnStaAsync(() =>
+    {
+        using var dir = new TempDir("favorite_unloaded");
+
+        var game = MutagenFixtures.NewMod("Game.esm");
+        var (nord, orc) = (new Race(game) { EditorID = "NordRace" }, new Race(game) { EditorID = "OrcRace" });
+        game.Races.Add(nord);
+        game.Races.Add(orc);
+        var lydia = MutagenFixtures.NewNpc(game, "Lydia", female: true);
+        lydia.Race.SetTo(nord.FormKey);
+        var env = new EnvironmentStateProvider(null);
+        Reflect.SetField(env, "SkyrimVersion", SkyrimRelease.SkyrimSE);
+        env.UseInMemoryLoadOrderForTest(NpcFactsIndexTests.LoadOrderOf(game));
+
+        var disabled = MutagenFixtures.NewMod("Faces.esp"); // on disk, but not in the load order
+        var man = MutagenFixtures.NewNpc(disabled, "Man");
+        man.Configuration.Flags |= NpcConfiguration.Flag.Unique;
+        man.Race.SetTo(orc.FormKey);
+        var woman = MutagenFixtures.NewNpc(disabled, "Woman", female: true);
+        woman.Race.SetTo(nord.FormKey);
+        disabled.WriteToBinary(Path.Combine(dir.Path, "Faces.esp"));
+
+        var broken = ModKey.FromFileName("Broken.esp");
+        File.WriteAllBytes(Path.Combine(dir.Path, "Broken.esp"), []);
+        var unreadable = new FormKey(broken, 0x800);
+        var missing = Npc(0xABC); // Faces.esp has no such NPC
+
+        FormKey[] unloaded = [man.FormKey, woman.FormKey, missing, unreadable];
+        var settings = new Settings();
+        settings.FavoriteFaces.UnionWith(
+            [(lydia.FormKey, "Faces"), (man.FormKey, "Faces"), (woman.FormKey, "Faces"), (missing, "Faces"), (unreadable, "Broken")]);
+        using var vm = Window(settings, WriteMugshot(dir.Path), env: env,
+            modSettings: [ModIn(dir.Path, "Faces", disabled.ModKey), ModIn(dir.Path, "Broken", broken)],
+            npcs: [MenuNpc(NpcDisplayData.FromGetter(lydia)), .. unloaded.Select(k => MenuNpc(NpcDisplayData.FromFormKey(k)))]);
+        Reflect.InvokeVoid(vm, "SyncWithSettings");
+
+        void ShouldShow(params FormKey[] expected)
+        {
+            Reflect.InvokeVoid(vm, "ApplyFilters");
+            vm.FilteredFavoriteMugshots.Select(m => m.SourceNpcFormKey).Should().BeEquivalentTo(expected);
+        }
+
+        vm.SearchType1 = FavoriteFaceSearchType.Gender;
+        vm.SelectedGenderFilter1 = GenderFilterType.Male;
+        ShouldShow(man.FormKey);
+        vm.SelectedGenderFilter1 = GenderFilterType.Female;
+        ShouldShow(lydia.FormKey, woman.FormKey); // not the two whose gender nobody knows
+        vm.SelectedGenderFilter1 = GenderFilterType.Any;
+        ShouldShow([lydia.FormKey, .. unloaded]);
+
+        vm.SearchType1 = FavoriteFaceSearchType.Uniqueness;
+        vm.SelectedUniquenessFilter1 = UniquenessFilterType.Unique;
+        ShouldShow(man.FormKey);
+        vm.SelectedUniquenessFilter1 = UniquenessFilterType.Generic;
+        ShouldShow(lydia.FormKey, woman.FormKey);
+
+        vm.SearchType1 = FavoriteFaceSearchType.Race;
+        vm.SearchText1 = "OrcRace";
+        ShouldShow(man.FormKey);
     });
 }
