@@ -17,7 +17,8 @@ public record NpcDisplayData
     public FormKey TemplateFormKey { get; init; }
     public bool IsInLoadOrder { get; init; }
     public bool IsUnique { get; init; }
-    public Gender Gender { get; init; }
+    /// <summary>Null when the record isn't available, so that the NPC doesn't pass for a woman.</summary>
+    public Gender? Gender { get; init; }
     /// <summary>The NPC record's Race link (FormKey.Null when unset). Cached here so
     /// the Race filter can resolve the race's Name/EditorID without re-reading the
     /// full NPC getter per keystroke.</summary>

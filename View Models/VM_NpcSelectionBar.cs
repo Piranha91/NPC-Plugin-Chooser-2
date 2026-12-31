@@ -3425,8 +3425,8 @@ public partial class VM_NpcSelectionBar : ReactiveObject, IDisposable, ISearchFi
         switch (filterType)
         {
             case GenderFilterType.Male:
-                // NpcData is null for mugshot-only NPCs not in the load order, so
-                // their gender is unknown and they fall out of a concrete filter.
+                // The gender of NPCs not in the load order is unknown, so they fall
+                // out of a concrete filter.
                 return npcMenu.NpcData?.Gender == Gender.Male;
             case GenderFilterType.Female:
                 return npcMenu.NpcData?.Gender == Gender.Female;

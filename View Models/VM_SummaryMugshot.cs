@@ -30,6 +30,7 @@ namespace NPC_Plugin_Chooser_2.View_Models;
     {
         private readonly CompositeDisposable _disposables = new();
         private readonly VM_ModSetting? _associatedModSetting;
+        internal VM_ModSetting? AssociatedModSetting => _associatedModSetting;
         private readonly Settings _settings;
         private readonly FaceFinderClient _faceFinderClient;
         private readonly PortraitCreator _portraitCreator;

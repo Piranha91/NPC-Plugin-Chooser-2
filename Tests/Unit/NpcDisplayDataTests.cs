@@ -40,8 +40,7 @@ public class NpcDisplayDataTests
         data.IsTemplateUser.Should().BeFalse();
         data.TemplateFormKey.Should().Be(FormKey.Null);
         data.IsUnique.Should().BeFalse();
-        // Gender enum default ordinal is 0 == Female (see Auxilliary.Gender).
-        data.Gender.Should().Be(Gender.Female);
+        data.Gender.Should().BeNull("an unknown gender must match neither Male nor Female");
         data.RaceFormKey.Should().Be(FormKey.Null);
     }
 
@@ -278,7 +277,7 @@ public class NpcDisplayDataTests
         var fromKey = NpcDisplayData.FromFormKey(npc.FormKey);
 
         fromGetter.Should().NotBe(fromKey);
-        (fromGetter with { IsInLoadOrder = false, EditorID = null, Gender = Gender.Female })
+        (fromGetter with { IsInLoadOrder = false, EditorID = null, Gender = null })
             .Should().Be(fromKey, "once the load-order/derived fields are equalised the records match");
     }
 }

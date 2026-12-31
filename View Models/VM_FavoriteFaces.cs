@@ -42,6 +42,7 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
     private readonly Lazy<VM_MainWindow> _lazyMainWindowVm;
     private readonly VM_NpcsMenuSelection? _targetNpcForApply;
     private readonly FavoriteMugshotFactory _favoriteMugshotFactory;
+    private readonly RecordHandler _recordHandler;
     private readonly CompositeDisposable _disposables = new();
     private CancellationTokenSource? _imageLoadCts;
     private readonly SerialDisposable _tileSizeWatch = new();
@@ -135,10 +136,13 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
     public ReactiveCommand<Unit, Unit> AddAllFavoritesFromModCommand { get; }
     public ReactiveCommand<Unit, Unit> RemoveAllFavoritesFromModCommand { get; }
 
-    // Lazily-built source-NPC lookup used to resolve Gender/Uniqueness for a
-    // favorite from the main menu's NPC view models (same semantics as the NPCs
-    // menu). AllNpcs is stable for the window's lifetime, so building it once is safe.
+    // Lazily-built source-NPC lookup used to resolve Gender/Uniqueness/Race for a
+    // favorite from the main menu's NPC view models. AllNpcs is stable for the
+    // window's lifetime, so building it once is safe.
     private Dictionary<FormKey, VM_NpcsMenuSelection>? _sourceNpcMap;
+
+    // Source NPCs that aren't in the load order, read from the favorite's own mod.
+    private readonly Dictionary<(FormKey Npc, string Mod), NpcDisplayData?> _modSourceData = new();
 
     // Zoom Control Properties
     [Reactive] public double ZoomLevel { get; set; }
@@ -186,7 +190,8 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
         Lazy<VM_MainWindow> lazyMainWindowVm,
         FavoriteFacesMode mode,
         VM_NpcsMenuSelection? targetNpcForApply,
-        FavoriteMugshotFactory favoriteMugshotFactory)
+        FavoriteMugshotFactory favoriteMugshotFactory,
+        RecordHandler recordHandler)
     {
         _settings = settings;
         _environmentStateProvider = environmentStateProvider;
@@ -195,6 +200,7 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
         _modsViewModel = modsViewModel;
         _lazyMainWindowVm = lazyMainWindowVm;
         _favoriteMugshotFactory = favoriteMugshotFactory;
+        _recordHandler = recordHandler;
         Mode = mode;
         _targetNpcForApply = targetNpcForApply;
         
@@ -547,13 +553,13 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
     private bool CheckGender(VM_SummaryMugshot mugshot, GenderFilterType filterType)
     {
         if (filterType == GenderFilterType.Any) return true;
-        // Source NPC not resolvable (e.g. mugshot-only, not in load order) => unknown
-        // gender, so it drops out of a concrete filter (matches the NPCs menu).
-        var sourceNpc = GetSourceNpc(mugshot.SourceNpcFormKey);
+        // Source NPC not resolvable (e.g. mugshot-only) => unknown gender, so it drops
+        // out of a concrete filter.
+        var source = GetSourceData(mugshot);
         return filterType switch
         {
-            GenderFilterType.Male => sourceNpc?.NpcData?.Gender == Gender.Male,
-            GenderFilterType.Female => sourceNpc?.NpcData?.Gender == Gender.Female,
+            GenderFilterType.Male => source?.Gender == Gender.Male,
+            GenderFilterType.Female => source?.Gender == Gender.Female,
             _ => true
         };
     }
@@ -561,11 +567,11 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
     private bool CheckUniqueness(VM_SummaryMugshot mugshot, UniquenessFilterType filterType)
     {
         if (filterType == UniquenessFilterType.Any) return true;
-        var sourceNpc = GetSourceNpc(mugshot.SourceNpcFormKey);
+        var source = GetSourceData(mugshot);
         return filterType switch
         {
-            UniquenessFilterType.Unique => sourceNpc?.IsUnique ?? false,
-            UniquenessFilterType.Generic => sourceNpc != null && !sourceNpc.IsUnique,
+            UniquenessFilterType.Unique => source is { IsUnique: true },
+            UniquenessFilterType.Generic => source is { IsUnique: false },
             _ => true
         };
     }
@@ -583,12 +589,37 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
         };
     }
 
-    private VM_NpcsMenuSelection? GetSourceNpc(FormKey sourceNpcFormKey)
+    /// <summary>What the source NPC's record says, or null when no record can be read. The NPCs menu
+    /// has it for NPCs in the load order; the others are read from the favorite's own mod, whose
+    /// plugin doesn't have to be enabled.</summary>
+    private NpcDisplayData? GetSourceData(VM_SummaryMugshot mugshot)
     {
         _sourceNpcMap ??= _npcsViewModel.AllNpcs
             .GroupBy(n => n.NpcFormKey)
             .ToDictionary(g => g.Key, g => g.First());
-        return _sourceNpcMap.TryGetValue(sourceNpcFormKey, out var vm) ? vm : null;
+        if (_sourceNpcMap.TryGetValue(mugshot.SourceNpcFormKey, out var vm) &&
+            vm.NpcData is { IsInLoadOrder: true } loaded) return loaded;
+
+        var key = (mugshot.SourceNpcFormKey, mugshot.ModDisplayName);
+        if (_modSourceData.TryGetValue(key, out var cached)) return cached;
+
+        NpcDisplayData? fromMod = null;
+        try
+        {
+            if (mugshot.AssociatedModSetting is { } mod &&
+                _recordHandler.TryGetRecordFromMods(mugshot.SourceNpcFormKey.ToLink<INpcGetter>(),
+                    mod.CorrespondingModKeys, mod.CorrespondingFolderPaths.ToHashSet(),
+                    RecordHandler.RecordLookupFallBack.None, out var record, reverseOrder: true) &&
+                record is INpcGetter npc)
+            {
+                fromMod = NpcDisplayData.FromGetter(npc) with { IsInLoadOrder = false };
+            }
+        }
+        catch (Exception ex) // A damaged or locked plugin must not close the app.
+        {
+            Debug.WriteLine($"Favorites filter could not read {key}: {ExceptionLogger.GetExceptionStack(ex)}");
+        }
+        return _modSourceData[key] = fromMod;
     }
 
     // Matches a favorite by its source NPC's race Name or EditorID. A trailing '~'
@@ -602,7 +633,7 @@ public class VM_FavoriteFaces : ReactiveObject, IActivatableViewModel, IDisposab
         var raceInfoCache = new Dictionary<FormKey, (string? Name, string? EditorId)>();
         return mugshot =>
         {
-            var raceKey = GetSourceNpc(mugshot.SourceNpcFormKey)?.NpcData?.RaceFormKey;
+            var raceKey = GetSourceData(mugshot)?.RaceFormKey;
             if (raceKey == null || raceKey.Value.IsNull) return false;
             var info = GetRaceInfo(raceKey.Value, raceInfoCache);
             return Auxilliary.RaceMatches(info.Name, info.EditorId, term, exact);
